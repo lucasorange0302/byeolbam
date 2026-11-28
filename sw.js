@@ -9,7 +9,7 @@
    배포할 때마다 아래 VERSION 을 올리세요. 올리면 install 에서 코어 캐시를 새로 받습니다.
    ========================================================================= */
 
-var VERSION = '2026-11-29.04';
+var VERSION = '2026-11-29.03';
 var CORE_CACHE = 'byeolneoul-core-' + VERSION;
 var ASSET_CACHE = 'byeolneoul-assets-v1';
 var DATA_CACHE = 'byeolneoul-data-' + VERSION;   // 도감·쿠키 JSON 청크(지연 로딩)
@@ -98,11 +98,7 @@ self.addEventListener('fetch', function (event) {
   // 1) 다른 출처(외부 API·CDN·외부 사진)는 절대 가로채지 않습니다.
   if (url.origin !== self.location.origin) return;
 
-  // 2) /api/* 는 절대 가로채지 않습니다 — 응답이 좌표마다 다른데 asset 캐시가
-  //    검색어(ignoreSearch)를 무시하고 다른 구역의 별을 돌려줄 수 있습니다.
-  if (url.pathname.indexOf('/api/') === 0) return;
-
-  // 3) 서비스 워커 스크립트 자체는 캐시하지 않습니다(업데이트 판단이 꼬이지 않게).
+  // 2) 서비스 워커 스크립트 자체는 캐시하지 않습니다(업데이트 판단이 꼬이지 않게).
   if (url.pathname.slice(-6) === '/sw.js') return;
 
   // 3) 이 사이트의 범위 밖 경로는 건드리지 않습니다.

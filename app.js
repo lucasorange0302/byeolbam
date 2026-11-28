@@ -5648,7 +5648,7 @@
      배포할 때 sw.js 의 VERSION(빌드 번호 2026-11-29.01)과 함께 올리고, build.py 가
      「v3.1 (31번째) · 캐시 2026-11-29.01」을 같이 찍어 두 값이 같은 배포인지 확인합니다.
      ☰ 더보기 하단·공유 카드 하단의 [data-app-version] 에 자동으로 채워집니다. */
-  const APP_RELEASE = '34';
+  const APP_RELEASE = '33';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     return '별너울 v' + Math.floor(n / 10) + '.' + (n % 10);      // 30 → v3.0 · 31 → v3.1
@@ -5660,7 +5660,7 @@
   }
 
   const DEEP = {
-    liveLocalFov: 60, liveGaiaFov: 1.2, livePreloadFov: 3.5, warmGaiaFov: 0,
+    liveLocalFov: 60, liveGaiaFov: 1.2, warmGaiaFov: 0,
     hitPool: [], panel: { mode: 'region', idx: 0, q: '' }, timer: null, lastPaint: 0
   };
 
@@ -5836,10 +5836,6 @@
     if (!deepOn()) { live.deepLimit = 0; return; }
     const lat = state.site.lat, lon = state.site.lon, jd = c.jd;
     const ctr = altAzToRaDec(live.alt, live.az, jd);
-
-    /* v3.4 — 1.2° < fov ≤ 3.5° 로 보는 동안 시선 중앙(r 0.55°)만 조용히 미리 받아 둡니다.
-       1.2° 아래로 들어가면 그 캐시로 네트워크 대기 없이 바로 그립니다(디바운스·취소는 deep.js). */
-    if (fovDeg > DEEP.liveGaiaFov && fovDeg <= DEEP.livePreloadFov) DeepSky.preloadGaia(ctr.raDeg, ctr.dec);
 
     /* 1단계 — 로컬 타일 (한계 등급은 시야에 따라 단계적으로 깊어짐) */
     let shownN = 0, shownLim = 0;
