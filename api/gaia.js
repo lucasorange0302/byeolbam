@@ -95,7 +95,7 @@ async function fromTap(base, ra, dec, r, max, lo, hi, ms) {
 }
 
 /* VizieR asu-tsv — 클라이언트가 쓰던 형식 그대로(파서 공유) */
-function vizierUrl(base, ra, dec, r, max, lo, hi) {
+function vizierUrl(base, ra, dec, r, max, lo, hi, sort) {
   return base
     + '&-c=' + encodeURIComponent(ra.toFixed(6) + ' ' + dec.toFixed(6))
     + '&-c.rd=' + r.toFixed(4)
@@ -103,13 +103,13 @@ function vizierUrl(base, ra, dec, r, max, lo, hi) {
     + '&-out.max=' + max
     + '&Gmag=' + lo.toFixed(1) + '..' + hi.toFixed(1)
     + '&-out.form=%7C'
-    + '&-sort=Gmag';
+    + (sort === false ? '' : '&-sort=Gmag');
 }
 
-async function fromVizier(base, ra, dec, r, max, lo, hi, ms, name) {
+async function fromVizier(base, ra, dec, r, max, lo, hi, ms, name, sort) {
   const w = withTimeout(ms);
   try {
-    const res = await fetch(vizierUrl(base, ra, dec, r, max, lo, hi), {
+    const res = await fetch(vizierUrl(base, ra, dec, r, max, lo, hi, sort), {
       headers: { 'Accept': 'text/plain' },
       signal: w.signal
     });
@@ -150,21 +150,25 @@ async function fromVizier(base, ra, dec, r, max, lo, hi, ms, name) {
   }
 }
 
-/** 먼저 온 **정답**을 씁니다. 정답이란 파싱에 성공한 응답(별 0개도 정답)입니다. */
+/** 먼저 온 **정답**을 씁니다. 정답이란 파싱에 성공한 응답(별 0개도 정답)입니다.
+    · 5.5초가 지나도 정렬된 답이 없으면 **정렬 없는 조회**를 하나 더 띄웁니다 —
+      은하수처럼 별이 빽빽한 곳은 `-sort=Gmag` 가 10초를 넘기는데(실측 M8: 정렬 >55초,
+      무정렬 8.4초), 무정렬이면 공간 인덱스 순서로 400개를 곧바로 돌려줍니다.
+      등급 순서가 아니어도 클라이언트는 등급으로 알파를 정하므로 화면은 정상입니다. */
 function race(ra, dec, r, max, lo, hi) {
   return new Promise((resolve) => {
-    let open = 3, settled = false;
+    let settled = false, launched = 0, failures = 0;
     const done = (v) => { if (settled) return; settled = true; resolve(v); };
-    const fail = () => { open--; if (!settled && open <= 0) { settled = true; resolve(null); } };
+    const fail = () => { failures++; if (!settled && launched >= 4 && failures >= launched) { settled = true; resolve(null); } };
+    const go = (p) => { if (settled) return; launched++; p.then(done, fail); };
     /* 1) Heidelberg — 빠를 때가 많지만 붐비면 늦습니다(8초 상한) */
-    fromTap(HD_TAP, ra, dec, r, max, lo, hi, 8000).then(done, fail);
-    /* 2) Harvard VizieR — CORS 문제가 없으니 서버에서는 곧바로 쓸 수 있습니다 */
-    fromVizier(VIZIER[0], ra, dec, r, max, lo, hi, 12000, 'harvard').then(done, fail);
-    /* 3) 둘 다 3.5초 넘게 조용하면 CDS 미러도 함께 */
-    setTimeout(() => {
-      if (settled) { fail(); return; }
-      fromVizier(VIZIER[1], ra, dec, r, max, lo, hi, 10000, 'cds').then(done, fail);
-    }, 3500);
+    go(fromTap(HD_TAP, ra, dec, r, max, lo, hi, 8000));
+    /* 2) Harvard VizieR (정렬) — CORS 문제가 없으니 서버에서는 곧바로 쓸 수 있습니다 */
+    go(fromVizier(VIZIER[0], ra, dec, r, max, lo, hi, 12000, 'harvard', true));
+    /* 3) 3.5초가 지나도 조용하면 CDS 미러도 함께 */
+    setTimeout(() => { go(fromVizier(VIZIER[1], ra, dec, r, max, lo, hi, 10000, 'cds', true)); }, 3500);
+    /* 4) 5.5초가 지나도 조용하면 정렬 없는 조회(빽빽한 은하수 구역용) */
+    setTimeout(() => { go(fromVizier(VIZIER[0], ra, dec, r, max, lo, hi, 10000, 'harvard-noorder', false)); }, 5500);
   });
 }
 
