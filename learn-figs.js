@@ -1133,8 +1133,7 @@
     g += T(sx(tAcc) - 6, sy(1.24), '약 60억 년 전', { c: C.faint, s: 6.8, a: 'end' });
     // 지금
     g += CIR(sx(13.8), sy(1), 3.2, { f: C.acc2 });
-    g += T(sx(13.8) + 6, sy(1) + 3, '지금', { c: C.acc2, s: 7.4, w: 700, a: 'start' });
-    g += T(sx(13.8) + 6, sy(1) - 8, '138억 년', { c: C.faint, s: 6.8, a: 'start' });
+    g += T(sx(13.8) + 14, sy(1) - 9, '지금 · 138억 년', { c: C.acc2, s: 7, w: 700, a: 'end' });
     [0, 10, 20, 28].forEach(function (tk) {
       g += T(sx(tk), y1 + 12, tk === 0 ? '0' : tk + '억', { c: C.faint, s: 6.8 });
     });
