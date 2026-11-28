@@ -102,10 +102,11 @@
   var DISK_MAX = 40;                // 보관 구역 수(약 30KB × 40 ≈ 1.2MB 상한)
   var DISK_HYDRATE = 18;            // 시작할 때 메모리로 되살릴 구역 수(최근 것)
 
-  /* VizieR asu-tsv 미러 — 앞에서부터 시도합니다. (Access-Control-Allow-Origin: * 확인) */
+  /* VizieR asu-tsv 미러 — Access-Control-Allow-Origin: * 가 확인된 곳만.
+     (2026-11-29 확인: vizier.cds.unistra.fr 의 /viz-bin/asu-tsv 는 404 — 서비스가 옮겨갔고
+      CORS 헤더도 없어 콘솔에 오류만 남깁니다. 그래서 Harvard 하나만 씁니다.) */
   var VIZIER = [
-    'https://vizier.cfa.harvard.edu',
-    'https://vizier.cds.unistra.fr'
+    'https://vizier.cfa.harvard.edu'
   ];
   var TAP = [
     { url: 'https://gea.esac.esa.int/tap-server/tap/sync', kind: 'json', table: 'gaiadr3.gaia_source' },
@@ -806,7 +807,8 @@
   /** 한 구역을 실제로 조회합니다 — Edge 프록시(/api/gaia) 우선, 1.8초 안에 답이 없거나
       실패하면 VizieR 미러와 병렬로 달려 먼저 온 쪽을 쓰고, 그것도 없으면 TAP 순차.
       @returns {Promise<{rows,endpoint}|null>} */
-  function queryCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax) {
+  function queryCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax, hedgeMs) {
+    var hedge = hedgeMs == null ? GAIA_HEDGE_MS : hedgeMs;
     var apiP = apiUsable() ? apiCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax) : Promise.resolve('skip');
     return new Promise(function (resolve) {
       var done = false, vizP = null, timer = null;
@@ -826,7 +828,7 @@
         }, function () { finish({ rows: [], endpoint: '' }); });
       }
       /* Edge 응답이 늦으면(프록시가 상류에서 기다리는 중) VizieR 도 함께 띄워 이깁니다. */
-      timer = setTimeout(startViz, GAIA_HEDGE_MS);
+      timer = setTimeout(startViz, hedge);
       apiP.then(function (res) {
         if (res && res !== 'skip') { finish(res); return; }
         startViz();
@@ -1018,9 +1020,19 @@
     pre.ctrl = ctrl; pre.busy = true;
     pre.ra = raDeg; pre.dec = decDeg;
     stats.preReq++;
-    queryCone(raDeg, decDeg, PRE_R, PRE_MAX, ctrl.signal, GAIA_MAG_MIN, GAIA_MAG_MAX).then(function (res) {
+    /* 예열은 급하지 않으니 Edge 캐시 응답을 3초까지 기다립니다(그 사이 VizieR 로 새지 않게).
+       그래야 다음 사람·다음 확대가 CDN 히트(0.05초)가 됩니다. 실패하면 한 번만 다시 시도합니다. */
+    queryCone(raDeg, decDeg, PRE_R, PRE_MAX, ctrl.signal, GAIA_MAG_MIN, GAIA_MAG_MAX, 3000).then(function (res) {
       if (pre.ctrl === ctrl) { pre.ctrl = null; pre.busy = false; }
-      if (!on || !res || !res.rows.length) return;
+      if (!on) return;
+      if (!res || !res.rows.length) {
+        if ((pre.tries || 0) < 1) {
+          pre.tries = (pre.tries || 0) + 1;
+          pre.timer = setTimeout(function () { pre.timer = null; runPreload(raDeg, decDeg, key); }, 1800);
+        }
+        return;
+      }
+      pre.tries = 0;
       stats.preOk++;
       pre.ok = (pre.ok || 0) + 1; pre.at = Date.now(); pre.n = res.rows.length;
       putCache(key, res.rows, raDeg, decDeg, PRE_R, res.endpoint, GAIA_MAG_MAX);
