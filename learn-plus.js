@@ -535,12 +535,16 @@
       '달의 위상과 일식·월식': ['eclipse'],
       '계절이 생기는 까닭': ['seasons'],
       '별빛을 읽는 법 — 흑체복사와 스펙트럼': ['spectral'],
-      'H-R도와 별의 진화': ['hr-evolution'],
-      '허블-르메트르 법칙과 우주 팽창': ['hubble'],
+      'H-R도와 별의 진화': ['hr-evolution', 'stellar-branch'],
+      '허블-르메트르 법칙과 우주 팽창': ['hubble', 'scale-factor'],
       '우주 거리 사다리': ['ladder', 'cepheid'],
       '성단과 나이 — 색등급도 전향점이 알려 주는 것': ['cluster-cmd'],
       '태양계 소천체 — 소행성·카이퍼벨트·혜성': ['small-bodies'],
-      '쌍성·항성계 — 별의 질량을 직접 재는 유일한 방법': ['binary']
+      '쌍성·항성계 — 별의 질량을 직접 재는 유일한 방법': ['binary'],
+      '별의 진화와 무거운 원소의 생성': ['onion-shell'],
+      '항성 핵융합과 원소의 탄생 — E=mc²': ['binding-energy'],
+      'ΛCDM 우주 모형': ['cosmic-budget'],
+      '은하의 구조와 암흑물질 — 중력렌즈로 재는 질량': ['gravlens', 'lens-geometry']
     };
     var LEVELS = [E, M, H, F, U];
     Object.keys(FIGMAP).forEach(function (title) {
