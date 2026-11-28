@@ -39,8 +39,10 @@
 - 기존 회귀: `tools/test_learn_units.py` · `tools/test_quiz_live.py` · `tools/test_quiz_offline.py` · `tools/test_roll.py` · `tools/test_milkyway.py` · `tools/test_skymap_clean.py` · `tools/test_hybrid_gaia.py` · `tools/test_live_top_safe.py` 통과.
 - 단일 파일판(`별너울지도.html`, file://)에서도 도해 18종이 그대로 그려지는 것을 확인했습니다.
 
-### 5) ✅ 배포
-- `python3 build.py` 재빌드(수정판 v3.3 (33번째) · 캐시 `2026-11-29.03`) 후 커밋을 Vercel(`https://byeolneoul.vercel.app`)·GitHub Pages(`https://lucasorange0302.github.io/byeolbam`)에 반영, 두 곳 `sw.js VERSION 2026-11-29.03`·`별너울 v3.3` 확인.
+### 5) ✅ 실서버 검증 · 배포
+- `python3 build.py` 재빌드(수정판 v3.3 (33번째) · 캐시 `2026-11-29.03`) 후 커밋 `876534a`(학습관 확장) · `285820b`(☰ 수정판 표기 기본값) · `05303de`(a(t) 라벨 정리)를 main 에 푸시해 Vercel(`https://byeolneoul.vercel.app`)·GitHub Pages(`https://lucasorange0302.github.io/byeolbam`) 두 곳에 반영했습니다.
+- 두 곳 모두 `sw.js VERSION 2026-11-29.03` · `APP_RELEASE 33` · 「별너울 v3.3」, `tools/test_learn_v33.py <주소>` **120/120**(모바일·데스크톱·앵커·검색·레드라이트·도해 포함), `tools/test_learn_units.py` **29/29** 를 실서버에서 확인했습니다.
+- 스크린샷: `screenshots/learn33/` — `final-vercel-m-unit.png` · `final-vercel-d-unit.png` · `final-vercel-scale-factor.png` · `final-pages-*` · 단원별 도해 `fig-*-390.png` · `fig-*-1280.png`
 
 ## 2026-11-29 새벽 업데이트 (32) — 🌌 12~14등 Gaia 전천 타일(150만) · 2°~12° 대기 0초 · 가로모드 각도 · 중앙 천체 인식 · 수정판 「v3.2」
 
