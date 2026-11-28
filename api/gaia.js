@@ -156,14 +156,14 @@ function race(ra, dec, r, max, lo, hi) {
     let open = 3, settled = false;
     const done = (v) => { if (settled) return; settled = true; resolve(v); };
     const fail = () => { open--; if (!settled && open <= 0) { settled = true; resolve(null); } };
-    /* 1) Heidelberg — 빠를 때가 많지만 붐비면 늦습니다(5.5초 상한) */
-    fromTap(HD_TAP, ra, dec, r, max, lo, hi, 5500).then(done, fail);
+    /* 1) Heidelberg — 빠를 때가 많지만 붐비면 늦습니다(8초 상한) */
+    fromTap(HD_TAP, ra, dec, r, max, lo, hi, 8000).then(done, fail);
     /* 2) Harvard VizieR — CORS 문제가 없으니 서버에서는 곧바로 쓸 수 있습니다 */
-    fromVizier(VIZIER[0], ra, dec, r, max, lo, hi, 9000, 'harvard').then(done, fail);
+    fromVizier(VIZIER[0], ra, dec, r, max, lo, hi, 12000, 'harvard').then(done, fail);
     /* 3) 둘 다 3.5초 넘게 조용하면 CDS 미러도 함께 */
     setTimeout(() => {
       if (settled) { fail(); return; }
-      fromVizier(VIZIER[1], ra, dec, r, max, lo, hi, 8000, 'cds').then(done, fail);
+      fromVizier(VIZIER[1], ra, dec, r, max, lo, hi, 10000, 'cds').then(done, fail);
     }, 3500);
   });
 }
