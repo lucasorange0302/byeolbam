@@ -1560,6 +1560,12 @@
     });
   }
 
+  /* 전체(하늘 전체) 도감 수 — data-catalog.js 의 SPACE_CATALOG.meta.count(2,571). */
+  function SPACE_CATALOG_META_COUNT() {
+    const sc = window.SPACE_CATALOG;
+    return (sc && sc.meta && sc.meta.count) ? sc.meta.count : 2571;
+  }
+
   function filteredCatalog() {
     const q = searchNorm(state.filter.q);
     return D.catalog.filter(function (o) {
@@ -1617,7 +1623,17 @@
     buildChips();
     const list = filteredCatalog();
     const grid = $('#catalogGrid');
-    $('#catalogCount').textContent = list.length + '개 천체 · ' + (state.filter.q.trim() ? '이름이 맞는 순' : '등급이 밝은 순');
+    /* 도감 탭의 수 표기 — 예전에는 필터 결과만 '52개 천체'로 보여, 사용자가 이것을 '전체 도감'으로
+       읽었습니다(2026-11-29 제보 "도감에서 전체 수가 52개라 하는거 이상해"). 이제 대표 도감과
+       전체 도감(2,571종)을 함께 적고, 필터·검색 중일 때만 '표시 N개'를 앞에 붙입니다. */
+    const allRep = (D.catalog || []).length;
+    const allWide = (SPACE_CATALOG_META_COUNT() || 0);
+    const narrowed = state.filter.type !== 'all' || state.filter.equip !== 'all' ||
+      state.filter.season !== 'all' || !!state.filter.q.trim();
+    $('#catalogCount').innerHTML = '대표 <b>' + allRep.toLocaleString('en-US') + '종</b>' +
+      (narrowed ? ' · 지금 <b>' + list.length.toLocaleString('en-US') + '개</b> 표시' : '') +
+      ' · 전체 도감 <b>' + allWide.toLocaleString('en-US') + '종</b>' +
+      '<span class="cc-sort"> · ' + (state.filter.q.trim() ? '이름이 맞는 순' : '등급이 밝은 순') + '</span>';
     if (!list.length) {
       grid.innerHTML = '<p class="muted">조건에 맞는 천체가 없습니다. 검색어나 필터를 바꿔 보세요.</p>';
       renderWideHits([], state.filter.q);      // 대표 도감에 없어도 전체 도감에서는 찾아 줍니다
@@ -1629,7 +1645,9 @@
     let working = list.slice();
     if (onlyVis) {
       working = working.filter(function (o) { return nightInfoCache(c, o).maxAlt > 5; });
-      $('#catalogCount').textContent = working.length + '개 천체 · 오늘 밤 지평선 위에 뜨는 것만';
+      $('#catalogCount').textContent = '대표 ' + allRep.toLocaleString('en-US') + '종 중 ' +
+        working.length.toLocaleString('en-US') + '개 표시 · 오늘 밤 지평선 위에 뜨는 것만 · 전체 도감 ' +
+        allWide.toLocaleString('en-US') + '종';
     }
     const sorted = working.sort(function (a, b) {
       if (searchQ) {
@@ -2860,11 +2878,16 @@
   /* 화면이 지금 어느 쪽을 '위'로 보고 있는가 — screen.orientation.angle 만큼 기기 축을 돌립니다.
      0(세로) → 기기 +Y, 90(반시계로 눕힘) → +X, 180 → −Y, 270 → −X. */
   function screenAngleDeg() {
+    let a = 0;
     try {
       const o = window.screen && window.screen.orientation;
-      if (o && typeof o.angle === 'number') return o.angle;
+      if (o && typeof o.angle === 'number') a = o.angle;
+      else if (typeof window.orientation === 'number') a = window.orientation;
     } catch (e) { }
-    return (typeof window.orientation === 'number') ? window.orientation : 0;
+    /* 0/90/180/270 으로 정규화합니다 — 사파리 PWA 에서는 −90 이나 0.0 처럼
+       다른 표기가 오기도 하고, 그대로 쓰면 cos/sin 이 흔들려 롤이 어긋납니다. */
+    a = ((Math.round(Number(a) || 0) % 360) + 360) % 360;
+    return a === 90 || a === 180 || a === 270 ? a : 0;
   }
   /* 기기 자세(track.q)에서 '화면 위'가 실제로 기운 각도를 뽑습니다.
      camBasis(az, alt, 0).up 을 기준으로, 그 축 둘레에서 실제 화면 위 벡터까지의 부호 있는 각도. */
@@ -2941,6 +2964,7 @@
     movingUntil: 0,                // 이 시각까지는 움직이는 중 — 드리프트 보정 이득 0
     gate: 0,                       // 보정 이득 게이트(0 = 멈춤 ↔ 1 = 정지·수렴 중)
     resync: false,                 // 자이로 표본이 크게 끊긴 뒤 한 번 다시 맞출 표시
+    screenAngle: 0,                // 마지막으로 본 화면 회전(0/90/180/270) — 바뀌면 롤을 즉시 재정렬
     calAz: 0,                      // '방향 맞추기'로 잡은 나침반 오차
     altTarget: null,               // 경계에 맞춰 자른 고도 목표(보정용)
     rawAlt: null,                  // beta·gamma 로 계산한 '실제' 기기 고도(자르기 전)
@@ -2968,6 +2992,7 @@
     track.lastBeta = null;
     track.angVel = 0; track.movingUntil = 0; track.gate = 0; track.resync = false;
     track.clock = null; track.feedT = null;
+    track.screenAngle = screenAngleDeg();
     track.az = live.az; track.alt = live.alt;
     track.motionSeen = false; track.lastMotEv = 0; track.lastTs = 0; track.suspendUntil = 0;
   }
@@ -3131,6 +3156,28 @@
     }
   }
 
+  /* 화면 방향(가로↔세로)이 바뀌면 화면 '위' 기준이 90° 돌아갑니다. 자세(q)는 기기 기준이라
+     그대로이고, rollFromQuat 이 screenAngleDeg() 로 화면 축을 골라 롤을 뽑으므로, 화면 기준이
+     바뀌면 롤을 새 값으로 **한 번에** 맞춰야 합니다. 기존 저역통과(k 0.22~0.85, 데드존 0.3°)만
+     기다리면 최대 90° 가 기운 채로 몇 초 동안 동작합니다 — 2026-11-29 제보
+     "가로모드↔세로모드 전환 시 각도가 틀어짐 / 트래킹 중 또 기울어짐". */
+  function syncScreenAngle(force) {
+    const a = screenAngleDeg();
+    if (!force && a === track.screenAngle) return false;
+    track.screenAngle = a;
+    if (live.sensor && track.q) {
+      const rT = rollFromQuat(track.q, track.az, track.alt);
+      if (isFinite(rT)) {
+        track.roll = A.mod(rT + 180, 360) - 180;
+        live.roll = track.roll;
+      }
+      track.rot = [0, 0, 0];          // 화면이 도는 순간의 자이로 잔량은 버립니다(기기 축 적분)
+      liveDirty = true;
+      liveDraw();
+    }
+    return true;
+  }
+
   // 결과를 화면 값으로 — 손떨림 데드존 + 저역통과 + 최대 각속도 (좌우·상하 같은 값)
   function trackApply(dt) {
     if (!track.q) return false;
@@ -3154,7 +3201,18 @@
        이 값만 움직여 지평선과 별자리가 땅·하늘 방향에 고정됩니다.
        천정·천저 근처(polarGain 0)는 방위와 마찬가지로 롤도 재우는 것이 맞습니다 —
        그 자리에는 지평선이 보이지 않고, 방위가 특이점이라 롤 기준도 같이 흔들립니다. */
-    const rTarget = rollFromQuat(track.q, track.az + sAz, track.alt + sAlt);
+    /* 화면 방향(가로↔세로) 변경 — 화면 '위' 기준이 90° 돌므로 롤을 즉시 다시 맞춥니다.
+       (자세 q 는 기기 기준이라 그대로이고, rollFromQuat 이 screenAngleDeg() 로 화면 축을
+        골라 롤을 뽑으므로 화면 기준이 바뀌면 새 값으로 한 번에 맞춰야 합니다.
+        기존 저역통과만 기다리면 90° 가 기운 채로 몇 초 동안 동작합니다.) */
+    let rTarget = rollFromQuat(track.q, track.az + sAz, track.alt + sAlt);
+    /* 기울기 기준 재정렬 — 자이로 적분에는 시선축(롤) 성분이 조금씩 쌓여, 몇 분 트래킹하면
+       지평선이 서서히 기웁니다. 멈춰 있을 때(gate 1)는 중력에서 곧바로 얻은 오일러 자세의
+       롤을 기준으로 삼아 같은 저역통과·데드존으로 따라가게 합니다(움직이는 중에는 자이로만). */
+    if (track.eulerQ && (now - track.eulerT) < 400 && track.gate > 0.5) {
+      const rE = rollFromQuat(track.eulerQ, track.az + sAz, track.alt + sAlt);
+      if (isFinite(rE)) rTarget = rE;
+    }
     const rollGain = polarGain(track.alt + sAlt);
     let dRoll = rollGain > 0.001 ? shortestDelta(track.roll, rTarget) * rollGain : 0;
     if (Math.abs(dRoll) < 0.3) dRoll = 0;                 // 손떨림 데드존
@@ -4491,7 +4549,10 @@
        · 캐시 키 = 위도|경도|10분 단위 jd|색 모드|크기 (지도는 시간이 바뀔 때만 다시 그립니다)
        · 텍스처·계산 결과는 라이브 뷰와 같은 것이라 지도와 라이브 하늘이 같은 얼굴을 갖습니다. */
     let mapCv = null, mapCache = {}, mapCacheN = 0, mapLast = { px: 0, ms: 0, bytes: 0 };
-    function mapTexPx(R) { return Math.round(clamp(R * 2 + 4, 160, 460)); }
+    /* 지도 은하수 이미지 크기 — 지도는 CSS transform 으로 최대 3.5× 까지 확대되므로(전천 지도 핀치),
+       화면 반지름의 2배만 잡으면 확대했을 때 픽셀이 늘어나 뭉개집니다. 2.2배까지 여유를 두고
+       (390px 폰 R≈172 → 약 760px) 상한은 880px — toDataURL 비용과 화질의 맞춤점입니다. */
+    function mapTexPx(R) { return Math.round(clamp(R * 4.4 + 8, 220, 880)); }
     function mapTexture(o) {
       const R = o.R;
       if (!(R > 0)) return null;
@@ -4557,14 +4618,22 @@
           const cg = tex[i00 + 1] * w00 + tex[i10 + 1] * w10 + tex[i01 + 1] * w01 + tex[i11 + 1] * w11;
           const cb = tex[i00 + 2] * w00 + tex[i10 + 2] * w10 + tex[i01 + 2] * w01 + tex[i11 + 2] * w11;
           const lum = cr + cg + cb;
-          if (lum < 0.7) continue;                          // 사실상 빈 하늘
+          if (lum < 0.5) continue;                          // 사실상 빈 하늘
           /* 라이브 뷰는 'lighter'(더하기)로 얹지만 SVG <image> 는 그렇게 못 하므로,
-             밝은 곳은 불투명하게 깔고 어두운 곳은 알파로 부드럽게 사라지게 해 같은 결을 냅니다. */
-          const al = clamp((lum - 4) / 12, 0, 1);           // 띠의 몸통은 불투명, 아주 옅은 가장자리만 부드럽게
-          const add = o.red ? 11 : 15;
+             밝은 곳은 진하게, 어두운 곳은 알파로 스며들게 해 같은 결을 냅니다.
+             알파 곡선은 smoothstep — 예전의 선형 (lum−4)/12 는 밝은 매듭 가장자리에서
+             알파가 계단처럼 튀어 '하얀 얼룩·구름 덩어리'로 보였습니다. 폭을 넓혀(2.5~20)
+             은은한 성운결로 낮추고, 픽셀마다 ±1.5 의 디더를 섮어 띠(banding)를 지웁니다. */
+          const t = clamp((lum - 2.5) / 17.5, 0, 1);
+          const sm = t * t * (3 - 2 * t);
+          const dith = ((i * 7 + j * 13) % 5) * 0.75 - 1.5;
+          /* 흰색을 더하지 않고 살짝 푸른 기운만 얹습니다(예전 +15 는 띠 전체를 하얗게 뜨게 했습니다). */
+          const addR = o.red ? 6 : 3, addG = o.red ? 4 : 5, addB = o.red ? 2 : 9;
           const o4 = ((j * side) + i) * 4;
-          dat[o4] = cr * k + add; dat[o4 + 1] = cg * k + add; dat[o4 + 2] = cb * k + add;
-          dat[o4 + 3] = Math.round(255 * Math.pow(al, 1.4));
+          dat[o4] = cr * k * 0.94 + addR;
+          dat[o4 + 1] = cg * k * 0.94 + addG;
+          dat[o4 + 2] = Math.min(255, cb * k * 0.96 + addB);
+          dat[o4 + 3] = Math.round(clamp(255 * Math.pow(sm, 1.15) * 0.92 + dith, 0, 255));
           n++;
         }
       }
@@ -5182,12 +5251,30 @@
       });
     }
 
-    /* 🌌 딥스카이 확장 — 로컬 확장 성도(11만 6천여 개)·Gaia DR3 실시간.
+    /* 🌌 딥스카이 확장 — 로컬 확장 성도(11.6만, 5~12등) + 12~14등 Gaia 타일(150만)·Gaia DR3 실시간.
        OFF면 그리지도, 요청하지도 않습니다. */
     drawDeepLive(ctx, c, fovDeg, W, H, project, inBox, pal);
     live.deepCount = DEEP.liveHits.length;
     if (DEEP.liveHits.length) {
-      for (let i = 0; i < DEEP.liveHits.length; i++) live.hits.push(DEEP.liveHits[i]);
+      for (let i = 0; i < DEEP.liveHits.length; i++) {
+        const h = DEEP.liveHits[i];
+        /* 확장 별·Gaia 별에도 키를 붙여 '시야 중앙' 카드·터치가 같은 경로로 열리게 합니다. */
+        if (h.key == null) {
+          h.key = h.kind === 'gaia' ? 'gaia:' + h.id
+            : 'deep:' + (Number(h.ra) || 0).toFixed(3) + '/' + (Number(h.dec) || 0).toFixed(3);
+        }
+        live.hits.push(h);
+        /* 중앙 원(반지름 20px) 주변에 있는 것만 후보로 — 2026-11-29 제보
+           "천체를 중앙 원에 맞춰보세요가 태양·금성·목성 같은 주요 천체만 천체라 하니 이상해".
+           이제 확장 성도(5~12등)·12~14등 Gaia 타일·실시간 Gaia 별도 중앙 천체로 인식됩니다. */
+        const dc = Math.hypot(h.x - cx, h.y - cy);
+        if (dc <= 60) {
+          const hh = A.equatorialToHorizontal((Number(h.ra) || 0) / 15, Number(h.dec) || 0, lat, lon, jd);
+          inView.push({ kind: h.kind, key: h.key, name: h.name || '확장 성도 별',
+            alt: hh.alt, az: hh.az, d: dc, mag: h.mag, deep: true,
+            named: !!(h.name && !/^확장 성도 별$/.test(h.name)) });
+        }
+      }
     }
 
     /* 🎯 조준 목표 마커 — 기본 캔버스에 없는 어두운 천체(전체 도감 2,571종·성도에 없는 별)일 때
@@ -5380,7 +5467,18 @@
 
     /* 시야 안내 — 중앙에 천체가 잡히면 그 이름이 버튼이 되어, 누르면 캔버스에서 그 천체를
        직접 누른 것과 똑같이 정보 창(#liveInfo)이 열립니다. */
-    inView.sort(function (a, b) { return a.d - b.d; });
+    /* 겹칠 때의 우선순위 — 같은 20px 원 안에 여럿이 들어오면 ① 이름이 있는 천체(행성·달·태양·
+       이름 있는 별·도감 천체) ② 밝은 천체 순으로 고릅니다. 거리 차가 6px 를 넘으면 가까운 쪽. */
+    inView.sort(function (a, b) {
+      const ad = a.d, bd = b.d;
+      if (Math.abs(ad - bd) > 6) return ad - bd;
+      const an = (a.kind === 'sun' || a.kind === 'moon' || a.kind === 'planet' || a.kind === 'dso' ||
+        a.kind === 'wide' || a.kind === 'aim' || a.named) ? 0 : 1;
+      const bn = (b.kind === 'sun' || b.kind === 'moon' || b.kind === 'planet' || b.kind === 'dso' ||
+        b.kind === 'wide' || b.kind === 'aim' || b.named) ? 0 : 1;
+      if (an !== bn) return an - bn;
+      return (typeof a.mag === 'number' ? a.mag : 30) - (typeof b.mag === 'number' ? b.mag : 30);
+    });
     const nearest = inView.length ? inView[0] : null;
     /* 중앙 초록 조준원(반지름 9px + 눈금 15px) 안에 실제로 들어온 천체만 '시야 중앙'으로 인정합니다.
        예전에는 화면 짧은 변의 42%(390px 폰에서 164px)까지 받아, 초록 원 밖 멀리 있는 행성도
@@ -5389,11 +5487,12 @@
     const card = $('#liveCenterCard');
     if (card) {
       const locked = !!(nearest && nearest.d <= LIVE_CENTER_HIT);
+      const cName = nearest ? centerShortName(nearest.name) : '';
       const txt = locked
         ? '시야 중앙 <button type="button" class="lc-name" data-lc-kind="' + esc(nearest.kind) +
           '" data-lc-key="' + esc(nearest.key) + '" data-lc-name="' + esc(nearest.name) +
           '" title="' + esc(nearest.name) + ' 정보 보기" aria-label="' + esc(nearest.name) + ' 정보 보기">' +
-          esc(nearest.name) + '</button> · ' + dirName(nearest.az) + ' ' + nf(nearest.alt, 0) + '°'
+          esc(cName) + '</button> · ' + dirName(nearest.az) + ' ' + nf(nearest.alt, 0) + '°'
         : '시야 중앙 — ' + dirName(live.az) + ' ' + nf(live.alt, 0) + '° (천체를 중앙 원에 맞춰 보세요)';
       if (txt !== live.lastCenter) { card.innerHTML = txt; live.lastCenter = txt; }
       card.classList.toggle('is-hit', locked);
@@ -5405,7 +5504,7 @@
       live.lastIv = now;
       const box = $('#liveInView');
       if (box) {
-        const top = inView.slice(0, 8);
+        const top = inView.filter(function (o) { return !o.deep; }).slice(0, 8);
         box.innerHTML = top.length
           ? top.map(function (o) {
             return '<span class="iv-item" data-iv="' + o.kind + ':' + esc(o.key) + '">' + esc(o.name) + ' <b>' + dirName(o.az) + ' ' + nf(o.alt, 0) + '°</b></span>';
@@ -5413,6 +5512,14 @@
           : '<span class="iv-empty">이 방향 시야에 밝은 천체가 없습니다. 방위를 돌려 보세요.</span>';
       }
     }
+  }
+
+  /* 시야 중앙 카드에 넣을 짧은 이름 — Gaia DR3 ID 19자리는 카드 한 줄을 넘칩니다. */
+  function centerShortName(nm) {
+    const n = String(nm == null ? '' : nm);
+    const m = n.match(/^Gaia DR3 (\d{6,})$/);
+    if (m) return 'Gaia DR3 …' + m[1].slice(-6);
+    return n.length > 22 ? n.slice(0, 21) + '…' : n;
   }
 
   /* 터치 판정 반경 — 화면에 그려진 별의 크기(등급)에 맞춰 줄입니다(밝은 별은 기존 32px 그대로). */
@@ -5532,7 +5639,7 @@
 
   /* ======================================================================
      🌌 딥스카이 확장 (하이브리드 카탈로그)                    2026-11-28
-     · 1단계 — 로컬 확장 성도 11만 6천여 개(5.0~12.0등급, 144칸 타일)를 화면 구역만 지연 로딩
+     · 1단계 — 로컬 확장 성도 11.6만(5~12등, 144칸) + Gaia DR3 12~14등(150만, 288칸)을 화면 구역만 지연 로딩
      · 2단계 — 더 깊게 확대하면 Gaia DR3(약 18억 개)를 실시간 조회
      · 상단 「딥스카이 확장 ON/OFF」 하나로 두 단계를 함께 끕니다(네트워크 요청 0건).
      · 이 별들은 D.catalog · SPACE_CATALOG 에 들어가지 않으므로 퀴즈·기본 도감과 분리됩니다.
@@ -5541,7 +5648,7 @@
      배포할 때 sw.js 의 VERSION(빌드 번호 2026-11-29.01)과 함께 올리고, build.py 가
      「v3.1 (31번째) · 캐시 2026-11-29.01」을 같이 찍어 두 값이 같은 배포인지 확인합니다.
      ☰ 더보기 하단·공유 카드 하단의 [data-app-version] 에 자동으로 채워집니다. */
-  const APP_RELEASE = '31';
+  const APP_RELEASE = '32';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     return '별너울 v' + Math.floor(n / 10) + '.' + (n % 10);      // 30 → v3.0 · 31 → v3.1
@@ -5553,7 +5660,7 @@
   }
 
   const DEEP = {
-    liveLocalFov: 60, liveGaiaFov: 10, warmGaiaFov: 12,
+    liveLocalFov: 60, liveGaiaFov: 1.2, warmGaiaFov: 0,
     hitPool: [], panel: { mode: 'region', idx: 0, q: '' }, timer: null, lastPaint: 0
   };
 
@@ -5593,7 +5700,7 @@
       });
     document.body.classList.toggle('deep-off', !on);
     const note = $('#deepMenuNote');
-    if (note) note.textContent = on ? '확장 성도 11.6만 + Gaia 실시간' : '꺼짐 · 기본 별만 (데이터 절약)';
+    if (note) note.textContent = on ? '확장 성도 12~14등 150만 + Gaia 실시간' : '꺼짐 · 기본 별만 (데이터 절약)';
     const st = $('#deepStatus');
     if (st) st.textContent = deepStatusText();
     liveDirty = true; kickLive();
@@ -5604,7 +5711,7 @@
     const next = DeepSky.toggle();
     deepSyncUi();
     toast(next
-      ? '🌌 딥스카이 확장 ON — 확대하면 11만 6천여 별과 Gaia DR3가 나옵니다.'
+      ? '🌌 딥스카이 확장 ON — 확대하면 12~14등 별 150만 개까지 나옵니다.'
       : '🌌 딥스카이 확장 OFF — 기본 별만 표시하고 확장 데이터를 받지 않습니다.');
   }
 
@@ -5738,8 +5845,8 @@
          (네 귀통이까지 덮는 각반경 × 1.05 — 예전 fov×1.35 보다 훨씬 적게 받아
           가까운 타일부터 빨리 채워집니다.) */
       const rad = clamp(liveSkyRadius(fovDeg) * 1.05, 0.25, 48);
-      DeepSky.ensure(ctr.raDeg, ctr.dec, rad);
       const lim = Math.min(deepMagLimit(fovDeg), DeepSky.tileMag);
+      DeepSky.ensure(ctr.raDeg, ctr.dec, rad, lim);
       shownLim = lim;
       const list = DeepSky.starsIn(ctr.raDeg, ctr.dec, rad, lim);
       const cols = isRed() ? DEEP_COLORS_RED : DEEP_COLORS;
@@ -5750,8 +5857,12 @@
       for (let i = 0; i < list.length && shownN < 14000; i++) {
         const s = list[i];
         const dm = lim - s.mag;
-        const sh = deepStarShape(dm, s.mag);
-        const a = clamp(sh.a * deepFade(lim, s.mag), 0, 1);
+        /* 12.0~14.0등은 Gaia DR3 로컬 타일에서 옵니다 — 실시간 Gaia(14.0등 아래)와
+           같은 작은 점 위계로 그려 두 층이 한 카탈로그처럼 이어지게 합니다. */
+        const isG14 = s.mag > 12.0;
+        const gsh = isG14 ? gaiaStarShape(s.mag) : null;
+        const sh = isG14 ? { r: gsh.r, a: gsh.a, halo: 0 } : deepStarShape(dm, s.mag);
+        const a = clamp(sh.a * (isG14 ? smoothstep(dm / 1.2) : deepFade(lim, s.mag)), 0, 1);
         if (a <= 0.05) continue;
         const h = A.equatorialToHorizontal(s.ra / 15, s.dec, lat, lon, jd);
         if (h.alt < -90) continue;
@@ -5759,7 +5870,7 @@
         if (!inBox(p, 6)) continue;
         const ci = bvBucket(s.ci);
         if (ci !== 7) colorN++;
-        const r = Math.round(Math.min(sh.r * fovK, DEEP_LOCAL_R_MAX) * 10) / 10;
+        const r = Math.round(Math.min(sh.r * fovK, isG14 ? 0.85 : DEEP_LOCAL_R_MAX) * 10) / 10;
         const qa = Math.round(a * 10) / 10;
         const key = ci + '|' + r + '|' + qa;
         (buckets[key] = buckets[key] || []).push(p);
@@ -5770,10 +5881,12 @@
           haloN++;
         }
         shownN++;
-        if (hitN < 900 && a >= 0.4) {
+        if (hitN < 900 && a >= (isG14 ? 0.3 : 0.4)) {
           const hit = DEEP.hitPool[hitN] || (DEEP.hitPool[hitN] = { kind: 'deepstar' });
+          hit.kind = isG14 ? 'gaia' : 'deepstar';
           hit.x = p.x; hit.y = p.y; hit.mag = s.mag; hit.ra = s.ra; hit.dec = s.dec;
           hit.ci = s.ci; hit.name = s.name; hit.tile = s.tile;
+          hit.id = isG14 ? s.id : null; hit.plx = null; hit.local = isG14;
           DEEP.liveHits.push(hit);
           hitN++;
         }
@@ -5802,11 +5915,11 @@
       /* 조회 반경 = 화면 네 귀통이를 덮는 각반경(세로 폰에서 fov의 약 0.55배).
          예전 fov×1.15 는 세로 폰에서 필요한 것의 2배를 받아 별이 얇게 퍼졌고,
          2.5° 상한에 걸려 위아래가 비기도 했습니다. */
-      const gr = clamp(liveSkyRadius(fovDeg), 0.03, 6);
-      /* fov ≤ 12° 로 들어오면 넓은 배경 원뿔(r 5°·11.5~15등)을 미리 받아 둡니다 —
-         3°~10° 축소가 빨라지고, 화면을 다 덮는 캐시라 조회 없이도 바로 그려집니다. */
-      if (fovDeg <= DEEP.warmGaiaFov) DeepSky.warmGaia(ctr.raDeg, ctr.dec);
-      DeepSky.ensureGaia(ctr.raDeg, ctr.dec, gr, deepGaiaMag(fovDeg));
+      const gr = clamp(liveSkyRadius(fovDeg), 0.03, 0.7);
+      /* v3.2 — 넓은 배경 원뿔 예열은 없앴습니다(2°~12° 는 12~14등 타일이 0초로 채웁니다).
+         실시간 Gaia 는 1.2° 이하에서 0.7° 반경·14~20.8등만 묻습니다.
+         14.0등 타일과 겹치는 경계(1.1~1.2°)에서는 아직 물을 별이 없으므로 요청을 보내지 않습니다. */
+      if (deepGaiaMag(fovDeg) > 14.2) DeepSky.ensureGaia(ctr.raDeg, ctr.dec, gr, deepGaiaMag(fovDeg));
       const gs = DeepSky.gaiaStars();
       const gLim = deepGaiaMag(fovDeg);
       const gMeta = DeepSky.gaiaMeta();
@@ -5890,10 +6003,10 @@
       시작해, 시야가 절반이 될 때마다 +1등씩 깊어집니다.
       10° 11.5 · 5° 12.5 · 2.5° 13.5 · 1° 14.8 · 30′ 15.8 · 15′ 16.8 · 1′ 20.7
       (예전 곡선은 10°에서 이미 11.9등이라 경계에 들어설 때 11.5~13등이 한꺼번에 떴습니다.) */
-  const GAIA_MAG_AT_FOV = 10, GAIA_MAG_BASE = 11.5;
+  const GAIA_MAG_AT_FOV = 1.2, GAIA_MAG_BASE = 14.0, GAIA_MAG_SLOPE = 6.8 / Math.log2(1.2 * 60);
   function deepGaiaMag(fovDeg) {
     const f = clamp(fovDeg, LIVE_FOV_MIN, GAIA_MAG_AT_FOV);
-    return clamp(GAIA_MAG_BASE + Math.log2(GAIA_MAG_AT_FOV / f), GAIA_MAG_BASE, 20.8);
+    return clamp(GAIA_MAG_BASE + GAIA_MAG_SLOPE * Math.log2(GAIA_MAG_AT_FOV / f), GAIA_MAG_BASE, 20.8);
   }
 
   /* 확장 별·Gaia 별 → 정보 창 모양으로 */
@@ -5903,6 +6016,7 @@
     const hor = A.equatorialToHorizontal(raH, decD, state.site.lat, state.site.lon, c.jd);
     const ni = A.objectNight(raH, decD, state.site.lat, state.site.lon, state.dateStr);
     const isGaia = hit.kind === 'gaia';
+    const isTile = isGaia && !!hit.local;
     const bv = hit.ci;
     const facts = [];
     if (isGaia) {
@@ -5912,7 +6026,8 @@
     if (typeof bv === 'number') {
       facts.push([isGaia ? '색지수 BP−RP' : '색지수 B−V', nf(bv, 2) + (bv > 1.2 ? ' · 붉은 별' : bv < 0.4 ? ' · 푸른 별' : ' · 흰빛 별')]);
     }
-    facts.push(['카탈로그', isGaia ? 'Gaia DR3 (약 18억 개) · 실시간 조회'
+    facts.push(['카탈로그', isGaia ? (isTile ? 'Gaia DR3 (약 18억 개) · 전천 타일 12~14등'
+      : 'Gaia DR3 (약 18억 개) · 실시간 조회')
       : (hit.cat && window.DeepSky ? DeepSky.catalogName(hit.cat) + ' · HYG v4.1 확장 성도(로컬 타일)'
         : 'HYG v4.1 확장 성도 · 로컬 타일')]);
     return {
@@ -5922,9 +6037,11 @@
       sub: (isGaia ? 'Gaia DR3 항성' : '확장 성도 항성') + ' · 적경 ' + fmtRA(raH) + ' · 적위 ' + fmtDec(decD) +
         ' · ' + nf(hit.mag, 2) + '등',
       note: hit.name
-        ? 'HYG 원본 카탈로그의 이름 있는 별입니다. 확장 성도·Gaia는 퀴즈와 기본 도감(2,571종)에 섞이지 않습니다.'
+        ? 'Gaia DR3 / HYG 원본 카탈로그의 이름 있는 별입니다. 확장 성도·Gaia는 퀴즈와 기본 도감(2,571종)에 섞이지 않습니다.'
         : (isGaia
-          ? 'Gaia DR3에서 방금 받아 온 별입니다. 지금 본 시야의 중심 구역을 실시간으로 조회한 결과이고, 네트워크가 없으면 로컬 확장 성도만 남습니다.'
+          ? (isTile
+            ? 'Gaia DR3 12~14등 전천 타일에서 바로 꺼낸 별입니다. 확대(2°~12°)하면 네트워크 없이 0초로 그려집니다.'
+            : 'Gaia DR3에서 방금 받아 온 별입니다. 1.2° 이하 초고배율에서 지금 본 시야의 중심 구역을 실시간으로 조회한 결과입니다.')
           : 'HYG 원본 카탈로그의 5~12등급 별입니다. 화면에 걸치는 타일만 받아 그립니다.'),
       mag: hit.mag, raH: raH, decD: decD, alt: hor.alt, az: hor.az, ni: ni,
       deep: true,
@@ -5955,8 +6072,9 @@
     const s = DeepSky.stats();
     if (!deepOn()) return '지금은 꺼져 있습니다 — 확장 타일도 Gaia도 불러오지 않아 데이터를 쓰지 않습니다.';
     if (!s.manifestCount) return s.manifestError ? '확장 성도 목록을 열지 못했습니다(' + s.manifestError + ').' : '켜짐 · 확장 성도 목록을 준비하고 있어요…';
-    const bits = ['켜짐 · 확장 성도 ' + s.manifestCount.toLocaleString('en-US') + '개'];
-    bits.push('받은 타일 ' + s.tilesHeld + '칸(' + s.starsLoaded.toLocaleString('en-US') + '개)');
+    const bits = ['켜짐 · 확장 성도 ' + s.manifestCount.toLocaleString('en-US') +
+      (s.manifest14Count ? ' + 12~14등 ' + s.manifest14Count.toLocaleString('en-US') : '') + '개'];
+    bits.push('받은 타일 ' + (s.tilesHeld + (s.tiles14Held || 0)) + '칸(' + s.starsLoaded.toLocaleString('en-US') + '개)');
     bits.push(s.gaiaBusy ? 'Gaia 조회 중…' : s.gaiaCount ? 'Gaia ' + s.gaiaCount + '개' : 'Gaia 대기');
     if (s.lastEndpoint) bits.push('· ' + s.lastEndpoint);
     return bits.join(' · ');
@@ -6707,6 +6825,12 @@
     bodies: function () { return live.bodies || null; },
     /* -- 검증용 — 확장 성도: 이번 프레임에 그린 수·색을 아는 별 수. */
     deepStats: function () { return { shown: live.deepShown || 0, colored: live.deepColorN || 0, limit: live.deepLimit || 0 }; },
+    /* -- 검증용 — 지금 라이브 뷰 중심의 적경(도)·적위(도) — 확장 타일이 어느 칸을 받아야 하는지 확인. */
+    ctrRaDec: function () {
+      const c = state.last || computeNight();
+      const r = altAzToRaDec(live.alt, live.az, c.jd);
+      return { ra: r.raDeg, dec: r.dec };
+    },
     /* -- 검증용 — 별 하나의 반지름·알파(등급 위계 검사): 1~4등 주별 1.05~3.0px >
        로컬 확장(≤12등, ≤2.4px) > Gaia(≤0.85px). */
     deepShape: function (kind, mag) {
@@ -7023,7 +7147,20 @@
     })();
     liveResize();
     pickStartView();
-    window.addEventListener('resize', function () { liveResize(); });
+    window.addEventListener('resize', function () { liveResize(); syncScreenAngle(); });
+    /* 가로↔세로 전환 — orientationchange(사파리) + screen.orientation change(최신) 둘 다 듣습니다.
+       resize 만으로는 iOS PWA 에서 늦게 오거나 아예 오지 않는 경우가 있어, 화면 회전 자체를
+       신호로 삼아 롤 기준을 즉시 다시 맞춥니다. */
+    window.addEventListener('orientationchange', function () {
+      setTimeout(function () { syncScreenAngle(); liveResize(); liveDraw(); }, 60);
+      setTimeout(function () { syncScreenAngle(); liveResize(); liveDraw(); }, 260);
+    });
+    try {
+      const so = window.screen && window.screen.orientation;
+      if (so && so.addEventListener) so.addEventListener('change', function () {
+        syncScreenAngle(); liveResize(); liveDraw();
+      });
+    } catch (e) { }
     if (window.ResizeObserver) {
       try { new ResizeObserver(function () { liveResize(); }).observe($('#liveStage')); } catch (e) { }
       /* 칩 글자가 길어져 줄이 바뀌면 무대 크기는 그대로라 위 관찰자가 못 잡습니다. */

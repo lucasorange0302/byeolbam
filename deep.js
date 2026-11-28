@@ -36,23 +36,34 @@
      돌려주지 못하게 합니다. 타일을 새로 만들면 이 값을 올리세요. */
   var TILE_VER = '20261128.18';
   var TILE_Q = '?v=' + TILE_VER;
-  var TILE_MAG = 12;           // 로컬 타일 한계 등급(12등까지 11만 6천여 개)
+  /* 🌌 12~14등 Gaia DR3 전천 타일 — 2026-11-29(v3.2) 새 단계.
+     24 × 12 = 288칸(15°×15°), 12.0 < G ≤ 14.0 의 별 150만 개를 미리 담아 두고
+     화면에 걸치는 칸만 받습니다. 이 아래(14등보다 어두운 별)만 실시간 Gaia 조회가 맡습니다. */
+  var TILE14_DIR = 'assets/data/gaia14/';
+  var TILE14_VER = '20261129.02';
+  var TILE14_Q = '?v=' + TILE14_VER;
+  var TILE_MAG = 12;           // 1단계 타일 한계 등급(HYG 5~12등, 11만 6천여 개)
+  var TILE14_MAG = 14;         // 2단계 타일 한계 등급(Gaia DR3 12~14등, 약 150만 개)
   var LIVE_LOCAL_FOV = 60;     // 라이브 뷰: 이 시야(도) 이하에서 로컬 타일을 그립니다
-  var LIVE_GAIA_FOV = 20;      // 라이브 뷰: 이 시야 이하에서 Gaia 실시간 조회
+  /* 2026-11-29(v3.2) — 실시간 Gaia 는 **1.2° 이하 초고배율 전용**으로 좁혔습니다.
+     예전 20°(그리고 넓은 배경 원뿔 12°)에서는 7~8초 걸리는 넓은 원뿔 조회가 2°~12°
+     구간의 대기 시간을 만들었습니다. 그 구간은 이제 12~14등 로컬 타일이 0초로 채웁니다. */
+  var LIVE_GAIA_FOV = 1.2;     // 라이브 뷰: 이 시야 이하에서만 Gaia 실시간 조회
   var SKY_LOCAL_ZOOM = 1.5;    // 전천 지도: 이 배율 이상에서 로컬 타일
   var SKY_GAIA_ZOOM = 3.2;     // 전천 지도: 이 배율 이상에서 Gaia
   var GAIA_MAX = 400;          // 한 번에 받을 별 수(좁은 원뿔)
-  var GAIA_MAX_WIDE = 900;     // 넓은 원뿔 상한 — 화면 가장자리까지 고르게 채우려면 더 필요합니다
-  var GAIA_R_MAX = 6;          // 조회 반경 상한(도) — 세로 폰에서는 화면 대각이 fov 의 약 0.55배
+  var GAIA_MAX_WIDE = 900;     // (옛 넓은 원뿔 상한 — v3.2 부터는 쓰지 않습니다)
+  var GAIA_R_MAX = 0.7;        // 조회 반경 상한(도) — 1.2° 시야에서 화면 네 귀통이를 덮는 각반경
   var GAIA_HEDGE_MS = 1200;    // 1순위 VizieR 미러가 이만큼 조용하면 2순위도 병렬로
-  var GAIA_WARM_FOV = 12;      // 이 시야(도) 이하로 들어오면 넓은 배경 원뿔을 미리 받아 둡니다
+  var GAIA_WARM_FOV = 0;       // 넓은 배경 원뿔 예열 폐지(v3.2) — 0 이면 절대 부르지 않습니다
   var GAIA_WARM_R = 5.0;       // 배경 원뿔 반경(도)
   var GAIA_WARM_MAG = 15.0;    // 배경 원뿔 등급 상한(11.5~15.0등)
   var GAIA_WARM_MAX = 900;
   var GAIA_WARM_DEBOUNCE = 700;
   var GAIA_COVER_MIN = 0.55;   // 지금 목록 반경이 화면 반경의 이보다 작으면 '가운데 섬'
   var GAIA_TRIED_MS = 120000;  // 실패한 구역은 2분 쉼
-  var GAIA_MAG_MIN = 6.0, GAIA_MAG_MAX = 20.8;   // Gaia DR3 실관측 한계(20.7등)까지
+  /* 실시간 조회는 12~14등 타일 **아래**만 맡습니다 — 14.0등부터 20.8등(실관측 한계). */
+  var GAIA_MAG_MIN = 14.0, GAIA_MAG_MAX = 20.8;   // Gaia DR3 실관측 한계(20.7등)까지
   var GAIA_DEBOUNCE = 420;
   /* VizieR 원뿔 조회는 서버가 붐빔 때 2~13초로 흔들립니다(2026-11-28 09~13초 실측).
      9초로 끊으면 느린 날에 “응답 없음”이 다시 뜨므로 15초까지 기다립니다 —
@@ -76,13 +87,16 @@
   var tiles = {};              // key -> {ra0,ra1,d0,d1,s:[]}
   var tileState = {};          // key -> 'loading' | 'error'
   var tileOrder = [];          // LRU
+  /* 12~14등 타일 층 — 위 1단계와 같은 방식이되 파일 형식이 다릅니다(base64 16바이트). */
+  var m14 = null, m14p = null, m14err = null;
+  var tiles14 = {}, state14 = {}, order14 = [];
   var gaiaCache = {};          // key -> {list, ra, dec, r, mag, at, endpoint}
   var gaiaOrder = [];
   var gaiaTried = {};          // key -> 마지막 시도 시각(실패 쿨다운)
   /* 넓은 배경 원뿔 예열 상태 — 화면용 gi 와 분리해, 예열이 지금 보이는 목록을 건드리지 않게. */
   var warm = { timer: null, ctrl: null, busy: false, ra: 0, dec: 0, at: 0, ok: 0 };
   var gi = { key: null, ctrl: null, timer: null, list: [], ra: 0, dec: 0, r: 0, at: 0, endpoint: '', busy: false, err: null, stale: false };
-  var stats = { tileReq: 0, tileOk: 0, tileErr: 0, gaiaReq: 0, gaiaOk: 0, gaiaFail: 0, stars: 0, lastEndpoint: '', lastErr: null, gaiaHit: 0, gaiaCover: 0, warmReq: 0, warmOk: 0 };
+  var stats = { tileReq: 0, tileOk: 0, tileErr: 0, gaiaReq: 0, gaiaOk: 0, gaiaFail: 0, stars: 0, stars14: 0, lastEndpoint: '', lastErr: null, gaiaHit: 0, gaiaCover: 0, warmReq: 0, warmOk: 0 };
   var subs = [];
 
   var RAD = Math.PI / 180;
@@ -138,14 +152,111 @@
     return Math.sqrt(dRaArc * dRaArc + dDec * dDec);
   }
 
-  function tilesNear(raDeg, decDeg, radiusDeg) {
-    if (!manifest) return [];
+  function tilesNear(raDeg, decDeg, radiusDeg, man) {
+    var m = man || manifest;
+    if (!m) return [];
     var out = [];
-    for (var i = 0; i < manifest.tiles.length; i++) {
-      var t = manifest.tiles[i];
+    for (var i = 0; i < m.tiles.length; i++) {
+      var t = m.tiles[i];
       if (tileDist(t, raDeg, decDeg) <= radiusDeg) out.push(t);
     }
     return out;
+  }
+
+  /* ---------------------------------------------- 12~14등 타일 (Gaia DR3)
+     파일: {k,ra0,ra1,d0,d1,n,enc:'b16',s:'<base64>'}
+     별 하나 16바이트 — ra(3, 0.0001°) dec(3, +90° 뒤 0.0001°) mag(1, 0.01등)
+     bp_rp(1, 0.02등·255=색없음) source_id(8, uint64 LE). */
+  function loadManifest14() {
+    if (m14) return Promise.resolve(m14);
+    if (m14p) return m14p;
+    m14p = fetch(TILE14_DIR + 'manifest.json' + TILE14_Q, { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error('manifest14 ' + r.status); return r.json(); })
+      .then(function (m) { m14 = m; m14err = null; return m; })
+      .catch(function (e) { m14p = null; m14err = String(e && e.message || e); throw e; });
+    return m14p;
+  }
+
+  /* uint64 → 십진 문자열 (BigInt 없이 — 옛 사파리도 됨) */
+  function u64str(str, o) {
+    var lo = (str.charCodeAt(o) | (str.charCodeAt(o + 1) << 8) |
+      (str.charCodeAt(o + 2) << 16) | (str.charCodeAt(o + 3) << 24)) >>> 0;
+    var hi = (str.charCodeAt(o + 4) | (str.charCodeAt(o + 5) << 8) |
+      (str.charCodeAt(o + 6) << 16) | (str.charCodeAt(o + 7) << 24)) >>> 0;
+    if (!hi) return String(lo);
+    /* 2^32 를 곱해 더하는 대신, 16비트 림브 네 개로 10 진 자릿수를 만듭니다. */
+    var limb = [lo & 0xFFFF, (lo >>> 16) & 0xFFFF, hi & 0xFFFF, (hi >>> 16) & 0xFFFF];
+    var digits = [];
+    for (;;) {
+      var rem = 0, zero = true;
+      for (var i = limb.length - 1; i >= 0; i--) {
+        var cur = (rem << 16) + limb[i];
+        limb[i] = Math.floor(cur / 10000);
+        rem = cur % 10000;
+        if (limb[i]) zero = false;
+      }
+      digits.push(('000' + rem).slice(-4));
+      if (zero) break;
+    }
+    var s = String(parseInt(digits.pop(), 10));
+    while (digits.length) s += digits.pop();
+    return s;
+  }
+
+  function decode14(doc) {
+    if (doc._s) return doc._s;
+    var str = atob(String(doc.s || '')), n = (str.length / 16) | 0, out = new Array(n);
+    for (var i = 0; i < n; i++) {
+      var o = i * 16;
+      var ra = (str.charCodeAt(o) | (str.charCodeAt(o + 1) << 8) | (str.charCodeAt(o + 2) << 16)) / 10000;
+      var dc = ((str.charCodeAt(o + 3) | (str.charCodeAt(o + 4) << 8) | (str.charCodeAt(o + 5) << 16)) / 10000) - 90;
+      var mg = 12 + str.charCodeAt(o + 6) / 100;
+      var b = str.charCodeAt(o + 7);
+      var id = u64str(str, o + 8);
+      out[i] = [ra, dc, mg, b === 255 ? null : b / 50 - 1, 'Gaia DR3 ' + id, 'g:' + id, id];
+    }
+    doc._s = out;
+    return out;
+  }
+
+  function loadTile14(key) {
+    if (tiles14[key] || state14[key] === 'loading') return;
+    state14[key] = 'loading';
+    stats.tileReq++;
+    fetch(TILE14_DIR + key + '.json' + TILE14_Q, { cache: 'default' })
+      .then(function (r) { if (!r.ok) throw new Error(key + ' ' + r.status); return r.json(); })
+      .then(function (doc) {
+        doc.s = decode14(doc);
+        tiles14[key] = doc;
+        stats.tileOk++;
+        stats.stars += doc.s.length;
+        stats.stars14 += doc.s.length;
+        order14.push(key);
+        while (order14.length > TILE_MAX) {
+          var old = order14.shift();
+          if (old !== key) { delete tiles14[old]; delete state14[old]; }
+        }
+        delete state14[key];
+        emit();
+      })
+      .catch(function (e) {
+        state14[key] = 'error';
+        stats.tileErr++;
+        stats.lastErr = String(e && e.message || e);
+        emit();
+      });
+  }
+
+  /** 12~14등 층을 확보합니다(요청 등급 한계가 12.2등을 넘을 때만). */
+  function ensure14(raDeg, decDeg, radiusDeg) {
+    if (!m14) {
+      loadManifest14().then(function () { ensure14(raDeg, decDeg, radiusDeg); }).catch(function () { });
+      return;
+    }
+    var need = tilesNear(raDeg, decDeg, radiusDeg, m14).filter(function (t) {
+      return !tiles14[t.k] && state14[t.k] !== 'loading';
+    });
+    for (var i = 0; i < need.length && i < 8; i++) loadTile14(need[i].k);
   }
 
   function loadTile(key) {
@@ -176,18 +287,20 @@
 
   /**
    * 화면에 걸치는 타일을 확보합니다. 이미 받은 타일은 건드리지 않습니다.
+   * @param {number} [magLimit] 지금 그리는 한계 등급 — 12.2등을 넘을 때만 12~14등 층을 받습니다.
    * @returns {number} 새로 요청한 타일 수
    */
-  function ensure(raDeg, decDeg, radiusDeg) {
+  function ensure(raDeg, decDeg, radiusDeg, magLimit) {
     if (!on) return 0;
     var known = manifest ? tilesNear(raDeg, decDeg, radiusDeg) : [];
     var need = known.filter(function (t) { return !tiles[t.k] && tileState[t.k] !== 'loading'; });
     if (!manifest) {
-      loadManifest().then(function () { ensure(raDeg, decDeg, radiusDeg); }).catch(function () { /* 조용히 */ });
+      loadManifest().then(function () { ensure(raDeg, decDeg, radiusDeg, magLimit); }).catch(function () { /* 조용히 */ });
       return 0;
     }
     var n = 0;
     for (var i = 0; i < need.length && i < 8; i++) { loadTile(need[i].k); n++; }
+    if (magLimit == null || magLimit > TILE_MAG + 0.2) ensure14(raDeg, decDeg, radiusDeg);
     return n;
   }
 
@@ -208,7 +321,7 @@
   /** 지금 받아 둔 타일에서 (ra, dec) 반경 안의 별 — 등급 오름차순 */
   function starsIn(raDeg, decDeg, radiusDeg, magLimit) {
     if (!on) return [];
-    var lim = magLimit == null ? TILE_MAG : magLimit;
+    var lim = magLimit == null ? TILE14_MAG : magLimit;
     var out = [];
     var near = manifest ? tilesNear(raDeg, decDeg, radiusDeg) : [];
     for (var i = 0; i < near.length; i++) {
@@ -226,6 +339,27 @@
         if (a * a + dDec * dDec > radiusDeg * radiusDeg) continue;
         out.push({ ra: s[0], dec: s[1], mag: s[2], ci: s[3],
                    name: s[4] || catalogName(s[5]) || '확장 성도 별', cat: s[5] || '', tile: near[i].k });
+      }
+    }
+    /* 12~14등 층 — 이 층의 별만 화면에 그릴 때 'Gaia DR3' 로 열리게 id 를 함께 넘깁니다. */
+    if (lim > TILE_MAG + 0.2 && m14) {
+      var near2 = tilesNear(raDeg, decDeg, radiusDeg, m14);
+      for (var k = 0; k < near2.length; k++) {
+        var doc2 = tiles14[near2[k].k];
+        if (!doc2 || !doc2.s) continue;
+        var cos2 = Math.cos(decDeg * RAD);
+        for (var q = 0; q < doc2.s.length; q++) {
+          var t = doc2.s[q];
+          if (t[2] > lim) continue;
+          var gRa = mod(t[0] - raDeg + 180, 360) - 180;
+          var gDec = t[1] - decDeg;
+          if (Math.abs(gDec) > radiusDeg) continue;
+          if (Math.abs(gRa) * cos2 > radiusDeg) continue;
+          var ax = gRa * cos2;
+          if (ax * ax + gDec * gDec > radiusDeg * radiusDeg) continue;
+          out.push({ ra: t[0], dec: t[1], mag: t[2], ci: t[3], name: t[4], cat: t[5],
+                     id: t[6], tile: near2[k].k, gaia: true });
+        }
       }
     }
     out.sort(function (a, b) { return a.mag - b.mag; });
@@ -543,8 +677,8 @@
         가운데 작은 원형 섬이 남지 않게 합니다(그 사이 넓은 원뿔을 새로 조회). */
   function ensureGaia(raDeg, decDeg, rDeg, magMax) {
     if (!on) return;
-    var r = clamp(rDeg, 0.02, GAIA_R_MAX);   // 1′ 시야에서도 넓은 구역을 묻지 않게
-    var hi = clamp(magMax == null ? GAIA_MAG_MAX : magMax, 10, GAIA_MAG_MAX);
+    var r = clamp(rDeg, 0.02, GAIA_R_MAX);   // 1′ 시야에서도 이 반경을 넘지 않습니다(v3.2: 0.7°)
+    var hi = clamp(magMax == null ? GAIA_MAG_MAX : magMax, 13.8, GAIA_MAG_MAX);
     var key = gaiaKey(raDeg, decDeg, r) + '|' + hi.toFixed(1);
 
     /* ① 축소 직후 — 지금 그리는 원뿔이 화면을 못 덮으면, 덮는 더 넓은 캐시를 먼저 깝니다.
@@ -750,20 +884,26 @@
     gaiaById: gaiaById,
     searchNames: searchNames,
     loadManifest: loadManifest,
+    loadManifest14: loadManifest14,
     manifest: function () { return manifest; },
+    manifest14: function () { return m14; },
     recenterGaia: function () { gi.key = null; },
-    tileMag: TILE_MAG,
+    tileMag: TILE14_MAG,
+    tileMagHyg: TILE_MAG,
     thresholds: {
       liveLocalFov: LIVE_LOCAL_FOV, liveGaiaFov: LIVE_GAIA_FOV,
       skyLocalZoom: SKY_LOCAL_ZOOM, skyGaiaZoom: SKY_GAIA_ZOOM,
-      warmGaiaFov: GAIA_WARM_FOV, warmR: GAIA_WARM_R, coverMin: GAIA_COVER_MIN
+      warmGaiaFov: GAIA_WARM_FOV, warmR: GAIA_WARM_R, coverMin: GAIA_COVER_MIN,
+      gaiaRMax: GAIA_R_MAX, tile14Mag: TILE14_MAG
     },
     stats: function () {
       return {
         on: on, tileReq: stats.tileReq, tileOk: stats.tileOk, tileErr: stats.tileErr,
         gaiaReq: stats.gaiaReq, gaiaOk: stats.gaiaOk, gaiaFail: stats.gaiaFail,
         tilesHeld: Object.keys(tiles).length, starsLoaded: stats.stars,
+        tiles14Held: Object.keys(tiles14).length, stars14: stats.stars14,
         manifestCount: manifest ? manifest.count : 0, manifestError: manifestErr,
+        manifest14Count: m14 ? m14.count : 0, manifest14Error: m14err,
         lastEndpoint: stats.lastEndpoint, lastErr: stats.lastErr,
         gaiaBusy: gi.busy, gaiaCount: (gi.list || []).length,
         gaiaHit: stats.gaiaHit, gaiaCover: stats.gaiaCover, gaiaR: gi.r,
@@ -777,7 +917,9 @@
       clearTimeout(warm.timer); warm.timer = null; warm.busy = false; warm.ok = 0;
       clearTimeout(gi.timer); gi.timer = null; gi.key = null; gi.list = []; gi.busy = false; gi.stale = false; gi.r = 0;
       tiles = {}; tileState = {}; tileOrder = []; gaiaCache = {}; gaiaOrder = []; gaiaTried = {};
+      tiles14 = {}; state14 = {}; order14 = [];
       stats.tileReq = stats.tileOk = stats.tileErr = stats.gaiaReq = stats.gaiaOk = stats.gaiaFail = 0;
+      stats.stars14 = 0;
       stats.gaiaHit = stats.gaiaCover = stats.warmReq = stats.warmOk = 0;
     }
   };

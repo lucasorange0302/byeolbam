@@ -10,7 +10,7 @@
    · 정확성 안전장치
      ① 설명→이름 유형은 한국어 설명이 있는 항목에서만,
      ② 등급 문제(가장 밝은·어두운·맨눈 한계·배수)는 손으로 검수한
-        대표 도감(48종)의 등급에서만(전체 도감의 근사·대체 등급 배제),
+        대표 도감(52종)의 등급에서만(전체 도감의 근사·대체 등급 배제),
      ③ 보기 4개는 항상 서로 다르고, 서로를 포함하는 이름은 오답에서 제외,
      ④ 좌표·등급은 데이터 값 그대로 계산하고 해설에 근거를 적습니다.
    · 결과 화면의 도감 카드·별자리 카드·🎯 조준은 대표 도감 카드 id,
@@ -26,11 +26,30 @@
   var SEASONS = ['봄', '여름', '가을', '겨울'];
 
   // key 는 온라인 랭킹의 종목 이름(mode_key = 범위|난이도|문제 수)에 그대로 들어갑니다.
+  /* 대표 도감 수는 도감 탭과 **같은 원본**(SKY_DATA.catalog)에서 셉니다 — 예전에는 48 으로
+     고정 표기해 도감 탭의 52종과 어긋났습니다(2026-11-29 제보 "퀴즈엔 대표 천체 48개래"). */
+  function repCount() {
+    var d = D() || {};
+    var n = (d.catalog || []).filter(function (o) { return o && o.name && o.type; }).length;
+    return n || 52;
+  }
+  function wideCount() {
+    var d = D() || {};
+    var n = (d.wide || d.all || []).length;
+    if (!n && window.SPACE_CATALOG && window.SPACE_CATALOG.meta) n = window.SPACE_CATALOG.meta.count;
+    return n || 2571;
+  }
   var SCOPES = [
-    { v: 1, key: 'basic', name: '대표 도감', sub: '48종 · 사진·설명 카드' },
-    { v: 2, key: 'catalog', name: '도감 + 88별자리', sub: '48종 + IAU 별자리 88' },
-    { v: 3, key: 'all', name: '전체 도감', sub: '2,571종 전체', note: '확장 성도·Gaia 미포함' }
+    { v: 1, key: 'basic', name: '대표 도감', sub: '사진·설명 카드' },
+    { v: 2, key: 'catalog', name: '도감 + 88별자리', sub: '+ IAU 별자리 88' },
+    { v: 3, key: 'all', name: '전체 도감', sub: '전체', note: '확장 성도·Gaia 미포함' }
   ];
+  function scopeSub(s) {
+    var rep = repCount().toLocaleString('en-US'), wide = wideCount().toLocaleString('en-US');
+    if (s.v === 1) return rep + '종 · ' + s.sub;
+    if (s.v === 2) return rep + '종 ' + s.sub;
+    return wide + '종 ' + s.sub;
+  }
   var LEVELS = [
     { v: 1, key: 'easy', name: '쉬움', sub: '기본 4유형' },
     { v: 2, key: 'medium', name: '보통', sub: '+ 번호·소거형' },
@@ -149,7 +168,7 @@
   /* ------------------------------------------------------------- 문제 재료 */
   var CACHE = {};
 
-  // 대표 도감 48종 — 손으로 검수한 이름·설명·등급·관측 시기.
+  // 대표 도감(도감 탭과 같은 52종) — 손으로 검수한 이름·설명·등급·관측 시기.
   function repPool() {
     if (CACHE.rep) return CACHE.rep;
     var out = (D().catalog || []).filter(function (o) {
@@ -418,7 +437,7 @@
 
   // 4) 가장 밝은 것 (검수 등급 = 대표 도감만)
   function magPool() {
-    // 등급은 손으로 검수한 대표 도감(48종)에서만 — 전체 도감에는 근사·대체 등급이 섞여 있습니다.
+    // 등급은 손으로 검수한 대표 도감에서만 — 전체 도감에는 근사·대체 등급이 섞여 있습니다.
     return repPool().filter(function (o) {
       return o.mag != null && (o.group === 'dso' || o.group === 'star');
     });
@@ -1145,7 +1164,7 @@
   function scopeBtn(s) {
     var on = st.scope === s.v;
     return '<button type="button" class="quiz-level' + (on ? ' is-active' : '') + '" data-scope="' + s.v +
-      '" aria-pressed="' + on + '"><b>' + esc(s.name) + '</b><small>' + esc(s.sub) + '</small>' +
+      '" aria-pressed="' + on + '"><b>' + esc(s.name) + '</b><small>' + esc(scopeSub(s)) + '</small>' +
       (s.note ? '<em class="quiz-level-note">' + esc(s.note) + '</em>' : '') + '</button>';
   }
   function levelBtn(l) {

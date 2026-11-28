@@ -3905,3 +3905,7 @@ body.red .bwshare-sub, body.red .bwshare-url { color: #ffb99a; }
 body.red .bwshare-btn { border-color: rgba(255, 138, 92, .34); }
 body.red .bwshare-btn.primary { background: #ff8a5c; border-color: #ff8a5c; color: #1a0703; }
 /* QR 카드는 레드라이트에서도 흰 바탕을 유지합니다(카메라 인식). */
+
+/* 도감 수 표기 — 대표/전체를 함께 쓰므로 정렬 안내만 옅게 */
+.result-count b { font-weight: 700; }
+.result-count .cc-sort { opacity: .62; font-weight: 500; }
