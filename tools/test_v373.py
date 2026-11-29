@@ -170,7 +170,7 @@ ENUM = """(view) => {
     if (st.display === 'none' || st.visibility === 'hidden' || r.width < 2 || r.height < 2) continue;
     if (el.disabled) continue;
     if (!el.id) el.setAttribute('data-sj', String(i));
-    const txt = ((el.innerText || el.value || el.getAttribute('aria-label') || '') + '').trim().replace(/\s+/g, ' ').slice(0, 44);
+    const txt = ((el.innerText || el.value || el.getAttribute('aria-label') || '') + '').trim().replace(/\\s+/g, ' ').slice(0, 44);
     out.push({key: el.id ? '#' + CSS.escape(el.id) : '[data-sj="'+i+'"]', tag: el.tagName.toLowerCase(),
       type: el.type || '', text: txt});
     i++;
@@ -499,12 +499,79 @@ def part_live():
         br.close()
 
 
+
+# ============================================================================ UI (다이얼·슬라이더·접이식)
+def part_ui():
+    srv, BASE = local_server()
+    with sync_playwright() as p:
+        br = p.chromium.launch()
+        ctx, pg, errs = open_page(br)
+        pg.goto(BASE + '/index.html', wait_until='domcontentloaded')
+        pg.wait_for_timeout(3200)
+        pg.evaluate("() => window.__views.go('live')")
+        pg.wait_for_timeout(700)
+        pg.evaluate("() => document.getElementById('liveTimeBtn').click()")
+        pg.wait_for_timeout(450)
+        r = pg.evaluate("""() => {
+          const w = document.getElementById('ltcDialWrap').getBoundingClientRect();
+          return {l: w.left, t: w.top, w: w.width, h: w.height, time: document.getElementById('ltcTime').value};
+        }""")
+        cx, cy = r['l'] + r['w'] / 2, r['t'] + r['h'] / 2
+        import math
+        pg.mouse.move(cx, cy - r['h'] * 0.35)
+        pg.mouse.down()
+        for k in range(12):
+            a = -math.pi / 2 + k * (math.pi / 6)
+            pg.mouse.move(cx + math.cos(a) * r['h'] * 0.32, cy + math.sin(a) * r['h'] * 0.32, steps=2)
+        pg.mouse.up()
+        pg.wait_for_timeout(400)
+        after = pg.evaluate("() => document.getElementById('ltcTime').value")
+        ok('U1 시각 다이얼(원형) 드래그 — 시각이 바뀜', after != r['time'], {'before': r['time'], 'after': after})
+        pg.evaluate("() => { const d = document.querySelector('#ltcDial .dial'); if (d) d.focus(); }")
+        pg.keyboard.press('ArrowRight')
+        pg.keyboard.press('ArrowRight')
+        pg.wait_for_timeout(250)
+        after2 = pg.evaluate("() => document.getElementById('ltcTime').value")
+        ok('U2 다이얼 키보드(→) — 시각이 바뀜', after2 != after, {'before': after, 'after': after2})
+        # ⚙ 조작 패널 슬라이더
+        pg.evaluate("() => { const b = document.getElementById('liveCalBtnQ'); document.getElementById('controlPanel').hidden = false; }")
+        sl = pg.evaluate("""() => {
+          const out = {};
+          for (const id of ['liveAz', 'liveAlt', 'liveFov']) {
+            const el = document.getElementById(id); if (!el) { out[id] = null; continue; }
+            const before = el.value;
+            el.value = String(Number(el.min) + (Number(el.max) - Number(el.min)) * 0.3);
+            el.dispatchEvent(new Event('input', {bubbles: true}));
+            el.dispatchEvent(new Event('change', {bubbles: true}));
+            out[id] = {before: before, after: el.value};
+          }
+          return out;
+        }""")
+        ok('U3 라이브 슬라이더(방위·고도·시야) — 값이 반영됨',
+           all(v and v['before'] != v['after'] for v in sl.values()), sl)
+        # 접이식(아코디언) — 학습관 단원 펼치기
+        pg.evaluate("() => window.__views.go('learn')")
+        pg.wait_for_timeout(800)
+        acc = pg.evaluate("""() => {
+          const h = document.querySelector('section[data-view="learn"] .learn-unit-head, section[data-view="learn"] .unit-head, section[data-view="learn"] summary');
+          if (!h) return null;
+          const before = h.getAttribute('aria-expanded');
+          h.click();
+          return {tag: h.tagName, before: before, after: h.getAttribute('aria-expanded'), text: h.innerText.slice(0, 30)};
+        }""")
+        ok('U4 학습관 접이식 단원 — 누르면 펼쳐짐', acc is not None and acc['after'] != acc['before'], acc)
+        ok('U5 다이얼·슬라이더·접이식 조작 중 오류 0', len(errs) == 0, errs[:3])
+        br.close()
+
+
 if __name__ == '__main__':
     arg = sys.argv[1] if len(sys.argv) > 1 else ''
     if arg == 'sweep':
         part_sweep(sys.argv[2] if len(sys.argv) > 2 else '390')
     elif arg == 'live':
         part_live()
+    elif arg == 'ui':
+        part_ui()
     else:
         part_a()
         part_gyro()
