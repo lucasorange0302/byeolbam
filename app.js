@@ -2707,7 +2707,9 @@
      · 선형 램프 대신 smoothstep — 60°·80° 경계에서 이득의 기울기가 끊기지 않아,
        고도를 지날 때 "툭" 하고 보정이 붙었다 떨어지는 느낌이 없습니다. */
   const POLAR_SOFT = 60, POLAR_HARD = 80;
-  const POLE_KEEP = 85;      // 이 고도를 넘으면 방위는 화면 값을 지키고 고도만 기기 값을 따릅니다
+  /* v3.71 — v3.7 의 `POLE_KEEP = 85`(극점 5° 안에서 자세를 오일러로 덮어쓰던 고도)는 없앴습니다.
+     3D 쿼터니언 직접 투영에서는 ±90° 에 특이점이 없어(quatBasis) 자세를 붙들 필요가 없고,
+     붙들던 동작 자체가 85°를 지나는 순간 화면을 돌렸습니다(남현님 제보 "90도를 닿지도 못하게"). */
   function polarGain(altDeg) {
     const u = clamp((Math.abs(altDeg || 0) - POLAR_SOFT) / (POLAR_HARD - POLAR_SOFT), 0, 1);
     return 1 - u * u * (3 - 2 * u);           // 1 → 0 (smoothstep)
@@ -2891,7 +2893,9 @@
      · setCamAlt 는 방위를 '지금 값'으로 두므로, 극점을 넘어 방위가 180° 뒤집힌 자세를
        원래 방위로 되돌릴 때는 이 함수가 필요합니다.
      · 극점(±90°)에서는 camDir 의 방위가 호출부 값으로 대체되어 '지금 방위'를 잴 수 없으므로,
-       기기 X축(화면 오른쪽)의 수평 투영에서 요(yaw)를 직접 읽어 맞춥니다. */
+       기기 X축(화면 오른쪽)의 수평 투영에서 요(yaw)를 직접 읽어 맞춥니다.
+     · v3.71 — 화면을 자세(q)에서 직접 그리게 되면서 극점에서 자세를 덮어쓸 일이 없어져,
+       지금은 호출부가 없습니다(수동 조작·검증 도구를 위해 남겨 둡니다). */
   function poseYaw(q) {
     const r = Q.rot(q, [1, 0, 0]);
     return Math.atan2(-r[1], r[0]) / RAD;
@@ -2941,6 +2945,54 @@
       up = rotAbout(fwd, up, c, s);
     }
     return { fwd: fwd, right: right, up: up, roll: roll };
+  }
+
+  /* ── 3D 쿼터니언 직접 기준틀 (v3.71 · 스텔라리움식) ─────────────────────
+     센서 추적 중에는 기기 자세(q)가 곧 화면의 자세입니다. v3.7 까지는 q → (방위·고도·롤) 오일러로
+     되돌린 뒤 camBasis 로 기준틀을 다시 만들었는데, 그 왕복이 천정·천저(±90°)에서 특이점을 만듭니다
+     — 시선이 수직이면 방위가 정의되지 않고(수평 성분 0), 고도가 90°에 닿으면 방위가 180° 뒤집히며,
+     극점 5° 안에서는 쿼터니언을 '지금 방위 + 기기 고도'로 강제로 덮어써서 화면이 빙빙 돌았습니다
+     (남현님 제보 "천정이랑 천저랑 계속 빙빙돌아 / 내가 90도를 닿지도 못하게 화면이 돌아가").
+     여기서는 오일러를 거치지 않고 q 에서 세 벡터를 곧바로 뽑습니다 — 특이점이 없습니다.
+       · fwd   = Q.rot(q, [0, 0, -1])            — 기기 후면 카메라가 가리키는 하늘 방향(camDir 과 같은 축)
+       · 화면 위 = Q.rot(q, [sin S, cos S, 0])    — S = screenAngleDeg() (세로 0° → 기기 +Y)
+       · up    = '화면 위' 에서 fwd 성분을 뺀 단위벡터,  right = fwd × up
+     기기 Y축은 카메라 축(−Z)과 언제나 수직이므로 up 이 0 으로 줄어드는 자리가 없습니다.
+     camBasis 와의 관계(0°~80° 구간에서 기존 화면과 완전히 동일): camDir(q) 로 방위·고도를 읽고
+     rollFromQuat(q, az, alt) 로 롤을 읽으면 camBasis(az, alt, roll) 과 같은 up·right 가 나옵니다.
+     (rollFromQuat 은 '화면 위'를 fwd 둘레로 camBasis(…, 0).up 에서 돌린 각도로 정의되어 있고,
+      이 함수의 right = fwd × up 은 camBasis 의 right 와 모든 롤에서 정확히 같습니다.) */
+  function quatBasis(q) {
+    const fwd = Q.rot(q, [0, 0, -1]);
+    const th = screenAngleDeg() * RAD;
+    const su = Q.rot(q, [Math.sin(th), Math.cos(th), 0]);
+    const w = su[0] * fwd[0] + su[1] * fwd[1] + su[2] * fwd[2];
+    let up = [su[0] - fwd[0] * w, su[1] - fwd[1] * w, su[2] - fwd[2] * w];
+    const n = Math.hypot(up[0], up[1], up[2]);
+    if (n > 1e-9) up = [up[0] / n, up[1] / n, up[2] / n];
+    else up = camBasis(0, 88, 0).up;        // 도달하지 않음 — 기기 Y축 ⊥ 카메라 축
+    const right = [
+      fwd[1] * up[2] - fwd[2] * up[1],
+      fwd[2] * up[0] - fwd[0] * up[2],
+      fwd[0] * up[1] - fwd[1] * up[0]
+    ];
+    return { fwd: fwd, right: right, up: up };
+  }
+
+  /* 지금 그릴 화면의 기준틀 — 센서 추적 중이고 기기 자세(q)가 준비됐으면 3D 쿼터니언에서 직접
+     (quatBasis — ±90° 특이점 없음), 그 밖(수동 드래그·센서 꺼짐)은 방위·고도·롤에서 만듭니다.
+     센서를 끄면 그 직전 롤을 그대로 물려받아 easeRollOut 이 0.7초에 걸쳐 수평으로 돌려놓습니다. */
+  function liveBasis() {
+    if (live.sensor && track.q && track.ready) return quatBasis(track.q);
+    return camBasis(live.az, live.alt, live.roll);
+  }
+
+  /* 지금 화면 한가운데가 가리키는 하늘 좌표 — 센서 추적 중에는 자세(q)에서 직접 읽습니다.
+     그림은 quatBasis(같은 q)로 그리므로, 확장 성도 타일·Gaia 조회도 같은 중심을 써야
+     깊게 확대(fov 1° 아래)했을 때 타일과 별이 어긋나지 않습니다. */
+  function liveCenterAltAz() {
+    if (live.sensor && track.q && track.ready) return camDir(track.q, live.az);
+    return { az: live.az, alt: live.alt };
   }
 
   /* 화면이 지금 어느 쪽을 '위'로 보고 있는가 — screen.orientation.angle 만큼 기기 축을 돌립니다.
@@ -3188,52 +3240,16 @@
       }
     }
 
-    /* 3) 고도 경계 고정 — 이게 '지평선 아래로 내렸다 올리면 각도가 틀어지는' 문제의 핵심입니다.
-       화면 표시(track.alt)만 ALT_MIN 에 묶어 두고 자세(q)는 그 아래로 계속 내려가게 두면,
-       다시 올릴 때 q 가 한참 아래에서부터 올라와야 해서 표시가 ALT_MIN 에 붙은 채로 멈춰 있고,
-       경계를 되돌아올 때 보정과 자이로가 서로 당겨 각도가 틀어집니다.
-       (예: 폰을 −80°까지 내렸다 올리면 표시는 −30°에서 멈춰 있다가 한참 뒤에야 따라옵니다)
-       그래서 기기가 범위 밖을 보고 있는 동안에는 q 의 고도를 경계에 '고정'합니다.
-       고정한 채로는 기기가 더 내려가도(올라가도) 자이로 회전이 q 에 쌓이지 않으므로,
-       다시 경계를 지나 올라오는 순간부터 정확히 1:1 로 따라옵니다. */
-    if (track.rawAlt != null) {
-      /* overLow·overHigh 는 altFromTilt 가 −90~+90 만 돌려주므로 실제로는 거의 발동하지 않지만,
-         기기 고도가 범위 밖을 가리키는 순간(센서 정의가 다른 기기)에는 경계에 붙입니다. */
-      const overLow = track.rawAlt < ALT_MIN - 0.05;                   // 기기는 경계보다 아래
-      const overHigh = track.rawAlt > ALT_MAX + 0.05;                  // 기기는 천정 너머
-      if (overLow || overHigh) {
-        const pin = overLow ? ALT_MIN : ALT_MAX;
-        if (track.eulerQ && sNow() - track.eulerT < 400) {
-          track.q = setCamAlt(qAlignNorth(track.eulerQ, camDir(track.q).az, track.az), pin);
-        } else {
-          track.q = setCamAlt(track.q, pin);
-        }
-        track.pinned = true;
-      } else {
-        if (track.pinned) {
-          /* 기기가 경계 안으로 돌아옴 — 그 순간 한 번만 실제 기기 자세로 고도·롤을 맞춥니다.
-             (방위는 지금 보는 값을 지켜 화면이 튀지 않게) */
-          track.pinned = false;
-          if (track.eulerQ && sNow() - track.eulerT < 400) {
-            track.q = qAlignNorth(track.eulerQ, camDir(track.q).az, track.az);
-          }
-        }
-        /* ── 극점(±85° 안) — 방위는 지금 보는 값을 지키고 고도는 기기 값을 씁니다.
-           v3.63 에서 고도 한계를 ±90°로 열자, 천정을 살짝 넘을 때 고도가 90°를 넘는 게 아니라
-           (asin 은 90°가 최대) 회전이 반대편으로 넘어가 방위가 180° 뒤집혔습니다. 그대로 두면
-           화면이 최대 속도로 180°를 쫓아가 하늘이 홱 돌아 보입니다(이전 v3.62 는 한계가 89°여서
-           이 자리에 닿지 못했습니다).
-           그래서 극점 5° 안에서는 자이로의 방위 적분 대신 '지금 보는 방위 + 기기의 고도'로
-           자세를 다시 세웁니다 — 천정·천저에서 화면이 돌지 않고, 다시 내려오면 그 방위에서 이어집니다. */
-        if (Math.abs(track.rawAlt) > POLE_KEEP) {
-          track.q = setCamAzAlt(track.q, track.az, clamp(track.rawAlt, ALT_MIN, ALT_MAX));
-        } else {
-          const cur = camDir(track.q, track.az).alt;
-          if (cur < ALT_MIN) track.q = setCamAzAlt(track.q, track.az, ALT_MIN);
-          else if (cur > ALT_MAX) track.q = setCamAzAlt(track.q, track.az, ALT_MAX);
-        }
-      }
-    }
+    /* 3) 고도 경계 — v3.71 부터는 자세를 경계에 '고정'하지 않습니다.
+       다루는 고도 범위는 ALT_MIN(−90°)~ALT_MAX(+90°) 이고 camDir(q).alt 는 asin 이라 언제나 그 안에
+       들어옵니다. v3.7 의 극점 고정(POLE_KEEP = 85° — |rawAlt| > 85° 면 자이로의 방위 적분을 버리고
+       '지금 보는 방위 + 기기 고도'로 q 를 덮어씀)은 천정을 살짝 넘길 때 방위가 180° 뒤집히는 것을
+       막으려던 장치였지만, 그 덮어쓰기 자체가 85°를 지나는 순간 화면을 돌려 버렸습니다
+       (남현님 제보 "내가 90도를 닿지도 못하게 화면이 돌아가").
+       이제 화면은 기기 자세(q)에서 직접 그리므로(quatBasis) 천정·천저에 특이점이 없습니다 —
+       기기가 80° → 90° → 반대편 80° 로 천정을 지나쳐도 1:1 로 자연스럽게 이어집니다.
+       그래서 여기서는 자이로 적분 자세(track.q)를 그대로 둡니다(track.pinned 는 늘 false). */
+    track.pinned = false;
   }
 
   /* 화면 방향(가로↔세로)이 바뀌면 화면 '위' 기준이 90° 돌아갑니다. 자세(q)는 기기 기준이라
@@ -3278,7 +3294,13 @@
     // 자이로가 살아 있으면 τ 30ms(한 프레임 지체)로 거의 즉시, 끊겼을 때만 부드럽게
     const k = clamp(dt / (gyroLive ? 0.03 : 0.075), 0.22, 0.85);
     const cap = (gyroLive ? 300 : 140) * dt;
-    let sAz = clamp(dAz * k, -cap, cap);
+    /* 극점 통과 — 천정·천저를 지나 반대편으로 내려오면 실제 방위가 180° 가까이 바뀝니다(수평 성분의
+       부호가 뒤집힘). 이것은 손떨림이 아니라 기기가 극점을 넘은 것이므로, 고도 78° 위에서 60° 넘는
+       방위 변화는 저역통과·속도 제한을 건너뛰고 그 프레임에 그대로 받습니다.
+       하늘은 자세(q)에서 직접 그리므로(quatBasis) 화면은 이 값과 무관하게 그대로이고, 방위 칩·타일
+       좌표만 실제 방위로 바로 맞습니다 — 예전에는 300°/s 로 180°를 쫓아가며 화면이 빨려 들어갔습니다. */
+    const poleCross = Math.abs(d.alt) > 78 && Math.abs(dAz) > 60;
+    let sAz = poleCross ? dAz : clamp(dAz * k, -cap, cap);
     let sAlt = clamp(dAlt * k, -cap, cap);
     /* 화면에 보이지 않는 크기(0.004° — 시야 115°에서도 0.03px)는 0 으로 두어
        정지 중 쓸데없는 재그리기를 줄입니다(배터리·프레임 균일성). */
@@ -3559,7 +3581,10 @@
     const W = live.w, H = live.h, cx = W / 2, cy = H / 2;
     const fovDeg = clamp(live.fov, LIVE_FOV_MIN, 130);
     const fov = fovDeg * RAD;
-    const basis = camBasis(live.az, live.alt, live.sensor ? live.roll : 0);
+    /* v3.71 — 센서 추적 중에는 (방위·고도·롤) 오일러를 거치지 않고 기기 자세(q)에서 바로
+       기준틀을 만듭니다(liveBasis → quatBasis). 천정·천저를 지나도 짐벌락이 없어 화면이
+       빙빙 돌지 않고 1:1 로 이어집니다. 지평선·격자·별·은하수·터치 히트가 모두 이 P 를 씁니다. */
+    const basis = liveBasis();
     const fwd = basis.fwd, right = basis.right, up = basis.up;
     const kS = (H / 2) / Math.tan(fov / 4);
     function project(alt, az) {
@@ -5945,8 +5970,10 @@
      「v3.1 (31번째) · 캐시 2026-11-29.01」을 같이 찍어 두 값이 같은 배포인지 확인합니다.
      ☰ 더보기 하단·공유 카드 하단의 [data-app-version] 에 자동으로 채워집니다. */
   const APP_RELEASE = '37';
-  /* v3.7 — 37번째 큰 작업(관측 명소 34곳 공식 사이트 연결). 세부 번호 0 → 「별너울 v3.7」 */
-  const APP_PATCH = '0';
+  /* v3.71 — 37번째 작업(관측 명소 공식 사이트 연결)의 세부 수정판 1.
+     센서 추적 중 화면 기준틀을 (방위·고도·롤) 오일러 대신 기기 자세(3D 쿼터니언)에서 직접 만듭니다 —
+     천정·천저에서 짐벌락이 없어 화면이 빙빙 돌지 않고 1:1 로 이어집니다. */
+  const APP_PATCH = '1';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -6170,7 +6197,8 @@
     /* 60°보다 넓은 시야로 돌아가면 층이 꺼집니다 — 진입 애니메이션도 함께 멈춥니다. */
     if (!(fovDeg <= DEEP.liveLocalFov)) { DEEP.layerA = 0; DEEP.layerAt = 0; DEEP.anim = false; }
     const lat = state.site.lat, lon = state.site.lon, jd = c.jd;
-    const ctr = altAzToRaDec(live.alt, live.az, jd);
+    const ctrAA = liveCenterAltAz();
+    const ctr = altAzToRaDec(ctrAA.alt, ctrAA.az, jd);
 
     /* v3.4 — 1.2° < fov ≤ 3.5° 로 보는 동안 시선 중앙(r 0.55°)만 조용히 미리 받아 둡니다.
        1.2° 아래로 들어가면 그 캐시로 네트워크 대기 없이 바로 그립니다(디바운스·취소는 deep.js). */
@@ -7108,7 +7136,23 @@
       b.setAttribute('aria-pressed', 'false');
       try { b.blur(); } catch (e) { }
     });
-    /* 지금 보고 있던 방위·고도를 그대로 유지 — 예전 수동 위치로 되돌아가지 않습니다. */
+    /* 지금 보고 있던 방위·고도를 그대로 유지 — 예전 수동 위치로 되돌아가지 않습니다.
+       v3.71 — 천정·천저를 지나면 화면 방위는 180° 바뀔 수 있는데(수평 성분의 부호가 뒤집힘),
+       표시값(track.az)은 그 변화를 따라가는 중일 수 있습니다. 그래서 넘길 때는 기기 자세(q)에서
+       시선을 한 번 직접 읽습니다 — 센서를 끈 순간 화면이 옆으로 튀지 않고 그 자리에서 이어집니다.
+       (바로 이어지는 live.roll 은 그대로 두고 easeRollOut 이 0.7초에 걸쳐 수평으로 돌려놓습니다.) */
+    if (track.q) {
+      const dOff = camDir(track.q, live.az);
+      live.az = dOff.az;
+      live.alt = clamp(dOff.alt, ALT_MIN, ALT_MAX);
+      /* 화면 기울기도 자세에서 정확히 한 번 읽어 넘깁니다 — track.roll 은 저역통과·데드존을
+         거친 값이라 그대로 쓰면 인계 순간 최대 0.3°(fov 70°에서 3px) 틀어집니다. */
+      const rOff = rollFromQuat(track.q, live.az, live.alt);
+      if (isFinite(rOff)) {
+        track.roll = A.mod(rOff + 180, 360) - 180;
+        live.roll = track.roll;
+      }
+    }
     live.targetAz = live.az;
     live.targetAlt = live.alt;
     easeRollOut();
@@ -7215,7 +7259,8 @@
     /* -- 검증용 — 지금 라이브 뷰 중심의 적경(도)·적위(도) — 확장 타일이 어느 칸을 받아야 하는지 확인. */
     ctrRaDec: function () {
       const c = state.last || computeNight();
-      const r = altAzToRaDec(live.alt, live.az, c.jd);
+      const aa = liveCenterAltAz();
+      const r = altAzToRaDec(aa.alt, aa.az, c.jd);
       return { ra: r.raDeg, dec: r.dec };
     },
     /* -- 검증용 — 별 하나의 반지름·알파(등급 위계 검사): 1~4등 주별 1.05~3.0px >
@@ -7254,10 +7299,21 @@
       return r;
     },
     /* -- 검증용 — 화면을 그릴 때 쓰는 기준틀(fwd·right·up)을 그대로 돌려줍니다.
-       천정·천저를 지날 때 이 기준틀이 끊김 없이 이어지는지 수치로 확인합니다. */
+       v3.71 — 센서 추적 중에는 기기 자세(q)에서 직접 뽑은 기준틀(quatBasis, quat:true),
+       수동은 방위·고도·롤에서 만든 기준틀(camBasis)입니다. 천정·천저를 지날 때 이 기준틀이
+       끊김 없이 이어지는지 수치로 확인합니다. */
     basis: function () {
-      const b = camBasis(live.az, clamp(live.alt, ALT_MIN, ALT_MAX), live.sensor ? live.roll : 0);
-      return { fwd: b.fwd.slice(), right: b.right.slice(), up: b.up.slice(), roll: b.roll, az: live.az, alt: live.alt };
+      const b = liveBasis();
+      return { fwd: b.fwd.slice(), right: b.right.slice(), up: b.up.slice(), roll: live.roll,
+               az: live.az, alt: live.alt, quat: !!(live.sensor && track.q && track.ready) };
+    },
+    /* -- 검증용 — 센서 자세 상태: 준비 여부·자세 쿼터니언·극점 고정이 꺼져 있는지.
+       (v3.71 — track.pinned 는 늘 false, 자세를 오일러로 덮어쓰지 않습니다.) */
+    track: function () {
+      const d = track.q ? camDir(track.q, track.az) : null;
+      return { ready: !!track.ready, q: track.q ? track.q.slice() : null,
+               camAz: d ? d.az : null, camAlt: d ? d.alt : null, pole: d ? !!d.pole : null,
+               rawAlt: track.rawAlt, pinned: !!track.pinned, roll: track.roll };
     },
     /* -- 검증용 — 항성 좌표 커널(horFrame·horOfRaDec)의 결과를 A.equatorialToHorizontal 과
        같은 형식으로 돌려줍니다. 두 식이 같은 값인지 / 고도 ±90° 에서 연속인지 확인합니다. */
