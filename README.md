@@ -19,7 +19,9 @@
 
 ### 3) ✅ 검증
 - **신규 `tools/test_learn_qna_v36.py` — 로컬 59/59**: 탭 3개 전환 · 올베르스 키워드(138억·빛의 속도·팽창·적색편이·우주배경복사·2.7K·수명) · 30개 전부 펼침(이유 2~3가지·더 알아보기 1개 이상) · 검색 6종 · 분류 6종(30/6/7/4/6/7)과 검색 조합 · 모두 펼치기/접기 · 관련 단원 이동(`#lu-college-…` 그대로) · 도감 모달 · 레드라이트 본문 대비 ≥ 4.5:1 · 390/1280 넘침 0px · `?qna=` 딥링크 · 콘솔 오류 0.
-- 회귀: `test_learn_v33.py` **120/120** · `test_gaia_v35.py` **8/8** · `test_hybrid_gaia.py` **54/54** · `test_orientation.py` **8/8**.
+- **실서버 검증** (`tools/test_learn_qna_v36.py <주소>`) — Vercel·GitHub Pages 각각 **59/59**, 콘솔 오류 0건.
+- 회귀: `test_learn_v33.py` **120/120** · `test_gaia_v35.py` **8/8**(수정판 표기 v3.6으로 갱신) · `test_hybrid_gaia.py` **54/54** · `test_orientation.py` **8/8**.
+- **Edge 캐시 재워밍** (`tools/warm_gaia_edge.py`) — 인기 30구역 × r 0.75/0.70 = **60/60 성공**, 2차 확인 전부 **HIT 0.05~0.07초**.
 - 스크린샷: `astronomy-site/tools/out/qna-v36-{local,byeolneoul,pages}-{list,olbers,to-unit,red,desktop}.png`.
 
 ### 4) 🔖 버전·파일
