@@ -39,8 +39,8 @@ const GH_MODEL = 'openai/gpt-4o-mini';
 const MAX_Q = 400;          // 질문 길이 상한
 const MAX_CTX = 1200;       // 관측 컨텍스트 상한
 const DAILY = 15;           // 방문자 IP 별 하루 허용 횟수
-const TIMEOUT_MS = 22000;   // 제공자 한 곳을 기다리는 시간
-const HARD_MS = 40000;      // 두 제공자를 합쳐 기다리는 시간(함수 60초 안)
+const TIMEOUT_MS = 12000;   // 제공자 한 번을 기다리는 시간
+const HARD_MS = 25000;      // 두 제공자·재시도를 합쳐 기다리는 시간(함수 30초 안)
 
 /* IP + KST 날짜 → 그날 사용 횟수. 함수 인스턴스가 살아 있는 동안만 유지됩니다. */
 const HITS = new Map();
@@ -181,15 +181,20 @@ async function askModel(system, question) {
     { name: 'github', run: askGithub }
   ];
   for (const t of tries) {
-    const left = deadline - Date.now();
-    if (left < 1500) break;
-    try {
-      const answer = await t.run(system, question, Math.min(TIMEOUT_MS, left));
-      return { answer: answer, provider: t.name };
-    } catch (e) {
-      last = e;
-      if (e.message === 'busy') busy = e;
-      if (e.message === 'no-token') continue;
+    /* 빈 답변·일시 오류는 한 번 더 시도합니다(무료 서비스가 가끔 빈 응답을 줍니다).
+       'busy'(무료 한도)와 'no-token'은 다시 해도 같으니 곧바로 다음 제공자로 넘어갑니다. */
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const left = deadline - Date.now();
+      if (left < 1500) break;
+      try {
+        const answer = await t.run(system, question, Math.min(TIMEOUT_MS, left));
+        return { answer: answer, provider: t.name };
+      } catch (e) {
+        last = e;
+        if (e.message === 'busy') busy = e;
+        if (e.message === 'busy' || e.message === 'no-token') break;
+        if (attempt === 0) await new Promise((r) => setTimeout(r, 350));
+      }
     }
   }
   throw busy || last || fail('upstream', 0, '');

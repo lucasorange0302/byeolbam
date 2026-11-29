@@ -1407,7 +1407,8 @@
         payload = JSON.stringify({ question: String(q).slice(0, 400), context: String(buildContext()).slice(0, 1200) });
       } catch (e) { payload = JSON.stringify({ question: String(q).slice(0, 400), context: '' }); }
       var ctrl = window.AbortController ? new AbortController() : null;
-      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
+      /* v3.72 — 서버가 재시도까지 하면 25초쯤 걸릴 수 있어 32초까지 기다립니다. */
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 32000);
       fetch('/api/ask', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload,
         signal: ctrl ? ctrl.signal : undefined

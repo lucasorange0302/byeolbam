@@ -1888,6 +1888,10 @@ body.red .sm-media img { filter: grayscale(1) sepia(1) hue-rotate(-35deg) satura
 .ai-log { flex: 1; overflow-y: auto; padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 10px; }
 .ai-msg { display: flex; }
 .ai-msg.user { justify-content: flex-end; }
+/* v3.72 — 봇 메시지는 말풍선과 안내 줄(.ai-meta)을 위아래로 쌓아, 안내가 말풍선 옆
+   좁은 칸에 끼지 않게 합니다. */
+.ai-msg.bot { flex-direction: column; align-items: flex-start; }
+.ai-msg.bot > .ai-bubble { max-width: 92%; }
 .ai-bubble {
   max-width: 92%; padding: 11px 13px; border-radius: 14px; font-size: 13.5px; line-height: 1.65;
   background: var(--panel); border: 1px solid var(--border); color: var(--text);
