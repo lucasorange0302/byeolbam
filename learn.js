@@ -13,6 +13,10 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* 탭·단원 접근 통로 — 학습관을 그리면서 채워집니다(Q&A 코너의 「📚 단원」 버튼이 사용). */
+  var API = {};
+  var TAB = { key: 'curriculum', activate: null };
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -2544,6 +2548,10 @@
       renderLevel(b.getAttribute('data-level'));
     });
     renderLevel(currentLevel);
+    API.openUnit = openUnit;
+    API.renderLevel = renderLevel;
+    API.index = INDEX;
+    API.searchBox = { box: box, clear: clearBtn, note: note, levelsBar: levelsBar, levelNote: levelNote };
     fromHash();
   }
 
@@ -2580,21 +2588,61 @@
   /* ======================================================================
      탭 · 시작
      ====================================================================== */
+  /* 탭 3종 — 교육과정 · 🤔 왜 그럴까 Q&A · 천문학사. Q&A 는 처음 열 때 그립니다. */
+  function activateTab(key) {
+    var tabs = $$('.learn-tab');
+    if (!tabs.length) return;
+    tabs.forEach(function (x) {
+      var on = x.getAttribute('data-learn-tab') === key;
+      x.classList.toggle('is-active', on);
+      x.setAttribute('aria-selected', String(on));
+    });
+    var cur = $('#learnCurriculum'), his = $('#learnHistory'), qna = $('#learnQna');
+    if (cur) cur.hidden = key !== 'curriculum';
+    if (his) his.hidden = key !== 'history';
+    if (qna) qna.hidden = key !== 'qna';
+    if (key === 'qna') {
+      var body = $('#learnQnaBody');
+      if (body && window.LearnQnA) {
+        try { window.LearnQnA.init(body); } catch (e) { if (window.console) console.warn('learn-qna', e); }
+      }
+    }
+    TAB.key = key;
+  }
+
   function initTabs() {
     var tabs = $$('.learn-tab');
     if (!tabs.length) return;
     tabs.forEach(function (t) {
-      t.addEventListener('click', function () {
-        var key = t.getAttribute('data-learn-tab');
-        tabs.forEach(function (x) {
-          var on = x === t;
-          x.classList.toggle('is-active', on);
-          x.setAttribute('aria-selected', String(on));
-        });
-        $('#learnCurriculum').hidden = key !== 'curriculum';
-        $('#learnHistory').hidden = key !== 'history';
-      });
+      t.addEventListener('click', function () { activateTab(t.getAttribute('data-learn-tab')); });
     });
+    TAB.activate = activateTab;
+  }
+
+  /* Q&A 카드의 「📚 단원」 버튼 — 제목 일부로 교육과정 단원을 찾아 엽니다. */
+  function openByTitle(sub) {
+    var idx = API.index;
+    if (!idx || !sub) return false;
+    for (var i = 0; i < idx.length; i++) {
+      if (idx[i].u.title.indexOf(sub) >= 0) {
+        var s = API.searchBox;
+        if (s && s.box && s.box.value) {
+          s.box.value = ''; s.clear.hidden = true; s.note.textContent = '';
+        }
+        if (s) { s.levelsBar.hidden = false; s.levelNote.hidden = false; }
+        if (TAB.activate) TAB.activate('curriculum');
+        API.renderLevel(idx[i].level);
+        API.openUnit(idx[i].id);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function openUnitById(id) {
+    if (!API.openUnit || !/^lu-[a-z]+-\d+$/.test(String(id || ''))) return false;
+    if (TAB.activate) TAB.activate('curriculum');
+    return API.openUnit(id);
   }
 
   function init() {
@@ -2607,10 +2655,32 @@
     if (cur) buildCurriculum(cur);
     if (his) buildHistory(his);
     initTabs();
+    fromQuery();
     window.dispatchEvent(new Event('resize'));
   }
 
-  window.Learn = { init: init, sims: SIMS };
+  /* ?qna=qa-olbers#learn 처럼 질문 카드로 바로 들어오는 주소 */
+  function fromQuery() {
+    var id = null;
+    try {
+      var q = new URLSearchParams(location.search);
+      id = q.get('qna');
+    } catch (e) { }
+    if (!id) return;
+    activateTab('qna');
+    var body = $('#learnQnaBody');
+    if (body && window.LearnQnA) window.LearnQnA.init(body);
+    if (window.LearnQnA) window.LearnQnA.open(id);
+    if (window.__views && window.__views.go) window.__views.go('learn');
+  }
+
+  window.Learn = {
+    init: init,
+    sims: SIMS,
+    openByTitle: openByTitle,
+    openUnitById: openUnitById,
+    showTab: function (key) { activateTab(key); }
+  };
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {

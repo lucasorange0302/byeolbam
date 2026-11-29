@@ -247,7 +247,7 @@
               <span class="mi-txt"><b>별너울 공유하기</b><small>링크 보내기 · 친구에게 추천</small></span>
             </button>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.5</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.6</p>
         </div>
       </div>
     </div>
@@ -1283,7 +1283,7 @@
     <div class="section-head">
       <p class="eyebrow">천문 학습관 · 직접 만지며 배우기</p>
       <h2>교과서의 <span class="grad">천문학</span>을 손으로 돌려 보세요</h2>
-      <p class="section-sub">초등부터 대학 심화까지 단계별 단원을 고르고, 다이얼과 슬라이더를 직접 움직여 연주시차·달의 위상과 식·계절·케플러 법칙·흑체복사·외계행성 트랜짓을 실험할 수 있습니다. 직접 그린 개념 도해로 원리를 눈으로 확인하고, 개념 검색으로 궁금한 낱말을 바로 찾아보세요. 두 번째 탭은 빅뱅부터 제임스 웹까지의 천문학사입니다.</p>
+      <p class="section-sub">초등부터 대학 심화까지 단계별 단원을 고르고, 다이얼과 슬라이더를 직접 움직여 연주시차·달의 위상과 식·계절·케플러 법칙·흑체복사·외계행성 트랜짓을 실험할 수 있습니다. 직접 그린 개념 도해로 원리를 눈으로 확인하고, 개념 검색으로 궁금한 낱말을 바로 찾아보세요. 두 번째 탭 <b>「🤔 왜 그럴까? 천문 Q&amp;A」</b>에는 밤하늘이 어두운 이유(올베르스의 역설)처럼 한 번쯤 궁금했던 질문 30개를 한 줄 결론과 쉬운 이유로 정리했습니다. 마지막 탭은 빅뱅부터 제임스 웹까지의 천문학사입니다.</p>
     </div>
     <a class="learn-xlink" href="#records">
       <span class="lx-ico" aria-hidden="true">🏆</span>
@@ -1295,6 +1295,10 @@
         <span class="lt-ico" aria-hidden="true">📚</span>
         <span><b>교육과정 · 단계별 실험실</b><small>초등 · 중등 · 고등 · 대학 심화</small></span>
       </button>
+      <button type="button" class="learn-tab" data-learn-tab="qna" role="tab" aria-selected="false">
+        <span class="lt-ico" aria-hidden="true">🤔</span>
+        <span><b>왜 그럴까? 천문 Q&amp;A</b><small>궁금증 30개 · 한 줄 결론 · 쉬운 이유</small></span>
+      </button>
       <button type="button" class="learn-tab" data-learn-tab="history" role="tab" aria-selected="false">
         <span class="lt-ico" aria-hidden="true">🌌</span>
         <span><b>빅뱅부터 지금까지</b><small>천문학사 타임라인 · 일반인용</small></span>
@@ -1302,6 +1306,9 @@
     </div>
     <div class="learn-panel" id="learnCurriculum" role="tabpanel">
       <div id="learnCurriculumBody"></div>
+    </div>
+    <div class="learn-panel" id="learnQna" role="tabpanel" hidden>
+      <div id="learnQnaBody"></div>
     </div>
     <div class="learn-panel" id="learnHistory" role="tabpanel" hidden>
       <div id="learnHistoryBody"></div>
@@ -1401,6 +1408,7 @@
 <script src="space-ui.js"></script>
 <script src="learn-figs.js"></script>
 <script src="learn-plus.js"></script>
+<script src="learn-qna.js"></script>
 <script src="learn.js"></script>
 <script src="quiz.js"></script>
 <script src="records.js"></script>

@@ -3981,6 +3981,103 @@ body.red .bwshare-btn.primary { background: #ff8a5c; border-color: #ff8a5c; colo
 .result-count b { font-weight: 700; }
 .result-count .cc-sort { opacity: .62; font-weight: 500; }
 
+/* =========================================================================
+   2026-11-29 — 🤔 왜 그럴까? 천문 Q&A (학습관 세 번째 코너 · v3.6)
+   ========================================================================= */
+.qna-tools { margin-bottom: 10px; }
+.qna-tools .mini-btn { flex: 0 0 auto; }
+.qna-cats { margin: 0 0 12px; }
+.qna-cat b { font-weight: 800; opacity: .72; margin-left: 2px; }
+.qna-intro {
+  color: var(--muted); font-size: .86rem; line-height: 1.7;
+  max-width: 68ch; margin: 0 0 16px;
+}
+.qna-list { display: flex; flex-direction: column; gap: 10px; }
+.qna-card {
+  background: linear-gradient(165deg, rgba(24, 33, 56, .7), rgba(9, 14, 25, .92));
+  border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+}
+.qna-card.is-open { border-color: var(--border-hi); }
+.qna-head {
+  display: flex; align-items: flex-start; gap: 12px; width: 100%;
+  background: none; border: none; color: var(--text); text-align: left;
+  padding: 14px 16px; cursor: pointer; font-family: inherit;
+}
+.qna-head:hover { background: rgba(255, 255, 255, .03); }
+.qna-num {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent-2-soft); color: var(--accent-2);
+  font-weight: 800; font-size: .76rem; margin-top: 1px;
+}
+.qna-qw { flex: 1 1 auto; min-width: 0; }
+.qna-tag {
+  display: inline-block; font-size: .68rem; font-weight: 800; letter-spacing: .01em;
+  color: var(--accent-3); border: 1px solid rgba(138, 182, 255, .32);
+  border-radius: 999px; padding: 1px 8px; margin: 0 0 5px;
+}
+.qna-q { display: block; font-weight: 700; font-size: .97rem; line-height: 1.5; word-break: keep-all; }
+.qna-chev { flex: 0 0 auto; color: var(--faint); transition: transform .18s; margin-top: 3px; }
+.qna-card.is-open .qna-chev { transform: rotate(180deg); }
+.qna-body {
+  padding: 0 16px 16px; font-size: var(--lu-fs, 16px); line-height: 1.75;
+  word-break: keep-all; overflow-wrap: break-word;
+}
+.qna-one {
+  margin: 2px 0 14px; padding: 12px 14px; border-radius: 12px;
+  border-left: 3px solid var(--accent); background: rgba(255, 212, 121, .07);
+  font-size: 1em; line-height: 1.72; color: var(--text);
+}
+.qna-one b { display: block; font-size: .72em; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--accent); font-weight: 800; margin-bottom: 4px; }
+.qna-why h5, .qna-mis h5 {
+  margin: 0 0 6px; font-size: .76em; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--accent-2); font-weight: 800;
+}
+.qna-why ol { margin: 0; padding-left: 0; list-style: none; counter-reset: qwhy; }
+.qna-why li { position: relative; margin: 0 0 11px; padding-left: 27px; counter-increment: qwhy; }
+.qna-why li::before {
+  content: counter(qwhy); position: absolute; left: 0; top: 1px;
+  width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent-2-soft); color: var(--accent-2);
+  font-size: .68rem; font-weight: 800; line-height: 1;
+}
+.qna-why li b { display: block; color: var(--text); font-size: .97em; line-height: 1.55; }
+.qna-why li p { margin: 3px 0 0; color: var(--text); font-size: .94em; line-height: 1.75; max-width: 62ch; }
+.qna-mis {
+  margin: 4px 0 0; padding: 10px 12px; border-radius: 12px;
+  border: 1px dashed rgba(255, 138, 92, .42); background: rgba(255, 138, 92, .06);
+}
+.qna-mis h5 { color: #ffb08a; }
+.qna-mis p { margin: 0; color: var(--text); font-size: .92em; line-height: 1.7; max-width: 62ch; }
+.qna-more {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+}
+.qna-more > span {
+  font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--faint); margin-right: 2px;
+}
+.qna-go {
+  max-width: 100%; padding: 6px 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: rgba(255, 255, 255, .04);
+  color: var(--accent-3); font-family: inherit; font-size: .78rem; font-weight: 600;
+  line-height: 1.45; text-align: left; transition: all .16s;
+}
+.qna-go:hover { border-color: var(--border-hi); background: rgba(255, 255, 255, .08); color: var(--text); }
+.qna-go.qna-copy { color: var(--muted); }
+.qna-empty { color: var(--faint); font-size: .88rem; padding: 14px 4px; }
+body.red .qna-one { background: rgba(255, 106, 61, .09); border-left-color: var(--accent); }
+body.red .qna-one b { color: var(--accent); }
+body.red .qna-mis { border-color: rgba(255, 120, 80, .5); background: rgba(255, 106, 61, .07); }
+body.red .qna-tag { border-color: rgba(255, 120, 80, .4); color: #ff9a72; }
+body.red .qna-go { color: #ff9a72; }
+@media (max-width: 420px) {
+  .qna-head { padding: 13px 13px; gap: 9px; }
+  .qna-body { padding: 0 13px 14px; }
+  .qna-tools .lu-search { flex: 1 1 100%; }
+  .qna-go { font-size: .76rem; padding: 6px 10px; }
+}
+
 </style>
 <!-- 홈 화면 설치(PWA) -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4424,7 +4521,7 @@ body.red .bwshare-btn.primary { background: #ff8a5c; border-color: #ff8a5c; colo
               <span class="mi-txt"><b>별너울 공유하기</b><small>링크 보내기 · 친구에게 추천</small></span>
             </button>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.5</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.6</p>
         </div>
       </div>
     </div>
@@ -5460,7 +5557,7 @@ body.red .bwshare-btn.primary { background: #ff8a5c; border-color: #ff8a5c; colo
     <div class="section-head">
       <p class="eyebrow">천문 학습관 · 직접 만지며 배우기</p>
       <h2>교과서의 <span class="grad">천문학</span>을 손으로 돌려 보세요</h2>
-      <p class="section-sub">초등부터 대학 심화까지 단계별 단원을 고르고, 다이얼과 슬라이더를 직접 움직여 연주시차·달의 위상과 식·계절·케플러 법칙·흑체복사·외계행성 트랜짓을 실험할 수 있습니다. 직접 그린 개념 도해로 원리를 눈으로 확인하고, 개념 검색으로 궁금한 낱말을 바로 찾아보세요. 두 번째 탭은 빅뱅부터 제임스 웹까지의 천문학사입니다.</p>
+      <p class="section-sub">초등부터 대학 심화까지 단계별 단원을 고르고, 다이얼과 슬라이더를 직접 움직여 연주시차·달의 위상과 식·계절·케플러 법칙·흑체복사·외계행성 트랜짓을 실험할 수 있습니다. 직접 그린 개념 도해로 원리를 눈으로 확인하고, 개념 검색으로 궁금한 낱말을 바로 찾아보세요. 두 번째 탭 <b>「🤔 왜 그럴까? 천문 Q&amp;A」</b>에는 밤하늘이 어두운 이유(올베르스의 역설)처럼 한 번쯤 궁금했던 질문 30개를 한 줄 결론과 쉬운 이유로 정리했습니다. 마지막 탭은 빅뱅부터 제임스 웹까지의 천문학사입니다.</p>
     </div>
     <a class="learn-xlink" href="#records">
       <span class="lx-ico" aria-hidden="true">🏆</span>
@@ -5472,6 +5569,10 @@ body.red .bwshare-btn.primary { background: #ff8a5c; border-color: #ff8a5c; colo
         <span class="lt-ico" aria-hidden="true">📚</span>
         <span><b>교육과정 · 단계별 실험실</b><small>초등 · 중등 · 고등 · 대학 심화</small></span>
       </button>
+      <button type="button" class="learn-tab" data-learn-tab="qna" role="tab" aria-selected="false">
+        <span class="lt-ico" aria-hidden="true">🤔</span>
+        <span><b>왜 그럴까? 천문 Q&amp;A</b><small>궁금증 30개 · 한 줄 결론 · 쉬운 이유</small></span>
+      </button>
       <button type="button" class="learn-tab" data-learn-tab="history" role="tab" aria-selected="false">
         <span class="lt-ico" aria-hidden="true">🌌</span>
         <span><b>빅뱅부터 지금까지</b><small>천문학사 타임라인 · 일반인용</small></span>
@@ -5479,6 +5580,9 @@ body.red .bwshare-btn.primary { background: #ff8a5c; border-color: #ff8a5c; colo
     </div>
     <div class="learn-panel" id="learnCurriculum" role="tabpanel">
       <div id="learnCurriculumBody"></div>
+    </div>
+    <div class="learn-panel" id="learnQna" role="tabpanel" hidden>
+      <div id="learnQnaBody"></div>
     </div>
     <div class="learn-panel" id="learnHistory" role="tabpanel" hidden>
       <div id="learnHistoryBody"></div>
@@ -18291,7 +18395,7 @@ window.Astro = (function () {
      배포할 때 sw.js 의 VERSION(빌드 번호 2026-11-29.01)과 함께 올리고, build.py 가
      「v3.1 (31번째) · 캐시 2026-11-29.01」을 같이 찍어 두 값이 같은 배포인지 확인합니다.
      ☰ 더보기 하단·공유 카드 하단의 [data-app-version] 에 자동으로 채워집니다. */
-  const APP_RELEASE = '35';
+  const APP_RELEASE = '36';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     return '별너울 v' + Math.floor(n / 10) + '.' + (n % 10);      // 30 → v3.0 · 31 → v3.1
@@ -26580,6 +26684,664 @@ window.Astro = (function () {
 
 </script>
 <script>
+/* ===== learn-qna.js ===== */
+/* =========================================================================
+   learn-qna.js — 학습관 「🤔 왜 그럴까? 천문 Q&A」 (2026-11-29 · v3.6)
+   · 하늘을 보다 한 번쯤 궁금해지는 질문 30개를
+     「한 줄 결론 → 쉬운 이유 2~3가지 → 더 알아보기(관련 단원·도감·오개념)」로 정리
+   · 수치는 IAU · NASA · ESA/Planck 2018 · 교과서 공개값 기준
+   · 화면은 learn.js 의 세 번째 탭(#learnQnaBody) 안에서만 그립니다.
+   ========================================================================= */
+(function () {
+  'use strict';
+
+  var CATS = [
+    { key: '', label: '전체', icon: '✨' },
+    { key: 'night', label: '밤하늘', icon: '🌠' },
+    { key: 'moonsun', label: '달·태양', icon: '🌙' },
+    { key: 'star', label: '별', icon: '⭐' },
+    { key: 'galaxy', label: '은하·우주', icon: '🌌' },
+    { key: 'obs', label: '관측', icon: '🔭' }
+  ];
+
+  var Q = [
+    /* ------------------------------------------------------------ 은하·우주 */
+    {
+      id: 'olbers', cat: 'galaxy', tag: '올베르스의 역설',
+      q: '우주는 왜 별로 둘러싸여 있는데 밤하늘은 어두울까?',
+      one: '우주가 유한한 나이(138억 년)를 가졌고, 팽창하며 빛의 에너지가 줄어들기 때문입니다. 별이 무한히 많고 영원히 빛난다면 밤하늘도 별빛으로 환해야 한다는 것이 올베르스의 역설인데, 실제 우주는 그 두 전제를 모두 만족하지 않습니다.',
+      why: [
+        { h: '빛에도 나이 제한이 있습니다', p: '빛의 속도는 초속 약 30만 km로 유한합니다. 우주 나이가 138억 년이므로 아무리 멀리 봐도 138억 광년보다 먼 곳의 빛은 아직 우리에게 닿지 못합니다. 하늘에 기여할 수 있는 별의 수는 유한합니다.' },
+        { h: '우주가 팽창하며 빛이 늘어납니다', p: '먼 은하의 빛은 오는 동안 공간 자체가 늘어나 파장이 길어집니다(적색편이). 파장이 길어지면 광자 하나의 에너지가 줄어 하늘을 밝히는 힘이 약해집니다. 빅뱅 38만 년 뒤 3,000K였던 우주배경복사가 오늘 2.7K 마이크로파로 보이는 것이 그 증거입니다.' },
+        { h: '별은 영원히 빛나지 않습니다', p: '별은 수소를 다 쓰면 식거나 폭발합니다. 태양 같은 별의 수명은 약 100억 년입니다. 우주 나이 138억 년 동안 이미 꺼진 먼 별의 빛은 우리에게 닿지 않거나 너무 약해졌습니다.' }
+      ],
+      mis: '우주 먼지가 별빛을 가려서 어둡다는 설명은 틀렸습니다. 먼지는 흡수한 에너지를 결국 다시 내보내므로 하늘 전체의 밝기를 줄이지 못합니다.',
+      learn: ['허블-르메트르 법칙과 우주 팽창', '재결합 · 우주배경복사'],
+      objs: [{ id: 'm31', name: '안드로메다은하' }]
+    },
+    {
+      id: 'cosmic-budget', cat: 'galaxy', tag: '암흑물질 · 암흑에너지',
+      q: '우주는 무엇으로 이루어져 있을까?',
+      one: '우리가 아는 원자(보통 물질)는 우주 전체 에너지의 약 5%뿐입니다. 나머지는 암흑물질 약 27%, 암흑에너지 약 68%입니다.',
+      why: [
+        { h: '별과 가스는 아주 적습니다', p: '플랑크 위성이 우주배경복사로 정밀하게 잰 값으로 보통 물질은 4.9%이고, 그중 별이 차지하는 비율은 0.5% 정도입니다. 나머지 보통 물질은 성간 가스와 뜨거운 플라스마입니다.' },
+        { h: '암흑물질은 중력으로만 보입니다', p: '은하 바깥쪽 별의 회전 속도가 안쪽과 비슷하게 유지되고, 은하단의 중력렌즈로 재는 질량이 눈에 보이는 질량보다 훨씬 큽니다. 빛을 내지 않고 중력만 주는 질량이 있어야 설명됩니다.' },
+        { h: '암흑에너지는 팽창을 가속합니다', p: '1998년 먼 초신성 관측으로 우주 팽창이 가속한다는 것이 밝혀졌습니다. 이 가속을 설명하려면 압력이 음수인 에너지가 필요하고, 우주 상수 형태의 암흑에너지가 가장 잘 맞습니다.' }
+      ],
+      mis: '암흑물질은 검은 구름이나 먼지가 아닙니다. 빛을 가리지도 내지도 않고 중력으로만 영향을 줍니다. 암흑에너지는 물질이 아니라 공간 자체에 깃든 에너지입니다.',
+      learn: ['암흑물질 · 암흑에너지 · 우주의 팽창', 'ΛCDM 우주 모형']
+    },
+    {
+      id: 'space-sound', cat: 'galaxy', tag: '진공 · 매질',
+      q: '우주에서는 소리가 왜 안 들릴까?',
+      one: '소리는 공기 같은 매질이 진동하며 전달되는데, 우주 공간은 1cm³에 원자가 몇 개뿐인 거의 진공이라 소리를 전할 매질이 없습니다.',
+      why: [
+        { h: '소리는 매질이 있어야 합니다', p: '소리는 입자가 서로 밀고 당기며 퍼지는 압력 파동입니다. 입자가 없는 진공에서는 파동이 생기지 않습니다. 우주선 밖에서 두 사람이 아무리 외쳐도 서로 들리지 않습니다.' },
+        { h: '성간 공간은 극히 비어 있습니다', p: '성간 공간의 밀도는 1cm³에 약 1개, 은하 사이는 1m³에 몇 개 수준입니다. 지구 해수면의 공기는 1cm³에 약 2.5×10¹⁹개입니다.' },
+        { h: '그래도 우주에 파동은 있습니다', p: '태양 내부에는 음파가 실제로 지나가 표면을 진동시킵니다(일진학). 성간 가스에도 음파가 있지만 밀도가 낮아 사람이 들을 수 없고, 전파 관측으로 확인합니다.' }
+      ],
+      mis: '영화의 우주 폭발음은 연출입니다. 실제 폭발에서는 빛만 보이고 소리는 들리지 않습니다.',
+      objs: [{ id: 'sun', name: '태양' }]
+    },
+    {
+      id: 'flat-plane', cat: 'galaxy', tag: '원시 행성 원반',
+      q: '태양계 행성들은 왜 거의 한 평면에서 돌까?',
+      one: '태양과 행성이 같은 회전하는 가스·먼지 원반에서 태어났고, 충돌하며 납작해진 원반의 평면을 그대로 이어받았기 때문입니다.',
+      why: [
+        { h: '처음은 둥근 구름이었습니다', p: '태양계는 수십 광년 크기의 분자운 일부가 중력으로 수축하며 시작했습니다. 수축하며 회전이 빨라지고, 원심력 때문에 구름은 공 모양에서 원반 모양으로 납작해졌습니다.' },
+        { h: '충돌이 위아래 운동을 없앴습니다', p: '원반 안에서 먼지와 미행성이 부딪히면 위아래 방향 운동은 평균적으로 상쇄되고 같은 방향의 회전만 남습니다. 각운동량이 보존되어 행성은 모두 같은 방향으로 돕니다.' },
+        { h: '예외도 있습니다', p: '명왕성은 궤도가 황도에서 17° 기울어 있고, 카이퍼 벨트 천체와 혜성은 사방에서 옵니다. 태양계 바깥에서는 원반의 영향이 약해졌기 때문입니다.' }
+      ],
+      learn: ['태양계와 지구의 형성', '케플러 법칙과 행성의 운동'],
+      objs: [{ id: 'saturn', name: '토성' }]
+    },
+    {
+      id: 'blackhole-time', cat: 'galaxy', tag: '중력 시간 지연',
+      q: '블랙홀 근처에서는 시간이 왜 느려질까?',
+      one: '중력이 강한 곳에서는 시공간이 더 휘어 있어, 바깥에서 보면 그곳의 시간이 천천히 흐릅니다. 정작 블랙홀에 떨어지는 사람은 자기 시계가 평범하게 간다고 느낍니다.',
+      why: [
+        { h: '일반상대성이론의 예측입니다', p: '아인슈타인의 일반상대성이론에서는 질량이 만든 시공간의 휘어짐이 클수록 시간이 느리게 흐릅니다. 지구에서도 중력이 조금 더 센 바다 수준은 산 위보다 하루에 약 10억분의 1초 느립니다.' },
+        { h: '빛이 빠져나오며 에너지를 잃습니다', p: '블랙홀 근처에서 올라온 빛은 중력을 거슬러 오르며 에너지를 잃어 파장이 길어집니다(중력 적색편이). 사건의 지평선에서 나온 빛은 무한히 늘어나 바깥에서는 영영 도착하지 않습니다.' },
+        { h: '느려 보이는 것은 바깥에서 볼 때입니다', p: '친구가 블랙홀에 다가가는 것을 멀리서 보면 움직임이 점점 느려져 지평선에서 멈춘 것처럼 보입니다. 그러나 그 자신의 고유시간은 정상적으로 흘러 지평선을 지나갑니다.' }
+      ],
+      mis: '블랙홀에 빠진 사람의 시계가 멈춘다는 설명은 틀렸습니다. 멈춰 보이는 것은 멀리 있는 관찰자의 시선이고, 그 사람의 시간은 계속 흐릅니다.',
+      learn: ['블랙홀 — 사건의 지평선 · 시간 지연 · 호킹 복사']
+    },
+    {
+      id: 'universe-edge', cat: 'galaxy', tag: '관측 가능한 우주',
+      q: '우주 끝은 어디일까?',
+      one: '우리는 우주의 일부만 볼 수 있습니다. 빛이 우주 나이 138억 년 동안 갈 수 있는 곳까지가 관측 가능한 우주이고, 그 너머는 이론상 있어도 볼 수 없습니다.',
+      why: [
+        { h: '관측 가능한 우주의 반지름은 약 465억 광년입니다', p: '빛이 138억 년 동안 온 것은 맞지만, 오는 동안 우주 공간이 팽창했습니다. 지금 그 은하까지의 거리는 약 465억 광년으로 계산됩니다. 138억 광년은 빛이 여행한 거리입니다.' },
+        { h: '우주에는 벽 같은 끝이 없을 수 있습니다', p: '우주가 무한하거나, 지구 표면처럼 경계 없이 닫혀 있을 수 있습니다. 어느 경우든 부딪히는 끝은 없습니다. 빛보다 빠를 수 없으니 경계 밖으로 나가 볼 수도 없습니다.' },
+        { h: '끝이 아니라 지평선입니다', p: '관측 가능한 우주의 경계는 우주 나이와 빛의 속도가 만든 지평선입니다. 시간이 지나면 조금씩 더 먼 곳의 빛이 새로 도착합니다.' }
+      ],
+      mis: '우주 끝이 138억 광년 떨어져 있다는 설명은 흔한 오해입니다. 그 거리는 빛이 여행한 거리이고, 지금 그 천체까지의 거리는 약 465억 광년입니다.',
+      learn: ['허블-르메트르 법칙과 우주 팽창', '우주 거리 사다리']
+    },
+
+    /* ---------------------------------------------------------------- 밤하늘 */
+    {
+      id: 'sky-blue', cat: 'night', tag: '레일리 산란',
+      q: '하늘은 왜 파랗고 노을은 왜 붉을까?',
+      one: '공기 분자가 짧은 파장(파랑)을 긴 파장(빨강)보다 훨씬 세게 흩뿌리기 때문입니다. 해가 낮게 뜨면 빛이 대기를 길게 지나며 파랑이 다 흩어져 나가 붉은 빛만 남습니다.',
+      why: [
+        { h: '레일리 산란은 파장의 네제곱에 반비례합니다', p: '공기 분자는 빛의 파장보다 훨씬 작아, 흩뿌리는 양이 파장의 네제곱에 반비례합니다. 400nm 파랑은 700nm 빨강보다 약 9배 더 세게 흩어집니다.' },
+        { h: '그래서 하늘 전체가 파랗게 보입니다', p: '태양빛이 대기를 지나면 파란 빛이 사방으로 흩어져 하늘 어디에서나 우리 눈으로 들어옵니다. 태양을 직접 보지 않아도 하늘이 밝은 이유입니다.' },
+        { h: '노을은 대기를 지나는 길이가 원인입니다', p: '해가 지평선 가까이 오면 빛이 대기를 수평으로 최대 40배 길게 지납니다. 파랑은 오는 동안 거의 다 흩어지고, 덜 흩어지는 빨강·주황이 남아 노을이 붉습니다. 화산재나 미세먼지가 많으면 더 붉어집니다.' }
+      ],
+      mis: '바다가 파래서 하늘이 그 색을 반사한다는 설명은 순서가 뒤집혔습니다. 바다의 파란색은 물이 붉은 빛을 더 흡수하고 하늘빛을 반사하기 때문입니다.',
+      rel: 'rainbow',
+      objs: [{ id: 'sun', name: '태양' }]
+    },
+    {
+      id: 'fullmoon-stars', cat: 'night', tag: '순응 · 하늘 배경',
+      q: '보름달이 떴을 때 별이 잘 안 보이는 이유는?',
+      one: '달빛이 대기와 지표에서 흩어져 하늘 전체를 밝히고, 눈이 그 밝기에 적응해 어두운 별을 못 보게 되기 때문입니다.',
+      why: [
+        { h: '보름달은 아주 밝습니다', p: '보름달의 겉보기 등급은 약 −12.7등급입니다. 태양빛의 약 40만분의 1을 반사할 뿐이지만, 맨눈으로 겨우 보이는 6등급 별보다 약 100만 배 밝습니다.' },
+        { h: '하늘 배경이 밝아집니다', p: '달빛이 공기 분자와 먼지에 흩어져 밤하늘 전체의 밝기를 올립니다. 보름달 밤에는 맨눈 한계 등급이 6등급에서 3~4등급으로 떨어져, 원래 보이던 별 대부분이 사라진 것처럼 됩니다.' },
+        { h: '눈의 어두운 순응이 풀립니다', p: '눈은 밝기에 따라 동공과 망막의 감도를 바꿉니다. 달을 보면 어두운 순응이 풀려 다시 20~30분은 어두운 별이 잘 보이지 않습니다. 은하수 관측을 달 없는 밤에 하는 이유입니다.' }
+      ],
+      learn: ['별의 밝기와 등급'],
+      objs: [{ id: 'moon', name: '달' }]
+    },
+    {
+      id: 'polaris', cat: 'night', tag: '자전축 · 일주 운동',
+      q: '북극성은 왜 움직이지 않는 것처럼 보일까?',
+      one: '북극성은 지구 자전축의 북쪽 연장선 거의 위에 있어, 지구가 돌아도 하늘 회전의 중심에 있기 때문입니다.',
+      why: [
+        { h: '다른 별들은 북극성을 중심으로 돕니다', p: '지구가 서에서 동으로 하루에 한 바퀴 돌기 때문에 별은 시간당 15°씩 움직입니다. 회전축 위의 북극성만 제자리에 남고, 나머지는 북극성을 중심으로 원을 그립니다(일주 운동).' },
+        { h: '축에서 0.65° 벗어나 있습니다', p: '북극성은 자전축에서 약 0.65° 떨어져 있어 아주 작은 원을 그립니다. 맨눈으로는 그 움직임을 느끼기 어렵습니다.' },
+        { h: '북극성도 영원한 북극성은 아닙니다', p: '지구 자전축이 2만 5,800년 주기로 팽이처럼 흔들립니다(세차 운동). 약 1만 2천 년 뒤에는 직녀성(베가)이 북극성 역할을 하고, 기원전 3,000년 무렵에는 용자리의 알파별이었습니다.' }
+      ],
+      mis: '북극성은 밤하늘에서 가장 밝은 별이 아닙니다. 약 2등급으로 시리우스(−1.46등급)보다 훨씬 어둡습니다.',
+      learn: ['별의 연주 운동은 지구의 공전 때문입니다'],
+      objs: [{ id: 'polaris', name: '북극성' }]
+    },
+    {
+      id: 'milkyway-band', cat: 'night', tag: '우리은하 원반',
+      q: '은하수는 무엇이고 왜 띠처럼 보일까?',
+      one: '은하수는 우리은하의 원반을 안쪽에서 옆으로 바라본 모습입니다. 태양이 원반 안에 있어 원반을 따라 별이 가장 많이 겹쳐 보이므로 하늘을 가로지르는 띠가 됩니다.',
+      why: [
+        { h: '우리는 은하 안에 있습니다', p: '태양은 우리은하 중심에서 약 2만 6천 광년 떨어져 있고, 은하 원반은 지름이 약 10만 광년입니다. 원반 안에 있으니 원반을 가로로 보게 됩니다.' },
+        { h: '별이 겹쳐야 밝아집니다', p: '원반 방향으로는 수천 광년의 별과 가스가 겹쳐 흐릿한 띠가 되고, 원반을 벗어난 방향은 별이 적어 어둡습니다. 은하 중심(궁수자리) 방향이 가장 밝고 두껍습니다.' },
+        { h: '먼지가 어두운 틈을 만듭니다', p: '은하수 띠 가운데의 검은 틈은 별이 없는 곳이 아니라 성간 먼지가 뒤쪽 별빛을 가린 것입니다. 은하 중심 방향은 별이 가장 많은데도 먼지 때문에 어둡게 보입니다.' }
+      ],
+      learn: ['은하의 생성과 진화 — 계층적 병합과 허블 분류', '은하의 구조와 암흑물질'],
+      objs: [{ id: 'm31', name: '안드로메다은하' }]
+    },
+    {
+      id: 'star-brightness', cat: 'night', tag: '광도와 거리',
+      q: '밤하늘의 별은 왜 밝기가 다를까?',
+      one: '별이 실제로 내는 빛의 양(광도)과 지구까지의 거리가 다르기 때문입니다. 밝은 별도 멀면 어둡게, 어두운 별도 가까우면 밝게 보입니다.',
+      why: [
+        { h: '거리의 제곱으로 약해집니다', p: '빛은 거리의 제곱에 반비례해 약해집니다. 거리가 10배면 100분의 1로 어두워집니다. 1등급 차이는 약 2.512배, 5등급 차이는 정확히 100배입니다.' },
+        { h: '별 자체의 밝기도 다릅니다', p: '같은 거리에 놓고 비교한 절대등급은 태양이 +4.8, 시리우스가 +1.4, 리겔이 −7.8입니다. 리겔은 실제로 시리우스보다 수천 배 밝지만 863광년 떨어져 있어 0.1등급으로 보입니다.' },
+        { h: '등급은 숫자가 작을수록 밝습니다', p: '기원전 그리스 천문학자 히파르코스가 밝은 순으로 1~6등급을 매긴 것이 유래입니다. 1등급보다 밝으면 0등급·음수 등급이 되고, 보름달은 −12.7등급입니다.' }
+      ],
+      learn: ['별의 밝기와 등급'],
+      objs: [{ id: 'rigel', name: '리겔' }, { id: 'sirius', name: '시리우스' }]
+    },
+    {
+      id: 'earth-spin', cat: 'night', tag: '관성 · 등속 운동',
+      q: '지구는 왜 돌고 있는데 우리는 느끼지 못할까?',
+      one: '우리는 지구와 함께 같은 속도로 움직이고, 등속 운동은 느낄 수 없기 때문입니다. 우리가 느끼는 것은 속도가 아니라 가속도입니다.',
+      why: [
+        { h: '빠르지만 등속입니다', p: '적도의 자전 속도는 시속 약 1,670km, 태양 둘레 공전은 시속 약 10만 7천km입니다. 그러나 속도가 일정하면 그 안에서는 정지해 있는 것과 똑같이 느껴집니다. 비행기 안에서 속도를 느끼지 못하는 것과 같습니다.' },
+        { h: '가속도는 아주 작습니다', p: '지구 자전의 구심 가속도는 적도에서 약 0.034m/s²로 중력가속도의 0.3%입니다. 그래서 적도에서 몸무게가 아주 조금 줄어듭니다. 방향이 계속 바뀌지만 변화가 너무 느려 느끼지 못합니다.' },
+        { h: '증거는 다른 곳에 있습니다', p: '푸코 진자가 천천히 돌고, 태풍이 북반구에서 반시계로 돌며, 낮과 밤이 바뀝니다. 별이 시간당 15°씩 도는 일주 운동도 지구 자전 때문입니다.' }
+      ],
+      learn: ['낮과 밤은 지구가 돌기 때문에 생깁니다'],
+      objs: [{ id: 'polaris', name: '북극성' }]
+    },
+
+    /* -------------------------------------------------------------- 달·태양 */
+    {
+      id: 'moon-face', cat: 'moonsun', tag: '조석 고정',
+      q: '달은 왜 항상 같은 면만 보일까?',
+      one: '달이 지구를 한 바퀴 도는 동안 스스로도 딱 한 번 자전하기 때문입니다. 자전 주기와 공전 주기가 모두 약 27.3일로 같아져 지구에서는 늘 같은 반쪽만 보입니다.',
+      why: [
+        { h: '지구의 조석이 달의 자전을 늦췄습니다', p: '달이 지구를 돌면 지구 중력이 달을 늘려 잡아당겨(조석) 달 내부에 마찰과 열이 생깁니다. 이 마찰이 달의 자전 에너지를 빼앗아, 오랜 시간에 걸쳐 자전이 느려져 공전 주기와 같아졌습니다.' },
+        { h: '그래서 앞면만 보입니다', p: '공전과 자전이 같아지면 달이 궤도의 4분의 1을 가는 동안 4분의 1만큼만 돌아, 늘 같은 면이 지구를 향합니다. 달의 뒷면은 1959년 소련의 루나 3호가 처음 촬영했습니다.' },
+        { h: '앞면과 뒷면 지형이 다릅니다', p: '앞면은 지각이 얇아 용암이 올라와 넓은 바다(마레)를 만들었고, 뒷면은 지각이 두꺼워 충돌 구덩이가 많습니다. 2019년 연구는 달이 식는 동안 지구 열이 앞면을 더 데운 것이 원인이라고 보았습니다.' }
+      ],
+      mis: '달이 자전하지 않아서 같은 면만 보인다는 설명은 틀렸습니다. 달은 자전하며, 그 주기가 공전 주기와 같을 뿐입니다. 달에서 보면 지구도 하늘의 거의 한자리에 머문 채 자전합니다.',
+      learn: ['달의 위상과 일식·월식'],
+      objs: [{ id: 'moon', name: '달' }]
+    },
+    {
+      id: 'moon-day', cat: 'moonsun', tag: '낮의 달',
+      q: '낮에도 달이 보이는 이유는?',
+      one: '달은 스스로 빛나는 것이 아니라 태양빛을 반사하므로, 태양이 떠 있는 동안에도 하늘에 있으면 보입니다. 낮 하늘이 밝아 눈에 잘 띄지 않을 뿐입니다.',
+      why: [
+        { h: '달 표면은 꽤 밝습니다', p: '달 표면의 밝기는 맑은 낮 하늘과 비슷한 수준입니다. 그래서 한낮에는 하늘에 묻혀 찾기 어렵지만, 오전·오후에는 흰 점처럼 뚜렷하게 보입니다.' },
+        { h: '낮에 보이는 달은 위상이 정해져 있습니다', p: '낮에 잘 보이는 달은 태양과 각거리가 가까운 삭에서 상현 무렵입니다. 이때 달은 태양과 같은 쪽 하늘에 있어 낮 동안 함께 떠 있습니다.' },
+        { h: '달은 매일 약 50분씩 늦게 뜹니다', p: '달의 공전 때문에 달이 뜨는 시각은 매일 약 50분씩 늦어집니다. 그래서 어떤 날은 아침 하늘에서, 어떤 날은 저녁 하늘에서 달을 볼 수 있습니다.' }
+      ],
+      mis: '달은 밤에만 뜬다는 생각은 틀렸습니다. 달은 한 달에 걸쳐 낮과 밤 하늘을 모두 지나갑니다.',
+      learn: ['달의 모양은 왜 매일 달라질까'],
+      objs: [{ id: 'moon', name: '달' }]
+    },
+    {
+      id: 'moon-horizon', cat: 'moonsun', tag: '뇌가 만드는 착각',
+      q: '달이 지평선 근처에서 더 커 보이는 이유는?',
+      one: '실제 크기는 어디서 봐도 같고(각지름 약 0.5°), 뇌가 하늘을 돔으로 여겨 지평선 쪽 달을 더 멀리 있다고 해석하기 때문에 커 보이는 착각입니다.',
+      why: [
+        { h: '사진으로 찍으면 크기가 같습니다', p: '지평선의 달과 머리 위 달을 같은 화각으로 찍으면 화면에서 차지하는 크기가 똑같습니다. 눈으로 크게 느끼는 것은 뇌의 해석입니다.' },
+        { h: '뇌가 하늘을 납작한 돔으로 봅니다', p: '우리는 하늘을 위가 가깝고 지평선이 먼 돔처럼 인식합니다. 각크기는 같은데 더 멀다고 여기면 뇌는 더 크다고 느낍니다. 손을 뻗어 달을 가려 보면 실제 크기가 작다는 것을 알 수 있습니다.' },
+        { h: '대기는 오히려 납작하게 만듭니다', p: '지평선 근처 달빛은 대기 굴절로 아래쪽이 더 많이 휘어 세로로 1~2% 눌린 타원이 됩니다. 커 보이는 원인은 아닙니다.' }
+      ],
+      mis: '대기가 달을 확대해 크게 보인다는 설명은 틀렸습니다. 대기는 오히려 세로로 납작하게 만듭니다.',
+      learn: ['달의 위상과 일식·월식'],
+      objs: [{ id: 'moon', name: '달' }]
+    },
+    {
+      id: 'seasons', cat: 'moonsun', tag: '자전축 23.5°',
+      q: '계절은 지구와 태양이 가까워서 생기는 게 아닐까?',
+      one: '계절은 거리가 아니라 자전축이 23.5° 기울어서 생깁니다. 지구가 태양에 가장 가까운 때는 오히려 북반구의 겨울입니다.',
+      why: [
+        { h: '거리 차이는 3%뿐입니다', p: '지구는 1월 초에 약 1억 4,700만 km로 가장 가깝고(근일점), 7월 초에 약 1억 5,200만 km로 가장 멉니다(원일점). 차이는 약 3%로 계절을 만들기에는 너무 작습니다.' },
+        { h: '축이 기울어 태양 고도와 낮 길이가 달라집니다', p: '여름에는 태양이 높이 떠 같은 면적에 빛이 집중되고 낮이 깁니다. 서울 기준 여름 정오 태양 고도는 약 76°, 겨울은 약 29°로 1㎡가 받는 에너지가 크게 차이 납니다.' },
+        { h: '남반구는 반대입니다', p: '북반구가 겨울인 1월에 남반구는 여름입니다. 거리로 계절이 생긴다면 남반구도 같은 계절이어야 하는데 그렇지 않습니다.' }
+      ],
+      mis: '지구가 태양에 가까워지면 여름이라는 설명은 틀렸습니다. 남반구의 한여름은 지구가 태양에서 가장 먼 1월입니다.',
+      learn: ['계절이 생기는 까닭', '계절은 지구의 기울기 때문에 생깁니다'],
+      objs: [{ id: 'sun', name: '태양' }]
+    },
+    {
+      id: 'eclipse-frequency', cat: 'moonsun', tag: '달 궤도 5.1°',
+      q: '일식과 월식은 왜 매달 생기지 않을까?',
+      one: '달의 공전 궤도가 지구 공전면(황도)에 대해 약 5.1° 기울어 있어, 삭과 망에서도 달의 그림자나 지구의 그림자가 대개 위아래로 비껴가기 때문입니다.',
+      why: [
+        { h: '궤도면이 기울어 있습니다', p: '달은 지구 둘레를 돌 때 황도면에서 위아래로 최대 5.1° 벗어납니다. 지구 그림자의 폭은 달 거리에서 약 9,200km인데, 5.1° 기울면 38만 km 거리에서 약 3만 4천 km 벗어나 그림자를 완전히 피합니다.' },
+        { h: '교점에서만 식이 생깁니다', p: '달의 궤도가 황도와 만나는 두 점(교점) 근처에서 삭이나 망을 맞아야 일식·월식이 됩니다. 그래서 한 해에 일식 2~5회, 월식 0~3회 정도만 생깁니다.' },
+        { h: '같은 자리에서 개기일식을 보기는 아주 어렵습니다', p: '일식은 달 그림자가 지구 표면의 좁은 띠(폭 수백 km)를 지나야 해서, 한 장소에서 개기일식을 보려면 평균 300년 이상 기다려야 합니다. 월식은 지구 밤쪽 어디서나 보입니다.' }
+      ],
+      mis: '일식은 달이 태양을 완전히 가릴 때만 있는 것이 아닙니다. 부분일식과 금환일식도 모두 일식입니다.',
+      learn: ['달의 위상과 일식·월식 (중학 심화)', '달의 위상과 일식·월식'],
+      objs: [{ id: 'moon', name: '달' }]
+    },
+    {
+      id: 'sun-lifetime', cat: 'moonsun', tag: '주계열 수명',
+      q: '태양은 언제까지 빛날까?',
+      one: '태양은 지금까지 약 46억 년을 탔고, 앞으로 약 50억 년 더 주계열성으로 빛난 뒤 적색거성이 되었다가 백색왜성으로 식습니다.',
+      why: [
+        { h: '수소 연료가 정해져 있습니다', p: '태양은 자기 질량의 약 10%에 해당하는 중심부 수소를 헬륨으로 바꿉니다. 지금은 초당 약 6억 톤의 수소를 융합해 그중 약 400만 톤을 에너지로 바꾸고 있습니다.' },
+        { h: '50억 년 뒤에는 적색거성', p: '중심 수소가 떨어지면 태양은 부풀어 적색거성이 되고 수성·금성을 삼킬 수 있습니다. 그 뒤 바깥층을 우주로 날려 보내고(행성상 성운) 뜨거운 중심핵만 남아 서서히 식어 백색왜성이 됩니다.' },
+        { h: '지구의 운명은 더 이릅니다', p: '태양의 밝기는 약 10억 년에 10%씩 커집니다. 10억 년쯤 뒤면 지구 평균 기온이 크게 올라 바다가 증발할 것으로 계산됩니다.' }
+      ],
+      mis: '태양이 초신성으로 폭발해 지구를 삼킨다는 이야기는 태양 질량에서는 일어나지 않습니다. 태양은 초신성으로 폭발할 만큼 무겁지 않습니다.',
+      learn: ['항성의 진화 — 질량이 운명을 가릅니다'],
+      objs: [{ id: 'sun', name: '태양' }]
+    },
+    {
+      id: 'saturn-ring', cat: 'moonsun', tag: '로슈 한계',
+      q: '토성의 고리는 왜 납작할까?',
+      one: '고리를 만든 물질이 토성 주위를 같은 방향으로 돌면서 서로 부딪혀 위아래 운동이 사라지고, 회전면(적도면)에 얇게 퍼진 상태로 남았기 때문입니다.',
+      why: [
+        { h: '충돌이 얇게 만듭니다', p: '수십억 개의 얼음·암석 조각이 같은 방향으로 공전하며 부딪히면 위아래로 움직이던 운동이 상쇄되어 평균적으로 적도면에 모입니다. 지름 약 28만 km인데 두께는 10m~1km 정도로 아주 얇습니다.' },
+        { h: '토성 가까이에서는 위성이 못 버팁니다', p: '행성에서 일정 거리 안(로슈 한계)에서는 조석력이 위성 자신의 중력보다 커져 위성이 부서집니다. 고리는 대부분 이 한계 안에 있어 다시 뭉쳐 위성이 되지 못합니다.' },
+        { h: '기울어져 있어 계절마다 다르게 보입니다', p: '토성 자전축은 26.7° 기울어, 공전하며 지구에서 볼 때 고리가 활짝 열렸다가 약 15년 주기로 거의 사라져 보입니다. 2025년 3월에 고리를 거의 옆에서 보는 시기가 지났습니다.' }
+      ],
+      mis: '고리가 단단한 판이라는 설명은 틀렸습니다. 고리는 수십억 개의 얼음 조각이 각자 공전하는 매우 얇은 층입니다.',
+      learn: ['태양계 가족 여행', '태양계 소천체 한눈에 보기'],
+      objs: [{ id: 'saturn', name: '토성' }]
+    },
+
+    /* ------------------------------------------------------------------ 별 */
+    {
+      id: 'twinkle', cat: 'star', tag: '시상 · 점광원',
+      q: '별은 반짝이는데 행성은 왜 안 반짝일까?',
+      one: '별은 대기에 비해 너무 작은 점광원이라 대기의 흔들림이 그대로 밝기 변화로 보이고, 행성은 작은 원반으로 보일 만큼 커서 흔들림이 서로 평균되어 덜 깜빡입니다.',
+      why: [
+        { h: '대기가 별빛을 흔듭니다', p: '별빛이 밀도가 다른 공기층을 지나면 굴절이 조금씩 달라져, 눈에 닿는 빛의 양이 초당 수십 번 흔들립니다. 이것이 반짝임(시상)입니다.' },
+        { h: '행성은 원반이 있습니다', p: '목성은 각지름이 최대 50초, 금성은 60초까지 됩니다. 원반 위 여러 지점의 흔들림이 겹쳐 평균되므로 밝기 변화가 거의 사라집니다. 별은 각지름이 0.001초 수준이라 점으로 보입니다.' },
+        { h: '지평선 근처에서 더 심합니다', p: '별이 낮게 떠 있을수록 통과하는 대기가 두껍고 흔들림이 커서 색까지 깜빡입니다. 시리우스가 지평선 근처에서 무지개처럼 번쩍이는 이유입니다.' }
+      ],
+      mis: '행성이 별보다 밝아서 반짝이지 않는다는 설명은 틀렸습니다. 금성보다 어두운 행성도 반짝이지 않고, 시리우스처럼 밝은 별도 심하게 반짝입니다.',
+      learn: ['별의 밝기와 등급'],
+      objs: [{ id: 'sirius', name: '시리우스' }, { id: 'jupiter', name: '목성' }]
+    },
+    {
+      id: 'meteor', cat: 'star', tag: '유성 · 대기 가열',
+      q: '별똥별은 왜 타면서 빛날까?',
+      one: '우주 티끌이 초속 11~72km로 대기 상층에 들어오면서 앞쪽 공기를 강하게 압축해 수천 도로 가열되고, 그 열에 자신과 공기가 타서 빛을 냅니다.',
+      why: [
+        { h: '속도가 엄청납니다', p: '지구 공전 속도만 초속 30km입니다. 유성체가 지구와 반대 방향에서 오면 초속 72km까지 빨라집니다. 이 속도로 공기를 밀면 공기가 순식간에 압축되어 뜨거워집니다.' },
+        { h: '마찰보다 압축이 원인입니다', p: '흔히 공기와의 마찰이라고 하지만 실제 열의 대부분은 유성체 앞쪽 공기가 압축되며 생깁니다. 온도는 2,000~5,000℃까지 오르고, 유성체는 80~120km 높이에서 타기 시작해 대개 수십 km 위에서 다 탑니다.' },
+        { h: '크기는 아주 작습니다', p: '밝은 별똥별도 대부분 모래알에서 완두콩 크기(1mm~수 cm)입니다. 1g 정도면 밝게 보입니다. 별이 떨어지는 것이 아니라 태양계를 떠도는 티끌이 지구 대기에 부딪히는 것입니다.' }
+      ],
+      mis: '별똥별은 별이 떨어지는 것이 아닙니다. 별은 수백만 km 밖에 있고, 우리가 보는 것은 지구 대기 100km 안에서 타는 작은 티끌입니다.',
+      learn: ['태양계 소천체 — 소행성·카이퍼벨트·혜성']
+    },
+    {
+      id: 'star-color', cat: 'star', tag: '표면 온도 · 흑체복사',
+      q: '별의 색은 왜 다를까?',
+      one: '별 표면의 온도가 다르기 때문입니다. 뜨거운 별은 파랗고 차가운 별은 붉습니다. 베텔게우스는 약 3,500K로 주황색, 리겔은 약 1만 1,000K로 청백색입니다.',
+      why: [
+        { h: '흑체복사의 법칙입니다', p: '뜨거운 물체는 모든 파장의 빛을 내지만 가장 강한 파장이 온도에 따라 짧아집니다(빈의 법칙). 3,000K면 가장 강한 파장이 적외선 쪽이라 붉게 보이고, 1만 K면 파란 빛이 강해집니다.' },
+        { h: '색으로 온도를 읽습니다', p: '천문학에서는 O(3만K 이상)·B·A·F·G(태양 5,800K)·K·M(3,000K) 분광형으로 나눕니다. 별의 색을 알면 표면 온도를 바로 알 수 있습니다.' },
+        { h: '우리 눈은 파랑에 둔합니다', p: '어두운 밤에는 색을 구별하는 원추세포가 거의 작동하지 않아, 망원경으로 봐도 대부분 별이 흰 점으로 보입니다. 사진과 밝은 별(베텔게우스·안타레스)에서만 색이 뚜렷합니다.' }
+      ],
+      learn: ['플랑크 흑체복사 곡선'],
+      objs: [{ id: 'betelgeuse', name: '베텔게우스' }, { id: 'rigel', name: '리겔' }]
+    },
+    {
+      id: 'star-life', cat: 'star', tag: '항성 진화',
+      q: '별은 어떻게 태어나고 어떻게 죽을까?',
+      one: '성간 가스 구름이 중력으로 뭉쳐 중심이 뜨거워지면 수소 핵융합을 시작하고(주계열), 연료를 다 쓰면 질량에 따라 백색왜성·중성자별·블랙홀로 남습니다.',
+      why: [
+        { h: '태어남 — 분자운의 수축', p: '수십 광년 크기의 차가운 분자운이 중력으로 수축해 원시별이 됩니다. 중심 온도가 약 1,000만 K를 넘으면 수소가 헬륨으로 융합되며 빛나기 시작합니다. 오리온 대성운이 지금 별을 만들고 있습니다.' },
+        { h: '주계열 — 가장 긴 시기', p: '수소 핵융합으로 중력과 압력이 균형을 이룹니다. 태양은 약 100억 년, 태양 질량의 10배 별은 연료를 훨씬 빠르게 써 약 2~3천만 년만 삽니다. 질량이 클수록 수명이 짧습니다.' },
+        { h: '죽음 — 질량이 운명을 가릅니다', p: '태양 정도는 적색거성 → 행성상 성운 → 백색왜성이 되고, 태양 질량의 8배 이상은 초신성으로 폭발한 뒤 중성자별이나 블랙홀이 됩니다. 우리 몸의 탄소·산소·철은 앞선 별이 만든 것입니다.' }
+      ],
+      learn: ['항성의 진화 — 질량이 운명을 가릅니다', 'H-R도와 별의 진화'],
+      objs: [{ id: 'm42', name: '오리온 대성운' }, { id: 'm1', name: '게성운' }]
+    },
+
+    /* ---------------------------------------------------------------- 관측 */
+    {
+      id: 'iss', cat: 'obs', tag: '궤도 · 자유낙하',
+      q: '우주 정거장은 왜 떨어지지 않을까?',
+      one: '초속 약 7.7km의 옆 방향 속도로 지구를 계속 빗나가며 떨어지기 때문입니다. 떨어지고 있지만 지구가 둥글어 표면이 함께 멀어지는 상태입니다.',
+      why: [
+        { h: '던진 물체처럼 휘어진 궤도를 돕니다', p: '옆으로 빠르게 던진 물체는 포물선을 그리며 떨어집니다. 속도가 충분히 빠르면 지구 곡률을 따라 계속 떨어지면서 표면에 닿지 않습니다. 이 속도가 초속 약 7.9km(제1우주속도)이고, 국제우주정거장은 고도 400km에서 약 7.7km/s로 돕니다.' },
+        { h: '그래서 무게를 느끼지 못합니다', p: '자유낙하하는 상태라 정거장과 사람이 같은 가속도로 함께 떨어져 서로 누르는 힘이 거의 없습니다. 중력이 0이 된 것이 아니라 함께 자유낙하 중인 것입니다.' },
+        { h: '조금씩 고도를 낮춰 다시 올립니다', p: '400km에서도 희박한 대기 항력이 있어 고도가 매달 조금씩 내려갑니다. 화물선의 연료로 다시 밀어 올리며, 보급이 끊기면 몇 년 안에 추락합니다.' }
+      ],
+      mis: '우주에는 중력이 없어서 떠 있다는 설명은 틀렸습니다. 400km 위에도 지구 중력은 지표의 약 89%나 남아 있습니다.',
+      learn: ['케플러 법칙과 행성의 운동']
+    },
+    {
+      id: 'light-pollution', cat: 'obs', tag: '광공해',
+      q: '도시에서는 왜 별이 적게 보일까?',
+      one: '도시 조명이 대기와 먼지에 흩어져 밤하늘 전체를 밝히기 때문에, 어두운 별이 그 배경에 묻혀 보이지 않습니다.',
+      why: [
+        { h: '하늘 배경이 밝아집니다', p: '인공 조명의 빛이 위로 새어 나가 공기 분자에 흩어지면 하늘 전체가 회색으로 빛납니다. 맨눈 한계 등급이 6등급에서 4등급으로만 떨어져도 보이는 별 수는 4분의 1로 줄어듭니다.' },
+        { h: '눈의 어두운 순응이 깨집니다', p: '주변의 밝은 간판과 가로등이 눈을 밝은 상태에 묶어 둡니다. 어두운 순응에는 20~30분이 걸리는데, 도시에서는 그 전에 다시 밝은 빛을 보게 됩니다.' },
+        { h: '어디로 가야 할까', p: '하늘 밝기가 21등급/제곱초보다 어두운 곳(보틀 등급 4 이하)이면 은하수가 보입니다. 국내에서는 강원·경북 산간과 서해 도서가 상대적으로 어둡습니다. 이 사이트의 관측 명소에서 광공해 등급으로 골라 볼 수 있습니다.' }
+      ],
+      mis: '도시에서 별이 적은 것은 미세먼지만의 문제가 아닙니다. 공기가 맑아도 조명 산란만으로 하늘은 충분히 밝아집니다.',
+      learn: ['별의 밝기와 등급']
+    },
+    {
+      id: 'comet-tail', cat: 'obs', tag: '태양풍 · 복사압',
+      q: '혜성의 꼬리는 왜 태양 반대쪽으로 뻗을까?',
+      one: '혜성이 태양에 가까워지면 얼음이 승화해 가스와 먼지가 나오고, 태양풍과 태양 복사압이 그것을 태양 반대 방향으로 밀어내기 때문입니다.',
+      why: [
+        { h: '꼬리는 진행 방향이 아닙니다', p: '혜성은 태양 쪽으로 오든 멀어지든 항상 꼬리가 태양 반대쪽에 있습니다. 꼬리는 혜성이 지나간 자리가 아니라 지금 불어나는 가스가 밀려나는 방향입니다.' },
+        { h: '꼬리가 두 개입니다', p: '이온 꼬리는 태양풍(하전 입자)이 가스를 밀어 곧고 푸르게 뻗고, 먼지 꼬리는 복사압이 밀어 넓고 노랗게 휩니다. 두 꼬리의 방향이 조금 다릅니다.' },
+        { h: '태양 가까이서 길어집니다', p: '태양에서 1AU 근처에서 얼음이 가장 활발히 승화해 꼬리가 수천만 km까지 자랍니다. 지구와 혜성의 위치에 따라 꼬리가 지구를 향할 수도 있습니다.' }
+      ],
+      learn: ['태양계 소천체 — 소행성·카이퍼벨트·혜성']
+    },
+    {
+      id: 'telescope-mag', cat: 'obs', tag: '구경 · 분해능',
+      q: '망원경은 배율이 높을수록 좋을까?',
+      one: '아닙니다. 망원경의 성능은 렌즈·거울의 지름(구경)이 결정합니다. 배율은 구경이 허락하는 만큼만 올릴 수 있고, 넘기면 흐리고 어두워지기만 합니다.',
+      why: [
+        { h: '구경이 빛을 모읍니다', p: '구경이 2배면 빛을 4배 모아 더 어두운 천체를 볼 수 있고 분해능도 2배 좋아집니다. 분해능(각초)은 대략 140 ÷ 구경(mm)입니다. 100mm면 약 1.4초입니다.' },
+        { h: '쓸 만한 최대 배율이 있습니다', p: '보통 구경(mm)의 2배가 한계 배율입니다. 100mm 망원경은 200배, 200mm는 400배까지입니다. 그 이상은 상이 커지기만 하고 흐려집니다.' },
+        { h: '실제로는 대기가 한계입니다', p: '국내 대기 시상은 보통 2~3초라 아무리 큰 망원경도 300배를 넘기면 상이 흔들립니다. 달·행성은 밝아 고배율이 가능하지만 성운·은하는 저배율이 유리합니다.' }
+      ],
+      mis: '배율을 키우면 더 자세히 보인다는 생각은 틀렸습니다. 배율은 확대일 뿐 정보를 늘리지 못합니다. 기본은 구경입니다.',
+      rel: 'nebula-color'
+    },
+    {
+      id: 'nebula-color', cat: 'obs', tag: '간상세포 · 장노출',
+      q: '사진 속 성운의 색은 왜 눈으로 보면 안 보일까?',
+      one: '어두운 곳에서는 눈의 간상세포가 빛만 감지하고 색을 구별하지 못하기 때문입니다. 사진은 수십 분에서 수십 시간 동안 빛을 모아 색을 살립니다.',
+      why: [
+        { h: '색을 보는 세포가 어둡면 꺼집니다', p: '망막의 원추세포가 색을 구별하지만 밝은 곳에서만 작동합니다. 어두운 밤에는 간상세포가 맡아 빛의 세기만 봅니다. 오리온 대성운은 사진에서 붉지만 망원경 눈으로는 회색 연기처럼 보입니다.' },
+        { h: '사진은 빛을 쌓습니다', p: '한 장에 몇 초에서 몇 분씩 수백 장을 찍어 합성하면 눈이 모을 수 없는 빛이 쌓여 색이 드러납니다. 별너울의 천체 사진도 여러 장을 합성한 것입니다.' },
+        { h: '눈은 청록에 더 민감합니다', p: '어두운 곳에서 눈은 500nm 근처 청록에 가장 민감합니다(푸르킨예 효과). 그래서 어두운 성운이 사람 눈에는 청록빛으로 보이기도 하고, 붉은 수소 빛은 거의 느껴지지 않습니다.' }
+      ],
+      learn: ['성운과 성단 — 별이 태어나는 곳'],
+      objs: [{ id: 'm42', name: '오리온 대성운' }, { id: 'm8', name: '석호성운' }]
+    },
+    {
+      id: 'aurora', cat: 'obs', tag: '태양풍 · 자기장',
+      q: '오로라는 왜 극지방에서 잘 보일까?',
+      one: '태양에서 온 하전 입자가 지구 자기장을 따라 극지방으로 모여 상층 대기 입자와 충돌해 빛나기 때문입니다. 자기장이 입자를 극으로 안내합니다.',
+      why: [
+        { h: '자기장이 깔때기 역할을 합니다', p: '태양풍의 전자·양성자는 자기장에 갇혀 자기력선을 따라 이동합니다. 자기력선이 지표로 모이는 곳이 자극(북위·남위 약 67°)이라 그 주변 하늘에서 빛이 납니다.' },
+        { h: '어떤 기체가 빛나느냐가 색을 정합니다', p: '100~300km 높이의 산소는 초록(558nm)과 붉은(630nm) 빛을, 질소는 파랑·보라를 냅니다. 초록 오로라가 가장 흔하고 붉은 오로라는 더 높은 곳에서 납니다.' },
+        { h: '강한 폭풍이면 남쪽에서도 보입니다', p: '태양 활동이 활발해 지자기 폭풍이 강해지면 오로라가 남쪽으로 내려옵니다. 2024년 5월 G5급 폭풍 때는 국내에서도 촬영되었습니다. 강한 폭풍 예보가 있을 때 북쪽 하늘이 기회입니다.' }
+      ],
+      mis: '오로라는 극지방에서만 생기는 것이 아니라 극지방에서 주로 보이는 것입니다. 자기 폭풍이 크면 중위도에서도 나타납니다.',
+      objs: [{ id: 'sun', name: '태양' }]
+    },
+    {
+      id: 'rainbow', cat: 'obs', tag: '굴절 · 내부 반사',
+      q: '무지개는 왜 항상 태양 반대쪽에 생길까?',
+      one: '물방울에 들어간 햇빛이 굴절·반사·굴절하며 되돌아 나오는데, 그 되돌아오는 빛이 태양 반대 방향으로 나오기 때문입니다.',
+      why: [
+        { h: '물방울 안에서 한 번 반사합니다', p: '햇빛이 물방울에 들어가면 파장에 따라 꺾이는 각도가 달라 색이 나뉘고(분산), 뒤쪽 벽에서 한 번 반사된 뒤 다시 굴절해 나옵니다. 이때 태양 반대편 42° 둘레에 색 띠가 생깁니다.' },
+        { h: '그래서 태양을 등지고 봐야 합니다', p: '무지개는 태양을 등지고 서야 보입니다. 아침에는 서쪽 하늘, 저녁에는 동쪽 하늘에 나타나는 이유입니다.' },
+        { h: '쌍무지개는 두 번 반사입니다', p: '물방울 안에서 두 번 반사하면 51° 둘레에 더 흐린 두 번째 무지개가 생기고 색 순서가 뒤집힙니다. 무지개 안쪽이 더 밝은 것도 빛이 그쪽으로 많이 나오기 때문입니다.' }
+      ],
+      mis: '무지개는 하늘 어딘가에 실제로 떠 있는 물체가 아닙니다. 보는 사람마다 자기 위치를 중심으로 다른 무지개를 봅니다.',
+      rel: 'sky-blue'
+    }
+  ];
+
+  var CAT_LABEL = {};
+  CATS.forEach(function (c) { CAT_LABEL[c.key] = c.label; });
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  var state = { cat: '', q: '', made: false, root: null };
+  var byId = {};
+  Q.forEach(function (it, i) { it.n = i + 1; byId[it.id] = it; });
+
+  function haystack(it) {
+    return [it.q, it.tag, it.one, CAT_LABEL[it.cat] || '', it.mis || '',
+      (it.why || []).map(function (w) { return w.h + ' ' + w.p; }).join(' '),
+      (it.learn || []).join(' '),
+      (it.objs || []).map(function (o) { return o.name; }).join(' ')
+    ].join(' ').toLowerCase();
+  }
+  Q.forEach(function (it) { it._hay = haystack(it); });
+
+  function moreHtml(it) {
+    var row = [];
+    (it.learn || []).forEach(function (title) {
+      row.push('<button type="button" class="qna-go" data-qlearn="' + esc(title) + '">📚 ' + esc(title) + '</button>');
+    });
+    (it.objs || []).forEach(function (o) {
+      row.push('<button type="button" class="qna-go" data-qobj="' + esc(o.id) + '">🔭 도감 · ' + esc(o.name) + '</button>');
+    });
+    if (it.rel && byId[it.rel]) {
+      row.push('<button type="button" class="qna-go" data-qrel="' + esc(it.rel) + '">🤔 관련 질문 · ' + esc(byId[it.rel].q) + '</button>');
+    }
+    row.push('<button type="button" class="qna-go qna-copy" data-qshare="' + esc(it.id) + '">🔗 링크 복사</button>');
+    return '<div class="qna-more"><span>더 알아보기</span>' + row.join('') + '</div>';
+  }
+
+  function cardHtml(it) {
+    return '<article class="qna-card" id="qa-' + esc(it.id) + '" data-cat="' + esc(it.cat) + '" data-qa="' + esc(it.id) + '">' +
+      '<button type="button" class="qna-head" aria-expanded="false" aria-controls="qa-body-' + esc(it.id) + '">' +
+      '<span class="qna-num" aria-hidden="true">' + it.n + '</span>' +
+      '<span class="qna-qw"><span class="qna-tag">' + esc(it.tag) + '</span>' +
+      '<span class="qna-q">' + esc(it.q) + '</span></span>' +
+      '<span class="qna-chev" aria-hidden="true">⌄</span></button>' +
+      '<div class="qna-body" id="qa-body-' + esc(it.id) + '" hidden>' +
+      '<p class="qna-one"><b>한 줄 결론</b> ' + esc(it.one) + '</p>' +
+      '<div class="qna-why"><h5>쉬운 이유</h5><ol>' +
+      (it.why || []).map(function (w) {
+        return '<li><b>' + esc(w.h) + '</b><p>' + esc(w.p) + '</p></li>';
+      }).join('') + '</ol></div>' +
+      (it.mis ? '<div class="qna-mis"><h5>오개념 짚기</h5><p>' + esc(it.mis) + '</p></div>' : '') +
+      moreHtml(it) +
+      '</div></article>';
+  }
+
+  function filterList() {
+    var q = state.q.trim().toLowerCase();
+    var terms = q ? q.split(/\s+/).filter(Boolean) : [];
+    return Q.filter(function (it) {
+      if (state.cat && it.cat !== state.cat) return false;
+      if (!terms.length) return true;
+      return terms.every(function (t) { return it._hay.indexOf(t) >= 0; });
+    });
+  }
+
+  function counts() {
+    var out = {};
+    CATS.forEach(function (c) {
+      out[c.key] = c.key ? Q.filter(function (it) { return it.cat === c.key; }).length : Q.length;
+    });
+    return out;
+  }
+
+  function paintCats() {
+    var host = state.root.querySelector('#qnaCats');
+    if (!host) return;
+    var n = counts();
+    host.innerHTML = CATS.map(function (c) {
+      return '<button type="button" class="chip qna-cat' + (c.key === state.cat ? ' is-active' : '') + '"' +
+        ' data-qcat="' + esc(c.key) + '" aria-pressed="' + (c.key === state.cat ? 'true' : 'false') + '">' +
+        '<span aria-hidden="true">' + c.icon + '</span> ' + esc(c.label) + ' <b>' + n[c.key] + '</b></button>';
+    }).join('');
+  }
+
+  function paintList() {
+    var host = state.root.querySelector('#qnaList');
+    var note = state.root.querySelector('#qnaNote');
+    if (!host) return;
+    var list = filterList();
+    host.innerHTML = list.length ? list.map(cardHtml).join('')
+      : '<p class="qna-empty">해당하는 질문이 없습니다. 예: 달, 검색, 반짝, 우주, 망원경.</p>';
+    if (note) {
+      var bits = [];
+      bits.push('질문 ' + list.length + '개');
+      if (state.cat) bits.push(CAT_LABEL[state.cat] + ' 분류');
+      if (state.q.trim()) bits.push('\'' + state.q.trim() + '\' 검색');
+      bits.push('질문을 누르면 결론과 이유가 펼쳐집니다');
+      note.textContent = bits.join(' · ');
+    }
+    var all = state.root.querySelector('#qnaOpenAll');
+    if (all) {
+      all.setAttribute('data-open', '0');
+      all.textContent = '모두 펼치기';
+    }
+  }
+
+  function setOpen(card, open) {
+    if (!card) return;
+    var body = card.querySelector('.qna-body');
+    var head = card.querySelector('.qna-head');
+    if (!body || !head) return;
+    body.hidden = !open;
+    head.setAttribute('aria-expanded', String(open));
+    card.classList.toggle('is-open', open);
+  }
+
+  function openCard(id, scroll) {
+    id = String(id || '').replace(/^#/, '').replace(/^qa-/, '');
+    var card = state.root && state.root.querySelector('#qa-' + id);
+    if (!card) return false;
+    setOpen(card, true);
+    if (scroll !== false) {
+      setTimeout(function () { card.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 90);
+    }
+    return true;
+  }
+
+  function copyLink(id, btn) {
+    var url;
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('qna', id);
+      u.hash = '#learn';
+      url = u.toString();
+    } catch (e) {
+      url = location.origin + location.pathname + '?qna=' + encodeURIComponent(id) + '#learn';
+    }
+    function done() {
+      var old = btn.textContent;
+      btn.textContent = '✓ 주소를 복사했습니다';
+      setTimeout(function () { btn.textContent = old; }, 1800);
+    }
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = url; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); done();
+        document.body.removeChild(ta);
+      } catch (e) { if (window.prompt) window.prompt('이 주소를 복사하세요', url); }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fallback);
+      else fallback();
+    } catch (e) { fallback(); }
+  }
+
+  function init(host) {
+    if (!host) return;
+    state.root = host;
+    if (state.made) return;
+    state.made = true;
+
+    var total = Q.length;
+    host.innerHTML =
+      '<div class="learn-tools qna-tools">' +
+      '<div class="lu-search"><label class="lu-search-label" for="qnaSearch">질문 검색</label>' +
+      '<input type="search" id="qnaSearch" autocomplete="off" placeholder="예: 올베르스, 달, 반짝, 블랙홀, 망원경" aria-label="천문 Q&A 질문 검색">' +
+      '<button type="button" class="mini-btn" id="qnaSearchClear" hidden>지우기</button></div>' +
+      '<button type="button" class="mini-btn" id="qnaOpenAll" data-open="0">모두 펼치기</button>' +
+      '<p class="lu-search-note" id="qnaNote" role="status" aria-live="polite"></p>' +
+      '</div>' +
+      '<div class="qna-cats chip-row" id="qnaCats" role="group" aria-label="질문 분류"></div>' +
+      '<p class="qna-intro">하늘을 보다 한 번쯤 궁금했던 질문 ' + total + '개를 모았습니다. ' +
+      '한 줄 결론으로 먼저 답하고, 쉬운 이유 2~3가지와 함께 관련 학습 단원·도감으로 이어 집니다. ' +
+      '흔한 오해는 「오개념 짚기」에서 따로 짚었습니다.</p>' +
+      '<div class="qna-list" id="qnaList"></div>';
+
+    var box = host.querySelector('#qnaSearch');
+    var clearBtn = host.querySelector('#qnaSearchClear');
+    var allBtn = host.querySelector('#qnaOpenAll');
+
+    box.addEventListener('input', function () {
+      clearTimeout(box._t);
+      box._t = setTimeout(function () {
+        state.q = box.value || '';
+        clearBtn.hidden = !state.q.trim();
+        paintList();
+      }, 140);
+    });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { box.value = ''; state.q = ''; clearBtn.hidden = true; paintList(); }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        state.q = box.value || '';
+        clearBtn.hidden = !state.q.trim();
+        paintList();
+      }
+    });
+    clearBtn.addEventListener('click', function () {
+      box.value = ''; state.q = ''; clearBtn.hidden = true; paintList(); box.focus();
+    });
+    allBtn.addEventListener('click', function () {
+      var open = allBtn.getAttribute('data-open') !== '1';
+      Array.prototype.forEach.call(host.querySelectorAll('.qna-card'), function (c) { setOpen(c, open); });
+      allBtn.setAttribute('data-open', open ? '1' : '0');
+      allBtn.textContent = open ? '모두 접기' : '모두 펼치기';
+    });
+
+    host.addEventListener('click', function (e) {
+      var cat = e.target.closest('[data-qcat]');
+      if (cat) {
+        state.cat = cat.getAttribute('data-qcat') || '';
+        paintCats();
+        paintList();
+        return;
+      }
+      var head = e.target.closest('.qna-head');
+      if (head) {
+        var card = head.closest('.qna-card');
+        setOpen(card, !(card.classList.contains('is-open')));
+        return;
+      }
+      var go = e.target.closest('[data-qlearn]');
+      if (go) {
+        var title = go.getAttribute('data-qlearn');
+        if (window.Learn && window.Learn.openByTitle && window.Learn.openByTitle(title)) return;
+      }
+      var obj = e.target.closest('[data-qobj]');
+      if (obj) {
+        var oid = obj.getAttribute('data-qobj');
+        if (window.OneulBam && window.OneulBam.openObject) window.OneulBam.openObject(oid);
+        return;
+      }
+      var rel = e.target.closest('[data-qrel]');
+      if (rel) { openCard(rel.getAttribute('data-qrel')); return; }
+      var share = e.target.closest('[data-qshare]');
+      if (share) { copyLink(share.getAttribute('data-qshare'), share); return; }
+    });
+
+    paintCats();
+    paintList();
+  }
+
+  window.LearnQnA = {
+    init: init,
+    open: openCard,
+    questions: Q,
+    count: Q.length,
+    cats: CATS
+  };
+})();
+
+</script>
+<script>
 /* ===== learn.js ===== */
 /* =========================================================================
    learn.js — 🎓 천문 학습관 (2026-11-27)
@@ -26595,6 +27357,10 @@ window.Astro = (function () {
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* 탭·단원 접근 통로 — 학습관을 그리면서 채워집니다(Q&A 코너의 「📚 단원」 버튼이 사용). */
+  var API = {};
+  var TAB = { key: 'curriculum', activate: null };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -29127,6 +29893,10 @@ window.Astro = (function () {
       renderLevel(b.getAttribute('data-level'));
     });
     renderLevel(currentLevel);
+    API.openUnit = openUnit;
+    API.renderLevel = renderLevel;
+    API.index = INDEX;
+    API.searchBox = { box: box, clear: clearBtn, note: note, levelsBar: levelsBar, levelNote: levelNote };
     fromHash();
   }
 
@@ -29163,21 +29933,61 @@ window.Astro = (function () {
   /* ======================================================================
      탭 · 시작
      ====================================================================== */
+  /* 탭 3종 — 교육과정 · 🤔 왜 그럴까 Q&A · 천문학사. Q&A 는 처음 열 때 그립니다. */
+  function activateTab(key) {
+    var tabs = $$('.learn-tab');
+    if (!tabs.length) return;
+    tabs.forEach(function (x) {
+      var on = x.getAttribute('data-learn-tab') === key;
+      x.classList.toggle('is-active', on);
+      x.setAttribute('aria-selected', String(on));
+    });
+    var cur = $('#learnCurriculum'), his = $('#learnHistory'), qna = $('#learnQna');
+    if (cur) cur.hidden = key !== 'curriculum';
+    if (his) his.hidden = key !== 'history';
+    if (qna) qna.hidden = key !== 'qna';
+    if (key === 'qna') {
+      var body = $('#learnQnaBody');
+      if (body && window.LearnQnA) {
+        try { window.LearnQnA.init(body); } catch (e) { if (window.console) console.warn('learn-qna', e); }
+      }
+    }
+    TAB.key = key;
+  }
+
   function initTabs() {
     var tabs = $$('.learn-tab');
     if (!tabs.length) return;
     tabs.forEach(function (t) {
-      t.addEventListener('click', function () {
-        var key = t.getAttribute('data-learn-tab');
-        tabs.forEach(function (x) {
-          var on = x === t;
-          x.classList.toggle('is-active', on);
-          x.setAttribute('aria-selected', String(on));
-        });
-        $('#learnCurriculum').hidden = key !== 'curriculum';
-        $('#learnHistory').hidden = key !== 'history';
-      });
+      t.addEventListener('click', function () { activateTab(t.getAttribute('data-learn-tab')); });
     });
+    TAB.activate = activateTab;
+  }
+
+  /* Q&A 카드의 「📚 단원」 버튼 — 제목 일부로 교육과정 단원을 찾아 엽니다. */
+  function openByTitle(sub) {
+    var idx = API.index;
+    if (!idx || !sub) return false;
+    for (var i = 0; i < idx.length; i++) {
+      if (idx[i].u.title.indexOf(sub) >= 0) {
+        var s = API.searchBox;
+        if (s && s.box && s.box.value) {
+          s.box.value = ''; s.clear.hidden = true; s.note.textContent = '';
+        }
+        if (s) { s.levelsBar.hidden = false; s.levelNote.hidden = false; }
+        if (TAB.activate) TAB.activate('curriculum');
+        API.renderLevel(idx[i].level);
+        API.openUnit(idx[i].id);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function openUnitById(id) {
+    if (!API.openUnit || !/^lu-[a-z]+-\d+$/.test(String(id || ''))) return false;
+    if (TAB.activate) TAB.activate('curriculum');
+    return API.openUnit(id);
   }
 
   function init() {
@@ -29190,10 +30000,32 @@ window.Astro = (function () {
     if (cur) buildCurriculum(cur);
     if (his) buildHistory(his);
     initTabs();
+    fromQuery();
     window.dispatchEvent(new Event('resize'));
   }
 
-  window.Learn = { init: init, sims: SIMS };
+  /* ?qna=qa-olbers#learn 처럼 질문 카드로 바로 들어오는 주소 */
+  function fromQuery() {
+    var id = null;
+    try {
+      var q = new URLSearchParams(location.search);
+      id = q.get('qna');
+    } catch (e) { }
+    if (!id) return;
+    activateTab('qna');
+    var body = $('#learnQnaBody');
+    if (body && window.LearnQnA) window.LearnQnA.init(body);
+    if (window.LearnQnA) window.LearnQnA.open(id);
+    if (window.__views && window.__views.go) window.__views.go('learn');
+  }
+
+  window.Learn = {
+    init: init,
+    sims: SIMS,
+    openByTitle: openByTitle,
+    openUnitById: openUnitById,
+    showTab: function (key) { activateTab(key); }
+  };
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
   } else {

@@ -681,3 +681,9 @@ html[data-layout="mobile"][data-screen="live"] body:has(.live-panel.is-controls-
 @media (prefers-reduced-motion: reduce) {
   html[data-layout="mobile"][data-screen="live"] .first-visit-wrap .first-visit { animation: none; }
 }
+
+/* 🤔 Q&A 분류 칩 — 6개가 한눈에 보이게 줄바꿈(가로 스크롤 대신) */
+html[data-layout="mobile"] .qna-cats {
+  flex-wrap: wrap; overflow-x: visible;
+  -webkit-mask-image: none; mask-image: none;
+}

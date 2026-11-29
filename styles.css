@@ -3909,3 +3909,100 @@ body.red .bwshare-btn.primary { background: #ff8a5c; border-color: #ff8a5c; colo
 /* 도감 수 표기 — 대표/전체를 함께 쓰므로 정렬 안내만 옅게 */
 .result-count b { font-weight: 700; }
 .result-count .cc-sort { opacity: .62; font-weight: 500; }
+
+/* =========================================================================
+   2026-11-29 — 🤔 왜 그럴까? 천문 Q&A (학습관 세 번째 코너 · v3.6)
+   ========================================================================= */
+.qna-tools { margin-bottom: 10px; }
+.qna-tools .mini-btn { flex: 0 0 auto; }
+.qna-cats { margin: 0 0 12px; }
+.qna-cat b { font-weight: 800; opacity: .72; margin-left: 2px; }
+.qna-intro {
+  color: var(--muted); font-size: .86rem; line-height: 1.7;
+  max-width: 68ch; margin: 0 0 16px;
+}
+.qna-list { display: flex; flex-direction: column; gap: 10px; }
+.qna-card {
+  background: linear-gradient(165deg, rgba(24, 33, 56, .7), rgba(9, 14, 25, .92));
+  border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+}
+.qna-card.is-open { border-color: var(--border-hi); }
+.qna-head {
+  display: flex; align-items: flex-start; gap: 12px; width: 100%;
+  background: none; border: none; color: var(--text); text-align: left;
+  padding: 14px 16px; cursor: pointer; font-family: inherit;
+}
+.qna-head:hover { background: rgba(255, 255, 255, .03); }
+.qna-num {
+  flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent-2-soft); color: var(--accent-2);
+  font-weight: 800; font-size: .76rem; margin-top: 1px;
+}
+.qna-qw { flex: 1 1 auto; min-width: 0; }
+.qna-tag {
+  display: inline-block; font-size: .68rem; font-weight: 800; letter-spacing: .01em;
+  color: var(--accent-3); border: 1px solid rgba(138, 182, 255, .32);
+  border-radius: 999px; padding: 1px 8px; margin: 0 0 5px;
+}
+.qna-q { display: block; font-weight: 700; font-size: .97rem; line-height: 1.5; word-break: keep-all; }
+.qna-chev { flex: 0 0 auto; color: var(--faint); transition: transform .18s; margin-top: 3px; }
+.qna-card.is-open .qna-chev { transform: rotate(180deg); }
+.qna-body {
+  padding: 0 16px 16px; font-size: var(--lu-fs, 16px); line-height: 1.75;
+  word-break: keep-all; overflow-wrap: break-word;
+}
+.qna-one {
+  margin: 2px 0 14px; padding: 12px 14px; border-radius: 12px;
+  border-left: 3px solid var(--accent); background: rgba(255, 212, 121, .07);
+  font-size: 1em; line-height: 1.72; color: var(--text);
+}
+.qna-one b { display: block; font-size: .72em; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--accent); font-weight: 800; margin-bottom: 4px; }
+.qna-why h5, .qna-mis h5 {
+  margin: 0 0 6px; font-size: .76em; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--accent-2); font-weight: 800;
+}
+.qna-why ol { margin: 0; padding-left: 0; list-style: none; counter-reset: qwhy; }
+.qna-why li { position: relative; margin: 0 0 11px; padding-left: 27px; counter-increment: qwhy; }
+.qna-why li::before {
+  content: counter(qwhy); position: absolute; left: 0; top: 1px;
+  width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent-2-soft); color: var(--accent-2);
+  font-size: .68rem; font-weight: 800; line-height: 1;
+}
+.qna-why li b { display: block; color: var(--text); font-size: .97em; line-height: 1.55; }
+.qna-why li p { margin: 3px 0 0; color: var(--text); font-size: .94em; line-height: 1.75; max-width: 62ch; }
+.qna-mis {
+  margin: 4px 0 0; padding: 10px 12px; border-radius: 12px;
+  border: 1px dashed rgba(255, 138, 92, .42); background: rgba(255, 138, 92, .06);
+}
+.qna-mis h5 { color: #ffb08a; }
+.qna-mis p { margin: 0; color: var(--text); font-size: .92em; line-height: 1.7; max-width: 62ch; }
+.qna-more {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+}
+.qna-more > span {
+  font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--faint); margin-right: 2px;
+}
+.qna-go {
+  max-width: 100%; padding: 6px 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: rgba(255, 255, 255, .04);
+  color: var(--accent-3); font-family: inherit; font-size: .78rem; font-weight: 600;
+  line-height: 1.45; text-align: left; transition: all .16s;
+}
+.qna-go:hover { border-color: var(--border-hi); background: rgba(255, 255, 255, .08); color: var(--text); }
+.qna-go.qna-copy { color: var(--muted); }
+.qna-empty { color: var(--faint); font-size: .88rem; padding: 14px 4px; }
+body.red .qna-one { background: rgba(255, 106, 61, .09); border-left-color: var(--accent); }
+body.red .qna-one b { color: var(--accent); }
+body.red .qna-mis { border-color: rgba(255, 120, 80, .5); background: rgba(255, 106, 61, .07); }
+body.red .qna-tag { border-color: rgba(255, 120, 80, .4); color: #ff9a72; }
+body.red .qna-go { color: #ff9a72; }
+@media (max-width: 420px) {
+  .qna-head { padding: 13px 13px; gap: 9px; }
+  .qna-body { padding: 0 13px 14px; }
+  .qna-tools .lu-search { flex: 1 1 100%; }
+  .qna-go { font-size: .76rem; padding: 6px 10px; }
+}
