@@ -2606,6 +2606,8 @@
     labels: true, deep: true, sensor: false, gotEvent: false,
     grid: true, gridA: 0.55, gridLast: 0.55,   // 격자 표시 · 진하기(0~1) · 끄기 전 값
     w: 0, h: 0, dpr: 1, canvas: null, ctx: null,
+    deepLimit: 0, deepShown: 0, deepAlphaSum: 0, deepMaxAlpha: 0, deepAlphaLevels: 0, deepBuckets: 0,
+    deepFovFade: 0, deepLayerA: 0, deepAlphas: [],
     raf: null, hits: [], starHitPool: [], lastIv: 0, lastCenter: '', selected: null
   };
   let liveDirty = true;
@@ -3334,12 +3336,14 @@
       animating = true;
       liveDirty = true;
     }
-    if (liveDirty) {
+    /* 확장 성도 진입 페이드(v3.61) — 페이드가 끝날 때까지 프레임을 이어 그립니다. */
+    if (liveDirty || DEEP.anim) {
+      liveDirty = false;
+      DEEP.anim = false;
       liveDraw();
       syncLiveInputs();
-      liveDirty = false;
     }
-    if (animating) kickLive();
+    if (animating || DEEP.anim) kickLive();
   }
 
   function syncLiveInputs() {
@@ -5649,9 +5653,12 @@
      「v3.1 (31번째) · 캐시 2026-11-29.01」을 같이 찍어 두 값이 같은 배포인지 확인합니다.
      ☰ 더보기 하단·공유 카드 하단의 [data-app-version] 에 자동으로 채워집니다. */
   const APP_RELEASE = '36';
+  /* v3.61 — v3.6 의 세부 수정판 번호(0이면 붙이지 않음). 36 + 1 → 「별너울 v3.61」 */
+  const APP_PATCH = '1';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
-    return '별너울 v' + Math.floor(n / 10) + '.' + (n % 10);      // 30 → v3.0 · 31 → v3.1
+    const p = parseInt(APP_PATCH, 10) || 0;
+    return '별너울 v' + Math.floor(n / 10) + '.' + (n % 10) + (p ? String(p) : '');      // 30 → v3.0 · 36+1 → v3.61
   }
   function applyAppVersion() {
     const txt = appVersionLabel();
@@ -5661,6 +5668,11 @@
 
   const DEEP = {
     liveLocalFov: 60, liveGaiaFov: 1.2, livePreloadFov: 3.5, warmGaiaFov: 0,
+    /* v3.61 — 확장 성도 진입 페이드.
+       60°에서 층이 켜지지만 그 순간의 알파는 0%이고, 51° 이하에서 100%가 됩니다.
+       (예전에는 60°를 넘는 순간 5~6.6등 별이 한꺼번에 30~90% 알파로 나타났습니다.) */
+    liveFovFull: 51, entryMs: 480,
+    layerA: 0, layerAt: 0, anim: false,
     hitPool: [], panel: { mode: 'region', idx: 0, q: '' }, timer: null, lastPaint: 0
   };
 
@@ -5734,11 +5746,38 @@
   /** 한계 등급에 가까운 별일수록 흐리게 — 스텔라리움처럼 **확대할수록 서서히 진해집니다**.
       2026-11-29 (.21) 남현님 "확대할수록 별의 투명도를 점점 진하게" — 선형 클램프를
       smoothstep 으로 바꾸고 페이드 폭을 **1.45등**으로 넉넉히 잡았습니다(로컬 확장 5~12등,
-      예전 1.0~2.0등 선형은 한계 근처에서도 알파가 계단처럼 올라 툭 튀어나왔습니다). */
+      예전 1.0~2.0등 선형은 한계 근처에서도 알파가 계단처럼 올라 툭 튀어나왔습니다).
+      2026-11-29 (v3.61) 남현님 "6.6등급부터의 확장성도가 그 전부터 그 뒤까지 천천히 진해지면서
+      올라오게 / 확대하면 너무 팍 나와" — 폭을 **2.4등**으로 넓혔습니다. 60°의 한계 6.64등에서
+      5.0등 별은 73%, 6.0등은 18%, 6.6등은 0.1% 로 시작해, 확대하며 한계가 깊어지는 만큼
+      위에서부터 차례로 밝아집니다(2.4등 폭이면 5~6.6등 구간이 60°~45°에 걸쳐 올라옵니다). */
   function smoothstep(t) { const x = clamp(t, 0, 1); return x * x * (3 - 2 * x); }
+  const DEEP_FADE_SPAN = 2.4;
   function deepFade(limit, mag, span) {
-    const s = span == null ? 1.45 : span;
+    const s = span == null ? DEEP_FADE_SPAN : span;
     return smoothstep((limit - mag) / s);
+  }
+
+  /* ---------------------------------- 확장 성도 층 진입 페이드 (v3.61)
+     ① 시야 페이드 — 층이 켜지는 60°에서 0%, 51° 이하에서 100%.
+        60→51° 구간이 5~6.6등 확장 별이 "그 전 시야부터 그 뒤 시야까지" 올라오는 구간입니다.
+     ② 진입 애니메이션 — 확대 버튼처럼 시야가 한 번에 65°→51°로 건너뛰어도 0%에서
+        480ms 동안 smoothstep 으로 올라오게 합니다(핀치처럼 연속으로 줄일 때는 ①이 이어받습니다).
+     두 값 중 작은 쪽이 아니라 ①×② 로 곱해, 어느 쪽으로 확대해도 0%에서 시작합니다. */
+  function deepFovFade(fovDeg) {
+    const g = DEEP.liveLocalFov, full = DEEP.liveFovFull;
+    if (!(fovDeg <= g)) return 0;
+    return smoothstep((g - fovDeg) / Math.max(0.001, g - full));
+  }
+  function deepLayerAlpha(fovDeg, now) {
+    const target = deepFovFade(fovDeg);
+    if (target <= 0.0005) { DEEP.layerA = 0; DEEP.layerAt = 0; DEEP.anim = false; return 0; }
+    const t = now == null ? (window.performance ? performance.now() : Date.now()) : now;
+    if (!DEEP.layerAt) DEEP.layerAt = t;
+    const e = smoothstep((t - DEEP.layerAt) / DEEP.entryMs);
+    DEEP.anim = e < 1;
+    DEEP.layerA = target * e;
+    return DEEP.layerA;
   }
   /* -------------------------------------------- 별빛 색 (실제 B−V·BP−RP)
      확장 성도는 B−V, Gaia 는 BP−RP 를 B−V 로 옮겨((BP−RP−0.15)×0.72) 분광형 묶음으로
@@ -5833,7 +5872,11 @@
     DEEP.liveHits = [];
     live.deepLimit = fovDeg <= DEEP.liveLocalFov ? Math.min(deepMagLimit(fovDeg), DeepSky.tileMag) : 0;
     live.deepShown = 0;
-    if (!deepOn()) { live.deepLimit = 0; return; }
+    live.deepAlphaSum = 0; live.deepMaxAlpha = 0; live.deepAlphaLevels = 0; live.deepBuckets = 0;
+    live.deepLayerA = 0; live.deepFovFade = 0;
+    if (!deepOn()) { live.deepLimit = 0; DEEP.layerA = 0; DEEP.layerAt = 0; DEEP.anim = false; return; }
+    /* 60°보다 넓은 시야로 돌아가면 층이 꺼집니다 — 진입 애니메이션도 함께 멈춥니다. */
+    if (!(fovDeg <= DEEP.liveLocalFov)) { DEEP.layerA = 0; DEEP.layerAt = 0; DEEP.anim = false; }
     const lat = state.site.lat, lon = state.site.lon, jd = c.jd;
     const ctr = altAzToRaDec(live.alt, live.az, jd);
 
@@ -5854,6 +5897,13 @@
           가까운 타일부터 빨리 채워집니다.) */
       const rad = clamp(liveSkyRadius(fovDeg) * 1.05, 0.25, 48);
       const lim = Math.min(deepMagLimit(fovDeg), DeepSky.tileMag);
+      /* 층 전체의 진입 알파(0~1) — 60°에서 0%, 51° 이하에서 100%. */
+      const layerA = deepLayerAlpha(fovDeg);
+      live.deepFovFade = deepFovFade(fovDeg);
+      live.deepLayerA = layerA;
+      /* 진입 페이드가 남아 있으면 다음 프레임을 이어 그립니다(setView 처럼 한 번만
+         그리는 경로에서도 페이드가 멈추지 않게). */
+      if (DEEP.anim && !live.raf) kickLive();
       DeepSky.ensure(ctr.raDeg, ctr.dec, rad, lim);
       shownLim = lim;
       const list = DeepSky.starsIn(ctr.raDeg, ctr.dec, rad, lim);
@@ -5867,6 +5917,8 @@
       const buckets = {};
       const fovK = clamp(1 + Math.log2(60 / Math.max(fovDeg, 1)) * 0.05, 1, 1.3);
       let hitN = 0, colorN = 0, haloN = 0, n15 = 0;
+      let sumA = 0, maxA = 0;
+      const alphaSeen = {};
       for (let i = 0; i < list.length && shownN < 14000; i++) {
         const s = list[i];
         const dm = lim - s.mag;
@@ -5875,7 +5927,7 @@
         const isG14 = s.mag > 12.0;
         const gsh = isG14 ? gaiaStarShape(s.mag) : null;
         const sh = isG14 ? { r: gsh.r, a: gsh.a, halo: 0 } : deepStarShape(dm, s.mag);
-        const a = clamp(sh.a * (isG14 ? smoothstep(dm / 1.2) : deepFade(lim, s.mag)), 0, 1);
+        const a = clamp(sh.a * (isG14 ? smoothstep(dm / 1.2) : deepFade(lim, s.mag)) * layerA, 0, 1);
         if (a <= 0.05) continue;
         const h = A.equatorialToHorizontal(s.ra / 15, s.dec, lat, lon, jd);
         if (h.alt < -90) continue;
@@ -5884,9 +5936,12 @@
         const ci = bvBucket(s.ci);
         if (ci !== 7) colorN++;
         const r = Math.round(Math.min(sh.r * fovK, isG14 ? 0.85 : DEEP_LOCAL_R_MAX) * 10) / 10;
-        const qa = Math.round(a * 10) / 10;
+        /* v3.61 — 알파 양자화 0.1 → 0.02 (50단계). 0.1 단위에서는 페이드가 10계단으로
+           뚝뚝 끊겨 보였습니다. 0.02 단위면 5~6.6등 구간이 40계단으로 올라와 매끈합니다. */
+        const qa = Math.round(a * 50) / 50;
         const key = ci + '|' + r + '|' + qa;
         (buckets[key] = buckets[key] || []).push(p);
+        sumA += a; if (a > maxA) maxA = a; alphaSeen[qa] = 1;
         if (sh.halo > 0) {
           const hr = sh.halo * fovK;
           ctx.globalAlpha = 0.20;
@@ -5922,6 +5977,11 @@
       live.deepShown = shownN;
       live.deepColorN = colorN;
       live.deep15N = n15;
+      live.deepAlphaSum = sumA;
+      live.deepMaxAlpha = maxA;
+      live.deepAlphaLevels = Object.keys(alphaSeen).length;
+      live.deepAlphas = Object.keys(alphaSeen).map(Number).sort(function (x, y) { return x - y; });
+      live.deepBuckets = Object.keys(buckets).length;
     }
 
     /* 2단계 — Gaia DR3 실시간(중앙 정밀 구역) — 로컬 한계(12등)보다 어두운 별을 이어서 */
@@ -6847,7 +6907,9 @@
     /* -- 검증용 — 이번 프레임에 그린 달·해·행성·별의 반지름(px). 비율 검사용. */
     bodies: function () { return live.bodies || null; },
     /* -- 검증용 — 확장 성도: 이번 프레임에 그린 수·색을 아는 별 수. */
-    deepStats: function () { return { shown: live.deepShown || 0, colored: live.deepColorN || 0, limit: live.deepLimit || 0, dup: live.gaiaDup || 0, liveN: live.gaiaLiveN || 0, n15: live.deep15N || 0 }; },
+    deepStats: function () { return { shown: live.deepShown || 0, colored: live.deepColorN || 0, limit: live.deepLimit || 0, dup: live.gaiaDup || 0, liveN: live.gaiaLiveN || 0, n15: live.deep15N || 0,
+      alphaSum: live.deepAlphaSum || 0, maxAlpha: live.deepMaxAlpha || 0, alphaLevels: live.deepAlphaLevels || 0, buckets: live.deepBuckets || 0,
+      fovFade: live.deepFovFade || 0, layerA: live.deepLayerA || 0 }; },
     /* -- 검증용 — 지금 라이브 뷰 중심의 적경(도)·적위(도) — 확장 타일이 어느 칸을 받아야 하는지 확인. */
     ctrRaDec: function () {
       const c = state.last || computeNight();
@@ -6861,9 +6923,22 @@
     },
     /* -- 검증용 — 지금 시야의 Gaia 한계 등급(경계 10° 에서 정확히 11.5등에서 시작). */
     gaiaLim: function () { return deepGaiaMag(live.fov); },
-    /* -- 검증용 — 한계 등급 페이드 계수(로컬 확장 1.45등 · Gaia 1.2등 smoothstep). */
+    /* -- 검증용 — 한계 등급 페이드 계수(로컬 확장 2.4등 · Gaia 1.2등 smoothstep). */
     fade: function (kind, mag, lim) {
       return kind === 'gaia' ? smoothstep((lim - mag) / 1.2) : deepFade(lim, mag);
+    },
+    /* -- 검증용 — 확장 성도 진입 페이드(v3.61)의 설계값. 시야를 주면 그 시야의
+       한계 등급·시야 페이드, 등급을 주면 그 별의 알파를 같은 식으로 되짚어 줍니다. */
+    deepFadeInfo: function () {
+      return { gate: DEEP.liveLocalFov, full: DEEP.liveFovFull, span: DEEP_FADE_SPAN, entryMs: DEEP.entryMs,
+               layerA: DEEP.layerA, anim: DEEP.anim, fovFade: deepFovFade(live.fov), fov: live.fov };
+    },
+    deepAt: function (fov, mag) {
+      const f = fov == null ? live.fov : fov;
+      const lim = Math.min(deepMagCurve(f), window.DeepSky ? DeepSky.tileMag : 15);
+      const sh = deepStarShape(lim - mag, mag);
+      const fd = deepFade(lim, mag), ff = deepFovFade(f);
+      return { fov: f, lim: lim, r: sh.r, shapeA: sh.a, fade: fd, fovFade: ff, alpha: clamp(sh.a * fd * ff, 0, 1) };
     },
     mwProbe: function (raH, decD, fov) {
       const c = state.last || computeNight();
