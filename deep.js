@@ -29,7 +29,15 @@
      · 지금 화면을 **완전히 덮는** 캐시가 있으면 네트워크 없이 0ms로 그 캐시를 씁니다.
      · 1순위 VizieR 미러가 1.2초 조용하면 2순위도 병렬로 띄워 먼저 답한 쪽을 씁니다.
 
-   OFF 이면 위 두 단계의 네트워크 요청을 **한 건도** 보내지 않습니다.
+   2026-11-29 (v3.5) — 14.0~15.0등 Gaia DR3 타일 2,006만 별을 12~14등과 실시간 사이에 잇습니다
+     · Hugging Face 공개 저장소(`lucasorange0302/byeolneoul-gaia` 의 `g15/`) 타일 3,405칸(428MB)을
+       시야에 걸치는 칸만 받습니다. 칸 크기가 7.5°~0.94° 로 달라, **반경 3° 이하**에서만 씁니다.
+     · 12~14등(로컬 `assets/data/gaia14`) → 14~15등(HF `g15`) → 15등 이상(`/api/gaia` 실시간)이
+       한 카탈로그처럼 이어지도록, 실시간 조회의 등급 하한을 **15.0** 으로 올리고(타일이 없으면 14.0)
+       같은 `source_id` 는 한 번만 그립니다.
+     · `decode14()` 는 `doc.mo`(이 층은 14)를 읽어 등급 기준을 파일에서 정합니다.
+
+   OFF 이면 위 세 단계의 네트워크 요청을 **한 건도** 보내지 않습니다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -50,6 +58,16 @@
   var TILE14_DIR = 'assets/data/gaia14/';
   var TILE14_VER = '20261129.02';
   var TILE14_Q = '?v=' + TILE14_VER;
+  /* 🌌 14~15등 Gaia DR3 전천 타일 — 2026-11-29(v3.5). Hugging Face 공개 저장소에서
+     시야에 걸치는 칸만 받습니다(HF CDN 이 CORS 를 열어 두고 오래 캐시합니다). */
+  var TILE15_DIR = 'https://huggingface.co/datasets/lucasorange0302/byeolneoul-gaia/resolve/main/g15/';
+  var TILE15_VER = '20261129.02';   // 타일을 새로 만들면 올리기
+  var TILE15_Q = '?v=' + TILE15_VER;
+  var TILE15_MAG = 15;              // 이 층의 한계 등급
+  var TILE15_RMAX = 3.0;            // 이 반경(도) 이하에서만 14~15등 타일을 받습니다
+  var TILE15_MAXREQ = 6;            // 한 번에 새로 요청할 칸 수(칸당 11KB~298KB)
+  var TILE15_HELD = 16;             // 메모리에 들고 있을 칸 수(LRU — 지금 시야의 칸은 지킵니다)
+  var TILE15_COOL = 60000;          // 목록을 못 받았을 때 다시 시도하기까지(ms)
   var TILE_MAG = 12;           // 1단계 타일 한계 등급(HYG 5~12등, 11만 6천여 개)
   var TILE14_MAG = 14;         // 2단계 타일 한계 등급(Gaia DR3 12~14등, 약 150만 개)
   var LIVE_LOCAL_FOV = 60;     // 라이브 뷰: 이 시야(도) 이하에서 로컬 타일을 그립니다
@@ -70,7 +88,8 @@
   var GAIA_WARM_DEBOUNCE = 700;
   var GAIA_COVER_MIN = 0.55;   // 지금 목록 반경이 화면 반경의 이보다 작으면 '가운데 섬'
   var GAIA_TRIED_MS = 120000;  // 실패한 구역은 2분 쉼
-  /* 실시간 조회는 12~14등 타일 **아래**만 맡습니다 — 14.0등부터 20.8등(실관측 한계). */
+  /* 실시간 조회는 타일 **아래**만 맡습니다 — 15.0등(14~15등 타일이 있으면) 또는
+     14.0등(타일을 못 받았을 때)부터 20.8등(실관측 한계)까지. */
   var GAIA_MAG_MIN = 14.0, GAIA_MAG_MAX = 20.8;   // Gaia DR3 실관측 한계(20.7등)까지
   var GAIA_DEBOUNCE = 420;
   /* VizieR 원뿔 조회는 서버가 붐빔 때 2~13초로 흔들립니다(2026-11-28 09~13초 실측).
@@ -122,6 +141,9 @@
   /* 12~14등 타일 층 — 위 1단계와 같은 방식이되 파일 형식이 다릅니다(base64 16바이트). */
   var m14 = null, m14p = null, m14err = null;
   var tiles14 = {}, state14 = {}, order14 = [];
+  /* 14~15등 타일 층 — 파일 형식은 12~14등과 같고(base64 16바이트), 등급 기준만 `doc.mo`=14. */
+  var m15 = null, m15p = null, m15err = null, m15failAt = 0;
+  var tiles15 = {}, state15 = {}, order15 = [], keep15 = {};
   var gaiaCache = {};          // key -> {list, ra, dec, r, mag, at, endpoint}
   var gaiaOrder = [];
   var gaiaTried = {};          // key -> 마지막 시도 시각(실패 쿨다운)
@@ -131,7 +153,7 @@
   var pre = { timer: null, ctrl: null, busy: false, ra: 0, dec: 0, at: 0, n: 0 };
   var apiState = { ok: 0, fail: 0, down: 0, lastErr: null };
   var disk = { ready: null, done: false, ok: false, restored: 0, saved: 0, err: null, counted: 0 };
-  var stats = { tileReq: 0, tileOk: 0, tileErr: 0, gaiaReq: 0, gaiaOk: 0, gaiaFail: 0, stars: 0, stars14: 0, lastEndpoint: '', lastErr: null, gaiaHit: 0, gaiaCover: 0, warmReq: 0, warmOk: 0, preReq: 0, preOk: 0, preSkip: 0, apiReq: 0, apiOk: 0 };
+  var stats = { tileReq: 0, tileOk: 0, tileErr: 0, tile15Req: 0, tile15Ok: 0, tile15Err: 0, stars15: 0, gaiaReq: 0, gaiaOk: 0, gaiaFail: 0, stars: 0, stars14: 0, lastEndpoint: '', lastErr: null, gaiaHit: 0, gaiaCover: 0, warmReq: 0, warmOk: 0, preReq: 0, preOk: 0, preSkip: 0, apiReq: 0, apiOk: 0 };
   var subs = [];
 
   var RAD = Math.PI / 180;
@@ -240,12 +262,13 @@
 
   function decode14(doc) {
     if (doc._s) return doc._s;
+    var mo = doc.mo == null ? 12 : Number(doc.mo);   // 이 층의 등급 기준(12~14등은 12, 14~15등은 14)
     var str = atob(String(doc.s || '')), n = (str.length / 16) | 0, out = new Array(n);
     for (var i = 0; i < n; i++) {
       var o = i * 16;
       var ra = (str.charCodeAt(o) | (str.charCodeAt(o + 1) << 8) | (str.charCodeAt(o + 2) << 16)) / 10000;
       var dc = ((str.charCodeAt(o + 3) | (str.charCodeAt(o + 4) << 8) | (str.charCodeAt(o + 5) << 16)) / 10000) - 90;
-      var mg = 12 + str.charCodeAt(o + 6) / 100;
+      var mg = mo + str.charCodeAt(o + 6) / 100;
       var b = str.charCodeAt(o + 7);
       var id = u64str(str, o + 8);
       out[i] = [ra, dc, mg, b === 255 ? null : b / 50 - 1, 'Gaia DR3 ' + id, 'g:' + id, id];
@@ -294,6 +317,95 @@
     for (var i = 0; i < need.length && i < 8; i++) loadTile14(need[i].k);
   }
 
+  /* ------------------------------------------------ 14~15등 타일 (HF · Gaia DR3)
+     파일: {k,lv,ra0,ra1,d0,d1,n,mo:14,enc:'b16',s:'<base64>'} — 별 하나 16바이트 형식은
+     12~14등과 같습니다. 칸이 7.5°~0.94° 로 달라 한 번에 100KB~300KB 씩 옵니다(중간값 109KB).
+     목록(manifest.json)은 318KB 라 **필요할 때 한 번만** 받습니다. */
+  function liveMagMin() {
+    if (!m15) return GAIA_MAG_MIN;
+    /* 목록은 받았는데 타일이 세 번 넘게 실패하고 한 칸도 못 받았으면 네트워크·차단으로 보고,
+       14~15등을 다시 실시간 조회가 맡습니다(빈 구간이 생기지 않게). */
+    if (stats.tile15Err >= 3 && !stats.tile15Ok) return GAIA_MAG_MIN;
+    return TILE15_MAG;
+  }
+
+  function loadManifest15() {
+    if (m15) return Promise.resolve(m15);
+    if (m15p) return m15p;
+    if (m15failAt && Date.now() - m15failAt < TILE15_COOL) return Promise.reject(new Error('manifest15 cool'));
+    m15p = fetch(TILE15_DIR + 'manifest.json' + TILE15_Q, { cache: 'default' })
+      .then(function (r) { if (!r.ok) throw new Error('manifest15 ' + r.status); return r.json(); })
+      .then(function (m) {
+        if (!m || !m.tiles || !m.tiles.length) throw new Error('manifest15 형식 아님');
+        m15 = m; m15err = null; m15failAt = 0;
+        return m;
+      })
+      .catch(function (e) {
+        m15p = null; m15failAt = Date.now();
+        m15err = String(e && e.message || e);
+        throw e;
+      });
+    return m15p;
+  }
+
+  function loadTile15(key) {
+    if (tiles15[key] || state15[key] === 'loading') return;
+    if (!on) return;
+    state15[key] = 'loading';
+    stats.tile15Req++;
+    fetch(TILE15_DIR + key + '.json' + TILE15_Q, { cache: 'default' })
+      .then(function (r) { if (!r.ok) throw new Error(key + ' ' + r.status); return r.json(); })
+      .then(function (doc) {
+        doc.s = decode14(doc);
+        tiles15[key] = doc;
+        stats.tile15Ok++;
+        stats.stars15 += doc.s.length;
+        order15.push(key);
+        evict15(key);
+        delete state15[key];
+        emit();
+      })
+      .catch(function (e) {
+        state15[key] = 'error';
+        stats.tile15Err++;
+        stats.lastErr = String(e && e.message || e);
+        emit();
+      });
+  }
+
+  /** 메모리 상한을 넘으면 **지금 시야에 걸치지 않는** 칸부터 놓습니다(가까운 칸이 먼저 밀려나지 않게). */
+  function evict15(cur) {
+    while (order15.length > TILE15_HELD) {
+      var idx = -1;
+      for (var i = 0; i < order15.length; i++) {
+        if (order15[i] !== cur && !keep15[order15[i]]) { idx = i; break; }
+      }
+      if (idx < 0) break;                    // 지금 시야가 상한을 다 채웠으면 그대로 둡니다
+      var old = order15.splice(idx, 1)[0];
+      delete tiles15[old]; delete state15[old];
+    }
+  }
+
+  /** 14~15등 층 — 시야가 좁을 때(반경 3° 이하)만, 화면에 걸치는 칸을 가까운 것부터. */
+  function ensure15(raDeg, decDeg, radiusDeg) {
+    if (!on || radiusDeg > TILE15_RMAX) return;
+    if (!m15) {
+      if (m15p) return;
+      loadManifest15().then(function () { ensure15(raDeg, decDeg, radiusDeg); }).catch(function () { });
+      return;
+    }
+    var near = tilesNear(raDeg, decDeg, radiusDeg, m15);
+    keep15 = {};
+    for (var n = 0; n < near.length; n++) keep15[near[n].k] = 1;
+    var need = [];
+    for (var i = 0; i < near.length; i++) {
+      var t = near[i];
+      if (!tiles15[t.k] && state15[t.k] !== 'loading') { t._d = tileDist(t, raDeg, decDeg); need.push(t); }
+    }
+    need.sort(function (a, b) { return a._d - b._d; });
+    for (var j = 0; j < need.length && j < TILE15_MAXREQ; j++) loadTile15(need[j].k);
+  }
+
   function loadTile(key) {
     if (tiles[key] || tileState[key] === 'loading') return;
     tileState[key] = 'loading';
@@ -336,6 +448,8 @@
     var n = 0;
     for (var i = 0; i < need.length && i < 8; i++) { loadTile(need[i].k); n++; }
     if (magLimit == null || magLimit > TILE_MAG + 0.2) ensure14(raDeg, decDeg, radiusDeg);
+    /* 14~15등 — 12~14등 타일이 모자라기 시작할 때(한계 14.05등 이상)만, 좁은 시야에서. */
+    if (magLimit == null || magLimit > TILE14_MAG + 0.05) ensure15(raDeg, decDeg, radiusDeg);
     return n;
   }
 
@@ -356,7 +470,7 @@
   /** 지금 받아 둔 타일에서 (ra, dec) 반경 안의 별 — 등급 오름차순 */
   function starsIn(raDeg, decDeg, radiusDeg, magLimit) {
     if (!on) return [];
-    var lim = magLimit == null ? TILE14_MAG : magLimit;
+    var lim = magLimit == null ? TILE15_MAG : magLimit;
     var out = [];
     var near = manifest ? tilesNear(raDeg, decDeg, radiusDeg) : [];
     for (var i = 0; i < near.length; i++) {
@@ -394,6 +508,31 @@
           if (ax * ax + gDec * gDec > radiusDeg * radiusDeg) continue;
           out.push({ ra: t[0], dec: t[1], mag: t[2], ci: t[3], name: t[4], cat: t[5],
                      id: t[6], tile: near2[k].k, gaia: true });
+        }
+      }
+    }
+    /* 14~15등 층(HF 타일) — 12~14등 층과 같은 좌표에 별이 있을 수 있으므로(등급 경계 14.00)
+       `source_id` 로 한 번만 담습니다. */
+    if (lim > TILE14_MAG + 0.05 && m15 && radiusDeg <= TILE15_RMAX) {
+      var seen = Object.create(null);
+      for (var z = 0; z < out.length; z++) { if (out[z].id) seen[out[z].id] = 1; }
+      var near5 = tilesNear(raDeg, decDeg, radiusDeg, m15);
+      for (var k5 = 0; k5 < near5.length; k5++) {
+        var doc5 = tiles15[near5[k5].k];
+        if (!doc5 || !doc5.s) continue;
+        var cos5 = Math.cos(decDeg * RAD);
+        for (var q5 = 0; q5 < doc5.s.length; q5++) {
+          var t5 = doc5.s[q5];
+          if (t5[2] > lim) continue;
+          if (seen[t5[6]]) continue;
+          var hRa = mod(t5[0] - raDeg + 180, 360) - 180;
+          var hDec = t5[1] - decDeg;
+          if (Math.abs(hDec) > radiusDeg) continue;
+          if (Math.abs(hRa) * cos5 > radiusDeg) continue;
+          var bx = hRa * cos5;
+          if (bx * bx + hDec * hDec > radiusDeg * radiusDeg) continue;
+          out.push({ ra: t5[0], dec: t5[1], mag: t5[2], ci: t5[3], name: t5[4], cat: t5[5],
+                     id: t5[6], tile: near5[k5].k, gaia: true });
         }
       }
     }
@@ -466,18 +605,19 @@
     if (!apiBase()) return false;
     return !(apiState.down && Date.now() - apiState.down < GAIA_API_COOLDOWN);
   }
-  function apiUrl(raDeg, decDeg, rDeg, max, magMax) {
+  function apiUrl(raDeg, decDeg, rDeg, max, magMax, magMin) {
     var b = apiBase();
     if (!b) return null;
-    var hi = clamp(magMax == null ? GAIA_MAG_MAX : magMax, GAIA_MAG_MIN + 0.1, GAIA_MAG_MAX);
+    var lo = magMin == null ? GAIA_MAG_MIN : magMin;
+    var hi = clamp(magMax == null ? GAIA_MAG_MAX : magMax, lo + 0.1, GAIA_MAG_MAX);
     return b + '?ra=' + raDeg.toFixed(4) + '&dec=' + decDeg.toFixed(4)
       + '&r=' + rDeg.toFixed(3) + '&max=' + (max || GAIA_MAX)
-      + '&lo=' + GAIA_MAG_MIN.toFixed(1) + '&hi=' + hi.toFixed(1);
+      + '&lo=' + lo.toFixed(1) + '&hi=' + hi.toFixed(1);
   }
 
   /** Edge 프록시 원뿔 조회 — null 이면 이 경로를 못 쓴다는 뜻(폴백 신호). */
   function apiCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax) {
-    var url = apiUrl(raDeg, decDeg, rDeg, max, magMax);
+    var url = apiUrl(raDeg, decDeg, rDeg, max, magMax, magMin);
     if (!url) return Promise.resolve(null);
     var lo = magMin == null ? GAIA_MAG_MIN : magMin;
     var hi = magMax == null ? GAIA_MAG_MAX : magMax;
@@ -569,7 +709,7 @@
                 if (!doc || !doc.s || !doc.s.length) return null;
                 var list = diskUnpack(doc.s);
                 if (!list.length) return null;
-                putCache(e.k, list, doc.ra, doc.dec, doc.r, 'disk', doc.mag, true);
+                putCache(e.k, list, doc.ra, doc.dec, doc.r, 'disk', doc.mag, doc.lo, true);
                 disk.restored++;
                 stats.gaiaHit++;
                 return null;
@@ -593,6 +733,7 @@
     idx = idx.filter(function (e) { return e.k !== key; });
     idx.push({
       k: key, ra: c.ra, dec: c.dec, r: c.r, mag: (c.mag == null ? GAIA_MAG_MAX : c.mag),
+      lo: (c.lo == null ? GAIA_MAG_MIN : c.lo),
       n: c.list.length, at: Date.now()
     });
     while (idx.length > DISK_MAX) {
@@ -600,7 +741,7 @@
       try { caches.open(DISK_CACHE).then(function (cc) { return cc.delete(diskName(drop.k)); }).then(null, function () {}); } catch (e) { /* 무시 */ }
     }
     diskIndexWrite(idx);
-    var body = JSON.stringify({ v: 1, ra: c.ra, dec: c.dec, r: c.r, mag: (c.mag == null ? GAIA_MAG_MAX : c.mag), s: diskPack(c.list) });
+    var body = JSON.stringify({ v: 1, ra: c.ra, dec: c.dec, r: c.r, mag: (c.mag == null ? GAIA_MAG_MAX : c.mag), lo: (c.lo == null ? GAIA_MAG_MIN : c.lo), s: diskPack(c.list) });
     try {
       caches.open(DISK_CACHE).then(function (cache) {
         return cache.put(diskName(key), new Response(body, { headers: { 'Content-Type': 'application/json' } }));
@@ -847,10 +988,11 @@
 
   /** 캐시에 원뿔 하나 저장(LRU 20) · 받은 것은 영구 캐시(Cache API)에도 담아 둡니다.
       @param noDisk true 면 영구 저장을 생건합니다(되살리는 중인 항목을 다시 쓰지 않게). */
-  function putCache(key, rows, ra, dec, r, endpoint, magMax, noDisk) {
+  function putCache(key, rows, ra, dec, r, endpoint, magMax, magMin, noDisk) {
     if (!rows || !rows.length) return;
     gaiaCache[key] = {
       list: rows, ra: ra, dec: dec, r: r, mag: magMax == null ? GAIA_MAG_MAX : magMax,
+      lo: magMin == null ? GAIA_MAG_MIN : magMin,
       at: Date.now(), endpoint: endpoint
     };
     gaiaOrder.push(key);
@@ -863,13 +1005,15 @@
 
   /** 지금 화면(중심 ↔ 반경 rDeg 원)을 **완전히 덮는** 캐시 중 가장 작은 것(가장 촘촘한 것).
       @param minR 이보다 좁은 캐시는 후보에서 뺍니다(지금보다 좁은 것으로 바꾸지 않게). */
-  function findCover(raDeg, decDeg, rDeg, magMax, minR) {
+  function findCover(raDeg, decDeg, rDeg, magMax, minR, magMin) {
     var hi = magMax == null ? GAIA_MAG_MAX : magMax;
+    var lo = magMin == null ? GAIA_MAG_MIN : magMin;
     var best = null;
     for (var key in gaiaCache) {
       var c = gaiaCache[key];
       if (!c || !c.list || !c.list.length) continue;
       if ((c.mag == null ? GAIA_MAG_MAX : c.mag) < hi - 0.05) continue;   // 등급 상한이 모자람
+      if ((c.lo == null ? GAIA_MAG_MIN : c.lo) > lo + 1e-6) continue;        // 등급 하한이 더 밝아 모자람
       if (c.r + 1e-6 < rDeg) continue;                                    // 반경이 요청보다 좁음
       if (minR && c.r < minR - 1e-6) continue;
       if (angDeg(c.ra, c.dec, raDeg, decDeg) + rDeg > c.r * 0.98) continue; // 다 덮지 못함
@@ -895,13 +1039,17 @@
     if (!on) return;
     if (!disk.ready) diskInit();          // 새로고침 뒤 첫 확대 — 영구 캐시부터 되살립니다
     var r = clamp(rDeg, 0.02, GAIA_R_MAX);   // 1′ 시야에서도 이 반경을 넘지 않습니다(v3.2: 0.7°)
+    var lo = liveMagMin();               // 14~15등 타일이 있으면 15.0, 없으면 14.0
     var hi = clamp(magMax == null ? GAIA_MAG_MAX : magMax, 13.8, GAIA_MAG_MAX);
-    var key = gaiaKey(raDeg, decDeg, r) + '|' + hi.toFixed(1);
+    /* 타일이 맡는 구간 위 **첫 띠(0.25등)** 를 함께 받아 둡니다 — 지금 화면에는 아직
+       한계 등급 아래라 그려지지 않지만, 조금 더 확대했을 때 네트워크 대기가 없습니다. */
+    if (hi < lo + 0.25) hi = Math.min(GAIA_MAG_MAX, lo + 0.25);
+    var key = gaiaKey(raDeg, decDeg, r) + '|' + lo.toFixed(1) + '-' + hi.toFixed(1);
 
     /* ① 축소 직후 — 지금 그리는 원뿔이 화면을 못 덮으면, 덮는 더 넓은 캐시를 먼저 깝니다.
        (조회가 끝날 때까지 가운데 작은 원만 떠 있는 '섬'을 없앱니다) */
     if (gi.list.length && gi.r > 0 && gi.r < r * GAIA_COVER_MIN) {
-      var cv = findCover(raDeg, decDeg, r, hi, gi.r * 1.05);
+      var cv = findCover(raDeg, decDeg, r, hi, gi.r * 1.05, lo);
       if (cv && adopt(cv)) { stats.gaiaCover++; emit('gaia'); }
     }
 
@@ -928,17 +1076,17 @@
     }
 
     /* ② 지금 보여 줄 넓은 캐시가 있으면 즉시 깔고(0ms), 별 수가 충분하면 요청을 아낍니다. */
-    var cov = findCover(raDeg, decDeg, r, hi, gi.r * 1.05);
+    var cov = findCover(raDeg, decDeg, r, hi, gi.r * 1.05, lo);
     if (cov && adopt(cov)) stats.gaiaCover++;
     var target = gaiaMaxFor(r);
     var expect = cov ? cov.list.length * (r * r) / (cov.r * cov.r) : 0;
     if (cov && expect >= target * 0.62) return;              // 이 캐시로 충분히 촘촘합니다
 
     clearTimeout(gi.timer);
-    gi.timer = setTimeout(function () { runGaia(key, raDeg, decDeg, r, hi); }, GAIA_DEBOUNCE);
+    gi.timer = setTimeout(function () { runGaia(key, raDeg, decDeg, r, hi, lo); }, GAIA_DEBOUNCE);
   }
 
-  function runGaia(key, raDeg, decDeg, rDeg, magMax) {
+  function runGaia(key, raDeg, decDeg, rDeg, magMax, magMin) {
     if (!on || gi.key !== key) return;
     /* 복원·예열이 디바운스 사이에 끝나 캐시에 들어왔으면 네트워크 없이 그대로 씁니다. */
     var ready = gaiaCache[key];
@@ -952,7 +1100,7 @@
     gi.ctrl = ctrl;
     gi.busy = true; gi.err = null;
     stats.gaiaReq++;
-    queryCone(raDeg, decDeg, rDeg, gaiaMaxFor(rDeg), ctrl.signal, 11.5, magMax).then(function (res) {
+    queryCone(raDeg, decDeg, rDeg, gaiaMaxFor(rDeg), ctrl.signal, magMin, magMax).then(function (res) {
       if (gi.key !== key) return;                 // 그 사이 다른 구역으로 이동
       gi.ctrl = null;
       gi.busy = false;
@@ -962,7 +1110,7 @@
         stats.lastEndpoint = res.endpoint;
         gi.list = res.rows; gi.ra = raDeg; gi.dec = decDeg; gi.r = rDeg; gi.at = Date.now();
         gi.endpoint = res.endpoint; gi.stale = false;
-        putCache(key, res.rows, raDeg, decDeg, rDeg, res.endpoint, magMax);
+        putCache(key, res.rows, raDeg, decDeg, rDeg, res.endpoint, magMax, magMin);
       } else {
         stats.gaiaFail++;
         gi.at = Date.now(); gi.endpoint = '';
@@ -999,7 +1147,7 @@
     var key = preKey(ra, dec);
     if (gaiaCache[key]) { stats.preSkip++; return false; }
     /* 이미 이 자리를 덮는 캐시가 있으면 예열할 필요가 없습니다. */
-    if (findCover(ra, dec, PRE_R * 0.8, GAIA_MAG_MAX, PRE_R * 0.8)) { stats.preSkip++; return false; }
+    if (findCover(ra, dec, PRE_R * 0.8, GAIA_MAG_MAX, PRE_R * 0.8, GAIA_MAG_MIN)) { stats.preSkip++; return false; }
     if (pre.busy && angDeg(pre.ra, pre.dec, ra, dec) < PRE_GRID) return false;   // 같은 곳을 받는 중
     clearTimeout(pre.timer);
     /* 시선이 이미 떠났으면 진행 중인 예열은 의미가 없습니다. */
@@ -1037,7 +1185,7 @@
       pre.tries = 0;
       stats.preOk++;
       pre.ok = (pre.ok || 0) + 1; pre.at = Date.now(); pre.n = res.rows.length;
-      putCache(key, res.rows, raDeg, decDeg, PRE_R, res.endpoint, GAIA_MAG_MAX);
+      putCache(key, res.rows, raDeg, decDeg, PRE_R, res.endpoint, GAIA_MAG_MAX, GAIA_MAG_MIN);
       emit('gaia');                    // 다음 프레임에 준비된 캐시를 씁니다
     }).then(null, function () { if (pre.ctrl === ctrl) { pre.ctrl = null; pre.busy = false; } });
   }
@@ -1049,7 +1197,7 @@
   function warmGaia(raDeg, decDeg) {
     if (!on) return false;
     /* 이미 지금 중심 주변을 넓게 덮는 캐시가 있으면 예열이 필요 없습니다. */
-    if (findCover(raDeg, decDeg, GAIA_WARM_R * 0.72, GAIA_WARM_MAG, GAIA_WARM_R * 0.72)) return false;
+    if (findCover(raDeg, decDeg, GAIA_WARM_R * 0.72, GAIA_WARM_MAG, GAIA_WARM_R * 0.72, 11.5)) return false;
     if (warm.timer) return false;                                    // 이미 예약됨
     if (warm.busy && angDeg(warm.ra, warm.dec, raDeg, decDeg) < 2) return false;   // 근처를 받는 중
     warm.timer = setTimeout(function () {
@@ -1072,7 +1220,7 @@
       if (!on || !res.rows.length) return;
       stats.warmOk++;
       warm.ok++; warm.at = Date.now();
-      putCache(key, res.rows, raDeg, decDeg, GAIA_WARM_R, res.endpoint, GAIA_WARM_MAG);
+      putCache(key, res.rows, raDeg, decDeg, GAIA_WARM_R, res.endpoint, GAIA_WARM_MAG, 11.5);
       emit('gaia');                          // 앱이 다음 프레임에 넓은 배경을 깔 수 있게
     });
   }
@@ -1187,16 +1335,22 @@
     searchNames: searchNames,
     loadManifest: loadManifest,
     loadManifest14: loadManifest14,
+    loadManifest15: loadManifest15,
     manifest: function () { return manifest; },
     manifest14: function () { return m14; },
+    manifest15: function () { return m15; },
+    /* 지금 실시간 Gaia 조회의 등급 하한(14~15등 타일이 있으면 15.0). */
+    liveMagMin: liveMagMin,
+    tiles15: function () { return Object.keys(tiles15); },
     recenterGaia: function () { gi.key = null; },
-    tileMag: TILE14_MAG,
+    tileMag: TILE15_MAG,
+    tileMag14: TILE14_MAG,
     tileMagHyg: TILE_MAG,
     thresholds: {
       liveLocalFov: LIVE_LOCAL_FOV, liveGaiaFov: LIVE_GAIA_FOV,
       skyLocalZoom: SKY_LOCAL_ZOOM, skyGaiaZoom: SKY_GAIA_ZOOM,
       warmGaiaFov: GAIA_WARM_FOV, warmR: GAIA_WARM_R, coverMin: GAIA_COVER_MIN,
-      gaiaRMax: GAIA_R_MAX, tile14Mag: TILE14_MAG,
+      gaiaRMax: GAIA_R_MAX, tile14Mag: TILE14_MAG, tile15Mag: TILE15_MAG, tile15RMax: TILE15_RMAX,
       preFovMax: PRE_FOV_MAX, preR: PRE_R, preMax: PRE_MAX, preGrid: PRE_GRID, preDebounce: PRE_DEBOUNCE
     },
     stats: function () {
@@ -1205,8 +1359,12 @@
         gaiaReq: stats.gaiaReq, gaiaOk: stats.gaiaOk, gaiaFail: stats.gaiaFail,
         tilesHeld: Object.keys(tiles).length, starsLoaded: stats.stars,
         tiles14Held: Object.keys(tiles14).length, stars14: stats.stars14,
+        tiles15Held: Object.keys(tiles15).length, stars15: stats.stars15,
+        tile15Req: stats.tile15Req, tile15Ok: stats.tile15Ok, tile15Err: stats.tile15Err,
+        liveMin: liveMagMin(),
         manifestCount: manifest ? manifest.count : 0, manifestError: manifestErr,
         manifest14Count: m14 ? m14.count : 0, manifest14Error: m14err,
+        manifest15Count: m15 ? m15.count : 0, manifest15Tiles: m15 ? m15.tiles.length : 0, manifest15Error: m15err,
         lastEndpoint: stats.lastEndpoint, lastErr: stats.lastErr,
         gaiaBusy: gi.busy, gaiaCount: (gi.list || []).length,
         gaiaHit: stats.gaiaHit, gaiaCover: stats.gaiaCover, gaiaR: gi.r,
@@ -1227,8 +1385,10 @@
       clearTimeout(gi.timer); gi.timer = null; gi.key = null; gi.list = []; gi.busy = false; gi.stale = false; gi.r = 0;
       tiles = {}; tileState = {}; tileOrder = []; gaiaCache = {}; gaiaOrder = []; gaiaTried = {};
       tiles14 = {}; state14 = {}; order14 = [];
+      tiles15 = {}; state15 = {}; order15 = []; keep15 = {};
       stats.tileReq = stats.tileOk = stats.tileErr = stats.gaiaReq = stats.gaiaOk = stats.gaiaFail = 0;
-      stats.stars14 = 0;
+      stats.tile15Req = stats.tile15Ok = stats.tile15Err = 0;
+      stats.stars14 = 0; stats.stars15 = 0;
       stats.gaiaHit = stats.gaiaCover = stats.warmReq = stats.warmOk = 0;
       stats.preReq = stats.preOk = stats.preSkip = 0;
       stats.apiReq = stats.apiOk = 0;

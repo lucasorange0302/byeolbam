@@ -5639,7 +5639,7 @@
 
   /* ======================================================================
      🌌 딥스카이 확장 (하이브리드 카탈로그)                    2026-11-28
-     · 1단계 — 로컬 확장 성도 11.6만(5~12등, 144칸) + Gaia DR3 12~14등(150만, 288칸)을 화면 구역만 지연 로딩
+     · 1단계 — 로컬 확장 성도 11.6만(5~12등, 144칸) + Gaia DR3 12~14등(150만, 288칸) + 14~15등(HF 2,006만, 3,405칸)을 화면 구역만 지연 로딩
      · 2단계 — 더 깊게 확대하면 Gaia DR3(약 18억 개)를 실시간 조회
      · 상단 「딥스카이 확장 ON/OFF」 하나로 두 단계를 함께 끕니다(네트워크 요청 0건).
      · 이 별들은 D.catalog · SPACE_CATALOG 에 들어가지 않으므로 퀴즈·기본 도감과 분리됩니다.
@@ -5648,7 +5648,7 @@
      배포할 때 sw.js 의 VERSION(빌드 번호 2026-11-29.01)과 함께 올리고, build.py 가
      「v3.1 (31번째) · 캐시 2026-11-29.01」을 같이 찍어 두 값이 같은 배포인지 확인합니다.
      ☰ 더보기 하단·공유 카드 하단의 [data-app-version] 에 자동으로 채워집니다. */
-  const APP_RELEASE = '34';
+  const APP_RELEASE = '35';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     return '별너울 v' + Math.floor(n / 10) + '.' + (n % 10);      // 30 → v3.0 · 31 → v3.1
@@ -5700,7 +5700,7 @@
       });
     document.body.classList.toggle('deep-off', !on);
     const note = $('#deepMenuNote');
-    if (note) note.textContent = on ? '확장 성도 12~14등 150만 + Gaia 실시간' : '꺼짐 · 기본 별만 (데이터 절약)';
+    if (note) note.textContent = on ? '확장 성도 12~15등 2,006만 + Gaia 실시간' : '꺼짐 · 기본 별만 (데이터 절약)';
     const st = $('#deepStatus');
     if (st) st.textContent = deepStatusText();
     liveDirty = true; kickLive();
@@ -5711,7 +5711,7 @@
     const next = DeepSky.toggle();
     deepSyncUi();
     toast(next
-      ? '🌌 딥스카이 확장 ON — 확대하면 12~14등 별 150만 개까지 나옵니다.'
+      ? '🌌 딥스카이 확장 ON — 확대하면 12~15등 별 2,156만 개까지 나옵니다.'
       : '🌌 딥스카이 확장 OFF — 기본 별만 표시하고 확장 데이터를 받지 않습니다.');
   }
 
@@ -5843,6 +5843,10 @@
 
     /* 1단계 — 로컬 타일 (한계 등급은 시야에 따라 단계적으로 깊어짐) */
     let shownN = 0, shownLim = 0;
+    /* 12~15등 타일에서 그린 별의 source_id — 실시간 Gaia 가 같은 별을 또 그리지 않게(중복 방지). */
+    let tileIds = null;
+    /* 실시간 Gaia 조회의 등급 하한(14~15등 타일이 있으면 15.0등). */
+    const liveMin = window.DeepSky && DeepSky.liveMagMin ? DeepSky.liveMagMin() : 14.0;
     if (fovDeg <= DEEP.liveLocalFov) {
       /* 세로로 긴 폰 화면은 세로 화각이 가로의 H/W(≈2배)까지 벌어집니다 —
          시야 반경을 넉넉히 잡아 화면 위아래 끝의 별까지 담습니다.
@@ -5853,11 +5857,16 @@
       DeepSky.ensure(ctr.raDeg, ctr.dec, rad, lim);
       shownLim = lim;
       const list = DeepSky.starsIn(ctr.raDeg, ctr.dec, rad, lim);
+      /* 초고배율(실시간 Gaia 가 함께 그려지는 시야)에서만 — 타일 별의 source_id 를 모아 둡니다. */
+      if (fovDeg <= DEEP.liveGaiaFov) {
+        tileIds = new Set();
+        for (let i = 0; i < list.length; i++) if (list[i].id) tileIds.add(String(list[i].id));
+      }
       const cols = isRed() ? DEEP_COLORS_RED : DEEP_COLORS;
       /* 색·크기·알파 묶음마다 path 하나 — 1만 개가 넘어도 프레임이 버팁니다. */
       const buckets = {};
       const fovK = clamp(1 + Math.log2(60 / Math.max(fovDeg, 1)) * 0.05, 1, 1.3);
-      let hitN = 0, colorN = 0, haloN = 0;
+      let hitN = 0, colorN = 0, haloN = 0, n15 = 0;
       for (let i = 0; i < list.length && shownN < 14000; i++) {
         const s = list[i];
         const dm = lim - s.mag;
@@ -5885,6 +5894,7 @@
           haloN++;
         }
         shownN++;
+        if (s.mag > 14.0) n15++;          // 14~15등 HF 타일 층에서 그린 별 수(검증용)
         if (hitN < 900 && a >= (isG14 ? 0.3 : 0.4)) {
           const hit = DEEP.hitPool[hitN] || (DEEP.hitPool[hitN] = { kind: 'deepstar' });
           hit.kind = isG14 ? 'gaia' : 'deepstar';
@@ -5911,6 +5921,7 @@
       ctx.globalAlpha = 1;
       live.deepShown = shownN;
       live.deepColorN = colorN;
+      live.deep15N = n15;
     }
 
     /* 2단계 — Gaia DR3 실시간(중앙 정밀 구역) — 로컬 한계(12등)보다 어두운 별을 이어서 */
@@ -5921,8 +5932,8 @@
          2.5° 상한에 걸려 위아래가 비기도 했습니다. */
       const gr = clamp(liveSkyRadius(fovDeg), 0.03, 0.7);
       /* v3.2 — 넓은 배경 원뿔 예열은 없앴습니다(2°~12° 는 12~14등 타일이 0초로 채웁니다).
-         실시간 Gaia 는 1.2° 이하에서 0.7° 반경·14~20.8등만 묻습니다.
-         14.0등 타일과 겹치는 경계(1.1~1.2°)에서는 아직 물을 별이 없으므로 요청을 보내지 않습니다. */
+         v3.5 — 실시간 조회의 등급 하한: 14~15등 HF 타일이 이어받았으면 15.0등,
+         타일을 못 받았으면 14.0등. 한계 등급 아래에서는 타일 위 첫 띠(0.25등)만 미리 받아 둡니다. */
       if (deepGaiaMag(fovDeg) > 14.2) DeepSky.ensureGaia(ctr.raDeg, ctr.dec, gr, deepGaiaMag(fovDeg));
       const gs = DeepSky.gaiaStars();
       const gLim = deepGaiaMag(fovDeg);
@@ -5936,8 +5947,12 @@
       const gcols = isRed() ? DEEP_COLORS_RED : DEEP_COLORS;
       /* 색(BP−RP→B−V)·크기·알파 묶음으로 한 번에 — Gaia 는 한 구역에 수백 개입니다. */
       const gBuckets = {};
+      let gDup = 0;
       for (let i = 0; i < gs.length; i++) {
         const g = gs[i];
+        /* 12~15등 타일에서 이미 그린 별(같은 source_id)은 두 번 그리지 않습니다 —
+           타일과 실시간 조회가 14~15등 구간에서 겹치기 때문입니다. */
+        if (tileIds && g.id != null && tileIds.has(String(g.id))) { gDup++; continue; }
         const dRa = A.mod(g.ra - ctr.raDeg + 180, 360) - 180;
         const dDec = g.dec - ctr.dec;
         if (Math.abs(dRa) * cosD > gr * 1.45 || Math.abs(dDec) > gr * 1.45) continue;
@@ -5977,6 +5992,8 @@
         ctx.fill();
       });
       ctx.globalAlpha = 1;
+      live.gaiaDup = gDup;
+      live.gaiaLiveN = gaiaN;
     }
 
     /* 지금 어느 깊이까지 보고 있는지 — 확대 단계가 바뀔 때만 한 줄로 알려 줍니다.
@@ -5995,8 +6012,9 @@
         ctx.fillStyle = isRed() ? '#ffb08a' : '#ffd479';
         const txt = meta.busy ? 'Gaia DR3 조회 중…'
           : gaiaN ? 'Gaia DR3 ' + gaiaN + '개 · ' + deepGaiaMag(fovDeg).toFixed(1) + '등급까지'
-            : meta.n ? 'Gaia DR3 — 한계 ' + deepGaiaMag(fovDeg).toFixed(1) + '등(확대하면 떠오릅니다)'
-              : 'Gaia DR3 — 이 구역 응답 없음(로컬 확장 성도만)';
+            : deepGaiaMag(fovDeg) <= liveMin + 0.2 ? 'Gaia DR3 — 14~15등은 전천 타일 · 15등 이상은 더 확대하면 이어집니다'
+              : meta.n ? 'Gaia DR3 — 한계 ' + deepGaiaMag(fovDeg).toFixed(1) + '등(확대하면 떠오릅니다)'
+                : 'Gaia DR3 — 이 구역 응답 없음(로컬 확장 성도만)';
         ctx.fillText(txt, 12, topY + 14);
       }
       ctx.restore();
@@ -6030,7 +6048,7 @@
     if (typeof bv === 'number') {
       facts.push([isGaia ? '색지수 BP−RP' : '색지수 B−V', nf(bv, 2) + (bv > 1.2 ? ' · 붉은 별' : bv < 0.4 ? ' · 푸른 별' : ' · 흰빛 별')]);
     }
-    facts.push(['카탈로그', isGaia ? (isTile ? 'Gaia DR3 (약 18억 개) · 전천 타일 12~14등'
+    facts.push(['카탈로그', isGaia ? (isTile ? 'Gaia DR3 (약 18억 개) · 전천 타일 12~15등'
       : 'Gaia DR3 (약 18억 개) · 실시간 조회')
       : (hit.cat && window.DeepSky ? DeepSky.catalogName(hit.cat) + ' · HYG v4.1 확장 성도(로컬 타일)'
         : 'HYG v4.1 확장 성도 · 로컬 타일')]);
@@ -6044,7 +6062,7 @@
         ? 'Gaia DR3 / HYG 원본 카탈로그의 이름 있는 별입니다. 확장 성도·Gaia는 퀴즈와 기본 도감(2,571종)에 섞이지 않습니다.'
         : (isGaia
           ? (isTile
-            ? 'Gaia DR3 12~14등 전천 타일에서 바로 꺼낸 별입니다. 확대(2°~12°)하면 네트워크 없이 0초로 그려집니다.'
+            ? 'Gaia DR3 12~15등 전천 타일에서 바로 꺼낸 별입니다. 확대하면 네트워크 없이 0초로 그려집니다.'
             : 'Gaia DR3에서 방금 받아 온 별입니다. 1.2° 이하 초고배율에서 지금 본 시야의 중심 구역을 실시간으로 조회한 결과입니다.')
           : 'HYG 원본 카탈로그의 5~12등급 별입니다. 화면에 걸치는 타일만 받아 그립니다.'),
       mag: hit.mag, raH: raH, decD: decD, alt: hor.alt, az: hor.az, ni: ni,
@@ -6077,8 +6095,9 @@
     if (!deepOn()) return '지금은 꺼져 있습니다 — 확장 타일도 Gaia도 불러오지 않아 데이터를 쓰지 않습니다.';
     if (!s.manifestCount) return s.manifestError ? '확장 성도 목록을 열지 못했습니다(' + s.manifestError + ').' : '켜짐 · 확장 성도 목록을 준비하고 있어요…';
     const bits = ['켜짐 · 확장 성도 ' + s.manifestCount.toLocaleString('en-US') +
-      (s.manifest14Count ? ' + 12~14등 ' + s.manifest14Count.toLocaleString('en-US') : '') + '개'];
-    bits.push('받은 타일 ' + (s.tilesHeld + (s.tiles14Held || 0)) + '칸(' + s.starsLoaded.toLocaleString('en-US') + '개)');
+      (s.manifest14Count ? ' + 12~14등 ' + s.manifest14Count.toLocaleString('en-US') : '') +
+      (s.manifest15Count ? ' + 14~15등 ' + s.manifest15Count.toLocaleString('en-US') : '') + '개'];
+    bits.push('받은 타일 ' + (s.tilesHeld + (s.tiles14Held || 0) + (s.tiles15Held || 0)) + '칸(' + (s.starsLoaded + (s.stars15 || 0)).toLocaleString('en-US') + '개)');
     bits.push(s.gaiaBusy ? 'Gaia 조회 중…' : s.gaiaCount ? 'Gaia ' + s.gaiaCount + '개' : 'Gaia 대기');
     if (s.lastEndpoint) bits.push('· ' + s.lastEndpoint);
     return bits.join(' · ');
@@ -6828,7 +6847,7 @@
     /* -- 검증용 — 이번 프레임에 그린 달·해·행성·별의 반지름(px). 비율 검사용. */
     bodies: function () { return live.bodies || null; },
     /* -- 검증용 — 확장 성도: 이번 프레임에 그린 수·색을 아는 별 수. */
-    deepStats: function () { return { shown: live.deepShown || 0, colored: live.deepColorN || 0, limit: live.deepLimit || 0 }; },
+    deepStats: function () { return { shown: live.deepShown || 0, colored: live.deepColorN || 0, limit: live.deepLimit || 0, dup: live.gaiaDup || 0, liveN: live.gaiaLiveN || 0, n15: live.deep15N || 0 }; },
     /* -- 검증용 — 지금 라이브 뷰 중심의 적경(도)·적위(도) — 확장 타일이 어느 칸을 받아야 하는지 확인. */
     ctrRaDec: function () {
       const c = state.last || computeNight();
