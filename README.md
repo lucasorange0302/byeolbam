@@ -1,3 +1,72 @@
+## 2026-11-29 업데이트 (37) — 🌐 관측 명소 34곳 공식 사이트 연결 · 카드마다 🌐 공식 사이트 / 📅 예약·안내 · 🗺️ 지도 버튼 · 수정판 「v3.7」
+
+남현님 요청: **"그 별 관측 명소 있잖아 / 그것들에 / 사이트를 달아두는건 어때"**
+
+전국 관측 명소 카드 34장 각각에 **공식 홈페이지(또는 지자체·공원 공식 안내 페이지) 링크**와 **카카오맵 좌표 지도 링크**를 달았습니다. 34곳 모두 링크가 있고, 그중 11곳은 예약·관람 안내 성격의 페이지라 **📅 예약·안내** 로 표시합니다. 모든 주소는 2026-11-29 에 실제 접속해 확인했습니다.
+
+### 1) `data.js` — 명소마다 `siteUrl` · `siteKind`
+- 34곳 전부 `siteUrl`(공식 URL) + `siteKind`(`site` = 공식 사이트 / `book` = 예약·안내) 를 가집니다. 카드 렌더링은 이 두 값만 읽습니다.
+- 독립 홈페이지가 없는 자연 포인트(고개·해변·오름 등)는 **그 시·군·공원의 공식 문화관광 안내 페이지**로 연결했습니다. 예: 성삼재·향적봉 → 국립공원공단 탐방코스 안내, 용눈이오름·1100고지·산방산 → 비짓제주(제주관광공사), 육백마지기 → 평창문화관광, 매봉산 → 태백관광.
+- 지도는 이름·좌표로 바로 열리는 카카오맵 링크(`https://map.kakao.com/link/map/이름,위도,경도`)를 씁니다.
+
+| # | 명소 | 성격 | 주소 |
+|---|---|---|---|
+| 1 | 양평 중미산천문대 | 📅 예약 | http://www.astrocafe.co.kr/ |
+| 2 | 가평 연인산 도립공원 | 🌐 공식 | https://www.gptour.go.kr/tour/tour_view.jsp?menu=tour&paramidx=TL0000152 |
+| 3 | 강화 마니산 | 🌐 공식 | https://www.ganghwa.go.kr/manisan/ |
+| 4 | 화성 남양만 일대 | 🌐 공식 | https://tour.hscity.go.kr/NEW/1tour/nature11.jsp |
+| 5 | 강릉 안반데기 | 🌐 공식 | https://bf.gn.go.kr/home/kor/M118973891/tourist/place/edit.do?act=detail&idx=cb00d1a0008a85e71a41b8741facbffe9a9f5c62813e8b4bc5862df47e48bb93 |
+| 6 | 화천 조경철천문대 | 📅 예약 | http://www.apollostar.kr/main.php |
+| 7 | 태백 매봉산 바람의 언덕 | 🌐 공식 | https://tour.taebaek.go.kr/tour/together/promotion?articleSeq=41931 |
+| 8 | 평창 육백마지기 | 🌐 공식 | https://tour.pc.go.kr/Home/H20000/H20200/placeDetail?place_no=231&place_type=12 |
+| 9 | 영양 반딧불이천문대 | 📅 예약 | https://www.yyg.go.kr/np/observatory |
+| 10 | 합천 황매산 | 🌐 공식 | https://www.hc.go.kr/hwangmaesan.web |
+| 11 | 경주 보문호·첨성대 | 🌐 공식 | https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=156&mnu_uid=4715 |
+| 12 | 지리산 성삼재 | 🌐 공식 | https://www.knps.or.kr/front/portal/visit/visitCourseGuide.do?parkId=120100&vcursId=120100V016 |
+| 13 | 무주 덕유산 향적봉 | 🌐 공식 | https://www.knps.or.kr/front/portal/visit/visitCourseGuide.do?parkId=120800&vcursId=120800V003 |
+| 14 | 신안 증도·천사대교 | 🌐 공식 | https://www.shinan.go.kr/home/tour/theme_tour/healing/healing_01 |
+| 15 | 단양 소백산 | 🌐 공식 | https://danyang.go.kr/sobaeksan/669 |
+| 16 | 서산 간월도 | 🌐 공식 | https://www.seosan.go.kr/tour/guideView.do?guidanceNo=133&key=6202&langSe=KOR&lclas=TRRSRT&sclas=BEACH |
+| 17 | 제천 옥순봉·청풍호 | 🌐 공식 | https://tour.jecheon.go.kr/tour/base/tour/contents/view?clturCntntsNo=14&menuLevel=3&menuNo=52&siteId=base |
+| 18 | 제주 1100고지 휴게소 | 🌐 공식 | https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000021772 |
+| 19 | 서귀포 산방산·사계해안 | 🌐 공식 | https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500285 |
+| 20 | 구좌 용눈이오름 | 🌐 공식 | https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500466 |
+| 21 | 국립과천과학관 천문대 | 📅 예약 | https://www.sciencecenter.go.kr/gnsm/exhibit/observatory |
+| 22 | 안성맞춤천문과학관 | 📅 예약 | https://www.anseong.go.kr/tourPortal/astro/contents.do?mId=0203000000 |
+| 23 | 영월 별마로천문대 | 📅 예약 | https://www.ywfmc.or.kr/home.do |
+| 24 | 양구 국토정중앙천문대 | 📅 예약 | https://www.ygtour.kr/HotPlace/P70000/html |
+| 25 | 대전시민천문대 | 🌐 공식 | https://djstar.kr/ |
+| 26 | 서산 류방택천문기상과학관 | 🌐 공식 | https://www.seosan.go.kr/public/contents.do?key=840 |
+| 27 | 충주 고구려천문과학관 | 📅 예약 | http://www.gogostar.kr/ |
+| 28 | 무주반디별천문과학관 | 🌐 공식 | https://tour.muju.go.kr/star/index.do |
+| 29 | 정남진천문과학관 (장흥) | 🌐 공식 | https://jares.jangheung.go.kr/star |
+| 30 | 영천 보현산천문과학관 | 📅 예약 | https://www.yc.go.kr/toursub/starsm/main.do |
+| 31 | 김해천문대 | 📅 예약 | https://astro.ghct.or.kr/home/main |
+| 32 | 부산시민천문대 (금련산) | 🌐 공식 | https://www.busan.go.kr/youth/index |
+| 33 | 제주별빛누리공원 | 🌐 공식 | https://www.jejusi.go.kr/star/main.do |
+| 34 | 서귀포천문과학문화관 | 📅 예약 | https://eticket.seogwipo.go.kr/contents?bmcode=sky |
+
+### 2) `app.js` · `styles.css` — 카드 하단 링크 영역
+- `renderSites()` 가 카드 맨 아래에 `.site-links` 를 그립니다 — **🌐 공식 사이트**(또는 **📅 예약·안내**) + **🗺️ 지도**, 둘 다 `target="_blank" rel="noopener noreferrer"`, `title` 에 명소 이름을 넣어 새 탭에서 열립니다.
+- 버튼은 최소 높이 34px(손가락), 카드 폭을 넘으면 다음 줄로 접히고(`flex-wrap`), 넘칠 때는 말줄임(`text-overflow: ellipsis`)로 잘립니다. 320px 에서도 두 버튼이 한 줄에 들어갑니다(공식 99px · 지도 74px).
+- 레드라이트 모드에서는 공식 버튼이 적갈색 면 + `#ffb08a` 글자, 지도 버튼은 `--text` 로 바뀌어 카드와 대비를 유지합니다.
+- 명소 섹션 안내 문구도 「카드 아래 🌐 공식 사이트 / 📅 예약·안내 와 🗺️ 지도 버튼으로 바로 이동합니다」로, 확인일은 2026-11-29 로 고쳤습니다.
+
+### 3) ✅ 검증 — `tools/test_sites_links_v37.py` 로컬 47/47
+- **A** 34곳 전부 `siteUrl` 보유·중복 0·http(s) 절대 주소·`siteKind` 값 검사.
+- **B** 주소 전수 접속 — **직접 HTTP 200 30곳**, 나머지 4곳(영양군청·영천시 보현산·김해천문대·부산 금련산수련원)은 이 실행 환경(해외 데이터센터 회선)에서 TCP 가 막혀 **원격 Chromium 브라우저로 직접 열어 정상 로드·페이지 제목까지 확인**했습니다(근거를 테스트 안에 기록). 404·500·DNS 실패 0건.
+- **C/D** 카드 34장 × 링크 2개, `target/rel` 규격, `data.js` 순서와 주소 일치, 지도 링크에 이름·좌표 포함.
+- **E** 320·390·1280px 문서·카드·링크 가로 넘침 **0px**, 버튼 폭이 카드 안에 들어옴.
+- **F** 레드라이트에서 링크가 적색 계열로 바뀌고 카드와 대비 유지(Δ190)·넘침 0.
+- **G** 데스크톱판·단일 파일판(`별너울지도.html`) 카드 34장 링크 렌더·넘침 0.
+- **H** 모바일 320·390, 데스크톱, 단일 파일판 **콘솔·페이지 오류 0건**.
+- 스크린샷: `tools/out/sites-v37-mobile-390.png` · `sites-v37-mobile-390-card2.png` · `sites-v37-mobile-320.png` · `sites-v37-desktop-view.png` · `sites-v37-desktop-1280.png` · `sites-v37-red-m390.png` · `sites-v37-red-m320.png`.
+- **회귀**: `test_alt90_v363.py` **31/31** · `test_center_star_v362.py` **11/11** · `test_deep_fade_v361.py` **17/17** · `test_learn_qna_v36.py` **59/59** · `test_gaia_v35.py` **8/8** — 로직 검사는 그대로 두고 버전 표기 기대값(`v3.63`→`v3.7`, release 36→37, 캐시 `.09`→`.10`)만 맞췄습니다.
+
+### 4) 🔖 버전·파일
+- `APP_RELEASE = '37'` + `APP_PATCH = '0'` → 더보기·공유 카드 **「별너울 v3.7」** · `sw.js VERSION = '2026-11-29.10'` · `build.py` 가 `v3.7 (37번째)` 를 찍습니다.
+- 바뀐 파일: `data.js`(34곳 siteUrl/siteKind) · `app.js`(카드 링크·`siteMapUrl`·버전) · `styles.css`(site-links·레드라이트) · `index.html`(섹션 안내 문구·확인일·표기) · `sw.js` · `README.md` · `tools/test_sites_links_v37.py`(신규) · `mobile.html`/`desktop.html`/`별너울지도.html`/`별밤지도.html`(재생성).
+
 ## 2026-11-29 업데이트 (36.3) — 🌐 라이브 뷰 고도 ±90° 완전 해제 · 걸림 없는 전환 · 프레임 균일성 · 시간 연속 흐름 · 수정판 「v3.63」
 
 남현님 요청: **"하늘이랑 바닥을 90도 각도까지 회전시키자 / 제한 없애는 대신 / 오류 없고 매끄럽게"** · **"라이브 뷰 각도 전환이 조금이라도 걸리지 않게"** · **"매끈하게 미세 조정까지 해줘"** · **"지금 프레임이 조금씩 끊기는 단위가 있어"** · **"라이브 뷰에서 시간 연속 흐름 / 재생버튼"**

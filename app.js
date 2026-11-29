@@ -2364,8 +2364,18 @@
         (s.warn ? '<div class="site-warn">' + esc(s.warn) + '</div>' : '') +
         '<div class="site-tip">' + esc(s.tip) + '</div>' +
         '<div class="site-tags">' + s.tags.map(function (t) { return '<span class="site-tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
+        '<div class="site-links">' +
+          (s.siteUrl ? '<a class="site-link site-link-official" href="' + esc(s.siteUrl) + '" target="_blank" rel="noopener noreferrer" title="' + esc(s.name) + ' 공식 안내 (새 탭)">' +
+            (s.siteKind === 'book' ? '📅 예약·안내' : '🌐 공식 사이트') + '<span class="site-link-out" aria-hidden="true">↗</span></a>' : '') +
+          '<a class="site-link site-link-map" href="' + esc(siteMapUrl(s)) + '" target="_blank" rel="noopener noreferrer" title="' + esc(s.name) + ' 위치를 지도에서 열기(새 탭)">🗺️ 지도<span class="site-link-out" aria-hidden="true">↗</span></a>' +
+        '</div>' +
         '</article>';
     }).join('') : '<p class="muted small">조건에 맞는 관측지가 없습니다. 필터를 바꿔 보세요.</p>';
+  }
+
+  /* v3.7 — 명소 카드의 「지도」 버튼. 카카오맵 좌표 링크(이름,위도,경도)로 바로 엽니다. */
+  function siteMapUrl(s) {
+    return 'https://map.kakao.com/link/map/' + encodeURIComponent(s.name) + ',' + s.lat + ',' + s.lon;
   }
 
   function distanceKm(s) {
@@ -5934,9 +5944,9 @@
      배포할 때 sw.js 의 VERSION(빌드 번호 2026-11-29.01)과 함께 올리고, build.py 가
      「v3.1 (31번째) · 캐시 2026-11-29.01」을 같이 찍어 두 값이 같은 배포인지 확인합니다.
      ☰ 더보기 하단·공유 카드 하단의 [data-app-version] 에 자동으로 채워집니다. */
-  const APP_RELEASE = '36';
-  /* v3.63 — v3.6 의 세부 수정판 번호(0이면 붙이지 않음). 36 + 3 → 「별너울 v3.63」 */
-  const APP_PATCH = '3';
+  const APP_RELEASE = '37';
+  /* v3.7 — 37번째 큰 작업(관측 명소 34곳 공식 사이트 연결). 세부 번호 0 → 「별너울 v3.7」 */
+  const APP_PATCH = '0';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;

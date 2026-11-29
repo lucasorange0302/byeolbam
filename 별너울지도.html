@@ -768,6 +768,30 @@ body.red #btnNow[aria-pressed="true"] { background: rgba(255, 106, 61, .18); col
 .site-tags { display: flex; gap: 5px; flex-wrap: wrap; }
 .site-tag { font-size: .66rem; padding: 2px 7px; border-radius: 99px; background: rgba(255, 255, 255, .06); color: var(--muted); }
 
+/* v3.7 — 명소 카드 하단 링크 버튼: 🌐 공식 사이트 / 📅 예약·안내 / 🗺️ 지도 */
+.site-links { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 8px; padding-top: 9px; border-top: 1px solid var(--border); }
+.site-link {
+  display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%;
+  min-height: 34px; padding: 7px 12px; border-radius: 9px;
+  border: 1px solid var(--border); background: rgba(255, 255, 255, .05);
+  color: var(--muted); font-size: .74rem; font-weight: 700; line-height: 1.2;
+  text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  -webkit-tap-highlight-color: transparent; transition: background .16s, border-color .16s, color .16s;
+}
+.site-link:hover { background: rgba(255, 255, 255, .09); color: var(--text); border-color: var(--border-hi); }
+.site-link:active { transform: scale(.985); }
+.site-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.site-link-official {
+  border-color: rgba(126, 224, 192, .32); background: rgba(126, 224, 192, .1); color: var(--accent-2);
+}
+.site-link-official:hover { background: rgba(126, 224, 192, .17); border-color: rgba(126, 224, 192, .5); color: var(--accent-2); }
+.site-link-out { font-size: .7rem; opacity: .7; }
+@media (max-width: 360px) { .site-link { padding: 7px 10px; font-size: .72rem; } }
+body.red .site-link { background: rgba(255, 90, 60, .08); border-color: rgba(255, 90, 60, .26); color: var(--text); }
+body.red .site-link-official { border-color: rgba(255, 138, 92, .42); background: rgba(255, 106, 61, .14); color: #ffb08a; }
+body.red .site-link:hover { background: rgba(255, 90, 60, .16); border-color: rgba(255, 138, 92, .55); }
+body.red .site-link-official:hover { background: rgba(255, 106, 61, .22); border-color: rgba(255, 160, 120, .65); color: #ffd0b8; }
+
 /* ------------------------------------------------------ 체크리스트·로그 */
 .progress-line { height: 6px; background: rgba(255, 255, 255, .08); border-radius: 99px; overflow: hidden; margin-bottom: 6px; }
 .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent-2), var(--accent)); transition: width .4s ease; }
@@ -4549,7 +4573,7 @@ body.red .qna-go { color: #ff9a72; }
               <span class="mi-txt"><b>별너울 공유하기</b><small>링크 보내기 · 친구에게 추천</small></span>
             </button>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.63</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.7</p>
         </div>
       </div>
     </div>
@@ -5455,8 +5479,8 @@ body.red .qna-go { color: #ff9a72; }
     <div class="section-head">
       <p class="eyebrow">전국 관측 명소</p>
       <h2>집에서 30분, <span class="grad">별이 쏟아지는 곳</span>까지</h2>
-      <p class="section-sub">수도권부터 제주까지 34곳. 광공해 등급·해발·운영시간·요금·예약 방식·오산 기준 차량 소요 시간까지, 공식 페이지와 지도로 확인한 실전 정보로 정리했습니다. <b>Bortle은 모두 추정값</b>입니다.</p>
-      <p class="fresh-note">정보 최종 확인일 <b>2026-11-26</b> · 운영시간·요금·예약 방식은 바뀔 수 있어 떠나기 전에 시설에 한 번 더 확인하세요.</p>
+      <p class="section-sub">수도권부터 제주까지 34곳. 광공해 등급·해발·운영시간·요금·예약 방식·오산 기준 차량 소요 시간까지, 공식 페이지와 지도로 확인한 실전 정보로 정리했습니다. 카드 아래 <b>🌐 공식 사이트 / 📅 예약·안내</b> 와 <b>🗺️ 지도</b> 버튼으로 바로 이동합니다. <b>Bortle은 모두 추정값</b>입니다.</p>
+      <p class="fresh-note">정보 최종 확인일 <b>2026-11-29</b> · 운영시간·요금·예약 방식은 바뀔 수 있어 떠나기 전에 시설에 한 번 더 확인하세요.</p>
     </div>
 
     <div class="panel bortle-panel">
@@ -5760,6 +5784,7 @@ window.SKY_DATA = (function () {
   const sites = [
     {
       region: '수도권', name: '양평 중미산천문대', lat: 37.5817, lon: 127.4593, elev: 437, bortle: 5,
+      siteUrl: 'http://www.astrocafe.co.kr/', siteKind: 'book',
       access: '오산에서 1시간 30분. 경기 양평군 옥천면 중미산로 1268. 천문대 주차장 무료(휴양림 주차장은 도보 12분).',
       fromOsan: '88분 / 92km', hours: '18:10~01:30 · 화·수 휴무(요일별 회차는 예약 페이지 확인)',
       booking: '필수(네이버 예약) · 현장 결제 불가', fare: '평일 22,000원 / 주말·공휴일 25,000원',
@@ -5771,6 +5796,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '수도권', name: '가평 연인산 도립공원', lat: 37.90, lon: 127.47, elev: 700, bortle: 3,
+      siteUrl: 'https://www.gptour.go.kr/tour/tour_view.jsp?menu=tour&paramidx=TL0000152', siteKind: 'site',
       access: '서울에서 약 1시간 30분. 공원 주차장에서 도보 진입.',
       facility: '주차장·화장실(입구), 야간 조명 최소',
       season: '봄·가을이 최적. 겨울은 도로 결빙 주의.',
@@ -5779,6 +5805,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '수도권', name: '강화 마니산', lat: 37.6167, lon: 126.4333, elev: 469, bortle: 5,
+      siteUrl: 'https://www.ganghwa.go.kr/manisan/', siteKind: 'site',
       access: '인천·서울에서 1시간 30분. 참성단 주차장에서 계단 도보 30~40분.',
       facility: '주차장·화장실 있음',
       season: '연중. 서쪽 하늘이 바다로 트여 행성·일몰 관측에 유리.',
@@ -5787,6 +5814,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '수도권', name: '화성 남양만 일대', lat: 37.10, lon: 126.75, elev: 20, bortle: 6,
+      siteUrl: 'https://tour.hscity.go.kr/NEW/1tour/nature11.jsp', siteKind: 'site',
       access: '오산·수원에서 20~30분. 방조제·농로변.',
       facility: '편의시설 없음. 차량 대기 가능한 넓은 갓길 선택',
       season: '연중. 겨울 서풍이 강한 날이 많아 방한 필수.',
@@ -5795,6 +5823,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '강원', name: '강릉 안반데기', lat: 37.66, lon: 128.73, elev: 1100, bortle: 4,
+      siteUrl: 'https://bf.gn.go.kr/home/kor/M118973891/tourist/place/edit.do?act=detail&idx=cb00d1a0008a85e71a41b8741facbffe9a9f5c62813e8b4bc5862df47e48bb93', siteKind: 'site',
       access: '강릉 시내에서 1시간. 고갯길 급커브, 겨울 결빙 통제 잦음.',
       facility: '주차장·화장실(전망대), 취사·차박 금지',
       season: '6~10월 은하수, 11~2월 대기 투명도 최고(적설 통제 확인).',
@@ -5803,6 +5832,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '강원', name: '화천 조경철천문대 (광덕산)', lat: 38.10, lon: 127.43, elev: 1010, bortle: 4,
+      siteUrl: 'http://www.apollostar.kr/main.php', siteKind: 'book',
       access: '오산에서 2시간 15분. 강원 화천군 사내면 천문대길 431(광덕산). 진입로 일부 비포장·협소.',
       fromOsan: '134분 / 135km', hours: '화~일 14:00~22:00 · 월요일 휴무',
       booking: '일반 관람은 예약 없이 · 심화 관측(22:00~24:00, 30,000원)만 사전예약', fare: '성인 3,000원 / 청소년 2,000원 / 어린이 1,000원',
@@ -5814,6 +5844,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '강원', name: '태백 매봉산 바람의 언덕', lat: 37.1333, lon: 128.9333, elev: 1303, bortle: 4,
+      siteUrl: 'https://tour.taebaek.go.kr/tour/together/promotion?articleSeq=41931', siteKind: 'site',
       access: '태백 시내에서 40분. 정상부 풍력발전 도로.',
       facility: '주차장·화장실(하부), 정상은 무시설',
       season: '연중. 바람이 매우 강함.',
@@ -5822,6 +5853,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '강원', name: '평창 육백마지기', lat: 37.57, lon: 128.53, elev: 1000, bortle: 3,
+      siteUrl: 'https://tour.pc.go.kr/Home/H20000/H20200/placeDetail?place_no=231&place_type=12', siteKind: 'site',
       access: '평창에서 40분. 임도·비포장 구간 있음.',
       facility: '무시설(주차 공간만)',
       season: '6~9월 은하수 최적, 10월 이후 적설.',
@@ -5830,6 +5862,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '영남', name: '영양 반딧불이천문대', lat: 36.8304, lon: 129.2694, elev: 500, bortle: 3,
+      siteUrl: 'https://www.yyg.go.kr/np/observatory', siteKind: 'book',
       access: '오산에서 3시간 50분. 경북 영양군 수비면 반딧불이로 129(군 안내문에 227로 적힌 곳도 있어 방문 전 확인).',
       fromOsan: '234분 / 269km', hours: '주간 13:00~18:00 / 야간 19:30~22:00 · 월요일·공휴일 다음날·1/1·설·추석 휴관',
       booking: '불필요 · 현장 매표만(프로그램 시작 5분 전까지)', fare: '야간 성인 4,000원 / 어린이·청소년 3,000원',
@@ -5841,6 +5874,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '영남', name: '합천 황매산', lat: 35.4833, lon: 128.0000, elev: 850, bortle: 3,
+      siteUrl: 'https://www.hc.go.kr/hwangmaesan.web', siteKind: 'site',
       access: '오산에서 3시간 40분. 합천군 가회면 황매산공원길 331, 군립공원 도로로 정상부까지 차량 진입.',
       fromOsan: '219분 / 271km', hours: '군립공원 24시간 개방(야영장은 별도 운영)',
       booking: '불필요 · 공원 무료', fare: '공원 무료(야영장·캠핑장은 유료·추첨제)',
@@ -5852,6 +5886,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '영남', name: '경주 보문호·첨성대', lat: 35.834, lon: 129.216, elev: 60, bortle: 6,
+      siteUrl: 'https://www.gyeongju.go.kr/tour/page.do?cmd=2&con_uid=156&mnu_uid=4715', siteKind: 'site',
       access: '경주 시내에서 10분.',
       facility: '주차장·화장실·편의점',
       season: '연중. 행사 많은 도시라 조명 변동 있음.',
@@ -5860,6 +5895,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '영남', name: '지리산 성삼재', lat: 35.3167, lon: 127.6167, elev: 1100, bortle: 3,
+      siteUrl: 'https://www.knps.or.kr/front/portal/visit/visitCourseGuide.do?parkId=120100&vcursId=120100V016', siteKind: 'site',
       access: '남원에서 50분. 19번 국도 고갯길.',
       facility: '휴게소·주차장·화장실',
       season: '봄~가을. 겨울 결빙·통제 주의.',
@@ -5868,6 +5904,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '호남', name: '무주 덕유산 향적봉', lat: 35.8667, lon: 127.7500, elev: 1614, bortle: 3,
+      siteUrl: 'https://www.knps.or.kr/front/portal/visit/visitCourseGuide.do?parkId=120800&vcursId=120800V003', siteKind: 'site',
       access: '곤돌라 운행 시간 제한, 야간 산행은 통제.',
       facility: '곤돌라·대피소, 야간 일반인 접근 제한',
       season: '주간 위주. 야간 관측은 하부 주차장 이용.',
@@ -5876,6 +5913,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '호남', name: '신안 증도·천사대교 일대', lat: 34.9333, lon: 126.3333, elev: 10, bortle: 3,
+      siteUrl: 'https://www.shinan.go.kr/home/tour/theme_tour/healing/healing_01', siteKind: 'site',
       access: '목포에서 1시간. 서해안 고속도로.',
       facility: '갯벌생태전시관 주차장·화장실',
       season: '연중. 안개·해무 잦음.',
@@ -5884,6 +5922,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '충청', name: '단양 소백산 일대', lat: 36.95, lon: 128.48, elev: 900, bortle: 4,
+      siteUrl: 'https://danyang.go.kr/sobaeksan/669', siteKind: 'site',
       access: '단양에서 40분. 국립공원 야간 통제 확인.',
       facility: '주차장·화장실(하부), 정상부 무시설',
       season: '연중. 겨울 설경·별 사진 인기.',
@@ -5892,6 +5931,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '충청', name: '서산 간월도', lat: 36.60, lon: 126.35, elev: 10, bortle: 5,
+      siteUrl: 'https://www.seosan.go.kr/tour/guideView.do?guidanceNo=133&key=6202&langSe=KOR&lclas=TRRSRT&sclas=BEACH', siteKind: 'site',
       access: '서산에서 40분. 간월암 주차장.',
       facility: '주차장·화장실·식당',
       season: '연중. 갯벌·안개 주의.',
@@ -5900,6 +5940,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '충청', name: '제천 옥순봉·청풍호', lat: 37.02, lon: 128.30, elev: 200, bortle: 4,
+      siteUrl: 'https://tour.jecheon.go.kr/tour/base/tour/contents/view?clturCntntsNo=14&menuLevel=3&menuNo=52&siteId=base', siteKind: 'site',
       access: '제천에서 30분. 호반 도로변.',
       facility: '주차장·화장실(일부)',
       season: '봄~가을. 호수 안개 주의.',
@@ -5908,6 +5949,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '제주', name: '제주 1100고지 휴게소', lat: 33.36, lon: 126.46, elev: 1100, bortle: 4,
+      siteUrl: 'https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000021772', siteKind: 'site',
       access: '서귀포에서 30분. 5·16도로.',
       facility: '휴게소·주차장·화장실(운영시간 확인)',
       season: '연중. 겨울 결빙·눈.',
@@ -5916,6 +5958,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '제주', name: '서귀포 산방산·사계해안', lat: 33.2333, lon: 126.3167, elev: 50, bortle: 5,
+      siteUrl: 'https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500285', siteKind: 'site',
       access: '서귀포에서 20분. 해안 도로.',
       facility: '주차장·화장실·편의점',
       season: '연중. 남쪽 지평선 최고.',
@@ -5924,6 +5967,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '제주', name: '구좌 용눈이오름', lat: 33.46, lon: 126.83, elev: 248, bortle: 2,
+      siteUrl: 'https://www.visitjeju.net/kr/detail/view?contentsid=CONT_000000000500466', siteKind: 'site',
       access: '제주시에서 40분. 주차장에서 능선까지 도보 20분.',
       facility: '주차장·화장실(입구), 정상 무시설',
       season: '연중. 겨울 바람 강함.',
@@ -5933,6 +5977,7 @@ window.SKY_DATA = (function () {
   ,
     {
       region: "수도권", name: "국립과천과학관 천문대", lat: 37.4401, lon: 127.005, elev: 60, bortle: 8,
+      siteUrl: 'https://www.sciencecenter.go.kr/gnsm/exhibit/observatory', siteKind: 'book',
       access: "오산에서 39분. 경기 과천시 상하벌로 110(과학관 내). 지하철 4호선 대공원역.",
       fromOsan: "39분 / 34km",
       hours: "야간 「별바라기」 금·토 19:30~21:00 (2026년 12월까지)",
@@ -5946,6 +5991,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: "수도권", name: "안성맞춤천문과학관", lat: 37.0328, lon: 127.3125, elev: 60, bortle: 6,
+      siteUrl: 'https://www.anseong.go.kr/tourPortal/astro/contents.do?mId=0203000000', siteKind: 'book',
       access: "오산에서 51분. 경기 안성시 보개면 남사당로 198-9. 과학관 부설 주차장.",
       fromOsan: "51분 / 46km",
       hours: "화~일 14:00~22:00 · 월요일 휴관 (공식 안내 기준 — 일부 후기와 달라 방문 전 031-675-6975 확인)",
@@ -5959,6 +6005,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: "강원", name: "영월 별마로천문대", lat: 37.1985, lon: 128.4871, elev: 800, bortle: 4,
+      siteUrl: 'https://www.ywfmc.or.kr/home.do', siteKind: 'book',
       access: "오산에서 2시간 30분. 강원 영월군 영월읍 천문대길 397(봉래산 정상). 승강장은 하송리 67-3 스포츠파크.",
       fromOsan: "152분 / 179km",
       hours: "동절기(10~3월) 14:00~22:00 / 하절기 15:00~23:00 · 월요일·공휴일 다음날 휴관",
@@ -5972,6 +6019,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: "강원", name: "양구 국토정중앙천문대", lat: 38.0688, lon: 128.0298, elev: null, bortle: 4,
+      siteUrl: 'https://www.ygtour.kr/HotPlace/P70000/html', siteKind: 'book',
       access: "오산에서 2시간 30분. 강원 양구군 국토정중앙면 국토정중앙로 127. 접근 도로가 멀고 험하다는 후기 다수.",
       fromOsan: "150분 / 177km",
       hours: "하절기(4~9월) 14:00~23:00 / 동절기 14:00~22:00 · 월요일·1/1 휴관",
@@ -5985,6 +6033,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: "충청", name: "대전시민천문대", lat: 36.3816, lon: 127.3539, elev: 100, bortle: 8,
+      siteUrl: 'https://djstar.kr/', siteKind: 'site',
       access: "오산에서 1시간 40분. 대전 유성구 과학로 213-48(대덕연구단지).",
       fromOsan: "96분 / 122km",
       hours: "14:00~22:00(이용 마감 21:50) · 월요일·공휴일 다음날 휴관",
@@ -5998,6 +6047,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: "충청", name: "서산 류방택천문기상과학관", lat: 36.7273, lon: 126.4131, elev: 50, bortle: 6,
+      siteUrl: 'https://www.seosan.go.kr/public/contents.do?key=840', siteKind: 'site',
       access: "오산에서 1시간 20분. 충남 서산시 인지면 무학로 1353-4.",
       fromOsan: "80분 / 96km",
       hours: "동절기(9~4월) 14:00~22:00 / 하절기(5~8월) 15:00~23:00 · 월요일 휴관(공휴일 관람)",
@@ -6011,6 +6061,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: "충청", name: "충주 고구려천문과학관", lat: 37.0402, lon: 127.8484, elev: 100, bortle: 6,
+      siteUrl: 'http://www.gogostar.kr/', siteKind: 'book',
       access: "오산에서 1시간 20분. 충북 충주시 중앙탑면 묘곡내동길 100(남한강 변).",
       fromOsan: "80분 / 99km",
       hours: "14:00~22:00(하절기 15:00~23:00) · 월요일·공휴일 다음날·1/1·설·추석 휴관",
@@ -6024,6 +6075,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: "호남", name: "무주반디별천문과학관", lat: 36.0122, lon: 127.7615, elev: 400, bortle: 5,
+      siteUrl: 'https://tour.muju.go.kr/star/index.do', siteKind: 'site',
       access: "오산에서 2시간 30분. 전북 무주군 설천면 무설로 1324(반디랜드 안).",
       fromOsan: "147분 / 190km",
       hours: "하절기(3~10월) 13:00~22:00 / 동절기 13:00~21:00 · 월요일·1/1·설·추석 휴관",
@@ -6037,6 +6089,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: "호남", name: "정남진천문과학관 (장흥)", lat: 34.6581, lon: 126.9259, elev: 100, bortle: 4.5,
+      siteUrl: 'https://jares.jangheung.go.kr/star', siteKind: 'site',
       access: "오산에서 4시간. 전남 장흥군 장흥읍 평화우산길 180-608.",
       fromOsan: "246분 / 351km",
       hours: "계절별 18:30~21:00 (3~5·10~11월 19~21시 / 6~9월 20~21시 / 12~2월 18:30~21시) · 월요일·공휴일 다음날 휴관",
@@ -6050,6 +6103,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: "영남", name: "영천 보현산천문과학관", lat: 36.1403, lon: 128.9968, elev: 800, bortle: 4,
+      siteUrl: 'https://www.yc.go.kr/toursub/starsm/main.do', siteKind: 'book',
       access: "오산에서 3시간 30분. 경북 영천시 화북면 별빛로 681-32. 시내에서 산길 40분, 돌아오는 길이 밤입니다.",
       fromOsan: "211분 / 273km",
       hours: "14:00~22:00(매표 마감 20:40) · 월요일·공휴일 다음날·1/1·설·추석 휴관",
@@ -6063,6 +6117,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: "영남", name: "김해천문대", lat: 35.2528, lon: 128.8873, elev: 100, bortle: 7,
+      siteUrl: 'https://astro.ghct.or.kr/home/main', siteKind: 'book',
       access: "오산에서 4시간 20분. 경남 김해시 가야테마길 254. 가야테마파크 주차장에서 도보 15~20분 오르막.",
       fromOsan: "258분 / 355km",
       hours: "14:00~17:00 / 18:00~21:30 · 월요일·1/1 휴관",
@@ -6076,6 +6131,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: "영남", name: "부산시민천문대 (금련산)", lat: 35.1554, lon: 129.1006, elev: 200, bortle: 8,
+      siteUrl: 'https://www.busan.go.kr/youth/index', siteKind: 'site',
       access: "오산에서 4시간 40분. 부산 수영구 황령산로 156(금련산청소년수련원 내).",
       fromOsan: "282분 / 375km",
       hours: "지정 토요일 19:30~22:00 전후 · 매주 화~일 야간 관측회 20:00~21:00",
@@ -6089,6 +6145,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: "제주", name: "제주별빛누리공원", lat: 33.4445, lon: 126.5493, elev: 200, bortle: 6,
+      siteUrl: 'https://www.jejusi.go.kr/star/main.do', siteKind: 'site',
       access: "제주공항에서 20분. 제주시 선돌목동길 60. 개인은 현장 발권.",
       fromOsan: "비행기 (김포→제주 약 1시간)",
       hours: "10~3월 14:00~22:00 / 4~9월 15:00~23:00 · 월요일·1/1·설·추석 휴관",
@@ -6102,6 +6159,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: "제주", name: "서귀포천문과학문화관", lat: 33.2888, lon: 126.4604, elev: 500, bortle: 4.5,
+      siteUrl: 'https://eticket.seogwipo.go.kr/contents?bmcode=sky', siteKind: 'book',
       access: "서귀포에서 1100도로 20분. 제주 서귀포시 1100로 506-1(하원동).",
       fromOsan: "비행기 (제주공항에서 40분)",
       hours: "화~일 14:00~22:00 · 월요일·1/1·설·추석 휴관 · 하루 6회차",
@@ -15150,8 +15208,18 @@ window.Astro = (function () {
         (s.warn ? '<div class="site-warn">' + esc(s.warn) + '</div>' : '') +
         '<div class="site-tip">' + esc(s.tip) + '</div>' +
         '<div class="site-tags">' + s.tags.map(function (t) { return '<span class="site-tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
+        '<div class="site-links">' +
+          (s.siteUrl ? '<a class="site-link site-link-official" href="' + esc(s.siteUrl) + '" target="_blank" rel="noopener noreferrer" title="' + esc(s.name) + ' 공식 안내 (새 탭)">' +
+            (s.siteKind === 'book' ? '📅 예약·안내' : '🌐 공식 사이트') + '<span class="site-link-out" aria-hidden="true">↗</span></a>' : '') +
+          '<a class="site-link site-link-map" href="' + esc(siteMapUrl(s)) + '" target="_blank" rel="noopener noreferrer" title="' + esc(s.name) + ' 위치를 지도에서 열기(새 탭)">🗺️ 지도<span class="site-link-out" aria-hidden="true">↗</span></a>' +
+        '</div>' +
         '</article>';
     }).join('') : '<p class="muted small">조건에 맞는 관측지가 없습니다. 필터를 바꿔 보세요.</p>';
+  }
+
+  /* v3.7 — 명소 카드의 「지도」 버튼. 카카오맵 좌표 링크(이름,위도,경도)로 바로 엽니다. */
+  function siteMapUrl(s) {
+    return 'https://map.kakao.com/link/map/' + encodeURIComponent(s.name) + ',' + s.lat + ',' + s.lon;
   }
 
   function distanceKm(s) {
@@ -18720,9 +18788,9 @@ window.Astro = (function () {
      배포할 때 sw.js 의 VERSION(빌드 번호 2026-11-29.01)과 함께 올리고, build.py 가
      「v3.1 (31번째) · 캐시 2026-11-29.01」을 같이 찍어 두 값이 같은 배포인지 확인합니다.
      ☰ 더보기 하단·공유 카드 하단의 [data-app-version] 에 자동으로 채워집니다. */
-  const APP_RELEASE = '36';
-  /* v3.63 — v3.6 의 세부 수정판 번호(0이면 붙이지 않음). 36 + 3 → 「별너울 v3.63」 */
-  const APP_PATCH = '3';
+  const APP_RELEASE = '37';
+  /* v3.7 — 37번째 큰 작업(관측 명소 34곳 공식 사이트 연결). 세부 번호 0 → 「별너울 v3.7」 */
+  const APP_PATCH = '0';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
