@@ -45,6 +45,9 @@ CDP CPU 프로파일로 라이브 뷰 한 프레임(390×844·DPR2·fov 70)을 �
   - 스크린샷: `tools/out/alt90-v363-local-{top,bottom,play}.png`, `alt90-v363-desktop-top.png`, `alt90-v363-single-bottom.png`.
 - **회귀**: `test_live_motion.py` **ALL OK**(E 한계 기대값 −85→−90 갱신) · `test_live_inertia.py` F(+90/−90) 포함 통과 · `test_deep_fade_v361.py` **17/17** · `test_center_star_v362.py` **11/11** · `test_learn_qna_v36.py` **59/59** · `test_learn_v33.py` **120/120** · `test_gaia_v35.py` **8/8** · `test_orientation.py` **8/8** · `test_roll.py` ALL OK · `test_live_guide.py` ALL OK · `test_milkyway.py` **22/22**(프레임 p50 6.3ms).
   - 환경 요인으로 원래부터 실패하던 항목(같은 검사를 v3.62 배포본 `5d02066` 에서 돌려 재현): `test_live_inertia.py` 의 H-320·H-1280·단일 파일판(관성 0°)과 `test_live_ground_grid.py` 의 핀치 1건.
+- **실서버 (Vercel · GitHub Pages 각 4/4)**: `별너울 v3.63` · release 36 · `sw.js 2026-11-29.09` · 고도 `-90..90` · +90/−90 화면 렌더 · 🕒 카드 재생 동작 · **콘솔·페이지 오류 0건**.
+  - 스크린샷: `tools/out/alt90-v363-{top,bottom}-{vercel,pages}.png`.
+- **Edge 캐시 재워밍** (`tools/warm_gaia_edge.py`, `WARM_GAP=0.25`) — 30구역 × r 0.75/0.70 = **60건 중 59건 성공**, 2차 확인 **HIT 12/12**. 남은 1건(M8 석호성운)은 상류 TAP 502 → 같은 주소를 다시 부르면 `n=0` 정상 응답(이전 배포와 같은 동작).
 
 ### 7) 🔖 버전·파일
 - `APP_RELEASE = '36'` + **`APP_PATCH = '3'`** → 더보기·공유 카드 **「별너울 v3.63」** · `sw.js VERSION = '2026-11-29.09'` · `build.py` 가 `v3.63 (36번째·세부 3)` 을 찍습니다.
