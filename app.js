@@ -2664,34 +2664,60 @@
   function qFromEuler(alpha, beta, gamma) {
     return Q.mul(Q.mul(Q.axis([0, 0, 1], alpha), Q.axis([1, 0, 0], beta)), Q.axis([0, 1, 0], gamma));
   }
-  // 기기 후면 카메라(-Z)가 가리키는 하늘의 방위·고도
-  function camDir(q) {
+  /* 기기 후면 카메라(-Z)가 가리키는 하늘의 방위·고도.
+     · 고도 ±90°(천정·천저)에서는 시선이 수직이라 방위가 정의되지 않습니다. 그 자리에서
+       atan2(v[0], v[1])은 수평 성분(cos 고도)이 1e-4 아래로 줄어 float 잡음만 남아,
+       프레임마다 방위가 0~360°로 튑니다. 그래서 수평 성분이 아주 작으면 호출부가 준
+       마지막 방위(fallbackAz)를 그대로 유지합니다 — 화면 기준틀(right 벡터)이 그대로라
+       천정을 지나갈 때 하늘이 홱 돌지 않고, 다시 내려오면 그 방위에서 이어집니다. */
+  const POLE_EPS = 1e-4;             // 수평 성분(cos 고도)이 이보다 작으면 방위를 재지 않음
+  function camDir(q, fallbackAz) {
     const v = Q.rot(q, [0, 0, -1]);
     const alt = Math.asin(clamp(v[2], -1, 1)) / RAD;
+    const hy = Math.hypot(v[0], v[1]);
+    if (hy < POLE_EPS && fallbackAz != null && isFinite(fallbackAz)) {
+      return { az: A.mod(fallbackAz, 360), alt: alt, pole: true };
+    }
     let az = Math.atan2(v[0], v[1]) / RAD;
     if (az < 0) az += 360;
-    return { az: az, alt: alt };
+    return { az: az, alt: alt, pole: false };
   }
 
-  /* 라이브 뷰가 다루는 고도 범위 — 발밑(지평선 아래 85°)부터 천정 89°까지.
-     지평선 아래로 내려가 발밑 하늘을 볼 수 있게 한계를 -30° → -85°로 넓혔습니다.
-     -88°까지 내리면 발밑에서 방위축이 흐려지는 짐벌락에 가까워지므로(방위가 튐)
-     -85°에서 멈춥니다. 천정 쪽 89°도 같은 이유의 여유입니다. */
-  const ALT_MIN = -85, ALT_MAX = 89;   // 짐벌락 여유를 남긴 지평선 아래 한계
+  /* 라이브 뷰가 다루는 고도 범위 — 천저(-90°, 바로 발밑)부터 천정(+90°, 바로 머리 위)까지.
+     v3.63 — 남현님 요청 "하늘이랑 바닥을 90도 각도까지 회전시키자 / 제한 없애는 대신 오류 없고
+     매끄럽게". 예전에는 짐벌락 여유로 -85°·+89°에서 멈췄지만, 이제 극점에서 방위를 마지막 값으로
+     붙들고(camDir 의 fallbackAz) 롤·나침반 보정을 극점 앞에서 0으로 줄여(polarGain) 넘깁니다. */
+  const ALT_MIN = -90, ALT_MAX = 90;
 
   /* 천정·천저 근처 — 시선이 수직에 가까워지면 방위는 (고도 오차)/cos(고도) 만큼 증폭됩니다.
-     고도 85°에서 cos 0.087 → 0.3° 손떨림이 방위 3.4°, 89°에서는 17°로 보입니다.
-     그래서 68° 넘으면 방위를 나침반·오일러로 끌어당기는 힘을 부드럽게 0으로 줄이고,
-     방위 손떨림 판정폭(azTol)도 같은 비율로 키워 자이로 자세만으로 매끄럽게 유지합니다. */
-  const POLAR_SOFT = 68, POLAR_HARD = 84;
+     고도 85°에서 cos 0.087 → 0.3° 손떨림이 방위 3.4°, 90°에서는 무한대입니다(방위 자체가 없음).
+     그래서 60°부터 방위·롤을 나침반·오일러로 끌어당기는 힘을 smoothstep 으로 0까지 줄이고
+     (80° 위에서는 완전히 0 — 자이로 적분 자세만 씁니다), 방위 손떨림 판정폭(azTol)도 같은
+     비율로 키워 자이로 자세만으로 매끄럽게 유지합니다.
+     · 선형 램프 대신 smoothstep — 60°·80° 경계에서 이득의 기울기가 끊기지 않아,
+       고도를 지날 때 "툭" 하고 보정이 붙었다 떨어지는 느낌이 없습니다. */
+  const POLAR_SOFT = 60, POLAR_HARD = 80;
+  const POLE_KEEP = 85;      // 이 고도를 넘으면 방위는 화면 값을 지키고 고도만 기기 값을 따릅니다
   function polarGain(altDeg) {
-    const a = Math.abs(altDeg || 0);
-    return clamp((POLAR_HARD - a) / (POLAR_HARD - POLAR_SOFT), 0, 1);
+    const u = clamp((Math.abs(altDeg || 0) - POLAR_SOFT) / (POLAR_HARD - POLAR_SOFT), 0, 1);
+    return 1 - u * u * (3 - 2 * u);           // 1 → 0 (smoothstep)
   }
   // 방위 손떨림 판정폭 — 고도가 높을수록 cos 비율로 넓어집니다(0.25° ÷ cos).
   function azTol(altDeg) {
-    const c = Math.max(0.0174, Math.cos(clamp(Math.abs(altDeg), 0, 89.5) * RAD));
-    return clamp(0.25 / c, 0.25, 14);
+    const c = Math.max(0.0044, Math.cos(clamp(Math.abs(altDeg), 0, 89.75) * RAD));
+    return clamp(0.25 / c, 0.25, 22);
+  }
+  /* 부드러운 데드존 — 예전에는 |오차| < tol 이면 0 으로 끊고 넘으면 오차 전체를 넘겨,
+     느린 이동에서 tol 만큼 쌓였다가 "툭" 하고 튀는 계단이 생겼습니다.
+     지금은 0~tol 구간에서 이득을 smoothstep 으로 키웁니다(0에서 기울기도 0).
+     · 오차가 tol 을 넘으면 1:1 그대로 — 반응 지연 없음.
+     · 오차가 아주 작으면 출력도 아주 작아 화면은 사실상 멈춰 있습니다(떨림 억제). */
+  function softGate(d, tol) {
+    if (!d) return 0;
+    const a = Math.abs(d);
+    if (a >= tol) return d;
+    const u = a / tol;
+    return d * (u * u * (3 - 2 * u));
   }
 
   /* ── 스텔라리움식 관성 드래그 회전 ────────────────────────────────────────
@@ -2823,11 +2849,11 @@
        아니어서 고도가 제대로 바뀌지 않았습니다(−89° 자세를 −85°로 붙이지 못하던 원인).
        목표 방향에서 축을 만들면 극점에서도 축이 또렷합니다. */
   function setCamAlt(q, altDeg) {
+    const a = clamp(altDeg, ALT_MIN, ALT_MAX);
     const d = camDir(q);
-    const diff = altDeg - d.alt;
-    if (Math.abs(diff) < 1e-4) return q;
+    if (Math.abs(a - d.alt) < 1e-6) return q;          // 이미 그 고도(천정·천저 포함)
     const dir = Q.rot(q, [0, 0, -1]);
-    const al = altDeg * RAD, az = d.az * RAD;
+    const al = a * RAD, az = d.az * RAD;
     const target = [Math.cos(al) * Math.sin(az), Math.cos(al) * Math.cos(az), Math.sin(al)];
     let ax = [
       dir[1] * target[2] - dir[2] * target[1],
@@ -2836,13 +2862,38 @@
     ];
     const n = Math.hypot(ax[0], ax[1], ax[2]);
     if (n < 1e-9) {
-      // 두 방향이 같거나 정반대 — 같으면 위에서 돌아갔고, 정반대(천저↔천정)면 아무 수평축이나 씁니다.
-      ax = [0, 1, 0];
-      return Q.norm(Q.mul(Q.axis(ax, 180), q));
+      /* 두 방향이 같은 쪽이거나 정반대입니다(±90° 에서 수평 성분이 0 이 될 때).
+         · 같은 쪽이면 돌릴 것이 없습니다 — 예전에는 이것도 180° 돌려 천정에서 하늘이 뒤집혔습니다.
+         · 정반대(천정↔천저)면 시선에 수직인 수평축을 골라 180° 돌립니다(축이 또렷함). */
+      const dp = dir[0] * target[0] + dir[1] * target[1] + dir[2] * target[2];
+      if (dp >= 0) return q;
+      let perp = Math.abs(dir[2]) < 0.9
+        ? [dir[1], -dir[0], 0]
+        : [0, -dir[2], dir[1]];
+      let pn = Math.hypot(perp[0], perp[1], perp[2]);
+      if (!(pn > 1e-9)) { perp = [1, 0, 0]; pn = 1; }
+      return Q.norm(Q.mul(Q.axis([perp[0] / pn, perp[1] / pn, perp[2] / pn], 180), q));
     }
     const ang = Math.acos(clamp((dir[0] * target[0] + dir[1] * target[1] + dir[2] * target[2]), -1, 1)) / RAD;
     return Q.norm(Q.mul(Q.axis([ax[0] / n, ax[1] / n, ax[2] / n], ang), q));
   }
+  /* 시선의 방위·고도를 함께 지정해 자세를 다시 세웁니다(롤은 그대로).
+     · setCamAlt 는 방위를 '지금 값'으로 두므로, 극점을 넘어 방위가 180° 뒤집힌 자세를
+       원래 방위로 되돌릴 때는 이 함수가 필요합니다.
+     · 극점(±90°)에서는 camDir 의 방위가 호출부 값으로 대체되어 '지금 방위'를 잴 수 없으므로,
+       기기 X축(화면 오른쪽)의 수평 투영에서 요(yaw)를 직접 읽어 맞춥니다. */
+  function poseYaw(q) {
+    const r = Q.rot(q, [1, 0, 0]);
+    return Math.atan2(-r[1], r[0]) / RAD;
+  }
+  function setCamAzAlt(q, azDeg, altDeg) {
+    let q2 = setCamAlt(q, altDeg);
+    const yaw = poseYaw(q2);
+    const d = A.mod(yaw - azDeg + 180, 360) - 180;
+    if (Math.abs(d) > 1e-6) q2 = Q.norm(Q.mul(Q.axis([0, 0, 1], d), q2));
+    return q2;
+  }
+
   /* 화면 기준틀 — 시선(방위·고도)에서 오른쪽·위 벡터를 만듭니다.
      · 오른쪽 벡터의 기본값은 언제나 '방위가 정하는 수평 방향'=(cosA, −sinA, 0) 입니다.
        (fwd × [0,0,1] 을 정규화한 값과 같고, 고도가 ±90°에 가도 방향이 흔들리지 않습니다.)
@@ -2951,8 +3002,8 @@
      (북(0,1,0)을 +10° 돌리면 동쪽으로 10° = 방위 −10°). 그래서 회전량은 (현재 − 목표)입니다.
      예전에는 (목표 − 현재)를 썼는데, 그러면 방위가 목표에서 같은 만큼 '반대쪽'으로 밀려
      (100°에서 130°로 맞추려는데 70°가 되는 식) 초기 정렬이 거울처럼 뒤집혔습니다. */
-  function qAlignNorth(q, heading) {
-    const d = camDir(q);
+  function qAlignNorth(q, heading, fallbackAz) {
+    const d = camDir(q, fallbackAz);
     return Q.norm(Q.mul(Q.axis([0, 0, 1], d.az - heading), q));
   }
   function circMedian(list, ref) {
@@ -3091,7 +3142,7 @@
       track.rot = [0, 0, 0];
     }
     const now = sNow();
-    const d = camDir(track.q);
+    const d = camDir(track.q, track.az);
     driftGate(dt);        // 움직이는 동안 0 — 이 값이 아래 두 보정의 이득을 통째로 곱합니다
 
     // 1) 나침반 → 방위. 움직이는 동안(track.gate 0)은 손대지 않습니다.
@@ -3108,7 +3159,10 @@
     }
 
     // 2) 중력(beta) → 고도. 방위와 같은 시간 상수·게이트로 따라갑니다.
-    if (track.altTarget != null) {
+    //    · 극점(±90°) 1° 안에서는 고도를 바꾸는 축이 흐려져, 보정이 자세를 반대편으로
+    //      넘겨 버립니다(천정에서 고도를 1° 내리는 것이 곧 방위 180° 회전). 그 구간은
+    //      보정을 쉬고 자이로 적분에 맡깁니다 — 화면이 획 돌지 않습니다.
+    if (track.altTarget != null && Math.abs(camDir(track.q, track.az).alt) < 89) {
       const err = track.altTarget - camDir(track.q).alt;
       const step = corStep(err, dt);
       if (Math.abs(step) > 0.002) {
@@ -3133,16 +3187,14 @@
        고정한 채로는 기기가 더 내려가도(올라가도) 자이로 회전이 q 에 쌓이지 않으므로,
        다시 경계를 지나 올라오는 순간부터 정확히 1:1 로 따라옵니다. */
     if (track.rawAlt != null) {
+      /* overLow·overHigh 는 altFromTilt 가 −90~+90 만 돌려주므로 실제로는 거의 발동하지 않지만,
+         기기 고도가 범위 밖을 가리키는 순간(센서 정의가 다른 기기)에는 경계에 붙입니다. */
       const overLow = track.rawAlt < ALT_MIN - 0.05;                   // 기기는 경계보다 아래
       const overHigh = track.rawAlt > ALT_MAX + 0.05;                  // 기기는 천정 너머
       if (overLow || overHigh) {
-        /* 기기가 범위 밖을 보고 있는 동안에는 고도를 경계에 붙입니다.
-           이때 자세(q)는 마지막 오일러 자세에서 가져옵니다 — 자이로만으로 붙들면
-           극점(−85°) 근처에서 롤이 뒤집혀, 다시 올라올 때 끄덕임 축이 반대로 작용해
-           표시가 경계에 멈춰 버립니다. 방위는 지금 보는 값(자이로 적분)을 지킵니다. */
         const pin = overLow ? ALT_MIN : ALT_MAX;
         if (track.eulerQ && sNow() - track.eulerT < 400) {
-          track.q = setCamAlt(qAlignNorth(track.eulerQ, camDir(track.q).az), pin);
+          track.q = setCamAlt(qAlignNorth(track.eulerQ, camDir(track.q).az, track.az), pin);
         } else {
           track.q = setCamAlt(track.q, pin);
         }
@@ -3153,12 +3205,23 @@
              (방위는 지금 보는 값을 지켜 화면이 튀지 않게) */
           track.pinned = false;
           if (track.eulerQ && sNow() - track.eulerT < 400) {
-            track.q = qAlignNorth(track.eulerQ, camDir(track.q).az);
+            track.q = qAlignNorth(track.eulerQ, camDir(track.q).az, track.az);
           }
         }
-        const cur = camDir(track.q).alt;   // 관성으로 넘어간 값만 되돌림(0.05° 여유)
-        if (cur < ALT_MIN - 0.05) track.q = setCamAlt(track.q, ALT_MIN);
-        else if (cur > ALT_MAX + 0.05) track.q = setCamAlt(track.q, ALT_MAX);
+        /* ── 극점(±85° 안) — 방위는 지금 보는 값을 지키고 고도는 기기 값을 씁니다.
+           v3.63 에서 고도 한계를 ±90°로 열자, 천정을 살짝 넘을 때 고도가 90°를 넘는 게 아니라
+           (asin 은 90°가 최대) 회전이 반대편으로 넘어가 방위가 180° 뒤집혔습니다. 그대로 두면
+           화면이 최대 속도로 180°를 쫓아가 하늘이 홱 돌아 보입니다(이전 v3.62 는 한계가 89°여서
+           이 자리에 닿지 못했습니다).
+           그래서 극점 5° 안에서는 자이로의 방위 적분 대신 '지금 보는 방위 + 기기의 고도'로
+           자세를 다시 세웁니다 — 천정·천저에서 화면이 돌지 않고, 다시 내려오면 그 방위에서 이어집니다. */
+        if (Math.abs(track.rawAlt) > POLE_KEEP) {
+          track.q = setCamAzAlt(track.q, track.az, clamp(track.rawAlt, ALT_MIN, ALT_MAX));
+        } else {
+          const cur = camDir(track.q, track.az).alt;
+          if (cur < ALT_MIN) track.q = setCamAzAlt(track.q, track.az, ALT_MIN);
+          else if (cur > ALT_MAX) track.q = setCamAzAlt(track.q, track.az, ALT_MAX);
+        }
       }
     }
   }
@@ -3185,24 +3248,32 @@
     return true;
   }
 
-  // 결과를 화면 값으로 — 손떨림 데드존 + 저역통과 + 최대 각속도 (좌우·상하 같은 값)
+  // 결과를 화면 값으로 — 손떨림 완화(부드러운 데드존) + 저역통과 + 최대 각속도 (좌우·상하 같은 값)
+  const ALT_TOL = 0.12;      // 고도 손떨림 폭(°) — 고도는 1/cos 증폭이 없어 작게
   function trackApply(dt) {
     if (!track.q) return false;
     const now = sNow();
     const gyroLive = track.motionSeen && (now - track.lastMotEv < 1200);
-    const d = camDir(track.q);
+    const d = camDir(track.q, track.az);
     let dAz = shortestDelta(track.az, d.az);
     let dAlt = d.alt - track.alt;
-    // 천정·천저 근처 — 방위는 고도 손떨림을 1/cos 만큼 증폭해 보여 줍니다.
-    //   판정폭을 같은 비율로 넓히지 않으면, 폰을 안 돌렸는데 화면 방위만 흔들립니다.
-    const dzA = azTol(d.alt);
-    if (Math.abs(dAz) < dzA) dAz = 0;      // 데드존(손떨림)
-    if (Math.abs(dAlt) < 0.25) dAlt = 0;
+    /* 천정·천저 근처 — 방위는 고도 손떨림을 1/cos 만큼 증폭해 보여 줍니다.
+       판정폭을 같은 비율로 넓히지 않으면, 폰을 안 돌렸는데 화면 방위만 흔들립니다.
+       판정폭 안에서는 0 으로 끊지 않고 이득만 부드럽게 줄입니다(softGate) —
+       0.5° 미만의 미세 이동이 "툭툭" 계단처럼 넘어가던 원인을 없앱니다. */
+    dAz = softGate(dAz, azTol(d.alt));
+    dAlt = softGate(dAlt, ALT_TOL);
+    /* 극점 0.5° 안 — 방위가 정의되지 않는 자리라 화면 방위를 그대로 둡니다(넘김 방지). */
+    if (Math.abs(d.alt) > 89.5) dAz = 0;
     // 자이로가 살아 있으면 τ 30ms(한 프레임 지체)로 거의 즉시, 끊겼을 때만 부드럽게
     const k = clamp(dt / (gyroLive ? 0.03 : 0.075), 0.22, 0.85);
     const cap = (gyroLive ? 300 : 140) * dt;
-    const sAz = clamp(dAz * k, -cap, cap);
-    const sAlt = clamp(dAlt * k, -cap, cap);
+    let sAz = clamp(dAz * k, -cap, cap);
+    let sAlt = clamp(dAlt * k, -cap, cap);
+    /* 화면에 보이지 않는 크기(0.004° — 시야 115°에서도 0.03px)는 0 으로 두어
+       정지 중 쓸데없는 재그리기를 줄입니다(배터리·프레임 균일성). */
+    if (Math.abs(sAz) < 0.004) sAz = 0;
+    if (Math.abs(sAlt) < 0.004) sAlt = 0;
     /* 화면 기울기(롤) — 기기 자세에서 실제 '화면 위'가 기운 각도를 뽑아 같은 방식(데드존·저역통과·
        최대 각속도)으로 따라갑니다. 방위·고도가 실제로 바뀌지 않아도 폰을 옆으로 돌리면
        이 값만 움직여 지평선과 별자리가 땅·하늘 방향에 고정됩니다.
@@ -3221,9 +3292,9 @@
       if (isFinite(rE)) rTarget = rE;
     }
     const rollGain = polarGain(track.alt + sAlt);
-    let dRoll = rollGain > 0.001 ? shortestDelta(track.roll, rTarget) * rollGain : 0;
-    if (Math.abs(dRoll) < 0.3) dRoll = 0;                 // 손떨림 데드존
-    const sRoll = clamp(dRoll * k, -cap, cap);
+    let dRoll = rollGain > 0.001 ? softGate(shortestDelta(track.roll, rTarget), 0.35) * rollGain : 0;
+    let sRoll = clamp(dRoll * k, -cap, cap);
+    if (Math.abs(sRoll) < 0.004) sRoll = 0;
     if (!sAz && !sAlt && !sRoll) return false;
     if (sAz || sAlt) {
       track.az = A.mod(track.az + sAz, 360);
@@ -3334,7 +3405,9 @@
     let animating = false;
     const dAz = shortestDelta(live.az, live.targetAz);
     const dAlt = live.targetAlt - live.alt;
-    if (Math.abs(dAz) > 0.12 || Math.abs(dAlt) > 0.12) {
+    /* 0.12 → 0.02° — 마지막에 0.02° 를 남기고 멈추면 슬라이더·칩 숫자가 목표와 어긋나고,
+       버튼 이동이 끝나는 순간 1프레임 늦게 붙는 느낌이 났습니다. 이제 끝까지 붙습니다. */
+    if (Math.abs(dAz) > 0.02 || Math.abs(dAlt) > 0.02) {
       const k = 0.2;
       live.az = A.mod(live.az + dAz * k, 360);
       live.alt = clamp(live.alt + dAlt * k, ALT_MIN, ALT_MAX);
@@ -3351,19 +3424,30 @@
     if (animating || DEEP.anim) kickLive();
   }
 
+  /* 매 프레임 DOM 을 쓰면 값이 같아도 스타일 재계산·레이아웃을 유발합니다(프레임 끊김의 한 원인).
+     값이 바뀔 때만 씁니다. 슬라이더(value)도 숫자가 바뀔 때만 건드립니다. */
+  const syncCache = { az: null, alt: null, fov: null, azV: null, altV: null, fovV: null, azC: null, altC: null };
   function syncLiveInputs() {
     const azEl = $('#liveAz'), altEl = $('#liveAlt'), fovEl = $('#liveFov');
     const azR = Math.round(A.mod(live.az, 360));
-    if (azEl && document.activeElement !== azEl) azEl.value = String(azR);
-    if (altEl && document.activeElement !== altEl) altEl.value = String(Math.round(live.alt));
-    if (fovEl && document.activeElement !== fovEl) fovEl.value = String(fovToSlider(live.fov));
-    const set = function (sel, txt) { const e = $(sel); if (e) e.textContent = txt; };
-    set('#liveAzVal', azR + '°');
-    set('#liveAltVal', Math.round(live.alt) + '°');
-    set('#liveFovVal', fmtFov(live.fov));
-    set('#liveFovVal2', fmtFov(live.fov));
-    set('#liveAzChip', '방위 ' + azR + '° ' + dirName(azR));
-    set('#liveAltChip', '고도 ' + Math.round(live.alt) + '°');
+    const altR = Math.round(live.alt);
+    if (azEl && document.activeElement !== azEl && syncCache.az !== azR) { azEl.value = String(azR); syncCache.az = azR; }
+    if (altEl && document.activeElement !== altEl && syncCache.alt !== altR) { altEl.value = String(altR); syncCache.alt = altR; }
+    const fovS = fovToSlider(live.fov);
+    if (fovEl && document.activeElement !== fovEl && syncCache.fov !== fovS) { fovEl.value = String(fovS); syncCache.fov = fovS; }
+    const set = function (sel, txt, key) {
+      if (syncCache[key] === txt) return;
+      const e = $(sel);
+      if (e) e.textContent = txt;
+      syncCache[key] = txt;
+    };
+    set('#liveAzVal', azR + '°', 'azV');
+    set('#liveAltVal', altR + '°', 'altV');
+    const fovTxt = fmtFov(live.fov);
+    set('#liveFovVal', fovTxt, 'fovV');
+    set('#liveFovVal2', fovTxt, 'fovV2');
+    set('#liveAzChip', '방위 ' + azR + '° ' + dirName(azR), 'azC');
+    set('#liveAltChip', '고도 ' + altR + '°', 'altC');
   }
 
   function mixHex(a, b, t) {
@@ -3396,6 +3480,63 @@
       label: '#c3d4f5', star: '#ffffff', con: 'rgba(130,172,255,.45)', dso: '#7ee0c0',
       horizon: 'rgba(158,198,255,.8)', ground: 'rgba(3,6,14,.55)', groundDeep: 'rgba(1,2,6,.88)', planet: '#ffe8c0'
     };
+  }
+
+  /* ── 항성 좌표 커널 (v3.63) ───────────────────────────────────────────────
+     매 프레임 1,600~14,000개의 별을 적도→지평으로 옮깁니다. 예전에는 별마다
+     gmst/lst(mod 두 번) + sin·cos 3 + asin + acos + 다시 sin·cos(project) 를 계산해
+     별 하나에 삼각함수가 8개씩 들었습니다 — 실측 프레임 시간의 20%였습니다.
+     지금은 프레임마다 LST·위도의 sin/cos 만 준비하고(horFrame), 별은 적도 단위벡터를
+     회전행렬로 옮깁니다(삼각함수 0회). 식은 예전과 같은 H = LST − α 입니다.
+       동  = −cosδ·sinH          = Y·cosL − X·sinL
+       북  = sinδ·cosφ − cosδ·sinφ·cosH = Z·cosφ − sinφ·(X·cosL + Y·sinL)
+       천정= sinδ·sinφ + cosδ·cosφ·cosH = Z·sinφ + cosφ·(X·cosL + Y·sinL) */
+  const HOR = { cL: 1, sL: 0, cph: 1, sph: 0, jd: null, lat: null, lon: null };
+  function horFrame(jd, lat, lon) {
+    if (HOR.jd === jd && HOR.lat === lat && HOR.lon === lon) return HOR;
+    const lst = A.lstHours(jd, lon) * 15 * RAD;
+    HOR.cL = Math.cos(lst); HOR.sL = Math.sin(lst);
+    HOR.cph = Math.cos(lat * RAD); HOR.sph = Math.sin(lat * RAD);
+    HOR.jd = jd; HOR.lat = lat; HOR.lon = lon;
+    return HOR;
+  }
+  /* 임의의 적도 좌표 → 지평 단위벡터 [동, 북, 천정] (scratch 에 담아 돌려줍니다) */
+  const _hv = { e: 0, n: 0, u: 0 };
+  function horVec3(X, Y, Z, HF, out) {
+    const o = out || _hv;
+    const hy = X * HF.cL + Y * HF.sL;
+    o.e = Y * HF.cL - X * HF.sL;
+    o.n = Z * HF.cph - HF.sph * hy;
+    o.u = Z * HF.sph + HF.cph * hy;
+    return o;
+  }
+  function horOfRaDec(raDeg, decDeg, HF, out) {
+    const a = raDeg * RAD, d = decDeg * RAD, cd = Math.cos(d);
+    return horVec3(cd * Math.cos(a), cd * Math.sin(a), Math.sin(d), HF, out);
+  }
+  /* 확장 성도 별의 적도 단위벡터 캐시 — 별 객체에 한 번만 계산해 둡니다. */
+  function deepVec(s) {
+    let v = s._v;
+    if (v === undefined || v.vra !== s.ra || v.vdec !== s.dec) {
+      const ra = s.ra * RAD, dec = s.dec * RAD, cd = Math.cos(dec);
+      v = [cd * Math.cos(ra), cd * Math.sin(ra), Math.sin(dec)];
+      v.vra = s.ra; v.vdec = s.dec;      // 객체가 재사용돼도 좌표가 다르면 다시 계산
+      s._v = v;
+    }
+    return v;
+  }
+  /* D.stars 의 적도 단위벡터 캐시 — 카탈로그가 바뀌지 않으면 다시 만들지 않습니다. */
+  let SV = null, SV_N = -1;
+  function starVecs() {
+    const arr = D.stars;
+    if (SV && SV_N === arr.length) return SV;
+    const n = arr.length, a = new Float64Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const ra = arr[i][1] * 15 * RAD, dec = arr[i][2] * RAD, cd = Math.cos(dec);
+      a[i * 3] = cd * Math.cos(ra); a[i * 3 + 1] = cd * Math.sin(ra); a[i * 3 + 2] = Math.sin(dec);
+    }
+    SV = a; SV_N = n;
+    return a;
   }
 
   /* 구면(입체, stereographic) 투영 — 모든 시야에서 기본으로 씁니다.
@@ -4382,6 +4523,7 @@
       return a;
     }
     let offCv = null, offImg = null, offW = 0, offH = 0;
+    let rayT = null, rayKey = '';          // 픽셀별 화면 광선 캐시(크기·시야가 바뀔 때만 새로)
     const last = { tex: 0, band: 0, fine: 0, ms: 0, fade: 0, t: {} };
     function clearLast() {
       last.tex = 0; last.band = 0; last.fine = 0; last.ms = 0; last.fade = 0; last.t = {};
@@ -4408,25 +4550,38 @@
       data.fill(0);
       const tex = red ? texR : texN;
       const TW = TEX_W, TH = TEX_H;
+      /* 화면 광선(픽셀 → 입체 투영 역변환)은 시선과 무관하게 화면 크기·시야로만 정해집니다.
+         예전에는 픽셀마다 나셈 3번씩 다시 계산했는데(20,000픽셀 × 3 = 6만 나셈/프레임),
+         지금은 크기나 시야가 바뀔 때만 한 번 만들어 재사용합니다. 값은 같습니다. */
+      const rKey = sw + 'x' + sh + '/' + W + 'x' + H + '@' + cx.toFixed(2) + ',' + cy.toFixed(2) + '/' + kS.toFixed(3);
+      if (!rayT || rayKey !== rKey) {
+        if (!rayT || rayT.length !== sw * sh * 3) rayT = new Float32Array(sw * sh * 3);
+        for (let j = 0; j < sh; j++) {
+          const Y = (j + 0.5) * (H / sh);
+          const w0 = (cy - Y) / kS, w2 = w0 * w0;
+          for (let i = 0; i < sw; i++) {
+            const X = (i + 0.5) * (W / sw);
+            const u = (X - cx) / kS;
+            const t = u * u + w2, f1 = 1 + t;
+            const o3 = (j * sw + i) * 3;
+            rayT[o3] = 2 * u / f1; rayT[o3 + 1] = (1 - t) / f1; rayT[o3 + 2] = 2 * w0 / f1;
+          }
+        }
+        rayKey = rKey;
+      }
 
       /* 확대할수록 은은하게(25° 아래) — 스텔라리움처럼 좁은 시야에서 더 부드럽습니다. */
       const fovScale = (o.fov && o.fov < 25) ? (0.74 + 0.26 * (o.fov / 25)) : 1;
       const k0 = fade * fovScale;
 
       let bandPx = 0;
-      let o4 = 0;
+      let o4 = 0, p3 = 0;
       for (let j = 0; j < sh; j++) {
-        const Y = (j + 0.5) * (H / sh);
-        const w0 = (cy - Y) / kS, w2 = w0 * w0;
-        for (let i = 0; i < sw; i++, o4 += 4) {
-          const X = (i + 0.5) * (W / sw);
-          const u = (X - cx) / kS;
-          const t = u * u + w2;
-          const f1 = 1 + t;
-          const dx = 2 * u / f1, dy = (1 - t) / f1, dz = 2 * w0 / f1;
-          const vx = R[0] * dx + F[0] * dy + U[0] * dz;
-          const vy = R[1] * dx + F[1] * dy + U[1] * dz;
-          const vz = R[2] * dx + F[2] * dy + U[2] * dz;
+        for (let i = 0; i < sw; i++, o4 += 4, p3 += 3) {
+          const rdx = rayT[p3], rdy = rayT[p3 + 1], rdz = rayT[p3 + 2];
+          const vx = R[0] * rdx + F[0] * rdy + U[0] * rdz;
+          const vy = R[1] * rdx + F[1] * rdy + U[1] * rdz;
+          const vz = R[2] * rdx + F[2] * rdy + U[2] * rdz;
           const gz = vx * GZ[0] + vy * GZ[1] + vz * GZ[2];
           if (gz > 0.60 || gz < -0.60) continue;            // 띠 밖(날개 24°보다 넓게) — 빈 하늘
           const alt = Z0 * vx + Z1 * vy + Z2 * vz;
@@ -4727,6 +4882,20 @@
   })();
   /* ===== MW-MODEL-END ===== */
 
+  /* 글꼴+문자열 → 폭 캐시 (measureText 반복 제거) */
+  const MW_CACHE = new Map();
+  function measureW(ctx, font, text) {
+    const key = font + '\u0000' + text;
+    let w = MW_CACHE.get(key);
+    if (w === undefined) {
+      ctx.font = font;
+      w = ctx.measureText(text).width;
+      if (MW_CACHE.size > 800) MW_CACHE.clear();
+      MW_CACHE.set(key, w);
+    }
+    return w;
+  }
+
   function liveDraw() {
     const ctx = live.ctx;
     if (!ctx || !live.w || !live.h) return;
@@ -4773,6 +4942,20 @@
     const kS = P.kS;
     const project = P.project;
     function inBox(p, m) { return p && p.x > -(m || 40) && p.x < W + (m || 40) && p.y > -(m || 40) && p.y < H + (m || 40); }
+    /* 지평 단위벡터(동·북·천정)를 바로 화면 좌표로 — project(alt, az) 와 같은 식이지만
+       asin/atan2/sin/cos 를 다시 쓰지 않습니다(별·딥스카이 수천 개에 큰 차이).
+       상자 밖이면 null — 호출부의 inBox(p, m) 를 합쳐 두 번 계산하지 않습니다. */
+    function projectVec(e, nn, un, m) {
+      const dy = e * fwd[0] + nn * fwd[1] + un * fwd[2];
+      const den = 1 + dy;
+      if (den < 0.12) return null;
+      const k = kS / den;
+      const x = cx + (e * right[0] + nn * right[1] + un * right[2]) * k;
+      const y = cy - (e * up[0] + nn * up[1] + un * up[2]) * k;
+      const mm = m == null ? 40 : m;
+      if (x <= -mm || x >= W + mm || y <= -mm || y >= H + mm) return null;
+      return { x: x, y: y };
+    }
 
     function strokePts(pts, style, width, dash) {
       ctx.save();
@@ -4894,8 +5077,11 @@
     // 라벨 충돌 방지용
     const labelBoxes = [];
     function drawLabel(text, x, y, color, font, align) {
-      ctx.font = font || '600 11px system-ui, sans-serif';
-      const w = ctx.measureText(text).width;
+      const f = font || '600 11px system-ui, sans-serif';
+      ctx.font = f;
+      /* measureText 는 같은 글자·글꼴에도 매번 수십 µs — 프레임마다 40여 번 불립니다.
+         글꼴+글자로 캐시해 두고 다시 재지 않습니다. */
+      const w = measureW(ctx, f, text);
       const bx = align === 'center' ? { x: x - w / 2, y: y - 9, w: w, h: 13 } : { x: x, y: y - 9, w: w, h: 13 };
       for (let i = 0; i < labelBoxes.length; i++) {
         const b = labelBoxes[i];
@@ -4938,10 +5124,10 @@
           strokePts(pts, alt === -30 ? pal.gridMain : pal.gridSub, 1.1 + ga * 0.6, alt === -30 ? null : [3, 5]);
         });
       }
-      // 방위 30° 간격 세로선 (북·동·남·서는 더 밝게) — 지평선 아래 −88°까지 이어 그립니다
+      // 방위 30° 간격 세로선 (북·동·남·서는 더 밝게) — 천저(-90°)부터 천정(+90°)까지 이어 그립니다
       for (let a = 0; a < 360; a += 30) {
         const pts = [];
-        for (let alt = -88; alt <= 88; alt += 2) pts.push(project(alt, a));
+        for (let alt = -90; alt <= 90; alt += 2) pts.push(project(alt, a));
         strokePts(pts, a % 90 === 0 ? pal.gridMain : pal.gridSub, a % 90 === 0 ? 1.3 + ga * 0.7 : 1 + ga * 0.4);
       }
       ctx.restore();
@@ -4958,6 +5144,28 @@
         ctx.restore();
       }
     }
+
+    /* 천정·천저 표식 — 격자와 상관없이 보이게, 그 자리가 화면 안에 있을 때만 ✛ 로 찍습니다.
+       v3.63 에서 고도 한계를 ±90°까지 열어, 정점(천정·천저)이 화면 가운데로 올 수 있습니다.
+       극점에서는 격자 세로선이 한 점으로 모이므로, 이 표식이 "여기가 바로 머리 위/발밑"을
+       알려 줍니다. project(±90, az) 는 방위와 무관하게 한 점이라 깜박이지 않습니다. */
+    [['천정', 90], ['천저', -90]].forEach(function (zz) {
+      const p = project(zz[1], live.az);
+      if (!inBox(p, 2)) return;
+      ctx.save();
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = pal.gridHi;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(p.x - 7, p.y); ctx.lineTo(p.x + 7, p.y);
+      ctx.moveTo(p.x, p.y - 7); ctx.lineTo(p.x, p.y + 7);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 4.2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      drawLabel(zz[0] + ' ' + zz[1] + '°', p.x + 11, p.y + 4, pal.gridMain, '700 10px system-ui, sans-serif');
+    });
 
     /* 방위 글자 — 격자와 상관없이 늘 또렷하게(방위 각도 함께) */
     ctx.font = '700 12px system-ui, sans-serif';
@@ -5015,21 +5223,30 @@
     const starCoreCap = Math.max(1.1, moonRpx * 0.50);
     const starHaloCap = Math.max(2.0, moonRpx * 0.72);
     live.bodies = { moon: moonRpx, sun: sunRpx, star: 0, planets: {}, pxDeg: pxDegLive };
-    D.stars.forEach(function (st, i) {
-      const h = A.equatorialToHorizontal(st[1], st[2], lat, lon, jd);
-      if (h.alt < UNDER) return;
-      const p = project(h.alt, h.az);
-      if (!inBox(p, 10)) return;
-      p.under = h.alt < 0;
+    /* v3.63 — 별 좌표를 프레임마다 삼각함수로 풀지 않고 회전행렬로 옮깁니다(위 커널).
+       별마다 asin·atan2·sin·cos 가 사라져 프레임 시간이 눈에 띄게 줄었습니다. */
+    const HF = horFrame(jd, lat, lon);
+    const SVv = starVecs();
+    for (let i = 0; i < D.stars.length; i++) {
+      const st = D.stars[i];
+      const X = SVv[i * 3], Y = SVv[i * 3 + 1], Z = SVv[i * 3 + 2];
+      const hy = X * HF.cL + Y * HF.sL;
+      const en = Y * HF.cL - X * HF.sL;                  // 동
+      const nn = Z * HF.cph - HF.sph * hy;               // 북
+      const un = Z * HF.sph + HF.cph * hy;               // 천정 = sin(고도)
+      const p = projectVec(en, nn, un, 10);
+      if (!p) continue;
+      const under = un < 0;
+      p.under = under;
       starPts[i] = p;
-      if (h.alt >= 0) starByName[st[0]] = p;   // 이름표는 지평선 위 별만
+      if (!under) starByName[st[0]] = p;   // 이름표는 지평선 위 별만
       const mag = st[3];
       const r0 = mag <= 2.0 ? 3.0 : mag <= 3.2 ? 2.1 : mag <= 4.2 ? 1.5 : 1.05;
       // 지평선 아래 별은 한 단계 크게 — 반투명 땅 너머에서도 점이 뭉개지지 않게
-      let r = h.alt < 0 ? Math.round(r0 * 1.35 * 100) / 100 : r0;
+      let r = under ? Math.round(r0 * 1.35 * 100) / 100 : r0;
       if (r > starCoreCap) r = Math.round(starCoreCap * 100) / 100;   // 달 원반보다 커지지 않게
       if (r > live.bodies.star) live.bodies.star = r;
-      const key = bvColor(st[4]) + '|' + r + (h.alt < 0 ? '|u' : '');
+      const key = bvColor(st[4]) + '|' + r + (under ? '|u' : '');
       (starBuckets[key] = starBuckets[key] || []).push(p);
       /* 화면에 그려지는 별은 모두 터치 대상입니다(예전에는 2.3등급 이하만).
          매 프레임 객체를 새로 만들지 않도록 D.stars 순번별로 하나씩 재사용합니다. */
@@ -5039,10 +5256,12 @@
       /* 중앙 원(반지름 20px) 주변의 별만 후보로 — 매 프레임 1,643개를 모두 담지 않습니다. */
       const sdc = Math.hypot(p.x - cx, p.y - cy);
       if (sdc <= 60) {
+        let az = Math.atan2(en, nn) / RAD;
+        if (az < 0) az += 360;
         starCand.push({ kind: 'star', key: st[0], name: starCardName(st[0]),
-          alt: h.alt, az: h.az, d: sdc, mag: st[3], named: starProperName(st[0]) });
+          alt: Math.asin(clamp(un, -1, 1)) / RAD, az: az, d: sdc, mag: st[3], named: starProperName(st[0]) });
       }
-    });
+    }
     /* 밝은 별의 은은한 광휘 — 점으로만 찍히던 별에 빛 번짐을 더해 또렷하게 */
     D.stars.forEach(function (st, i) {
       const p = starPts[i];
@@ -5072,13 +5291,15 @@
     /* 별자리 선이 시야 밖으로 넘어갈 때 — 한쪽 별의 screen 점이 없으면(화면 밖·시야 뒤)
        선 전체를 건너뛰지 않고, 두 별의 카메라 좌표를 이어 시야 평면(z>0.04)에서 잘라
        시야 안 쪽 끝에서 화면 가장자리로 선이 자연스럽게 뻗게 합니다. */
-    const camOfStar = function (st) {
-      const h = A.equatorialToHorizontal(st[1], st[2], lat, lon, jd);
-      const al = h.alt * RAD, z2 = h.az * RAD;
-      const d = [Math.cos(al) * Math.sin(z2), Math.cos(al) * Math.cos(z2), Math.sin(al)];
-      const dx = d[0] * P.right[0] + d[1] * P.right[1] + d[2] * P.right[2];
-      const dy = d[0] * P.fwd[0] + d[1] * P.fwd[1] + d[2] * P.fwd[2];
-      const dz = d[0] * P.up[0] + d[1] * P.up[1] + d[2] * P.up[2];
+    const camOfStar = function (idx) {
+      const X = SVv[idx * 3], Y = SVv[idx * 3 + 1], Z = SVv[idx * 3 + 2];
+      const hy = X * HF.cL + Y * HF.sL;
+      const e = Y * HF.cL - X * HF.sL;
+      const n = Z * HF.cph - HF.sph * hy;
+      const u = Z * HF.sph + HF.cph * hy;
+      const dx = e * P.right[0] + n * P.right[1] + u * P.right[2];
+      const dy = e * P.fwd[0] + n * P.fwd[1] + u * P.fwd[2];
+      const dz = e * P.up[0] + n * P.up[1] + u * P.up[2];
       return { dx: dx, dy: dy, dz: dz, den: 1 + dy };
     };
     const camPt = function (c3) {
@@ -5113,8 +5334,11 @@
       };
       m.forEach(function (pt) { if (pt) run.push(pt); else flush(); });
       flush();
-      const vis = m.filter(function (x) { return !!x; });
-      return vis.length ? vis : null;
+      /* 예전에는 filter 로 배열을 하나 더 만들었습니다 — 프레임마다 쓰레기입니다.
+         첫·마지막 점만 쓰므로 그 두 개만 직접 고릅니다. */
+      let firstP = null, lastP = null;
+      for (let q = 0; q < m.length; q++) { if (m[q]) { if (!firstP) firstP = m[q]; lastP = m[q]; } }
+      return firstP ? [firstP, lastP] : null;
     };
     ctx.save();
     D.constellations.forEach(function (con) {
@@ -5136,7 +5360,7 @@
         /* 한쪽이 화면 밖 / 시야 뒤 — 보이는 쪽에서 가장자리까지 잘라 그립니다. */
         const sa = D.stars[pair[0]], sb = D.stars[pair[1]];
         if (!sa || !sb) return;
-        const vis = clipLine(camOfStar(sa), camOfStar(sb));
+        const vis = clipLine(camOfStar(pair[0]), camOfStar(pair[1]));
         if (!vis) return;
         shown++;
         pts.push(vis[0], vis[vis.length - 1]);
@@ -5150,9 +5374,9 @@
       ctx.lineWidth = con.rank === 1 ? 1.7 : 1.3;
       ctx.stroke();
       const mx = n ? sx / n : cx, my = n ? sy / n : cy;
-      const lhor = A.equatorialToHorizontal(con.raH, con.decD, lat, lon, jd);
-      const lp = lhor.alt > 0 ? project(lhor.alt, lhor.az) : null;
-      const hx = (lp && inBox(lp, 0)) ? lp.x : mx, hy = (lp && inBox(lp, 0)) ? lp.y : my;
+      const lh = horOfRaDec(con.raH * 15, con.decD, HF);
+      const lp = lh.u > 0 ? projectVec(lh.e, lh.n, lh.u, 0) : null;
+      const hx = lp ? lp.x : mx, hy = lp ? lp.y : my;
       live.hits.push({ x: hx, y: hy, kind: 'con', key: con.abbr, name: con.name });
       conCand.push({ con: con, x: hx, y: hy, frac: frac });
     });
@@ -5198,11 +5422,13 @@
     /* 기본 성도 별(별자리 연결선 별 포함)을 중앙 후보에 합칩니다 — v3.62 */
     for (let i = 0; i < starCand.length; i++) inView.push(starCand[i]);
     if (live.deep) {
-      D.catalog.filter(function (o) { return o.group === 'dso' && o.mag != null && o.mag <= 7.5; }).forEach(function (o) {
-        const h = A.equatorialToHorizontal(o.raH, o.decD, lat, lon, jd);
-        if (h.alt < 0) return;
-        const p = project(h.alt, h.az);
-        if (!inBox(p, 12)) return;
+      /* 필터·이름표는 매 프레임 새로 만들지 않고 한 번만 — 프레임마다 배열을 만들면
+         GC 가 끊겨 "조금씩 끊기는" 원인이 됩니다. */
+      dsoRepList().forEach(function (o) {
+        const hv = horOfRaDec(o.raH * 15, o.decD, HF);
+        if (hv.u < 0) return;
+        const p = projectVec(hv.e, hv.n, hv.u, 12);
+        if (!p) return;
         const r = o.mag <= 4 ? 4.4 : o.mag <= 6 ? 3.4 : 2.6;
         ctx.strokeStyle = pal.dso;
         ctx.globalAlpha = 0.85;
@@ -5221,7 +5447,8 @@
           ctx.globalAlpha = 1;
         }
         live.hits.push({ x: p.x, y: p.y, kind: 'dso', key: o.id, name: o.name, mag: o.mag });
-        inView.push({ kind: 'dso', key: o.id, name: o.name, alt: h.alt, az: h.az, d: Math.hypot(p.x - cx, p.y - cy) });
+        inView.push({ kind: 'dso', key: o.id, name: o.name, alt: Math.asin(clamp(hv.u, -1, 1)) / RAD,
+          az: A.mod(Math.atan2(hv.e, hv.n) / RAD, 360), d: Math.hypot(p.x - cx, p.y - cy) });
       });
     }
 
@@ -5231,16 +5458,15 @@
     const dsoLayer = fovDeg <= 14 ? 3 : fovDeg <= 28 ? 2 : fovDeg <= 48 ? 1 : 0;
     if (dsoLayer > 0) {
       const lim = dsoLayer === 3 ? 12.5 : dsoLayer === 2 ? 10.5 : 8.5;
-      const seen = {};
-      D.catalog.forEach(function (o) { if (o.name) seen[o.name] = 1; });
+      const seen = dsoSeenNames();
       const col = isRed() ? 'rgba(255,150,120,.85)' : 'rgba(126,224,192,.78)';
       dsoIndex().forEach(function (it) {
         if (it.m > lim) return;
         if (seen[it.name]) return;                      // 대표 도감과 같은 천체는 라벨 중복 방지
-        const h = A.equatorialToHorizontal(it.raH, it.dec, lat, lon, jd);
-        if (h.alt < 0) return;
-        const p = project(h.alt, h.az);
-        if (!p || p.x < 3 || p.x > W - 3 || p.y < 3 || p.y > H - 3) return;
+        const hv = horOfRaDec(it.raH * 15, it.dec, HF);
+        if (hv.u < 0) return;
+        const p = projectVec(hv.e, hv.n, hv.u, -3);
+        if (!p) return;
         const r = dsoLayer === 3 ? 3.2 : 2.6;
         ctx.save();
         ctx.globalAlpha = 0.8;
@@ -5268,13 +5494,14 @@
           ctx.globalAlpha = 1;
         }
         live.hits.push({ x: p.x, y: p.y, kind: 'wide', key: it.id, name: it.name, mag: it.m });
-        inView.push({ kind: 'wide', key: it.id, name: it.name, alt: h.alt, az: h.az, d: Math.hypot(p.x - cx, p.y - cy) });
+        inView.push({ kind: 'wide', key: it.id, name: it.name, alt: Math.asin(clamp(hv.u, -1, 1)) / RAD,
+          az: A.mod(Math.atan2(hv.e, hv.n) / RAD, 360), d: Math.hypot(p.x - cx, p.y - cy) });
       });
     }
 
     /* 🌌 딥스카이 확장 — 로컬 확장 성도(11.6만, 5~12등) + 12~14등 Gaia 타일(150만)·Gaia DR3 실시간.
        OFF면 그리지도, 요청하지도 않습니다. */
-    drawDeepLive(ctx, c, fovDeg, W, H, project, inBox, pal);
+    drawDeepLive(ctx, c, fovDeg, W, H, project, inBox, pal, projectVec, HF);
     live.deepCount = DEEP.liveHits.length;
     if (DEEP.liveHits.length) {
       for (let i = 0; i < DEEP.liveHits.length; i++) {
@@ -5655,6 +5882,24 @@
 
   /** 확대용 딥스카이 목록 — 전체 도감 2,571종에서 은하·성운·성단만 한 번 추려 둡니다. */
   let dsoIdxCache = null;
+  /* 라이브 뷰가 매 프레임 쓰는 파생 목록 — 한 번만 만들고 D.catalog 가 바뀔 때만 다시 만듭니다. */
+  let dsoRepCache = null, dsoRepN = -1;
+  function dsoRepList() {
+    const cat = D.catalog || [];
+    if (dsoRepCache && dsoRepN === cat.length) return dsoRepCache;
+    dsoRepCache = cat.filter(function (o) { return o.group === 'dso' && o.mag != null && o.mag <= 7.5; });
+    dsoRepN = cat.length;
+    return dsoRepCache;
+  }
+  let dsoSeenCache = null, dsoSeenN = -1;
+  function dsoSeenNames() {
+    const cat = D.catalog || [];
+    if (dsoSeenCache && dsoSeenN === cat.length) return dsoSeenCache;
+    const seen = Object.create(null);
+    cat.forEach(function (o) { if (o.name) seen[o.name] = 1; });
+    dsoSeenCache = seen; dsoSeenN = cat.length;
+    return seen;
+  }
   function dsoIndex() {
     if (dsoIdxCache) return dsoIdxCache;
     const items = (window.SPACE_CATALOG && window.SPACE_CATALOG.items) || [];
@@ -5690,8 +5935,8 @@
      「v3.1 (31번째) · 캐시 2026-11-29.01」을 같이 찍어 두 값이 같은 배포인지 확인합니다.
      ☰ 더보기 하단·공유 카드 하단의 [data-app-version] 에 자동으로 채워집니다. */
   const APP_RELEASE = '36';
-  /* v3.62 — v3.6 의 세부 수정판 번호(0이면 붙이지 않음). 36 + 2 → 「별너울 v3.62」 */
-  const APP_PATCH = '2';
+  /* v3.63 — v3.6 의 세부 수정판 번호(0이면 붙이지 않음). 36 + 3 → 「별너울 v3.63」 */
+  const APP_PATCH = '3';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -5905,7 +6150,7 @@
     return 2 * Math.atan(t) / RAD * 1.1 + 0.01;
   }
 
-  function drawDeepLive(ctx, c, fovDeg, W, H, project, inBox, pal) {
+  function drawDeepLive(ctx, c, fovDeg, W, H, project, inBox, pal, projectVec, HF) {
     DEEP.liveHits = [];
     live.deepLimit = fovDeg <= DEEP.liveLocalFov ? Math.min(deepMagLimit(fovDeg), DeepSky.tileMag) : 0;
     live.deepShown = 0;
@@ -5966,10 +6211,10 @@
         const sh = isG14 ? { r: gsh.r, a: gsh.a, halo: 0 } : deepStarShape(dm, s.mag);
         const a = clamp(sh.a * (isG14 ? smoothstep(dm / 1.2) : deepFade(lim, s.mag)) * layerA, 0, 1);
         if (a <= 0.05) continue;
-        const h = A.equatorialToHorizontal(s.ra / 15, s.dec, lat, lon, jd);
-        if (h.alt < -90) continue;
-        const p = project(h.alt, h.az);
-        if (!inBox(p, 6)) continue;
+        const sv = deepVec(s);
+        const hv = horVec3(sv[0], sv[1], sv[2], HF, _hv);
+        const p = projectVec(hv.e, hv.n, hv.u, 6);
+        if (!p) continue;
         const ci = bvBucket(s.ci);
         if (ci !== 7) colorN++;
         const r = Math.round(Math.min(sh.r * fovK, isG14 ? 0.85 : DEEP_LOCAL_R_MAX) * 10) / 10;
@@ -6061,9 +6306,10 @@
         let a = clamp(sh.a * smoothstep(dm / 1.2), 0, 1);
         if (a < 0.03) continue;                      // 아직 보이지 않는 별은 그리지도 세지도 않음
         if (narrow) a *= clamp((1 - dd / (haveR * 1.02)) / 0.35, 0, 1) * 0.92 + 0.02;
-        const h = A.equatorialToHorizontal(g.ra / 15, g.dec, lat, lon, jd);
-        const p = project(h.alt, h.az);
-        if (!inBox(p, 6)) continue;
+        const gv = deepVec(g);
+        const ghv = horVec3(gv[0], gv[1], gv[2], HF, _hv);
+        const p = projectVec(ghv.e, ghv.n, ghv.u, 6);
+        if (!p) continue;
         const ci = bvBucket(gaiaBv(g));
         const r = Math.round(sh.r * 20) / 20;
         const qa = Math.round(a * 50) / 50;
@@ -7003,6 +7249,31 @@
       const b = camBasis(live.az, clamp(live.alt, ALT_MIN, ALT_MAX), live.sensor ? live.roll : 0);
       return { fwd: b.fwd.slice(), right: b.right.slice(), up: b.up.slice(), roll: b.roll, az: live.az, alt: live.alt };
     },
+    /* -- 검증용 — 항성 좌표 커널(horFrame·horOfRaDec)의 결과를 A.equatorialToHorizontal 과
+       같은 형식으로 돌려줍니다. 두 식이 같은 값인지 / 고도 ±90° 에서 연속인지 확인합니다. */
+    horTest: function (raH, decD, jdIn, latIn, lonIn) {
+      const c = state.last || computeNight();
+      const jd = jdIn == null ? c.jd : jdIn;
+      const lat = latIn == null ? state.site.lat : latIn;
+      const lon = lonIn == null ? state.site.lon : lonIn;
+      const HF = horFrame(jd, lat, lon);
+      const v = horOfRaDec(raH * 15, decD, HF, { e: 0, n: 0, u: 0 });
+      let az = Math.atan2(v.e, v.n) / RAD;
+      if (az < 0) az += 360;
+      return { alt: Math.asin(clamp(v.u, -1, 1)) / RAD, az: az, e: v.e, n: v.n, u: v.u };
+    },
+    /* -- 검증용 — camBasis(방위·고도·롤)의 기준틀과, 천정·천저에서의 방위 유지 여부. */
+    basisAt: function (azDeg, altDeg, rollDeg) {
+      const b = camBasis(azDeg, altDeg, rollDeg);
+      return { fwd: b.fwd, right: b.right, up: b.up };
+    },
+    /* -- 검증용 — 드래그·관성이 쓰는 고도 한계. */
+    altRange: function () { return { min: ALT_MIN, max: ALT_MAX }; },
+    /* -- 검증용 — 재생 상태(시간 연속 흐름). */
+    play: function () {
+      return { playing: !!state.playing, speed: state.tmSpeed, simJd: state.simJd,
+               frac: state.tmFrac, clock: state.last ? A.fmtClock(state.last.jd) : null };
+    },
     enableSensor: enableSensor,
     disableSensor: disableSensor,
     /* -- 검증용 — 합성 센서 표본을 '실제' 처리 경로(onOrientation·onMotion)에 넣고
@@ -7116,8 +7387,9 @@
     const sim = state.simJd != null;
     const btn = $('#liveTimeBtn');
     if (btn) {
-      const lbl = '🕒 ' + A.fmtClock(jd);
+      const lbl = (state.playing ? '⏸ ' : '🕒 ') + A.fmtClock(jd);
       if (btn.textContent !== lbl) btn.textContent = lbl;
+      btn.classList.toggle('is-playing', !!state.playing);
       btn.classList.toggle('is-on', !!ltc.open);
       btn.setAttribute('aria-expanded', String(!!ltc.open));
       btn.title = sim ? '하늘 시각 바꾸기 — ' + A.fmtClock(jd) + ' 기준' : '하늘 시각 바꾸기 (지금)';
@@ -7147,6 +7419,7 @@
       else on = Math.abs(mins - Number(v) * 60) <= 5;
       b.classList.toggle('is-active', on);
     });
+    syncLtcPlay();
   }
   function setLiveTimeCard(open) {
     const card = $('#liveTimeCard');
@@ -7230,6 +7503,21 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && ltc.open) setLiveTimeCard(false);
     });
+    /* v3.63 — 시간 카드 안 재생·배속 (남현님 요청 "라이브 뷰에서 시간 연속 흐름 / 재생버튼") */
+    const ltcPlay = $('#ltcPlay');
+    if (ltcPlay) ltcPlay.addEventListener('click', function () {
+      if (state.playing) stopPlay(); else startPlay();
+      syncLtcPlay();
+    });
+    const ltcSpeeds = $('#ltcSpeeds');
+    if (ltcSpeeds) ltcSpeeds.addEventListener('click', function (ev) {
+      const b = ev.target.closest('[data-speed]');
+      if (!b) return;
+      setTmSpeed(Number(b.getAttribute('data-speed')));
+      syncLtcPlay();
+      if (state.playing) paintPlayClocks((state.last || computeNight()).jd);   // 라벨 즉시 갱신
+    });
+    syncLtcPlay();
     syncLiveTimeCard();
   }
 
@@ -7579,8 +7867,39 @@
   /* ======================================================================
      ③ 밤하늘 타임랩스 (일몰 → 일출)
      ====================================================================== */
-  let playRaf = null, playLast = 0, playRenderTs = 0;
+  let playRaf = null, playLast = 0, playRenderTs = 0, playDrawJd = null;
   state.playing = false;
+
+  /* 라이브 뷰가 지금 화면에 떠 있는가 — 재생 중에는 이 화면에서 무거운 탭 렌더를 건너뜁니다. */
+  function liveViewActive() {
+    const sec = document.getElementById('live');
+    return !!sec && !sec.hidden && sec.classList.contains('is-active');
+  }
+  /* 재생 중 라이브 뷰의 가벼운 시계 갱신 — 도크 시계·🕒 버튼·카드 머리글만 글자를 바꿉니다. */
+  function paintPlayClocks(jd) {
+    const txt = A.fmtClock(jd);
+    const sim = txt + ' · 시뮬레이션';
+    tmDocks().forEach(function (dock) {
+      const el = dock.querySelector('[data-tm-clock]');
+      if (el && el.textContent !== sim) el.textContent = sim;
+    });
+    const btn = $('#liveTimeBtn');
+    const lbl = '⏸ ' + txt;
+    if (btn) {
+      if (btn.textContent !== lbl) btn.textContent = lbl;
+      btn.classList.add('is-playing');
+    }
+    const now = $('#ltcNow');
+    if (now) {
+      const t = A.fmtDateKorean(jd) + ' ' + txt + ' · 재생 중';
+      if (now.textContent !== t) now.textContent = t;
+    }
+    const pl = $('#ltcPlayLbl');
+    if (pl) {
+      const t = '시간 흐르는 중 · ' + tmSpeedText(state.tmSpeed);
+      if (pl.textContent !== t) pl.textContent = t;
+    }
+  }
 
   function nightWindow() {
     const c = state.last || computeNight();
@@ -7787,7 +8106,24 @@
     state.tmFrac = clamp(state.tmFrac + (speedMin * dt) / totalMin, 0, 1);
     state.simJd = w.start + (w.end - w.start) * state.tmFrac;
     const now = performance.now();
-    if (now - playRenderTs > 140) {
+    if (liveViewActive()) {
+      /* v3.63 — 라이브 뷰 재생: 다른 탭(히어로·타임라인·전천 지도·행성표…)을 다시 그리지 않고
+         하늘만 그립니다. 바뀔 때마다 renderAll 을 부르면 한 프레임에 수십 ms 씩 튀었습니다.
+         하늘은 1분에 0.25° 돌기 때문에 화면에서 0.05°(약 0.3px) 이상 움직였을 때만 그리고,
+         그래도 240ms 마다 한 번은 그려 시계·슬라이더가 멈춘 것처럼 보이지 않게 합니다. */
+      const moved = playDrawJd == null ? 9 : Math.abs(state.simJd - playDrawJd) * 1440 * 0.25;
+      if (moved >= 0.05 || now - playRenderTs > 240) {
+        const c = computeNight();
+        state.last = c;
+        playDrawJd = state.simJd;
+        playRenderTs = now;
+        if (state.follow) renderLiveSync(c);     // 조준/추적 중이면 시선도 따라갑니다
+        liveDirty = true;
+        liveDraw();
+        syncLiveInputs();
+        paintPlayClocks(c.jd);
+      }
+    } else if (now - playRenderTs > 140) {
       playRenderTs = now;
       renderAll({ fast: true });
     }
@@ -7804,6 +8140,23 @@
       btn.classList.toggle('is-playing', state.playing);
       btn.setAttribute('aria-label', state.playing ? '밤하늘 타임랩스 일시정지' : '밤하늘 타임랩스 재생');
     });
+    syncLtcPlay();
+  }
+
+  /* 🕒 시간 카드 안의 재생 버튼·배속 칩 상태 (v3.63) */
+  function syncLtcPlay() {
+    const btn = $('#ltcPlay'), lbl = $('#ltcPlayLbl');
+    if (btn) {
+      btn.classList.toggle('is-playing', !!state.playing);
+      btn.setAttribute('aria-pressed', String(!!state.playing));
+      btn.setAttribute('aria-label', state.playing ? '시간 연속 흐름 일시정지' : '시간 연속 흐름 재생');
+      const ico = btn.querySelector('.ltc-play-ico');
+      if (ico) ico.textContent = state.playing ? '⏸' : '▶';
+    }
+    if (lbl) lbl.textContent = state.playing ? '시간 흐르는 중 · ' + tmSpeedText(state.tmSpeed) : '시간 흐름 멈춤';
+    $$('#ltcSpeeds [data-speed]').forEach(function (b) {
+      b.classList.toggle('is-active', Number(b.getAttribute('data-speed')) === Number(state.tmSpeed));
+    });
   }
 
   function startPlay() {
@@ -7815,15 +8168,21 @@
     state.playing = true;
     paintPlayBtns();
     playLast = performance.now();
+    playDrawJd = null;
     if (playRaf) cancelAnimationFrame(playRaf);
     playRaf = requestAnimationFrame(playStep);
     renderAll({ fast: true });
   }
 
   function stopPlay() {
+    const was = state.playing;
     state.playing = false;
     if (playRaf) { cancelAnimationFrame(playRaf); playRaf = null; }
+    playDrawJd = null;
     paintPlayBtns();
+    const btn = $('#liveTimeBtn');
+    if (btn) btn.classList.remove('is-playing');
+    if (was) { syncLiveTimeCard(); }
   }
 
   /* ======================================================================

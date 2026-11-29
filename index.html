@@ -266,7 +266,7 @@
               <span class="mi-txt"><b>별너울 공유하기</b><small>링크 보내기 · 친구에게 추천</small></span>
             </button>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.62</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.63</p>
         </div>
       </div>
     </div>
@@ -576,6 +576,17 @@
             <button class="ltc-chip" type="button" data-ltc="0">자정</button>
             <button class="ltc-chip" type="button" data-ltc="2">새벽 2시</button>
           </div>
+          <!-- v3.63 — 라이브 뷰 시간 연속 흐름: 이 카드 안에서 바로 재생/일시정지하고 배속을 고릅니다. -->
+          <div class="ltc-play-row">
+            <button class="ltc-play" id="ltcPlay" type="button" aria-pressed="false" aria-label="시간 연속 흐름 재생"><span class="ltc-play-ico">▶</span></button>
+            <span class="ltc-play-lbl" id="ltcPlayLbl">시간 흐름 멈춤</span>
+            <div class="ltc-speeds" id="ltcSpeeds" role="group" aria-label="재생 배속">
+              <button class="ltc-sp" type="button" data-speed="1">1분/초</button>
+              <button class="ltc-sp" type="button" data-speed="5">5분/초</button>
+              <button class="ltc-sp" type="button" data-speed="10">10분/초</button>
+              <button class="ltc-sp" type="button" data-speed="30">30분/초</button>
+            </div>
+          </div>
           <div class="ltc-dial" id="ltcDialWrap">
             <div id="ltcDial"></div>
           </div>
@@ -617,7 +628,7 @@
         <div class="live-pad" role="group" aria-label="방향 회전">
           <button class="pad-btn pad-n" data-az="0" data-alt="30" type="button">북</button>
           <button class="pad-btn pad-w" data-az="270" data-alt="30" type="button">서</button>
-          <button class="pad-btn pad-c" data-az="0" data-alt="88" type="button" title="천정(머리 위)">천정</button>
+          <button class="pad-btn pad-c" data-az="0" data-alt="90" type="button" title="천정(머리 위 90° 미리보기)">천정</button>
           <button class="pad-btn pad-e" data-az="90" data-alt="30" type="button">동</button>
           <button class="pad-btn pad-s" data-az="180" data-alt="30" type="button">남</button>
         </div>
@@ -626,7 +637,7 @@
           <label class="live-field"><span>방위 <b id="liveAzVal">0°</b></span>
             <input type="range" id="liveAz" min="0" max="359" step="1" value="0"></label>
           <label class="live-field"><span>고도 <b id="liveAltVal">30°</b></span>
-            <input type="range" id="liveAlt" min="-85" max="89" step="1" value="30"></label>
+            <input type="range" id="liveAlt" min="-90" max="90" step="1" value="30"></label>
           <label class="live-field"><span>시야 <b id="liveFovVal2">65°</b></span>
             <input type="range" id="liveFov" min="0" max="1000" step="1" value="65" aria-label="시야 배율 (왼쪽 넓게 115°, 오른쪽 1′까지)"></label>
         </div>
