@@ -1461,7 +1461,7 @@
     box.innerHTML = best.map(function (b) {
       const isToday = b.date === todayKST();
       const n = b.n;
-      const wxTxt = n.cloud == null ? '구름 예보 전' : '구름 ' + nf(n.cloud, 0) + '%';
+      const wxTxt = n.cloud == null ? '구름 예보 없음' : '구름 ' + nf(n.cloud, 0) + '%';
       const wet = n.rain && ((Number(n.rain.mm) || 0) > 0.1 || (Number(n.rain.prob) || 0) >= 60);
       const rainTxt = wet ? ' · ☔ 비 가능' : '';
       return '<div class="best-night">' +
@@ -5981,11 +5981,11 @@
      「v3.1 (31번째) · 캐시 2026-11-29.01」을 같이 찍어 두 값이 같은 배포인지 확인합니다.
      ☰ 더보기 하단·공유 카드 하단의 [data-app-version] 에 자동으로 채워집니다. */
   const APP_RELEASE = '37';
-  /* v3.72 — 37번째 작업의 세부 수정판 2.
-     🤖 AI 천문 도우미를 /api/ask(무료 GitHub Models) 실제 AI 에 연결하고, 라이브 뷰 시간 재생이
-     일출·날짜 경계에서 끊기지 않고 며칠이고 이어지게 했습니다. 자료관 '24장' 문구·'지금'+'일몰'
-     동시 강조·학습관 '25 태양질량' 표기도 함께 다듬었습니다. */
-  const APP_PATCH = '2';
+  /* v3.73 — 37번째 작업의 세부 수정판 3.
+     전 사이트 전수 점검: 관측지 변경 시 콘솔 오류(정의되지 않은 함수 이름) 수정, 도감 숫자 표기를
+     「내장 2,571종 / 확장까지 2만 3천여 종」으로 통일, 천문박명 길이·북두칠성 분류·달 14일 표 기준
+     같은 사실 오류·모호한 표현 정리, 센서 권한 'prompt' 대응. */
+  const APP_PATCH = '3';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -7123,8 +7123,11 @@
     };
     if (jobs.length) {
       Promise.all(jobs).then(function (res) {
-        if (res[0] === 'granted') proceed();
-        else sensorFail('센서 권한을 허용하지 않았습니다');
+        /* v3.73 — 'prompt'(크롬 계열: 권한 창을 따로 띄우지 않고 표본이 오는지로 판단)도
+           시도합니다. 실제로 거부되면 2.4초 뒤 표본이 없어 sensorFail 이 안내합니다.
+           아이폰 사파리는 허용/거부만 돌려주므로 동작이 그대로입니다. */
+        if (res[0] === 'denied') sensorFail('센서 권한을 허용하지 않았습니다');
+        else proceed();
       }).catch(function () { sensorFail('권한을 묻는 창이 차단되었습니다'); });
     } else {
       proceed();
@@ -8637,7 +8640,7 @@
     const bits = plan.list.map(function (r) {
       return WK_DOW[r.key] + ' ' + nf(plan.allWx ? r.n.cloud : r.n.illum * 100, 0) + '%';
     }).join(' · ');
-    const head = plan.allWx ? '구름 ' : '구름 예보 전 · 달빛 ';
+    const head = plan.allWx ? '구름 ' : '구름 예보 없음 · 달빛 ';
     return head + bits + ' — ' + WK_DOW[plan.best.key] + '요일 밤이 가장 좋아요';
   }
 
@@ -8822,7 +8825,7 @@
     if (plan.kind === 'far') {
       return md + ' 밤 23:00 — 예보 범위(16일) 안은 모두 흐리거나 비가 와서, ' + moonTxt + ' 로 달이 가장 어두운 이 밤을 골랐어요.';
     }
-    return md + ' 밤 23:00 — 구름 예보 전이라 ' + moonTxt + ' 로 달이 가장 어두운 밤을 먼저 골랐어요. 예보가 오면 다시 고릅니다.';
+    return md + ' 밤 23:00 — 아직 구름 예보가 없어 ' + moonTxt + ' 로 달이 가장 어두운 밤을 먼저 골랐어요. 예보가 오면 다시 고릅니다.';
   }
 
   function startDark(silent) {
@@ -9396,7 +9399,7 @@
     clearSim(true);
     renderAll();
     syncRegionSelects();
-    refreshWeekendAfterSiteChange();
+    refreshPresetAfterSiteChange();
     if (note) toast(note);
   }
 
@@ -9502,7 +9505,7 @@
       store.set('site', state.site);
       renderAll();
       syncRegionSelects();
-      refreshWeekendAfterSiteChange();
+      refreshPresetAfterSiteChange();
       toast('관측지 좌표를 적용했습니다.');
     });
 
@@ -9523,7 +9526,7 @@
         store.set('site', state.site);
         renderAll();
         syncRegionSelects();
-        refreshWeekendAfterSiteChange();
+        refreshPresetAfterSiteChange();
         toast(near
           ? '가장 가까운 시·군·구는 ' + near.prov.short + ' ' + near.dist.name + '입니다. GPS 좌표로 계산했습니다.'
           : '현재 위치로 계산했습니다.');

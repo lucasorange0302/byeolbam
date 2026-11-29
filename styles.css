@@ -621,6 +621,7 @@ body.red #btnNow[aria-pressed="true"] { background: rgba(255, 106, 61, .18); col
 @media (max-width: 640px) { .decl-layout { grid-template-columns: 1fr; gap: 12px; } }
 
 /* ------------------------------------------------ 달 위상 14일 스트립 */
+.moon-strip-note { margin: 10px 0 -4px; }
 .moon-strip {
   display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
   margin: 12px 0 14px; padding: 10px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);

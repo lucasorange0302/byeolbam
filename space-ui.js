@@ -749,7 +749,7 @@
     box.innerHTML =
       '<div class="cat2-head">' +
       '  <div><h3>🌌 하늘 전체 도감 <span class="cat2-badge" id="c2total">' + SC.meta.count.toLocaleString('en-US') + '종</span></h3>' +
-      '  <p>메시에 110종 전체 + NGC/IC 전체 + 6등급보다 밝은 별 + 외계행성계까지, 공개 카탈로그(OpenNGC·HYG·NASA/IPAC)의 좌표를 그대로 담았습니다. 카드를 누르면 상세 정보와 조준 버튼이 열립니다. <b>2만 3천여 종을 한자리에서 찾아볼 수 있습니다.</b></p></div>' +
+      '  <p>메시에 110종 전체 + NGC/IC 전체 + 6등급보다 밝은 별 + 외계행성계까지, 공개 카탈로그(OpenNGC·HYG·NASA/IPAC)의 좌표를 그대로 담았습니다. 카드를 누르면 상세 정보와 조준 버튼이 열립니다. <b>내장 2,571종은 인터넷 없이도, 온라인 확장까지는 2만 3천여 종을 한자리에서 찾아볼 수 있습니다.</b></p></div>' +
       '</div>' +
       '<div class="cat2-controls">' +
       '  <input type="search" id="c2q" class="cat2-search" placeholder="이름·번호로 찾기 (M42, NGC 7000, 베가…)" aria-label="전체 도감 검색">' +
@@ -833,7 +833,7 @@
 
   function updateCatalogCount(n) {
     var badge = $('#c2total');
-    if (badge) badge.textContent = n.toLocaleString('en-US') + '종';
+    if (badge) badge.textContent = '전체 ' + n.toLocaleString('en-US') + '종';
     var tot = document.querySelector('.views-meta-catalog, #tabCatalogMeta');
     if (tot) tot.textContent = n.toLocaleString('en-US');
   }

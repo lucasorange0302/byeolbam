@@ -692,6 +692,7 @@ body.red #btnNow[aria-pressed="true"] { background: rgba(255, 106, 61, .18); col
 @media (max-width: 640px) { .decl-layout { grid-template-columns: 1fr; gap: 12px; } }
 
 /* ------------------------------------------------ 달 위상 14일 스트립 */
+.moon-strip-note { margin: 10px 0 -4px; }
 .moon-strip {
   display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
   margin: 12px 0 14px; padding: 10px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
@@ -4390,7 +4391,7 @@ body.red .qna-go { color: #ff9a72; }
       '  <ul class="bww-list">' +
       '    <li><span aria-hidden="true">🌌</span><div><b>오늘 밤 10초 요약</b><small>관측 지수·달 밝기·지금 뜬 행성과 시간</small></div></li>' +
       '    <li><span aria-hidden="true">🔭</span><div><b>손끝으로 돌려 보는 라이브 하늘</b><small>별·행성·성운을 눌러 그 자리의 정보를 확인</small></div></li>' +
-      '    <li><span aria-hidden="true">📚</span><div><b>도감과 천문 학습관</b><small>2만 3천여 천체, 초등부터 대학까지 천문 수업</small></div></li>' +
+      '    <li><span aria-hidden="true">📚</span><div><b>도감과 천문 학습관</b><small>내장 천체 2,571종, 확장 성도까지 2만 3천여 종 · 초등부터 대학까지 천문 수업</small></div></li>' +
       '  </ul>' +
       '  <div class="bww-actions"><button type="button" class="btn btn-primary" id="bwwGo">하늘 보러 가기</button></div>' +
       '</div>';
@@ -4580,7 +4581,7 @@ body.red .qna-go { color: #ff9a72; }
               <span class="mi-txt"><b>별너울 공유하기</b><small>링크 보내기 · 친구에게 추천</small></span>
             </button>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.72</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.73</p>
         </div>
       </div>
     </div>
@@ -4769,6 +4770,7 @@ body.red .qna-go { color: #ff9a72; }
           <div class="moon-svg-wrap moon-large" id="moonDetailSvg"></div>
           <div class="moon-facts" id="moonFacts"></div>
         </div>
+        <p class="panel-note moon-strip-note">앞으로 14일 · 매일 밤 11시 기준 달 밝기</p>
         <div class="moon-strip" id="moonStrip" aria-label="앞으로 14일 달 위상"></div>
         <div class="sun-facts" id="sunFacts"></div>
       </div>
@@ -5044,7 +5046,7 @@ body.red .qna-go { color: #ff9a72; }
     <div class="section-head">
       <p class="eyebrow">천체 · 별자리 도감</p>
       <h2>오늘 밤 볼 수 있는 것들, <span class="grad">전부</span> 여기 있습니다</h2>
-      <p class="section-sub">대표 천체 52종과 하늘 전체 도감 2,571종, IAU 별자리 88종을 한자리에 모았습니다. 위 탭에서 <b>천체</b>·<b>별자리</b>·<b>퀴즈</b>·<b>확장 도감</b>을 바꿔 보고, 카드를 누르면 사진과 상세 정보·조준이 함께 열립니다.</p>
+      <p class="section-sub">대표 천체 52종과 내장 도감 2,571종, IAU 별자리 88종을 한자리에 모았습니다. 확장 성도(온라인 2만 3천여 종)까지 함께 검색되고, 위 탭에서 <b>천체</b>·<b>별자리</b>·<b>퀴즈</b>·<b>확장 도감</b>을 바꿔 보고, 카드를 누르면 사진과 상세 정보·조준이 함께 열립니다.</p>
     </div>
 
     <div class="cat-tabs" role="tablist" aria-label="도감 보기 전환">
@@ -5348,7 +5350,7 @@ body.red .qna-go { color: #ff9a72; }
       <article class="step">
         <span class="step-num">1</span>
         <h3>해 진 시각부터 확인</h3>
-        <p>오늘 일몰과 천문박명이 끝나는 시각을 <a href="#today">대시보드</a>에서 확인하세요. 하늘이 완전히 어두워지는 데 보통 1시간 20분이 걸립니다.</p>
+        <p>오늘 일몰과 천문박명이 끝나는 시각을 <a href="#today">대시보드</a>에서 확인하세요. 하늘이 완전히 어두워지기까지는 서울 기준 겨울 1시간 30분, 여름 1시간 55분쯤 걸립니다.</p>
       </article>
       <article class="step">
         <span class="step-num">2</span>
@@ -5395,7 +5397,7 @@ body.red .qna-go { color: #ff9a72; }
     <div class="panel" id="twilightPanel">
       <div class="panel-head"><h2>어둠의 세 단계 — 천문박명을 알아야 합니다</h2><span class="panel-note">"해가 졌는데 왜 안 보이지"의 답</span></div>
       <div class="twilight-row" id="twilightList"></div>
-      <p class="panel-foot">계절에 따라 해 진 뒤 완전히 어두워지기까지 여름 1시간 30분, 겨울 1시간 20분가량 걸립니다(위도·계절에 따라 다름). 출발 시각은 "일몰 + 1시간 30분"을 기준으로 잡으면 헛걸음이 없습니다.</p>
+      <p class="panel-foot">계절에 따라 해 진 뒤 완전히 어두워지기까지 여름 1시간 55분, 겨울 1시간 30분가량 걸립니다(서울 기준 · 위도에 따라 다름). 출발 시각은 "일몰 + 1시간 30분(여름엔 2시간)"을 기준으로 잡으면 헛걸음이 없습니다.</p>
     </div>
 
     <div class="panel">
@@ -5486,7 +5488,7 @@ body.red .qna-go { color: #ff9a72; }
     <div class="section-head">
       <p class="eyebrow">전국 관측 명소</p>
       <h2>집에서 30분, <span class="grad">별이 쏟아지는 곳</span>까지</h2>
-      <p class="section-sub">수도권부터 제주까지 34곳. 광공해 등급·해발·운영시간·요금·예약 방식·오산 기준 차량 소요 시간까지, 공식 페이지와 지도로 확인한 실전 정보로 정리했습니다. 카드 아래 <b>🌐 공식 사이트 / 📅 예약·안내</b> 와 <b>🗺️ 지도</b> 버튼으로 바로 이동합니다. <b>Bortle은 모두 추정값</b>입니다.</p>
+      <p class="section-sub">수도권부터 제주까지 34곳. 광공해 등급·해발과 함께, 시설이 있는 곳은 운영시간·요금·예약 방식·오산 기준 차량 소요 시간을, 공원·산처럼 예약 없이 찾아가는 곳은 주차·화장실·계절 요령을 공식 페이지와 지도로 확인해 정리했습니다. 카드 아래 <b>🌐 공식 사이트 / 📅 예약·안내</b> 와 <b>🗺️ 지도</b> 버튼으로 바로 이동합니다. <b>Bortle은 모두 추정값</b>입니다.</p>
       <p class="fresh-note">정보 최종 확인일 <b>2026-11-29</b> · 운영시간·요금·예약 방식은 바뀔 수 있어 떠나기 전에 시설에 한 번 더 확인하세요.</p>
     </div>
 
@@ -6566,7 +6568,7 @@ window.SKY_DATA = (function () {
       tips: '북쪽 하늘이 트인 곳에서 찾으세요. 북극성 주변 10° 안쪽 별은 궤적이 짧아, 장노출 사진에서 동심원의 중심이 됩니다.'
     },
     {
-      id: 'bigdipper', name: '북두칠성', sub: 'Big Dipper / 큰곰자리', type: '성좌', group: 'star',
+      id: 'bigdipper', name: '북두칠성', sub: 'Big Dipper / 큰곰자리', type: '성군', group: 'star',
       raH: 12.0, decD: 55.0, mag: 2.0, dist: '약 80광년', size: '약 25°', con: '큰곰자리',
       months: [1,2,3,4,5,6,7,8,9,10,11,12], equip: 1, diff: 1,
       find: '북쪽 하늘에서 국자 모양 일곱 별을 찾으세요. 봄에는 머리 위 높이, 가을에는 북쪽 낮은 곳에 있습니다.',
@@ -11576,8 +11578,10 @@ window.Astro = (function () {
   var VIZIER = [
     'https://vizier.cfa.harvard.edu'
   ];
+  /* v3.73 — ESA(gea.esac.esa.int) TAP 은 브라우저 요청에 Access-Control-Allow-Origin 을
+     주지 않아(2026-11-30 확인) 성공할 수 없고, 콘솔에 CORS 오류만 남깁니다. 목록에서 뺐습니다.
+     Heidelberg TAP 은 CORS 가 열려 있어 그대로 씁니다. */
   var TAP = [
-    { url: 'https://gea.esac.esa.int/tap-server/tap/sync', kind: 'json', table: 'gaiadr3.gaia_source' },
     { url: 'https://gaia.ari.uni-heidelberg.de/tap/sync', kind: 'json', table: 'gaiadr3.gaia_source' }
   ];
 
@@ -14312,7 +14316,7 @@ window.Astro = (function () {
     box.innerHTML = best.map(function (b) {
       const isToday = b.date === todayKST();
       const n = b.n;
-      const wxTxt = n.cloud == null ? '구름 예보 전' : '구름 ' + nf(n.cloud, 0) + '%';
+      const wxTxt = n.cloud == null ? '구름 예보 없음' : '구름 ' + nf(n.cloud, 0) + '%';
       const wet = n.rain && ((Number(n.rain.mm) || 0) > 0.1 || (Number(n.rain.prob) || 0) >= 60);
       const rainTxt = wet ? ' · ☔ 비 가능' : '';
       return '<div class="best-night">' +
@@ -18832,11 +18836,11 @@ window.Astro = (function () {
      「v3.1 (31번째) · 캐시 2026-11-29.01」을 같이 찍어 두 값이 같은 배포인지 확인합니다.
      ☰ 더보기 하단·공유 카드 하단의 [data-app-version] 에 자동으로 채워집니다. */
   const APP_RELEASE = '37';
-  /* v3.72 — 37번째 작업의 세부 수정판 2.
-     🤖 AI 천문 도우미를 /api/ask(무료 GitHub Models) 실제 AI 에 연결하고, 라이브 뷰 시간 재생이
-     일출·날짜 경계에서 끊기지 않고 며칠이고 이어지게 했습니다. 자료관 '24장' 문구·'지금'+'일몰'
-     동시 강조·학습관 '25 태양질량' 표기도 함께 다듬었습니다. */
-  const APP_PATCH = '2';
+  /* v3.73 — 37번째 작업의 세부 수정판 3.
+     전 사이트 전수 점검: 관측지 변경 시 콘솔 오류(정의되지 않은 함수 이름) 수정, 도감 숫자 표기를
+     「내장 2,571종 / 확장까지 2만 3천여 종」으로 통일, 천문박명 길이·북두칠성 분류·달 14일 표 기준
+     같은 사실 오류·모호한 표현 정리, 센서 권한 'prompt' 대응. */
+  const APP_PATCH = '3';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -19974,8 +19978,11 @@ window.Astro = (function () {
     };
     if (jobs.length) {
       Promise.all(jobs).then(function (res) {
-        if (res[0] === 'granted') proceed();
-        else sensorFail('센서 권한을 허용하지 않았습니다');
+        /* v3.73 — 'prompt'(크롬 계열: 권한 창을 따로 띄우지 않고 표본이 오는지로 판단)도
+           시도합니다. 실제로 거부되면 2.4초 뒤 표본이 없어 sensorFail 이 안내합니다.
+           아이폰 사파리는 허용/거부만 돌려주므로 동작이 그대로입니다. */
+        if (res[0] === 'denied') sensorFail('센서 권한을 허용하지 않았습니다');
+        else proceed();
       }).catch(function () { sensorFail('권한을 묻는 창이 차단되었습니다'); });
     } else {
       proceed();
@@ -21488,7 +21495,7 @@ window.Astro = (function () {
     const bits = plan.list.map(function (r) {
       return WK_DOW[r.key] + ' ' + nf(plan.allWx ? r.n.cloud : r.n.illum * 100, 0) + '%';
     }).join(' · ');
-    const head = plan.allWx ? '구름 ' : '구름 예보 전 · 달빛 ';
+    const head = plan.allWx ? '구름 ' : '구름 예보 없음 · 달빛 ';
     return head + bits + ' — ' + WK_DOW[plan.best.key] + '요일 밤이 가장 좋아요';
   }
 
@@ -21673,7 +21680,7 @@ window.Astro = (function () {
     if (plan.kind === 'far') {
       return md + ' 밤 23:00 — 예보 범위(16일) 안은 모두 흐리거나 비가 와서, ' + moonTxt + ' 로 달이 가장 어두운 이 밤을 골랐어요.';
     }
-    return md + ' 밤 23:00 — 구름 예보 전이라 ' + moonTxt + ' 로 달이 가장 어두운 밤을 먼저 골랐어요. 예보가 오면 다시 고릅니다.';
+    return md + ' 밤 23:00 — 아직 구름 예보가 없어 ' + moonTxt + ' 로 달이 가장 어두운 밤을 먼저 골랐어요. 예보가 오면 다시 고릅니다.';
   }
 
   function startDark(silent) {
@@ -22247,7 +22254,7 @@ window.Astro = (function () {
     clearSim(true);
     renderAll();
     syncRegionSelects();
-    refreshWeekendAfterSiteChange();
+    refreshPresetAfterSiteChange();
     if (note) toast(note);
   }
 
@@ -22353,7 +22360,7 @@ window.Astro = (function () {
       store.set('site', state.site);
       renderAll();
       syncRegionSelects();
-      refreshWeekendAfterSiteChange();
+      refreshPresetAfterSiteChange();
       toast('관측지 좌표를 적용했습니다.');
     });
 
@@ -22374,7 +22381,7 @@ window.Astro = (function () {
         store.set('site', state.site);
         renderAll();
         syncRegionSelects();
-        refreshWeekendAfterSiteChange();
+        refreshPresetAfterSiteChange();
         toast(near
           ? '가장 가까운 시·군·구는 ' + near.prov.short + ' ' + near.dist.name + '입니다. GPS 좌표로 계산했습니다.'
           : '현재 위치로 계산했습니다.');
@@ -23882,7 +23889,7 @@ window.Astro = (function () {
     box.innerHTML =
       '<div class="cat2-head">' +
       '  <div><h3>🌌 하늘 전체 도감 <span class="cat2-badge" id="c2total">' + SC.meta.count.toLocaleString('en-US') + '종</span></h3>' +
-      '  <p>메시에 110종 전체 + NGC/IC 전체 + 6등급보다 밝은 별 + 외계행성계까지, 공개 카탈로그(OpenNGC·HYG·NASA/IPAC)의 좌표를 그대로 담았습니다. 카드를 누르면 상세 정보와 조준 버튼이 열립니다. <b>2만 3천여 종을 한자리에서 찾아볼 수 있습니다.</b></p></div>' +
+      '  <p>메시에 110종 전체 + NGC/IC 전체 + 6등급보다 밝은 별 + 외계행성계까지, 공개 카탈로그(OpenNGC·HYG·NASA/IPAC)의 좌표를 그대로 담았습니다. 카드를 누르면 상세 정보와 조준 버튼이 열립니다. <b>내장 2,571종은 인터넷 없이도, 온라인 확장까지는 2만 3천여 종을 한자리에서 찾아볼 수 있습니다.</b></p></div>' +
       '</div>' +
       '<div class="cat2-controls">' +
       '  <input type="search" id="c2q" class="cat2-search" placeholder="이름·번호로 찾기 (M42, NGC 7000, 베가…)" aria-label="전체 도감 검색">' +
@@ -23966,7 +23973,7 @@ window.Astro = (function () {
 
   function updateCatalogCount(n) {
     var badge = $('#c2total');
-    if (badge) badge.textContent = n.toLocaleString('en-US') + '종';
+    if (badge) badge.textContent = '전체 ' + n.toLocaleString('en-US') + '종';
     var tot = document.querySelector('.views-meta-catalog, #tabCatalogMeta');
     if (tot) tot.textContent = n.toLocaleString('en-US');
   }
@@ -33992,7 +33999,7 @@ window.Astro = (function () {
     live: ['🧭', '라이브 하늘', '지금 이 방향의 하늘'],
     today: ['🌙', '오늘 밤', '관측 지수 · 구름 · 행성'],
     skymap: ['🗺', '전천 지도', '하늘 전체 한 장'],
-    catalog: ['🔭', '도감', '천체 2.3만 · 별자리 88'],
+    catalog: ['🔭', '도감', '천체 2,571 · 별자리 88'],
     spacearchive: ['🛰', '자료관', '세계 우주기관 사진'],
     calendar: ['📅', '관측 일정', '2026~2027 천문 캘린더'],
     sites: ['🏕', '관측 명소', '전국 34곳'],

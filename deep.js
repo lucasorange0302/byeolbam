@@ -129,8 +129,10 @@
   var VIZIER = [
     'https://vizier.cfa.harvard.edu'
   ];
+  /* v3.73 — ESA(gea.esac.esa.int) TAP 은 브라우저 요청에 Access-Control-Allow-Origin 을
+     주지 않아(2026-11-30 확인) 성공할 수 없고, 콘솔에 CORS 오류만 남깁니다. 목록에서 뺐습니다.
+     Heidelberg TAP 은 CORS 가 열려 있어 그대로 씁니다. */
   var TAP = [
-    { url: 'https://gea.esac.esa.int/tap-server/tap/sync', kind: 'json', table: 'gaiadr3.gaia_source' },
     { url: 'https://gaia.ari.uni-heidelberg.de/tap/sync', kind: 'json', table: 'gaiadr3.gaia_source' }
   ];
 

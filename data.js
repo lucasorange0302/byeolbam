@@ -827,7 +827,7 @@ window.SKY_DATA = (function () {
       tips: '북쪽 하늘이 트인 곳에서 찾으세요. 북극성 주변 10° 안쪽 별은 궤적이 짧아, 장노출 사진에서 동심원의 중심이 됩니다.'
     },
     {
-      id: 'bigdipper', name: '북두칠성', sub: 'Big Dipper / 큰곰자리', type: '성좌', group: 'star',
+      id: 'bigdipper', name: '북두칠성', sub: 'Big Dipper / 큰곰자리', type: '성군', group: 'star',
       raH: 12.0, decD: 55.0, mag: 2.0, dist: '약 80광년', size: '약 25°', con: '큰곰자리',
       months: [1,2,3,4,5,6,7,8,9,10,11,12], equip: 1, diff: 1,
       find: '북쪽 하늘에서 국자 모양 일곱 별을 찾으세요. 봄에는 머리 위 높이, 가을에는 북쪽 낮은 곳에 있습니다.',

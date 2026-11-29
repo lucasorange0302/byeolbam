@@ -227,7 +227,7 @@
       '  <ul class="bww-list">' +
       '    <li><span aria-hidden="true">🌌</span><div><b>오늘 밤 10초 요약</b><small>관측 지수·달 밝기·지금 뜬 행성과 시간</small></div></li>' +
       '    <li><span aria-hidden="true">🔭</span><div><b>손끝으로 돌려 보는 라이브 하늘</b><small>별·행성·성운을 눌러 그 자리의 정보를 확인</small></div></li>' +
-      '    <li><span aria-hidden="true">📚</span><div><b>도감과 천문 학습관</b><small>2만 3천여 천체, 초등부터 대학까지 천문 수업</small></div></li>' +
+      '    <li><span aria-hidden="true">📚</span><div><b>도감과 천문 학습관</b><small>내장 천체 2,571종, 확장 성도까지 2만 3천여 종 · 초등부터 대학까지 천문 수업</small></div></li>' +
       '  </ul>' +
       '  <div class="bww-actions"><button type="button" class="btn btn-primary" id="bwwGo">하늘 보러 가기</button></div>' +
       '</div>';
