@@ -4521,7 +4521,7 @@ body.red .qna-go { color: #ff9a72; }
               <span class="mi-txt"><b>별너울 공유하기</b><small>링크 보내기 · 친구에게 추천</small></span>
             </button>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.61</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.62</p>
         </div>
       </div>
     </div>
@@ -15355,8 +15355,13 @@ window.Astro = (function () {
     w: 0, h: 0, dpr: 1, canvas: null, ctx: null,
     deepLimit: 0, deepShown: 0, deepAlphaSum: 0, deepMaxAlpha: 0, deepAlphaLevels: 0, deepBuckets: 0,
     deepFovFade: 0, deepLayerA: 0, deepAlphas: [],
-    raf: null, hits: [], starHitPool: [], lastIv: 0, lastCenter: '', selected: null
+    raf: null, hits: [], starHitPool: [], lastIv: 0, lastCenter: '', selected: null,
+    iv: []                         // 이번 프레임의 중앙 후보(검증용 — 별 포함)
   };
+  /* 「시야 중앙」 판정 반경 — 중앙 초록 조준원(반지름 9px·눈금 15px) 안에 실제로 들어온
+     천체만 인정합니다. 예전에는 화면 짧은 변의 42%까지 받아, 초록 원 밖 멀리 있는 행성도
+     '시야 중앙 [행성]'으로 떴습니다(2026-11-29 실기기 제보 IMG_2596). */
+  const LIVE_CENTER_HIT = 20;
   let liveDirty = true;
   let liveRollRaf = null;      // 센서를 꺼을 때 기울기를 0으로 되돌리는 애니메이션 핸들
 
@@ -17740,6 +17745,10 @@ window.Astro = (function () {
     const labelStars = ['시리우스', '베텔게우스', '리겔', '베가', '데네브', '알타이르', '카펠라', '폴룩스', '아르크투루스',
       '안타레스', '스피카', '레굴루스', '폴라리스', '알데바란', '프로키온', '포말하우트', '카스토르', '미라크', '카노푸스', '아케르나르'];
     const starBuckets = {};
+    /* 별자리 별도 '시야 중앙' 후보 — v3.62 제보 "별자리 별을 화면 중앙에 두면 안 떠".
+       기본 성도 별(D.stars)은 live.hits 에만 넣고 inView 에는 넣지 않아, 중앙 카드가
+       행성·달·도감 천체만 인식했습니다. 중앙 근처(60px)의 별만 후보로 모아 둡니다. */
+    const starCand = [];
     const starFade = 1 - dayF * 0.72;
     const underFade = clamp(starFade + 0.35, 0.55, 1);
     /* ---- 천체 겉보기 크기의 기준자 — 달(시지름 0.52°).
@@ -17774,6 +17783,12 @@ window.Astro = (function () {
       const hit = live.starHitPool[i] || (live.starHitPool[i] = { kind: 'star', x: 0, y: 0, key: '', name: '', mag: 0 });
       hit.x = p.x; hit.y = p.y; hit.key = st[0]; hit.name = st[0]; hit.mag = st[3];
       live.hits.push(hit);
+      /* 중앙 원(반지름 20px) 주변의 별만 후보로 — 매 프레임 1,643개를 모두 담지 않습니다. */
+      const sdc = Math.hypot(p.x - cx, p.y - cy);
+      if (sdc <= 60) {
+        starCand.push({ kind: 'star', key: st[0], name: starCardName(st[0]),
+          alt: h.alt, az: h.az, d: sdc, mag: st[3], named: starProperName(st[0]) });
+      }
     });
     /* 밝은 별의 은은한 광휘 — 점으로만 찍히던 별에 빛 번짐을 더해 또렷하게 */
     D.stars.forEach(function (st, i) {
@@ -17927,6 +17942,8 @@ window.Astro = (function () {
 
     /* 딥스카이 */
     const inView = [];
+    /* 기본 성도 별(별자리 연결선 별 포함)을 중앙 후보에 합칩니다 — v3.62 */
+    for (let i = 0; i < starCand.length; i++) inView.push(starCand[i]);
     if (live.deep) {
       D.catalog.filter(function (o) { return o.group === 'dso' && o.mag != null && o.mag <= 7.5; }).forEach(function (o) {
         const h = A.equatorialToHorizontal(o.raH, o.decD, lat, lon, jd);
@@ -18231,10 +18248,8 @@ window.Astro = (function () {
       return (typeof a.mag === 'number' ? a.mag : 30) - (typeof b.mag === 'number' ? b.mag : 30);
     });
     const nearest = inView.length ? inView[0] : null;
-    /* 중앙 초록 조준원(반지름 9px + 눈금 15px) 안에 실제로 들어온 천체만 '시야 중앙'으로 인정합니다.
-       예전에는 화면 짧은 변의 42%(390px 폰에서 164px)까지 받아, 초록 원 밖 멀리 있는 행성도
-       '시야 중앙 [행성]'으로 떴습니다(2026-11-29 실기기 제보 IMG_2596). */
-    const LIVE_CENTER_HIT = 20;
+    live.iv = inView;                    // 검증용(LiveSky.inView)
+    /* 중앙 초록 조준원(반지름 9px + 눈금 15px) 안에 실제로 들어온 천체만 '시야 중앙'으로 인정합니다. */
     const card = $('#liveCenterCard');
     if (card) {
       const locked = !!(nearest && nearest.d <= LIVE_CENTER_HIT);
@@ -18255,7 +18270,9 @@ window.Astro = (function () {
       live.lastIv = now;
       const box = $('#liveInView');
       if (box) {
-        const top = inView.filter(function (o) { return !o.deep; }).slice(0, 8);
+        /* 기본 성도 별은 중앙 카드 후보에만 쓰고, 「이 방향 시야에 밝은 천체」 목록에는
+           넣지 않습니다(목록은 행성·달·도감 천체 중심의 기존 품질 유지 — v3.62). */
+        const top = inView.filter(function (o) { return !o.deep && o.kind !== 'star'; }).slice(0, 8);
         box.innerHTML = top.length
           ? top.map(function (o) {
             return '<span class="iv-item" data-iv="' + o.kind + ':' + esc(o.key) + '">' + esc(o.name) + ' <b>' + dirName(o.az) + ' ' + nf(o.alt, 0) + '°</b></span>';
@@ -18271,6 +18288,26 @@ window.Astro = (function () {
     const m = n.match(/^Gaia DR3 (\d{6,})$/);
     if (m) return 'Gaia DR3 …' + m[1].slice(-6);
     return n.length > 22 ? n.slice(0, 21) + '…' : n;
+  }
+
+  /* 별자리 별의 이름 — 고유명이 없는 연결선 별(θ Oct·30 Psc 등)은 고유명이 없어
+     카탈로그 표기만으로는 무슨 별인지 알기 어렵습니다. 소속 별자리를 앞에 붙입니다.
+     예) '베가' → '베가' · 'θ Oct' → '팔분의자리 θ Oct' (2026-11-29 제보 v3.62) */
+  function starProperName(nm) {
+    return /[가-힣]/.test(String(nm == null ? '' : nm));
+  }
+  function starConByName(nm) {
+    const con = starConOf(nm);                       // 별자리 연결선이 가리키는 별
+    if (con) return con;
+    /* 연결선에 없는 별은 카탈로그 표기 끝의 IAU 약자(θ Oct → Oct)로 찾습니다. */
+    const m = String(nm == null ? '' : nm).match(/(?:^|\s)([A-Z][a-z]{2})$/);
+    return m ? (D.constellations.find(function (c) { return c.abbr === m[1]; }) || null) : null;
+  }
+  function starCardName(nm) {
+    const n = String(nm == null ? '' : nm);
+    if (!n || starProperName(n)) return n;
+    const con = starConByName(n);
+    return con ? con.name + ' ' + n : n;
   }
 
   /* 터치 판정 반경 — 화면에 그려진 별의 크기(등급)에 맞춰 줄입니다(밝은 별은 기존 32px 그대로). */
@@ -18400,12 +18437,12 @@ window.Astro = (function () {
      「v3.1 (31번째) · 캐시 2026-11-29.01」을 같이 찍어 두 값이 같은 배포인지 확인합니다.
      ☰ 더보기 하단·공유 카드 하단의 [data-app-version] 에 자동으로 채워집니다. */
   const APP_RELEASE = '36';
-  /* v3.61 — v3.6 의 세부 수정판 번호(0이면 붙이지 않음). 36 + 1 → 「별너울 v3.61」 */
-  const APP_PATCH = '1';
+  /* v3.62 — v3.6 의 세부 수정판 번호(0이면 붙이지 않음). 36 + 2 → 「별너울 v3.62」 */
+  const APP_PATCH = '2';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
-    return '별너울 v' + Math.floor(n / 10) + '.' + (n % 10) + (p ? String(p) : '');      // 30 → v3.0 · 36+1 → v3.61
+    return '별너울 v' + Math.floor(n / 10) + '.' + (n % 10) + (p ? String(p) : '');      // 30 → v3.0 · 36+2 → v3.62
   }
   function applyAppVersion() {
     const txt = appVersionLabel();
@@ -19603,6 +19640,15 @@ window.Astro = (function () {
     realign: function (reason) { trackRealign(reason || 'manual'); },
     calibrate: calibrateLive,
     hits: function () { return live.hits.map(function (h) { return { x: h.x, y: h.y, kind: h.kind, key: h.key, name: h.name, mag: h.mag }; }); },
+    /* -- 검증용 — 이번 프레임의 중앙 후보(inView)와 「시야 중앙」 판정 반경(v3.62).
+       기본 성도 별(별자리 연결선 별 포함)도 후보에 들어오는지 확인합니다. */
+    centerHit: function () { return LIVE_CENTER_HIT; },
+    inView: function () {
+      return (live.iv || []).map(function (o) {
+        return { kind: o.kind, key: o.key, name: o.name, d: o.d, mag: o.mag,
+                 deep: !!o.deep, named: !!o.named };
+      });
+    },
     info: function (kind, key) { openLiveInfo({ kind: kind, key: key }); },
     aim: function (kind, key) { aimAt(kind, key); },
     /* -- 검증용 — 조준 유도의 지금 상태(목표·남은 각도·화면 위치·안전 영역).
