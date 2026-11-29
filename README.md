@@ -74,10 +74,11 @@
 | E (4) | 학습관 — 표 제목 · 본문 · `25 태양질량` 0건 · 그림 제목 폭 | 4/4 |
 | F (14) | AI 모달 — 직접·서버 모두 실패 시 내장 폴백 · 직접 호출 시도 확인 · 서버 429 안내·배지 · **브라우저 직접 200 → AI 답변·「오늘 N회 남음」·배지** · 기기 카운터 +1 · 직접 호출 본문(질문 400자·컨텍스트 1200자) · 직접 실패 → `/api/ask` 폴백 · 기기 한도 15회면 호출 없이 내장 · 예시 질문 버튼 0개 · 안내 문구 · 44px 정렬 | 14/14 |
 | G (6) | 버전 — APP_RELEASE 37 / PATCH 2 · sw 2026-11-29.12 · v3.72 네 판 · README (37.2) · api 규격 | 6/6 |
-| H·I (13) | 실서버 — Vercel `/api/ask` GET 405 · **POST 200 실제 AI 답변**(`provider: pollinations`) · 컨텍스트 반영 · 두 사이트 v3.72 · **실브라우저 → Pollinations 직접 호출 CORS 200·한국어 답변·오류 0** · Vercel 페이지에서 직접 호출 AI 답변 표시 · Pages 는 `/api/ask` 404 → 내장 폴백 · 콘솔 오류 0 | 13/13 |
+| H·I (13) | 실서버 — Vercel `/api/ask` GET 405 · **POST 200 실제 AI 답변**(`provider: pollinations`) · 컨텍스트 반영 · 두 사이트 v3.72 · **실브라우저 → Pollinations 직접 호출 CORS 200·한국어 답변·오류 0** · Vercel 페이지에서 직접 호출 AI 답변 표시 · Pages 는 `/api/ask` 404 · 콘솔 오류 0 | 13/13 |
 | J (1) | 로컬 콘솔·페이지 오류 0건 | 1/1 |
 
-- 스크린샷: `tools/out/v372-ai-live-mobile.png` · `v372-ai-live-desktop.png`(실서버에서 실제 AI 답변) · `v372-ai-form-390.png`(입력 칸·보내기 44px 정렬) · `v372-ai-direct-cors.png`(직접 호출) · `v372-live-mobile.png` · `v372-archive-desktop.png` · `v372-archive-more-desktop.png`
+- **GitHub Pages·단일 파일판도 브라우저 직접 호출로 실제 AI 답변** (실측): `https://lucasorange0302.github.io/byeolbam/` 와 `별너울지도.html` 에서 각각 "지금은 안드로메다은하(M31)를 추천해요…" · 배지 `별너울 AI` · `오늘 14회 남음` · 콘솔 오류 0 — 서버 함수가 없는 곳에서도 AI 가 답합니다(스크린샷 `v372-ai-pages.png` · `v372-ai-singlefile.png`).
+- 스크린샷: `tools/out/v372-ai-live-mobile.png` · `v372-ai-live-desktop.png`(실서버에서 실제 AI 답변) · `v372-ai-form-390.png`(입력 칸·보내기 44px 정렬) · `v372-ai-direct-cors.png`(직접 호출) · `v372-ai-pages.png` · `v372-ai-singlefile.png` · `v372-archive-note.png` · `v372-live-mobile.png` · `v372-archive-desktop.png` · `v372-archive-more-desktop.png`
 - **회귀**: `test_alt90_v363.py` **31/31** · `test_roll.py` **ALL OK** · `test_orientation.py` **8/8** · `test_quat_zenith_v371.py` 11/11. 버전 표기 기대값(`v3.71`→`v3.72`, 캐시 `.11`→`.12`)만 맞췄습니다.
 - `test_live_motion.py` 의 **I(천정 최고 각도)** 는 v3.71 에서 **의도적으로 바뀐 동작**(천정을 지나면 방위가 180° 뒤집힘) 때문에 예전 기대값 그대로면 실패합니다. 나머지 8개(A~H)는 통과합니다.
 
