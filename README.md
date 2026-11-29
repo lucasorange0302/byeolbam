@@ -41,7 +41,7 @@ CDP CPU 프로파일로 라이브 뷰 한 프레임(390×844·DPR2·fov 70)을 �
 - 실측: 5분/초에서 1.3초에 6.5분 진행, 30분/초로 바꾸면 1.1초에 33.5분 — 배속이 실제로 반영되고, ⏸ 후에는 시각이 고정됩니다.
 
 ### 6) ✅ 검증
-- **신규 `tools/test_alt90_v363.py` — 로컬 30/30**: A 한계·슬라이더·천정 버튼 · B ±90° 기준틀(직교·NaN 없음·천정 방위 무관) · C −90→+90 1° 연속 이동 · D 방위 0/360 경계 · E 관성 경계 정지 · F/G 센서 80↔90·−80↔−90 왕복 · H 극점 나침반 무간섭 · I 미세 이동 · J ±90° 렌더·천정 표식 · K 격자·항성 커널 · L 프레임 비용 · M 시간 재생 · D1~D4 데스크톱·단일 파일판.
+- **신규 `tools/test_alt90_v363.py` — 로컬 31/31**: A 한계·슬라이더·천정 버튼 · B ±90° 기준틀(직교·NaN 없음·천정 방위 무관) · C −90→+90 1° 연속 이동 · D 방위 0/360 경계 · E 관성 경계 정지 · F/G 센서 80↔90·−80↔−90 왕복 · H 극점 나침반 무간섭 · I 미세 이동 · J ±90° 렌더·천정 표식 · K 격자·항성 커널 · L 프레임 비용 · M 시간 재생(🕒 카드 ▶/⏸·배속·전천 지도 재생) · D1~D4 데스크톱·단일 파일판.
   - 스크린샷: `tools/out/alt90-v363-local-{top,bottom,play}.png`, `alt90-v363-desktop-top.png`, `alt90-v363-single-bottom.png`.
 - **회귀**: `test_live_motion.py` **ALL OK**(E 한계 기대값 −85→−90 갱신) · `test_live_inertia.py` F(+90/−90) 포함 통과 · `test_live_sun.py` **17/17**(−85→−90 갱신) · `test_live_top_safe.py` **26/26** · `test_live_handoff.py` **15/15** · `test_deep_fade_v361.py` **17/17** · `test_center_star_v362.py` **11/11** · `test_learn_qna_v36.py` **59/59** · `test_learn_v33.py` **120/120** · `test_gaia_v35.py` **8/8** · `test_orientation.py` **8/8** · `test_roll.py` ALL OK · `test_live_guide.py` ALL OK · `test_milkyway.py` **22/22**(프레임 p50 6.3ms).
   - 환경 요인으로 원래부터 실패하던 항목(같은 검사를 v3.62 배포본 `5d02066` 에서 돌려 재현): `test_live_inertia.py` 의 H-320·H-1280·단일 파일판(관성 0°)과 `test_live_ground_grid.py` 의 핀치 1건.
