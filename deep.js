@@ -215,6 +215,8 @@
     var out = [];
     for (var i = 0; i < m.tiles.length; i++) {
       var t = m.tiles[i];
+      /* 적위만으로 이미 반경 밖인 칸은 건너뜁니다 — 3,405칸 목록을 프레임마다 도는 비용을 줄입니다. */
+      if (decDeg < t.d0 - radiusDeg || decDeg > t.d1 + radiusDeg) continue;
       if (tileDist(t, raDeg, decDeg) <= radiusDeg) out.push(t);
     }
     return out;
