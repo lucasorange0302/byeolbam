@@ -1370,24 +1370,106 @@
       return;
     }
 
-    /* v3.72 — 기본 모드: 먼저 서버의 실제 AI(/api/ask → GitHub Models)에게 묻고,
-       한도 초과(429)·오류·정적 호스팅(GitHub Pages 의 404/405)·오프라인이면
-       기존 내장 천문 도우미 답변으로 매끄럽게 넘어갑니다. */
-    askServer(q).then(function (r) {
+    /* v3.72 — 기본 모드: ① **방문자 브라우저에서 Pollinations 로 직접**(가장 빠르고, Vercel 서버 IP 하나의
+       45초 한도를 여러 사람이 나눠 쓰지 않습니다) → ② 실패·차단(CORS·한도)이면 `/api/ask` 로 →
+       ③ 그래도 실패하면 **내장 천문 도우미** 순서로 내려갑니다. */
+    var finish = function () { AI.busy = false; if (sendBtn) sendBtn.disabled = false; };
+    function answerWith(ans, provider) {
+      aiBump();
       AI.server = 'ok';
-      typing.innerHTML = '<div class="ai-bubble">' + esc(r.answer).replace(/\n/g, '<br>') + '</div>' +
-        '<div class="ai-meta">🤖 AI 답변' + (typeof r.left === 'number' ? ' · 오늘 ' + r.left + '회 남음' : '') + '</div>';
-      AI.msgs.push({ role: 'user', text: q }, { role: 'assistant', text: r.answer });
+      typing.innerHTML = '<div class="ai-bubble">' + esc(ans).replace(/\n/g, '<br>') + '</div>' +
+        '<div class="ai-meta">🤖 AI 답변 · 오늘 ' + aiRemain() + '회 남음</div>';
+      AI.msgs.push({ role: 'user', text: q }, { role: 'assistant', text: ans });
       syncAI();
       wireAnswer(typing);
-    }, function (err) {
-      var code = err && err.code;
+      finish();
+    }
+    function fallbackTo(code) {
       AI.server = code === 429 ? 'limit' : 'off';
       var note = aiFallbackNote(code);
       typing.innerHTML = (note ? '<div class="ai-meta is-fallback">' + note + '</div>' : '') + localAnswer(q);
       syncAI();
       wireAnswer(typing);
-    }).then(function () { AI.busy = false; if (sendBtn) sendBtn.disabled = false; });
+      finish();
+    }
+
+    /* 하루 15회는 이 기기에서도 세어 둡니다(서버 한도와 별개로 화면 표시·남용 방지). */
+    if (aiRemain() <= 0) { fallbackTo(429); return; }
+    askDirect(q).then(function (ans) {
+      answerWith(ans, 'direct');
+    }, function (e1) {
+      askServer(q).then(function (r) {
+        answerWith(r.answer, 'server');
+      }, function (e2) {
+        fallbackTo((e2 && e2.code) || (e1 && e1.code));
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------------- AI 공통 규칙
+     /api/ask 서버와 같은 지시문입니다(브라우저에서 직접 부를 때도 같은 답이 나오게). */
+  var AI_SYSTEM = [
+    '너는 대한민국 천체관측 사이트 "별너울"의 AI 천문 도우미다.',
+    '규칙:',
+    '1. 아래 [사이트 데이터]는 방문자가 지금 화면에서 보고 있는 하늘의 실제 계산값이다. 날짜·시각·위치·관측지수·구름·달·행성 수치를 우선 사용한다.',
+    '2. 한국어로 친절하고 정확하게, 3~6문장으로 간결하게 답한다. 중학생도 이해할 수 있는 말로 쓴다.',
+    '3. 확실하지 않거나 사이트 데이터에 없는 값은 추측하지 말고 "확인할 수 없다"고 말한다.',
+    '4. 마크다운 제목(#)·표·코드블록은 쓰지 않는다. 목록이 필요하면 "- " 로 짧게 쓴다.',
+    '5. 별너울의 기능(라이브 하늘 뷰, 2,500여 종 도감, 학습관, 우주 쿠키)을 안내할 수 있다.',
+    '6. 위험하거나 관측과 무관한 요청(타인 비방, 불법, 개인정보)은 정중히 거절한다.'
+  ].join('\n');
+  var AI_DAILY = 15;
+  function aiDay() { var d = new Date(Date.now() + 9 * 3600000); return d.toISOString().slice(0, 10); }
+  function aiUsed() {
+    try {
+      var o = JSON.parse(localStorage.getItem('ob.ai.usage') || '{}');
+      return (o && o.day === aiDay()) ? (parseInt(o.n, 10) || 0) : 0;
+    } catch (e) { return 0; }
+  }
+  function aiBump() {
+    try { localStorage.setItem('ob.ai.usage', JSON.stringify({ day: aiDay(), n: aiUsed() + 1 })); } catch (e) { /* 저장 못해도 무관 */ }
+  }
+  function aiRemain() { return Math.max(0, AI_DAILY - aiUsed()); }
+
+  /* 방문자 브라우저 → Pollinations 직접 호출 (키 없음·CORS 허용 확인됨).
+     code: 'busy'(무료 한도 402/429) · 'cors'(차단·오프라인) · 'empty' · 'timeout'
+     ※ 실패하면 호출부가 /api/ask 로 내려갑니다. */
+  function askDirect(q) {
+    return new Promise(function (resolve, reject) {
+      var ctx = '';
+      try { ctx = String(buildContext()).slice(0, 1200); } catch (e) { ctx = ''; }
+      var payload = JSON.stringify({
+        model: 'openai',
+        messages: [
+          { role: 'system', content: AI_SYSTEM + '\n\n[사이트 데이터]\n' + ctx },
+          { role: 'user', content: String(q).slice(0, 400) }
+        ],
+        max_tokens: 700, temperature: 0.4, referrer: 'byeolneoul'
+      });
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
+      fetch('https://text.pollinations.ai/openai', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload,
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) {
+        clearTimeout(timer);
+        return r.text().then(function (t) {
+          var j = null;
+          try { j = JSON.parse(t); } catch (e) { j = null; }
+          if (r.status === 402 || r.status === 429) { var e1 = new Error('busy'); e1.code = 'busy'; throw e1; }
+          if (!r.ok) { var e2 = new Error('http ' + r.status); e2.code = 'http-' + r.status; throw e2; }
+          var msg = j && j.choices && j.choices[0] && j.choices[0].message;
+          var ans = msg && typeof msg.content === 'string' ? msg.content.trim() : '';
+          if (!ans) { var e3 = new Error('empty'); e3.code = 'empty'; throw e3; }
+          resolve(ans);
+        });
+      }).catch(function (e) {
+        clearTimeout(timer);
+        if (e && e.name === 'AbortError') { var t1 = new Error('timeout'); t1.code = 'timeout'; reject(t1); return; }
+        if (e && e.code == null) e.code = 'cors';
+        reject(e);
+      });
+    });
   }
 
   /* v3.72 — '/api/ask' 호출. 왜 실패했는지(code)를 붙여 돌려줍니다.
