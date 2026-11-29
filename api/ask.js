@@ -123,6 +123,7 @@ async function askModel(question, ctx) {
     if (!res.ok) {
       const err = new Error('upstream-' + res.status);
       err.status = res.status;
+      err.up = text.slice(0, 200);
       throw err;
     }
     let obj = null;
@@ -132,6 +133,7 @@ async function askModel(question, ctx) {
     if (!answer) {
       const err = new Error('empty-answer');
       err.status = 502;
+      err.up = (obj ? JSON.stringify(obj) : String(text)).slice(0, 200);
       throw err;
     }
     return answer;
@@ -202,6 +204,8 @@ module.exports = async function handler(req, res) {
   } catch (e) {
     HITS.set(k, Math.max(0, (HITS.get(k) || 1) - 1));
     const code = e && e.message === 'empty-answer' ? 'empty-answer' : 'upstream';
-    json(res, 503, { error: code, status: (e && e.status) || 0, left: Math.max(0, DAILY - (HITS.get(k) || 0)) });
+    /* 실패 원인을 바로 알 수 있게 상류 상태·본문 첫부분을 짧게 돌려줍니다(키는 절대 넣지 않습니다). */
+    json(res, 503, { error: code, status: (e && e.status) || 0, up: (e && e.up) || '',
+      left: Math.max(0, DAILY - (HITS.get(k) || 0)) });
   }
 };
