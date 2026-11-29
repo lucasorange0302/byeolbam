@@ -53,6 +53,14 @@
     const d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n));
     return d.toISOString().slice(0, 10);
   }
+  /* v3.72 — JD → KST 'YYYY-MM-DD'. 라이브 뷰 재생이 며칠을 넘어가도 날짜 라벨이
+     실제 시각을 가리키도록, state.dateStr(그 밤의 날짜) 대신 simJd 에서 직접 뽑습니다. */
+  function jdToKstDateStr(jd) {
+    if (jd == null || !isFinite(jd)) return state.dateStr;
+    const d = new Date((jd - 2440587.5) * 86400000 + 9 * 3600000);
+    return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getUTCDate()).padStart(2, '0');
+  }
   function dirName(az) {
     const dirs = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'];
     return dirs[Math.round(A.mod(az, 360) / 45) % 8];
@@ -340,8 +348,11 @@
     const timeLabel = state.simJd != null
       ? A.fmtClock(state.simJd) + ' (타임랩스)'
       : (state.timeStr || (state.dateStr === todayKST() ? nowClockStr() + ' (지금)' : '22:00 기준'));
-    $('#summaryDate').textContent = (Number(state.dateStr.slice(5, 7))) + '월 ' +
-      Number(state.dateStr.slice(8, 10)) + '일 (' + weekdayKR(state.dateStr) + ') ' + timeLabel;
+    // v3.72 — 시뮬레이션 시각이 자정을 넘어 며칠 지나면 state.dateStr 은 그대로라
+    // 날짜가 어긋납니다. simJd 가 있으면 그 시각의 실제 KST 날짜를 씁니다.
+    const shownDate = state.simJd != null ? jdToKstDateStr(state.simJd) : state.dateStr;
+    $('#summaryDate').textContent = (Number(shownDate.slice(5, 7))) + '월 ' +
+      Number(shownDate.slice(8, 10)) + '일 (' + weekdayKR(shownDate) + ') ' + timeLabel;
     $('#summaryPlace').textContent = site.name + ' · Bortle ' + (site.bortle || '?');
 
     // 지금이 낮이면 아래 값들이 '지금 하늘' 기준임을 알리고, 한 번에 밤 22:00 기준으로 바꿀 수 있게 한다.
@@ -5970,10 +5981,11 @@
      「v3.1 (31번째) · 캐시 2026-11-29.01」을 같이 찍어 두 값이 같은 배포인지 확인합니다.
      ☰ 더보기 하단·공유 카드 하단의 [data-app-version] 에 자동으로 채워집니다. */
   const APP_RELEASE = '37';
-  /* v3.71 — 37번째 작업(관측 명소 공식 사이트 연결)의 세부 수정판 1.
-     센서 추적 중 화면 기준틀을 (방위·고도·롤) 오일러 대신 기기 자세(3D 쿼터니언)에서 직접 만듭니다 —
-     천정·천저에서 짐벌락이 없어 화면이 빙빙 돌지 않고 1:1 로 이어집니다. */
-  const APP_PATCH = '1';
+  /* v3.72 — 37번째 작업의 세부 수정판 2.
+     🤖 AI 천문 도우미를 /api/ask(무료 GitHub Models) 실제 AI 에 연결하고, 라이브 뷰 시간 재생이
+     일출·날짜 경계에서 끊기지 않고 며칠이고 이어지게 했습니다. 자료관 '24장' 문구·'지금'+'일몰'
+     동시 강조·학습관 '25 태양질량' 표기도 함께 다듬었습니다. */
+  const APP_PATCH = '2';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -7473,14 +7485,19 @@
     if (ltc.dial && document.activeElement !== ltc.dial.el) ltc.dial.set(mins);
     const dateIn = $('#ltcDate');
     // 날짜 칸은 '실제 시뮬레이션 날짜' — 자정을 지나면 다음 날로 바뀝니다.
-    const simDate = ltcDateFor(Math.floor(mins / 60), state.dateStr);
+    // v3.72 — simJd 가 며칠을 넘어가도 어긋나지 않게 simJd 에서 KST 날짜를 직접 뽑습니다.
+    const simDate = sim ? jdToKstDateStr(jd) : ltcDateFor(Math.floor(mins / 60), state.dateStr);
     if (dateIn && document.activeElement !== dateIn) dateIn.value = simDate;
     const timeIn = $('#ltcTime');
     if (timeIn && document.activeElement !== timeIn) timeIn.value = A.fmtClock(jd);
+    /* v3.72 — '지금'일 때는 지금 버튼만 켜 둡니다. 현재 시각이 일몰(17:40 근처)과
+       5분 안이라 '지금'과 '일몰'이 동시에 강조되던 것을 막습니다. */
+    const isNow = !sim && state.dateStr === todayKST() && !state.timeStr;
     $$('#ltcPresets [data-ltc]').forEach(function (b) {
       const v = b.getAttribute('data-ltc');
       let on = false;
-      if (v === 'now') on = !sim && state.dateStr === todayKST() && !state.timeStr;
+      if (v === 'now') on = isNow;
+      else if (isNow) on = false;
       else if (v === 'sunset') on = Math.abs(mins - clockMinutes(nightWindow().start + 0.25 / 24)) <= 5;
       else on = Math.abs(mins - Number(v) * 60) <= 5;
       b.classList.toggle('is-active', on);
@@ -7934,6 +7951,7 @@
      ③ 밤하늘 타임랩스 (일몰 → 일출)
      ====================================================================== */
   let playRaf = null, playLast = 0, playRenderTs = 0, playDrawJd = null;
+  let playFree = false;   // v3.72 — 라이브 뷰에서 시작한 재생인가(일출·날짜에 멈추지 않음)
   state.playing = false;
 
   /* 라이브 뷰가 지금 화면에 떠 있는가 — 재생 중에는 이 화면에서 무거운 탭 렌더를 건너뜁니다. */
@@ -7945,6 +7963,13 @@
   function paintPlayClocks(jd) {
     const txt = A.fmtClock(jd);
     const sim = txt + ' · 시뮬레이션';
+    /* v3.72 — 상단 요약 날짜도 재생 시각(며칠 지나도 그 날짜)을 따라갑니다. */
+    const sd = $('#summaryDate');
+    if (sd) {
+      const ds = jdToKstDateStr(jd);
+      const t = Number(ds.slice(5, 7)) + '월 ' + Number(ds.slice(8, 10)) + '일 (' + weekdayKR(ds) + ') ' + txt + ' (타임랩스)';
+      if (sd.textContent !== t) sd.textContent = t;
+    }
     tmDocks().forEach(function (dock) {
       const el = dock.querySelector('[data-tm-clock]');
       if (el && el.textContent !== sim) el.textContent = sim;
@@ -7960,6 +7985,14 @@
       const t = A.fmtDateKorean(jd) + ' ' + txt + ' · 재생 중';
       if (now.textContent !== t) now.textContent = t;
     }
+    /* v3.72 — 재생 중에도 날짜·시각 칸이 실제 재생 시각(며칠 지나도 그 날짜)을 보여 줍니다. */
+    const dIn = $('#ltcDate');
+    if (dIn && document.activeElement !== dIn) {
+      const ds = jdToKstDateStr(jd);
+      if (dIn.value !== ds) dIn.value = ds;
+    }
+    const tIn = $('#ltcTime');
+    if (tIn && document.activeElement !== tIn && tIn.value !== txt) tIn.value = txt;
     const pl = $('#ltcPlayLbl');
     if (pl) {
       const t = '시간 흐르는 중 · ' + tmSpeedText(state.tmSpeed);
@@ -8166,11 +8199,23 @@
     if (!state.playing) return;
     const dt = Math.min(0.3, Math.max(0, (ts - playLast) / 1000));
     playLast = ts;
-    const w = nightWindow();
     const speedMin = state.tmSpeed || 5;
-    const totalMin = Math.max(1, (w.end - w.start) * 1440);
-    state.tmFrac = clamp(state.tmFrac + (speedMin * dt) / totalMin, 0, 1);
-    state.simJd = w.start + (w.end - w.start) * state.tmFrac;
+    /* v3.72 — 라이브 뷰에서는 밤 창(일몰~일출)에 가두지 않고 실제 시각을 그대로 흘려보냅니다.
+       날짜를 넘겨도 멈추지 않고 지구가 계속 자전합니다(며칠이고 이어짐).
+       재생을 시작한 화면이 라이브 뷰였으면, 스크롤로 잠간 벗어나도 같은 방식으로 이어 갑니다. */
+    const free = playFree || liveViewActive();
+    if (free) {
+      const base = state.simJd != null ? state.simJd : selectedJD();
+      state.simJd = base + (speedMin * dt) / 1440;
+      // 슬라이더·다이얼 표시용 (그 밤 창 안에서의 위치) — 값이 넘어가도 화면은 계속 돕니다.
+      const w0 = nightWindow();
+      state.tmFrac = clamp((state.simJd - w0.start) / (w0.end - w0.start), 0, 1);
+    } else {
+      const w = nightWindow();
+      const totalMin = Math.max(1, (w.end - w.start) * 1440);
+      state.tmFrac = clamp(state.tmFrac + (speedMin * dt) / totalMin, 0, 1);
+      state.simJd = w.start + (w.end - w.start) * state.tmFrac;
+    }
     const now = performance.now();
     if (liveViewActive()) {
       /* v3.63 — 라이브 뷰 재생: 다른 탭(히어로·타임라인·전천 지도·행성표…)을 다시 그리지 않고
@@ -8193,7 +8238,7 @@
       playRenderTs = now;
       renderAll({ fast: true });
     }
-    if (state.tmFrac >= 0.999) { stopPlay(); renderAll({ fast: true }); return; }
+    if (!free && state.tmFrac >= 0.999) { stopPlay(); renderAll({ fast: true }); return; }
     playRaf = requestAnimationFrame(playStep);
   }
 
@@ -8226,11 +8271,21 @@
   }
 
   function startPlay() {
+    /* v3.72 — 라이브 뷰에서 '하던 시각'이 없으면 지금(선택 시각)부터 바로 이어 흐릅니다.
+       타임랩스 도크(히어로·전천 지도)는 보던 밤의 일몰에서 시작하던 방식을 그대로 둡니다. */
+    const free = liveViewActive();
     if (state.simJd == null) {
-      const w = nightWindow();
-      state.tmFrac = 0.02;
-      state.simJd = w.start + (w.end - w.start) * state.tmFrac;
+      if (free) {
+        state.simJd = selectedJD();
+        const w0 = nightWindow();
+        state.tmFrac = clamp((state.simJd - w0.start) / (w0.end - w0.start), 0, 1);
+      } else {
+        const w = nightWindow();
+        state.tmFrac = 0.02;
+        state.simJd = w.start + (w.end - w.start) * state.tmFrac;
+      }
     }
+    playFree = free;
     state.playing = true;
     paintPlayBtns();
     playLast = performance.now();
@@ -8243,6 +8298,7 @@
   function stopPlay() {
     const was = state.playing;
     state.playing = false;
+    playFree = false;
     if (playRaf) { cancelAnimationFrame(playRaf); playRaf = null; }
     playDrawJd = null;
     paintPlayBtns();

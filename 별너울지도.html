@@ -1966,6 +1966,9 @@ body.red .sm-media img { filter: grayscale(1) sepia(1) hue-rotate(-35deg) satura
 .ai-msg.user .ai-bubble { background: var(--accent-soft); border-color: rgba(255,212,121,.28); color: var(--text); }
 .ai-bubble.err { border-color: rgba(255,122,110,.4); background: rgba(255,122,110,.08); }
 .ai-small { font-size: 11.5px; color: var(--faint); }
+/* v3.72 — AI 답변의 출처·남은 횟수·내장 도우미 폴백 안내 (말풍선 아래 작은 줄) */
+.ai-meta { font-size: 11px; line-height: 1.5; color: var(--faint); padding: 2px 4px 0; }
+.ai-meta.is-fallback { color: var(--accent); opacity: .85; }
 .ai-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .ai-chip {
   padding: 6px 10px; border-radius: 999px; background: var(--panel-hi); border: 1px solid var(--border);
@@ -4573,7 +4576,7 @@ body.red .qna-go { color: #ff9a72; }
               <span class="mi-txt"><b>별너울 공유하기</b><small>링크 보내기 · 친구에게 추천</small></span>
             </button>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.71</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.72</p>
         </div>
       </div>
     </div>
@@ -12897,6 +12900,14 @@ window.Astro = (function () {
     const d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n));
     return d.toISOString().slice(0, 10);
   }
+  /* v3.72 — JD → KST 'YYYY-MM-DD'. 라이브 뷰 재생이 며칠을 넘어가도 날짜 라벨이
+     실제 시각을 가리키도록, state.dateStr(그 밤의 날짜) 대신 simJd 에서 직접 뽑습니다. */
+  function jdToKstDateStr(jd) {
+    if (jd == null || !isFinite(jd)) return state.dateStr;
+    const d = new Date((jd - 2440587.5) * 86400000 + 9 * 3600000);
+    return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' +
+      String(d.getUTCDate()).padStart(2, '0');
+  }
   function dirName(az) {
     const dirs = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'];
     return dirs[Math.round(A.mod(az, 360) / 45) % 8];
@@ -13184,8 +13195,11 @@ window.Astro = (function () {
     const timeLabel = state.simJd != null
       ? A.fmtClock(state.simJd) + ' (타임랩스)'
       : (state.timeStr || (state.dateStr === todayKST() ? nowClockStr() + ' (지금)' : '22:00 기준'));
-    $('#summaryDate').textContent = (Number(state.dateStr.slice(5, 7))) + '월 ' +
-      Number(state.dateStr.slice(8, 10)) + '일 (' + weekdayKR(state.dateStr) + ') ' + timeLabel;
+    // v3.72 — 시뮬레이션 시각이 자정을 넘어 며칠 지나면 state.dateStr 은 그대로라
+    // 날짜가 어긋납니다. simJd 가 있으면 그 시각의 실제 KST 날짜를 씁니다.
+    const shownDate = state.simJd != null ? jdToKstDateStr(state.simJd) : state.dateStr;
+    $('#summaryDate').textContent = (Number(shownDate.slice(5, 7))) + '월 ' +
+      Number(shownDate.slice(8, 10)) + '일 (' + weekdayKR(shownDate) + ') ' + timeLabel;
     $('#summaryPlace').textContent = site.name + ' · Bortle ' + (site.bortle || '?');
 
     // 지금이 낮이면 아래 값들이 '지금 하늘' 기준임을 알리고, 한 번에 밤 22:00 기준으로 바꿀 수 있게 한다.
@@ -18814,10 +18828,11 @@ window.Astro = (function () {
      「v3.1 (31번째) · 캐시 2026-11-29.01」을 같이 찍어 두 값이 같은 배포인지 확인합니다.
      ☰ 더보기 하단·공유 카드 하단의 [data-app-version] 에 자동으로 채워집니다. */
   const APP_RELEASE = '37';
-  /* v3.71 — 37번째 작업(관측 명소 공식 사이트 연결)의 세부 수정판 1.
-     센서 추적 중 화면 기준틀을 (방위·고도·롤) 오일러 대신 기기 자세(3D 쿼터니언)에서 직접 만듭니다 —
-     천정·천저에서 짐벌락이 없어 화면이 빙빙 돌지 않고 1:1 로 이어집니다. */
-  const APP_PATCH = '1';
+  /* v3.72 — 37번째 작업의 세부 수정판 2.
+     🤖 AI 천문 도우미를 /api/ask(무료 GitHub Models) 실제 AI 에 연결하고, 라이브 뷰 시간 재생이
+     일출·날짜 경계에서 끊기지 않고 며칠이고 이어지게 했습니다. 자료관 '24장' 문구·'지금'+'일몰'
+     동시 강조·학습관 '25 태양질량' 표기도 함께 다듬었습니다. */
+  const APP_PATCH = '2';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -20317,14 +20332,19 @@ window.Astro = (function () {
     if (ltc.dial && document.activeElement !== ltc.dial.el) ltc.dial.set(mins);
     const dateIn = $('#ltcDate');
     // 날짜 칸은 '실제 시뮬레이션 날짜' — 자정을 지나면 다음 날로 바뀝니다.
-    const simDate = ltcDateFor(Math.floor(mins / 60), state.dateStr);
+    // v3.72 — simJd 가 며칠을 넘어가도 어긋나지 않게 simJd 에서 KST 날짜를 직접 뽑습니다.
+    const simDate = sim ? jdToKstDateStr(jd) : ltcDateFor(Math.floor(mins / 60), state.dateStr);
     if (dateIn && document.activeElement !== dateIn) dateIn.value = simDate;
     const timeIn = $('#ltcTime');
     if (timeIn && document.activeElement !== timeIn) timeIn.value = A.fmtClock(jd);
+    /* v3.72 — '지금'일 때는 지금 버튼만 켜 둡니다. 현재 시각이 일몰(17:40 근처)과
+       5분 안이라 '지금'과 '일몰'이 동시에 강조되던 것을 막습니다. */
+    const isNow = !sim && state.dateStr === todayKST() && !state.timeStr;
     $$('#ltcPresets [data-ltc]').forEach(function (b) {
       const v = b.getAttribute('data-ltc');
       let on = false;
-      if (v === 'now') on = !sim && state.dateStr === todayKST() && !state.timeStr;
+      if (v === 'now') on = isNow;
+      else if (isNow) on = false;
       else if (v === 'sunset') on = Math.abs(mins - clockMinutes(nightWindow().start + 0.25 / 24)) <= 5;
       else on = Math.abs(mins - Number(v) * 60) <= 5;
       b.classList.toggle('is-active', on);
@@ -20778,6 +20798,7 @@ window.Astro = (function () {
      ③ 밤하늘 타임랩스 (일몰 → 일출)
      ====================================================================== */
   let playRaf = null, playLast = 0, playRenderTs = 0, playDrawJd = null;
+  let playFree = false;   // v3.72 — 라이브 뷰에서 시작한 재생인가(일출·날짜에 멈추지 않음)
   state.playing = false;
 
   /* 라이브 뷰가 지금 화면에 떠 있는가 — 재생 중에는 이 화면에서 무거운 탭 렌더를 건너뜁니다. */
@@ -20804,6 +20825,14 @@ window.Astro = (function () {
       const t = A.fmtDateKorean(jd) + ' ' + txt + ' · 재생 중';
       if (now.textContent !== t) now.textContent = t;
     }
+    /* v3.72 — 재생 중에도 날짜·시각 칸이 실제 재생 시각(며칠 지나도 그 날짜)을 보여 줍니다. */
+    const dIn = $('#ltcDate');
+    if (dIn && document.activeElement !== dIn) {
+      const ds = jdToKstDateStr(jd);
+      if (dIn.value !== ds) dIn.value = ds;
+    }
+    const tIn = $('#ltcTime');
+    if (tIn && document.activeElement !== tIn && tIn.value !== txt) tIn.value = txt;
     const pl = $('#ltcPlayLbl');
     if (pl) {
       const t = '시간 흐르는 중 · ' + tmSpeedText(state.tmSpeed);
@@ -21010,11 +21039,23 @@ window.Astro = (function () {
     if (!state.playing) return;
     const dt = Math.min(0.3, Math.max(0, (ts - playLast) / 1000));
     playLast = ts;
-    const w = nightWindow();
     const speedMin = state.tmSpeed || 5;
-    const totalMin = Math.max(1, (w.end - w.start) * 1440);
-    state.tmFrac = clamp(state.tmFrac + (speedMin * dt) / totalMin, 0, 1);
-    state.simJd = w.start + (w.end - w.start) * state.tmFrac;
+    /* v3.72 — 라이브 뷰에서는 밤 창(일몰~일출)에 가두지 않고 실제 시각을 그대로 흘려보냅니다.
+       날짜를 넘겨도 멈추지 않고 지구가 계속 자전합니다(며칠이고 이어짐).
+       재생을 시작한 화면이 라이브 뷰였으면, 스크롤로 잠간 벗어나도 같은 방식으로 이어 갑니다. */
+    const free = playFree || liveViewActive();
+    if (free) {
+      const base = state.simJd != null ? state.simJd : selectedJD();
+      state.simJd = base + (speedMin * dt) / 1440;
+      // 슬라이더·다이얼 표시용 (그 밤 창 안에서의 위치) — 값이 넘어가도 화면은 계속 돕니다.
+      const w0 = nightWindow();
+      state.tmFrac = clamp((state.simJd - w0.start) / (w0.end - w0.start), 0, 1);
+    } else {
+      const w = nightWindow();
+      const totalMin = Math.max(1, (w.end - w.start) * 1440);
+      state.tmFrac = clamp(state.tmFrac + (speedMin * dt) / totalMin, 0, 1);
+      state.simJd = w.start + (w.end - w.start) * state.tmFrac;
+    }
     const now = performance.now();
     if (liveViewActive()) {
       /* v3.63 — 라이브 뷰 재생: 다른 탭(히어로·타임라인·전천 지도·행성표…)을 다시 그리지 않고
@@ -21037,7 +21078,7 @@ window.Astro = (function () {
       playRenderTs = now;
       renderAll({ fast: true });
     }
-    if (state.tmFrac >= 0.999) { stopPlay(); renderAll({ fast: true }); return; }
+    if (!free && state.tmFrac >= 0.999) { stopPlay(); renderAll({ fast: true }); return; }
     playRaf = requestAnimationFrame(playStep);
   }
 
@@ -21070,11 +21111,21 @@ window.Astro = (function () {
   }
 
   function startPlay() {
+    /* v3.72 — 라이브 뷰에서 '하던 시각'이 없으면 지금(선택 시각)부터 바로 이어 흐릅니다.
+       타임랩스 도크(히어로·전천 지도)는 보던 밤의 일몰에서 시작하던 방식을 그대로 둡니다. */
+    const free = liveViewActive();
     if (state.simJd == null) {
-      const w = nightWindow();
-      state.tmFrac = 0.02;
-      state.simJd = w.start + (w.end - w.start) * state.tmFrac;
+      if (free) {
+        state.simJd = selectedJD();
+        const w0 = nightWindow();
+        state.tmFrac = clamp((state.simJd - w0.start) / (w0.end - w0.start), 0, 1);
+      } else {
+        const w = nightWindow();
+        state.tmFrac = 0.02;
+        state.simJd = w.start + (w.end - w.start) * state.tmFrac;
+      }
     }
+    playFree = free;
     state.playing = true;
     paintPlayBtns();
     playLast = performance.now();
@@ -21087,6 +21138,7 @@ window.Astro = (function () {
   function stopPlay() {
     const was = state.playing;
     state.playing = false;
+    playFree = false;
     if (playRaf) { cancelAnimationFrame(playRaf); playRaf = null; }
     playDrawJd = null;
     paintPlayBtns();
@@ -23553,9 +23605,8 @@ window.Astro = (function () {
       btn.textContent = SA.busy ? '불러오는 중…' : '사진 더 보기';
     }
     if (note) {
-      note.textContent = left > 0
-        ? '지금까지 ' + SD.GALLERY.length + '장 · ' + (left * 24) + '장 더 있습니다'
-        : SD.GALLERY.length + '장 모두 보았습니다';
+      /* v3.72 — '24장 더 있습니다'처럼 부분 묶음 장수만 적어 둔 문구는 지웠습니다(남현님 요청). */
+      note.textContent = left > 0 ? '사진이 더 있습니다 — 사진 더 보기를 눌러 이어서 보기' : '모든 사진을 보았습니다';
     }
   }
 
@@ -23619,7 +23670,8 @@ window.Astro = (function () {
         '<span class="sa-meta">' + esc(g.mission) + (g.date ? ' · ' + esc(g.date) : '') + '</span></span></button>';
     }).join('') || '<p class="cat2-empty">이 기관의 사진을 아직 불러오지 않았습니다. <b>사진 더 보기</b>를 눌러 주세요.</p>';
     var cnt = $('#saCount');
-    if (cnt) cnt.textContent = vis.length + '장 · 눌러서 사진과 설명 보기';
+    /* v3.72 — '24장'처럼 일부만 불러온 장수를 장수로 보여 주지 않고 안내 문구로 바꿨습니다. */
+    if (cnt) cnt.textContent = (SA.filter ? '고른 기관의 사진만 보는 중 · ' : '') + '눌러서 큰 사진과 설명 보기';
     $$('#saGrid img').forEach(function (img) {
       img.addEventListener('error', function () {
         var g = SD.GALLERY[+img.closest('[data-gal]').getAttribute('data-gal')];
@@ -24189,6 +24241,7 @@ window.Astro = (function () {
     provider: store('ai.provider') || 'local',
     model: store('ai.model') || '',
     endpoint: store('ai.endpoint') || '',
+    server: '',          // v3.72 — '/api/ask' 실제 AI 가 답하는지 ('ok' | 'off' | 'limit')
     msgs: [],
     busy: false
   };
@@ -24307,7 +24360,9 @@ window.Astro = (function () {
     $('#aiEndpoint').value = AI.endpoint || '';
     $('#aiKey').value = AI.provider === 'local' ? '' : aiKey(AI.provider);
     syncAIPanels();
-    $('#aiStatus').textContent = AI.provider === 'local' ? '기본 도우미 — 이 사이트의 하늘 정보만으로 답합니다.' : '키를 저장하면 질문이 선택한 AI 서비스로 전달됩니다.';
+    $('#aiStatus').textContent = AI.provider === 'local'
+      ? '기본 도우미 — 별너울의 하늘 정보를 근거로 서버 AI가 답합니다(하루 15회). 연결 테스트로 확인할 수 있어요.'
+      : '키를 저장하면 질문이 선택한 AI 서비스로 전달됩니다.';
   }
   function defaultModel(p) {
     if (p === 'gemini') return 'gemini-2.5-flash';
@@ -24319,8 +24374,11 @@ window.Astro = (function () {
     var badge = $('#aiBadge');
     if (!badge) return;
     var on = AI.provider !== 'local' && !!aiKey(AI.provider);
-    badge.textContent = on ? (AI.provider === 'gemini' ? 'Gemini 연결됨' : AI.provider === 'openai' ? 'OpenAI 연결됨' : '커스텀 연결됨') : '기본 도우미';
-    badge.classList.toggle('is-api', on);
+    /* v3.72 — 키 없이도 서버(/api/ask)의 실제 AI 가 답하면 '별너울 AI' 로 표시합니다. */
+    var lbl = on ? (AI.provider === 'gemini' ? 'Gemini 연결됨' : AI.provider === 'openai' ? 'OpenAI 연결됨' : '커스텀 연결됨')
+      : (AI.server === 'ok' ? '별너울 AI' : AI.server === 'limit' ? '오늘 한도 초과' : '기본 도우미');
+    if (badge.textContent !== lbl) badge.textContent = lbl;
+    badge.classList.toggle('is-api', on || AI.server === 'ok');
     AI.provider = on ? AI.provider : 'local';
   }
   function saveAISettings() {
@@ -24345,7 +24403,20 @@ window.Astro = (function () {
   function testAI() {
     var p = $('#aiProvider').value;
     var k = $('#aiKey').value.trim() || aiKey(p);
-    if (p === 'local') { $('#aiStatus').textContent = '기본 도우미는 키 없이 바로 답합니다.'; return; }
+    // v3.72 — 기본 도우미(키 없음)는 서버 AI(/api/ask)로 연결을 확인합니다.
+    if (p === 'local') {
+      $('#aiStatus').textContent = '연결 확인 중… (하루 15회 중 1회 사용)';
+      askServer('연결 확인. "연결됨"이라고만 답하세요.')
+        .then(function (r) { AI.server = 'ok'; syncAI(); $('#aiStatus').textContent = '✅ AI 연결 성공 — ' + String(r.answer).slice(0, 60); })
+        .catch(function (err) {
+          AI.server = err && err.code === 429 ? 'limit' : 'off'; syncAI();
+          $('#aiStatus').textContent = err && err.code === 429
+            ? '🎫 오늘 무료 AI 한도를 다 썼습니다 — 내장 도우미로 답합니다.'
+            : (err && err.code === 'static' ? '내장 도우미로 답합니다 (정적 호스팅이라 서버 AI 없음).'
+              : '❌ AI 연결 실패 — ' + (err && err.message || '알 수 없음') + ' · 내장 도우미로 답합니다.');
+        });
+      return;
+    }
     if (!k) { $('#aiStatus').textContent = 'API 키를 입력하세요.'; return; }
     if (p === 'custom') {
       var ep = $('#aiEndpoint').value.trim();
@@ -24365,8 +24436,8 @@ window.Astro = (function () {
   function greetAI() {
     var log = $('#aiLog');
     if (!log) return;
-    log.innerHTML = '<div class="ai-msg bot"><div class="ai-bubble">안녕하세요! 이 사이트의 <strong>오늘 밤 하늘 정보</strong>(관측지·시각·달·행성·도감 2,500여 종·우주 쿠키)를 알고 답하는 도우미입니다.<br>' +
-      'API 키 없이도 <strong>기본 도우미</strong>로 바로 쓸 수 있고, ⚙️에서 Gemini·OpenAI 키를 넣으면 더 자유로운 질문도 가능합니다.<br>' +
+    log.innerHTML = '<div class="ai-msg bot"><div class="ai-bubble">안녕하세요! 별너울의 <strong>AI 천문 도우미</strong>입니다.<br>' +
+      '이 사이트의 <strong>오늘 밤 하늘 정보</strong>(관측지·시각·달·행성·도감)를 알고 답하고, AI 답변은 <strong>하루 15회까지 무료</strong>입니다(한도를 넘으면 내장 도우미가 답합니다). ⚙️에서 Gemini·OpenAI 키를 넣으면 더 자유로운 질문도 가능합니다.<br>' +
       '지금 상태: ' + esc(contextLine()) + '</div></div>';
   }
 
@@ -24410,29 +24481,83 @@ window.Astro = (function () {
     var sendBtn = $('#aiSend'); if (sendBtn) sendBtn.disabled = true;
     var typing = addMsg('bot', '<span class="ai-typing"><i></i><i></i><i></i></span>', true);
 
-    if (AI.provider === 'local' || !aiKey(AI.provider)) {
-      setTimeout(function () {
-        var a = localAnswer(q);
-        typing.innerHTML = a;
-        wireAnswer(typing);
-        AI.busy = false; if (sendBtn) sendBtn.disabled = false;
-      }, reduced ? 60 : 420);
+    /* ⚙️ 에서 직접 넣은 키가 있으면 그 제공자를 그대로 씁니다(방문자의 선택). */
+    if (AI.provider !== 'local' && aiKey(AI.provider)) {
+      var history = AI.msgs.slice(-6).map(function (m) { return { role: m.role, text: m.text }; });
+      history.push({ role: 'user', text: q });
+      apiChat(AI.provider, aiKey(AI.provider), AI.model || defaultModel(AI.provider), AI.endpoint, history,
+        '너는 대한민국 천체관측 사이트 "별너울"의 천문 도우미다. 아래 사이트 데이터를 근거로 한국어로 친절하고 정확하게 답한다. 주어진 수치를 우선 사용하고, 모르면 모른다고 말한다. 답은 3~6문장으로 간결하게.\n\n[사이트 데이터]\n' + buildContext())
+        .then(function (txt) {
+          typing.innerHTML = '<div class="ai-bubble">' + esc(txt).replace(/\n/g, '<br>') + '</div>';
+          AI.msgs.push({ role: 'user', text: q }, { role: 'assistant', text: txt });
+        })
+        .catch(function (err) {
+          typing.innerHTML = '<div class="ai-bubble err">답변을 받지 못했습니다: ' + esc(err.message) +
+            '<br><span class="ai-small">키와 모델을 확인하거나, 아래 기본 도우미의 답변을 참고하세요.</span></div>' + localAnswer(q);
+          wireAnswer(typing);
+        })
+        .then(function () { AI.busy = false; if (sendBtn) sendBtn.disabled = false; });
       return;
     }
-    var history = AI.msgs.slice(-6).map(function (m) { return { role: m.role, text: m.text }; });
-    history.push({ role: 'user', text: q });
-    apiChat(AI.provider, aiKey(AI.provider), AI.model || defaultModel(AI.provider), AI.endpoint, history,
-      '너는 대한민국 천체관측 사이트 "별너울"의 천문 도우미다. 아래 사이트 데이터를 근거로 한국어로 친절하고 정확하게 답한다. 주어진 수치를 우선 사용하고, 모르면 모른다고 말한다. 답은 3~6문장으로 간결하게.\n\n[사이트 데이터]\n' + buildContext())
-      .then(function (txt) {
-        typing.innerHTML = '<div class="ai-bubble">' + esc(txt).replace(/\n/g, '<br>') + '</div>';
-        AI.msgs.push({ role: 'user', text: q }, { role: 'assistant', text: txt });
-      })
-      .catch(function (err) {
-        typing.innerHTML = '<div class="ai-bubble err">답변을 받지 못했습니다: ' + esc(err.message) +
-          '<br><span class="ai-small">키와 모델을 확인하거나, 아래 기본 도우미의 답변을 참고하세요.</span></div>' + localAnswer(q);
-        wireAnswer(typing);
-      })
-      .then(function () { AI.busy = false; if (sendBtn) sendBtn.disabled = false; });
+
+    /* v3.72 — 기본 모드: 먼저 서버의 실제 AI(/api/ask → GitHub Models)에게 묻고,
+       한도 초과(429)·오류·정적 호스팅(GitHub Pages 의 404/405)·오프라인이면
+       기존 내장 천문 도우미 답변으로 매끄럽게 넘어갑니다. */
+    askServer(q).then(function (r) {
+      AI.server = 'ok';
+      typing.innerHTML = '<div class="ai-bubble">' + esc(r.answer).replace(/\n/g, '<br>') + '</div>' +
+        '<div class="ai-meta">🤖 AI 답변' + (typeof r.left === 'number' ? ' · 오늘 ' + r.left + '회 남음' : '') + '</div>';
+      AI.msgs.push({ role: 'user', text: q }, { role: 'assistant', text: r.answer });
+      syncAI();
+      wireAnswer(typing);
+    }, function (err) {
+      var code = err && err.code;
+      AI.server = code === 429 ? 'limit' : 'off';
+      var note = aiFallbackNote(code);
+      typing.innerHTML = (note ? '<div class="ai-meta is-fallback">' + note + '</div>' : '') + localAnswer(q);
+      syncAI();
+      wireAnswer(typing);
+    }).then(function () { AI.busy = false; if (sendBtn) sendBtn.disabled = false; });
+  }
+
+  /* v3.72 — '/api/ask' 호출. 왜 실패했는지(code)를 붙여 돌려줍니다.
+     code: 429(한도) · 503(서버·모델 문제) · 'static'(정적 호스팅 404/405) · 'empty'(응답 이상) · 'network' · 'timeout' */
+  function askServer(q) {
+    return new Promise(function (resolve, reject) {
+      var payload;
+      try {
+        payload = JSON.stringify({ question: String(q).slice(0, 400), context: String(buildContext()).slice(0, 1200) });
+      } catch (e) { payload = JSON.stringify({ question: String(q).slice(0, 400), context: '' }); }
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
+      fetch('/api/ask', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload,
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) {
+        clearTimeout(timer);
+        return r.text().then(function (t) {
+          var j = null;
+          try { j = JSON.parse(t); } catch (e) { j = null; }
+          if (r.status === 429) { var e1 = new Error('limit'); e1.code = 429; throw e1; }
+          if (r.status === 404 || r.status === 405 || r.status === 501) { var e2 = new Error('static'); e2.code = 'static'; throw e2; }
+          if (!r.ok) { var e3 = new Error('http ' + r.status); e3.code = r.status; throw e3; }
+          if (!j || !j.answer) { var e4 = new Error('empty'); e4.code = 'empty'; throw e4; }
+          resolve({ answer: String(j.answer), left: j.left });
+        });
+      }).catch(function (e) {
+        clearTimeout(timer);
+        if (e && e.name === 'AbortError') { var t1 = new Error('timeout'); t1.code = 'timeout'; reject(t1); return; }
+        if (e && e.code == null) e.code = 'network';
+        reject(e);
+      });
+    });
+  }
+
+  function aiFallbackNote(code) {
+    if (code === 429) return '🎫 오늘 무료 AI 답변 한도(15회)를 다 써서 내장 도우미가 답합니다.';
+    if (code === 503) return '🤖 AI가 잠시 답하지 못해 내장 도우미가 답합니다.';
+    if (code === 'empty' || code === 'empty-answer') return '🤖 AI 답변이 비어 있어 내장 도우미가 답합니다.';
+    return '';   // 정적 호스팅·오프라인·시간 초과 — 조용히 내장 도우미로
   }
 
   function addMsg(who, html, noPush) {
@@ -25778,7 +25903,7 @@ window.Astro = (function () {
       { y: 234, h: 28, n: 'Si 껍질  →  Fe', t: '3×10⁹ K', d: '1일', f: 'rgba(233,238,248,.10)', s: 'rgba(233,238,248,.42)', c: C.white },
       { y: 262, h: 30, n: '철 핵 (Fe-56)', t: '4×10⁹ K', d: '0.25초 뒤 붕괴', f: 'rgba(255,138,92,.30)', s: 'rgba(255,138,92,.85)', c: C.warm }
     ];
-    g += T(160, 13, '25 태양질량 별의 심장 — 껍질이 겹겹이 타는 구조', { c: C.text, s: 9.5, w: 700 });
+    g += T(160, 13, '태양 질량의 25배(25 M☉)인 별의 심장 — 껍질이 겹겹이 타는 구조', { c: C.text, s: 8.3, w: 700 });
     g += T(18, 27, '층 (바깥 → 중심)', { c: C.faint, s: 7.2, a: 'start' });
     g += T(196, 27, '중심 온도', { c: C.faint, s: 7.2 });
     g += T(300, 27, '지속 시간', { c: C.faint, s: 7.2, a: 'end' });
@@ -25799,7 +25924,7 @@ window.Astro = (function () {
     g += T(160, 303, '철 핵이 1.44 M☉을 넘으면 전자 축퇴압도 버티지 못하고 무너집니다 → 초신성', { c: C.mut, s: 7.2 });
     return wrap('onion-shell', W, H,
       '거대 질량 별의 양파 껍질 연소 구조. 바깥의 수소 껍질부터 중심의 철 핵까지, 각 층이 타는 온도와 지속 시간을 나타낸 표형 도해입니다.',
-      '<b>별은 껍질을 갈아 가며 탑니다</b> — 중심에 무거운 재가 쌓일수록 더 높은 온도가 필요하고, 연소 시간은 급격히 짧아집니다. 25 태양질량 별은 수소에 700만 년을 쓰지만 규소는 하루 만에 태우고, 철 핵이 만들어지는 순간 핵융합이 멈춥니다. 두께는 개념을 보여 주기 위한 것으로 실제 반지름 비율과 다릅니다.',
+      '<b>별은 껍질을 갈아 가며 탑니다</b> — 중심에 무거운 재가 쌓일수록 더 높은 온도가 필요하고, 연소 시간은 급격히 짧아집니다. 태양 질량의 25배(25 M☉)인 별은 수소에 700만 년을 쓰지만 규소는 하루 만에 태우고, 철 핵이 만들어지는 순간 핵융합이 멈춥니다. 두께는 개념을 보여 주기 위한 것으로 실제 반지름 비율과 다릅니다.',
       g);
   }
 
@@ -29766,12 +29891,12 @@ window.Astro = (function () {
       principle: '별의 중심에서는 중력이 압축한 기체가 1,000만 K를 넘어 핵융합이 점화됩니다. 태양 정도 질량의 별은 양성자-양성자(p-p) 연쇄로 네 개의 수소 핵을 헬륨-4로 만들고, 그때 줄어든 질량 0.7%가 감마선과 중성미자가 됩니다. 중심 온도가 1,800만 K를 넘는 무거운 별에서는 탄소·질소·산소가 촉매인 CNO 순환이 에너지의 대부분을 맡습니다. 수소를 다 쓰면 중심이 수축하며 온도가 올라가 헬륨 → 탄소·산소(삼중알파) → 네온 → 산소 → 규소 순서로 연료가 바뀌고, 각 연료는 이전보다 얇은 껍질에서 더 빨리 탑니다. 규소가 철 핵이 되면 핵융합이 멈춥니다. 철-56은 핵자당 결합에너지가 8.79 MeV로 거의 최대라, 철을 융합해도 에너지가 나오지 않기 때문입니다. 그 순간 중력을 막던 복사압이 사라지고 코어가 무너지며 초신성이 됩니다.',
       formula: '4¹H → ⁴He + 2e⁺ + 2ν + 26.73 MeV (질량 결손 0.7%) · 반응률 ∝ T⁴ (p-p) vs T²⁰ (CNO) · 삼중알파 3⁴He → ¹²C + 7.275 MeV (10⁸ K, ⁸Be 공명) · Fe-56 8.790 MeV/핵자 (Ni-62 8.795) · 태양 광도 3.828×10²⁶ W = 초당 4.26×10⁹ kg',
       detail: [
-        { h: '껍질이 겹겹이 쌓이는 이유', p: '중심일수록 무거운 원소가 타고, 바깥일수록 가벼운 원소가 남습니다. 각 껍질은 자기 연료가 타는 온도에 맞춰 얇아지고, 25 태양질량 별에서는 수소 700만 년, 헬륨 50만 년, 탄소 600년, 네온 1년, 산소 6개월, 규소가 하루 만에 끝납니다. 마지막 규소 껍질은 두께가 수백 km에 불과하지만, 그 하루 동안 태양이 100억 년 동안 낼 에너지에 맞먹는 양을 냅니다. 연료가 바뀔 때마다 중심 온도는 10배씩 뛰고, 그만큼 반응 속도가 폭발적으로 빨라집니다.' },
+        { h: '껍질이 겹겹이 쌓이는 이유', p: '중심일수록 무거운 원소가 타고, 바깥일수록 가벼운 원소가 남습니다. 각 껍질은 자기 연료가 타는 온도에 맞춰 얇아지고, 태양 질량의 25배(25 M☉)인 별에서는 수소 700만 년, 헬륨 50만 년, 탄소 600년, 네온 1년, 산소 6개월, 규소가 하루 만에 끝납니다. 마지막 규소 껍질은 두께가 수백 km에 불과하지만, 그 하루 동안 태양이 100억 년 동안 낼 에너지에 맞먹는 양을 냅니다. 연료가 바뀔 때마다 중심 온도는 10배씩 뛰고, 그만큼 반응 속도가 폭발적으로 빨라집니다.' },
         { h: '철에서 멈추는 까닭 — 결합에너지 곡선', p: '핵자당 결합에너지는 질량수 56 근처에서 최대입니다(Fe-56 8.790, Ni-62 8.795 MeV). 왼쪽의 가벼운 핵은 융합할수록 더 단단히 묶여 에너지를 내고, 오른쪽의 무거운 핵은 쪼갤 때 에너지를 냅니다. 철 핵은 어느 쪽으로도 에너지를 내지 않으므로 더 이상의 핵반응이 중력을 막지 못합니다. 코어가 0.25초 만에 광속의 20%로 붕괴하고, 튕겨 나온 충격파가 별을 찢습니다.' },
         { h: 'r-과정 — 금과 우라늄의 기원', p: '철보다 무거운 원소는 중성자 포획으로 만들어집니다. 초신성이나 중성자별 충돌에서 나온 물질은 초당 10²²개 규모의 중성자를 맞으며 몇 초 만에 질량수가 수백까지 올라가고, 이어 베타 붕괴로 금·백금·우라늄이 됩니다. 2017년 GW170817에서 관측된 킬로노바의 스펙트럼이 란타넘 같은 r-과정 원소의 흔적을 보여 주었습니다. 우리 몸의 철은 초신성에서, 금은 중성자별 충돌에서 왔습니다.' }
       ],
       table: {
-        title: '25 태양질량 별의 연소 단계',
+        title: '태양 질량의 25배(25 M☉)인 별의 연소 단계',
         head: ['단계', '반응', '중심 온도', '밀도(g/cm³)', '지속 시간'],
         rows: [
           ['수소', '¹H → ⁴He', '4×10⁷ K', '5', '700만 년'],

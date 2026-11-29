@@ -483,9 +483,8 @@
       btn.textContent = SA.busy ? '불러오는 중…' : '사진 더 보기';
     }
     if (note) {
-      note.textContent = left > 0
-        ? '지금까지 ' + SD.GALLERY.length + '장 · ' + (left * 24) + '장 더 있습니다'
-        : SD.GALLERY.length + '장 모두 보았습니다';
+      /* v3.72 — '24장 더 있습니다'처럼 부분 묶음 장수만 적어 둔 문구는 지웠습니다(남현님 요청). */
+      note.textContent = left > 0 ? '사진이 더 있습니다 — 사진 더 보기를 눌러 이어서 보기' : '모든 사진을 보았습니다';
     }
   }
 
@@ -549,7 +548,8 @@
         '<span class="sa-meta">' + esc(g.mission) + (g.date ? ' · ' + esc(g.date) : '') + '</span></span></button>';
     }).join('') || '<p class="cat2-empty">이 기관의 사진을 아직 불러오지 않았습니다. <b>사진 더 보기</b>를 눌러 주세요.</p>';
     var cnt = $('#saCount');
-    if (cnt) cnt.textContent = vis.length + '장 · 눌러서 사진과 설명 보기';
+    /* v3.72 — '24장'처럼 일부만 불러온 장수를 장수로 보여 주지 않고 안내 문구로 바꿨습니다. */
+    if (cnt) cnt.textContent = (SA.filter ? '고른 기관의 사진만 보는 중 · ' : '') + '눌러서 큰 사진과 설명 보기';
     $$('#saGrid img').forEach(function (img) {
       img.addEventListener('error', function () {
         var g = SD.GALLERY[+img.closest('[data-gal]').getAttribute('data-gal')];
@@ -1119,6 +1119,7 @@
     provider: store('ai.provider') || 'local',
     model: store('ai.model') || '',
     endpoint: store('ai.endpoint') || '',
+    server: '',          // v3.72 — '/api/ask' 실제 AI 가 답하는지 ('ok' | 'off' | 'limit')
     msgs: [],
     busy: false
   };
@@ -1237,7 +1238,9 @@
     $('#aiEndpoint').value = AI.endpoint || '';
     $('#aiKey').value = AI.provider === 'local' ? '' : aiKey(AI.provider);
     syncAIPanels();
-    $('#aiStatus').textContent = AI.provider === 'local' ? '기본 도우미 — 이 사이트의 하늘 정보만으로 답합니다.' : '키를 저장하면 질문이 선택한 AI 서비스로 전달됩니다.';
+    $('#aiStatus').textContent = AI.provider === 'local'
+      ? '기본 도우미 — 별너울의 하늘 정보를 근거로 서버 AI가 답합니다(하루 15회). 연결 테스트로 확인할 수 있어요.'
+      : '키를 저장하면 질문이 선택한 AI 서비스로 전달됩니다.';
   }
   function defaultModel(p) {
     if (p === 'gemini') return 'gemini-2.5-flash';
@@ -1249,8 +1252,11 @@
     var badge = $('#aiBadge');
     if (!badge) return;
     var on = AI.provider !== 'local' && !!aiKey(AI.provider);
-    badge.textContent = on ? (AI.provider === 'gemini' ? 'Gemini 연결됨' : AI.provider === 'openai' ? 'OpenAI 연결됨' : '커스텀 연결됨') : '기본 도우미';
-    badge.classList.toggle('is-api', on);
+    /* v3.72 — 키 없이도 서버(/api/ask)의 실제 AI 가 답하면 '별너울 AI' 로 표시합니다. */
+    var lbl = on ? (AI.provider === 'gemini' ? 'Gemini 연결됨' : AI.provider === 'openai' ? 'OpenAI 연결됨' : '커스텀 연결됨')
+      : (AI.server === 'ok' ? '별너울 AI' : AI.server === 'limit' ? '오늘 한도 초과' : '기본 도우미');
+    if (badge.textContent !== lbl) badge.textContent = lbl;
+    badge.classList.toggle('is-api', on || AI.server === 'ok');
     AI.provider = on ? AI.provider : 'local';
   }
   function saveAISettings() {
@@ -1275,7 +1281,20 @@
   function testAI() {
     var p = $('#aiProvider').value;
     var k = $('#aiKey').value.trim() || aiKey(p);
-    if (p === 'local') { $('#aiStatus').textContent = '기본 도우미는 키 없이 바로 답합니다.'; return; }
+    // v3.72 — 기본 도우미(키 없음)는 서버 AI(/api/ask)로 연결을 확인합니다.
+    if (p === 'local') {
+      $('#aiStatus').textContent = '연결 확인 중… (하루 15회 중 1회 사용)';
+      askServer('연결 확인. "연결됨"이라고만 답하세요.')
+        .then(function (r) { AI.server = 'ok'; syncAI(); $('#aiStatus').textContent = '✅ AI 연결 성공 — ' + String(r.answer).slice(0, 60); })
+        .catch(function (err) {
+          AI.server = err && err.code === 429 ? 'limit' : 'off'; syncAI();
+          $('#aiStatus').textContent = err && err.code === 429
+            ? '🎫 오늘 무료 AI 한도를 다 썼습니다 — 내장 도우미로 답합니다.'
+            : (err && err.code === 'static' ? '내장 도우미로 답합니다 (정적 호스팅이라 서버 AI 없음).'
+              : '❌ AI 연결 실패 — ' + (err && err.message || '알 수 없음') + ' · 내장 도우미로 답합니다.');
+        });
+      return;
+    }
     if (!k) { $('#aiStatus').textContent = 'API 키를 입력하세요.'; return; }
     if (p === 'custom') {
       var ep = $('#aiEndpoint').value.trim();
@@ -1295,8 +1314,8 @@
   function greetAI() {
     var log = $('#aiLog');
     if (!log) return;
-    log.innerHTML = '<div class="ai-msg bot"><div class="ai-bubble">안녕하세요! 이 사이트의 <strong>오늘 밤 하늘 정보</strong>(관측지·시각·달·행성·도감 2,500여 종·우주 쿠키)를 알고 답하는 도우미입니다.<br>' +
-      'API 키 없이도 <strong>기본 도우미</strong>로 바로 쓸 수 있고, ⚙️에서 Gemini·OpenAI 키를 넣으면 더 자유로운 질문도 가능합니다.<br>' +
+    log.innerHTML = '<div class="ai-msg bot"><div class="ai-bubble">안녕하세요! 별너울의 <strong>AI 천문 도우미</strong>입니다.<br>' +
+      '이 사이트의 <strong>오늘 밤 하늘 정보</strong>(관측지·시각·달·행성·도감)를 알고 답하고, AI 답변은 <strong>하루 15회까지 무료</strong>입니다(한도를 넘으면 내장 도우미가 답합니다). ⚙️에서 Gemini·OpenAI 키를 넣으면 더 자유로운 질문도 가능합니다.<br>' +
       '지금 상태: ' + esc(contextLine()) + '</div></div>';
   }
 
@@ -1340,29 +1359,83 @@
     var sendBtn = $('#aiSend'); if (sendBtn) sendBtn.disabled = true;
     var typing = addMsg('bot', '<span class="ai-typing"><i></i><i></i><i></i></span>', true);
 
-    if (AI.provider === 'local' || !aiKey(AI.provider)) {
-      setTimeout(function () {
-        var a = localAnswer(q);
-        typing.innerHTML = a;
-        wireAnswer(typing);
-        AI.busy = false; if (sendBtn) sendBtn.disabled = false;
-      }, reduced ? 60 : 420);
+    /* ⚙️ 에서 직접 넣은 키가 있으면 그 제공자를 그대로 씁니다(방문자의 선택). */
+    if (AI.provider !== 'local' && aiKey(AI.provider)) {
+      var history = AI.msgs.slice(-6).map(function (m) { return { role: m.role, text: m.text }; });
+      history.push({ role: 'user', text: q });
+      apiChat(AI.provider, aiKey(AI.provider), AI.model || defaultModel(AI.provider), AI.endpoint, history,
+        '너는 대한민국 천체관측 사이트 "별너울"의 천문 도우미다. 아래 사이트 데이터를 근거로 한국어로 친절하고 정확하게 답한다. 주어진 수치를 우선 사용하고, 모르면 모른다고 말한다. 답은 3~6문장으로 간결하게.\n\n[사이트 데이터]\n' + buildContext())
+        .then(function (txt) {
+          typing.innerHTML = '<div class="ai-bubble">' + esc(txt).replace(/\n/g, '<br>') + '</div>';
+          AI.msgs.push({ role: 'user', text: q }, { role: 'assistant', text: txt });
+        })
+        .catch(function (err) {
+          typing.innerHTML = '<div class="ai-bubble err">답변을 받지 못했습니다: ' + esc(err.message) +
+            '<br><span class="ai-small">키와 모델을 확인하거나, 아래 기본 도우미의 답변을 참고하세요.</span></div>' + localAnswer(q);
+          wireAnswer(typing);
+        })
+        .then(function () { AI.busy = false; if (sendBtn) sendBtn.disabled = false; });
       return;
     }
-    var history = AI.msgs.slice(-6).map(function (m) { return { role: m.role, text: m.text }; });
-    history.push({ role: 'user', text: q });
-    apiChat(AI.provider, aiKey(AI.provider), AI.model || defaultModel(AI.provider), AI.endpoint, history,
-      '너는 대한민국 천체관측 사이트 "별너울"의 천문 도우미다. 아래 사이트 데이터를 근거로 한국어로 친절하고 정확하게 답한다. 주어진 수치를 우선 사용하고, 모르면 모른다고 말한다. 답은 3~6문장으로 간결하게.\n\n[사이트 데이터]\n' + buildContext())
-      .then(function (txt) {
-        typing.innerHTML = '<div class="ai-bubble">' + esc(txt).replace(/\n/g, '<br>') + '</div>';
-        AI.msgs.push({ role: 'user', text: q }, { role: 'assistant', text: txt });
-      })
-      .catch(function (err) {
-        typing.innerHTML = '<div class="ai-bubble err">답변을 받지 못했습니다: ' + esc(err.message) +
-          '<br><span class="ai-small">키와 모델을 확인하거나, 아래 기본 도우미의 답변을 참고하세요.</span></div>' + localAnswer(q);
-        wireAnswer(typing);
-      })
-      .then(function () { AI.busy = false; if (sendBtn) sendBtn.disabled = false; });
+
+    /* v3.72 — 기본 모드: 먼저 서버의 실제 AI(/api/ask → GitHub Models)에게 묻고,
+       한도 초과(429)·오류·정적 호스팅(GitHub Pages 의 404/405)·오프라인이면
+       기존 내장 천문 도우미 답변으로 매끄럽게 넘어갑니다. */
+    askServer(q).then(function (r) {
+      AI.server = 'ok';
+      typing.innerHTML = '<div class="ai-bubble">' + esc(r.answer).replace(/\n/g, '<br>') + '</div>' +
+        '<div class="ai-meta">🤖 AI 답변' + (typeof r.left === 'number' ? ' · 오늘 ' + r.left + '회 남음' : '') + '</div>';
+      AI.msgs.push({ role: 'user', text: q }, { role: 'assistant', text: r.answer });
+      syncAI();
+      wireAnswer(typing);
+    }, function (err) {
+      var code = err && err.code;
+      AI.server = code === 429 ? 'limit' : 'off';
+      var note = aiFallbackNote(code);
+      typing.innerHTML = (note ? '<div class="ai-meta is-fallback">' + note + '</div>' : '') + localAnswer(q);
+      syncAI();
+      wireAnswer(typing);
+    }).then(function () { AI.busy = false; if (sendBtn) sendBtn.disabled = false; });
+  }
+
+  /* v3.72 — '/api/ask' 호출. 왜 실패했는지(code)를 붙여 돌려줍니다.
+     code: 429(한도) · 503(서버·모델 문제) · 'static'(정적 호스팅 404/405) · 'empty'(응답 이상) · 'network' · 'timeout' */
+  function askServer(q) {
+    return new Promise(function (resolve, reject) {
+      var payload;
+      try {
+        payload = JSON.stringify({ question: String(q).slice(0, 400), context: String(buildContext()).slice(0, 1200) });
+      } catch (e) { payload = JSON.stringify({ question: String(q).slice(0, 400), context: '' }); }
+      var ctrl = window.AbortController ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
+      fetch('/api/ask', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload,
+        signal: ctrl ? ctrl.signal : undefined
+      }).then(function (r) {
+        clearTimeout(timer);
+        return r.text().then(function (t) {
+          var j = null;
+          try { j = JSON.parse(t); } catch (e) { j = null; }
+          if (r.status === 429) { var e1 = new Error('limit'); e1.code = 429; throw e1; }
+          if (r.status === 404 || r.status === 405 || r.status === 501) { var e2 = new Error('static'); e2.code = 'static'; throw e2; }
+          if (!r.ok) { var e3 = new Error('http ' + r.status); e3.code = r.status; throw e3; }
+          if (!j || !j.answer) { var e4 = new Error('empty'); e4.code = 'empty'; throw e4; }
+          resolve({ answer: String(j.answer), left: j.left });
+        });
+      }).catch(function (e) {
+        clearTimeout(timer);
+        if (e && e.name === 'AbortError') { var t1 = new Error('timeout'); t1.code = 'timeout'; reject(t1); return; }
+        if (e && e.code == null) e.code = 'network';
+        reject(e);
+      });
+    });
+  }
+
+  function aiFallbackNote(code) {
+    if (code === 429) return '🎫 오늘 무료 AI 답변 한도(15회)를 다 써서 내장 도우미가 답합니다.';
+    if (code === 503) return '🤖 AI가 잠시 답하지 못해 내장 도우미가 답합니다.';
+    if (code === 'empty' || code === 'empty-answer') return '🤖 AI 답변이 비어 있어 내장 도우미가 답합니다.';
+    return '';   // 정적 호스팅·오프라인·시간 초과 — 조용히 내장 도우미로
   }
 
   function addMsg(who, html, noPush) {
