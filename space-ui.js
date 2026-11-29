@@ -1157,23 +1157,15 @@
       '    <p class="ai-status" id="aiStatus" role="status"></p>' +
       '  </div>' +
       '  <div class="ai-log" id="aiLog" aria-live="polite"></div>' +
-      '  <div class="ai-suggest" id="aiSuggest">' +
-      '    <button data-q="오늘 밤 여기서 뭐 보면 좋아?">오늘 밤 뭐 보지?</button>' +
-      '    <button data-q="M42 오리온대성운은 어떻게 찾아?">M42 찾는 법</button>' +
-      '    <button data-q="지금 달 위상과 밝기는?">달 상태</button>' +
-      '    <button data-q="이번 달 유성우 알려줘">유성우</button>' +
-      '  </div>' +
       '  <form class="ai-form" id="aiForm">' +
-      '    <textarea id="aiInput" rows="1" placeholder="천문 질문을 적어 주세요 (예: 토성이 지금 어디 있어?)" aria-label="질문 입력"></textarea>' +
+      '    <textarea id="aiInput" rows="1" placeholder="천문 질문을 적어 주세요" aria-label="질문 입력"></textarea>' +
       '    <button class="btn btn-primary" id="aiSend" type="submit">보내기</button>' +
       '  </form>' +
       '</div>';
     document.body.appendChild(d);
 
     d.addEventListener('click', function (e) {
-      if (e.target.closest('[data-close]')) { closeAll(); return; }
-      var sug = e.target.closest('[data-q]');
-      if (sug) { $('#aiInput').value = sug.getAttribute('data-q'); sendAI(); }
+      if (e.target.closest('[data-close]')) { closeAll(); }
     });
     $('#aiGear').addEventListener('click', function () {
       var s = $('#aiSettings');

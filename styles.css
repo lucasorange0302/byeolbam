@@ -1872,6 +1872,8 @@ body.red .sm-media img { filter: grayscale(1) sepia(1) hue-rotate(-35deg) satura
 
 /* ---------- AI 도우미 ---------- */
 .ai-panel { width: min(470px, 100%); }
+/* v3.72 — 좁은 폰에서 머리글 안내가 '답합니/다'처럼 단어 중간에서 끊기지 않게 */
+.ai-panel .sd-eyebrow { word-break: keep-all; }
 .ai-head-actions { display: flex; align-items: center; gap: 7px; }
 .ai-badge { font: 700 11px/1 var(--font); padding: 5px 9px; border-radius: 999px; background: var(--panel-hi); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
 .ai-badge.is-api { background: rgba(126,224,192,.15); color: var(--accent-2); border-color: rgba(126,224,192,.35); }
@@ -1919,20 +1921,18 @@ body.red .sm-media img { filter: grayscale(1) sepia(1) hue-rotate(-35deg) satura
 .ai-typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: aiBlink 1s infinite; }
 .ai-typing i:nth-child(2) { animation-delay: .15s; } .ai-typing i:nth-child(3) { animation-delay: .3s; }
 @keyframes aiBlink { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
-.ai-suggest { display: flex; gap: 6px; padding: 6px 16px; overflow-x: auto; scrollbar-width: none; }
-.ai-suggest::-webkit-scrollbar { display: none; }
-.ai-suggest button {
-  flex: 0 0 auto; padding: 7px 11px; border-radius: 999px; background: var(--panel);
-  border: 1px solid var(--border); color: var(--muted); font: 600 12px var(--font); cursor: pointer;
-}
-.ai-suggest button:hover { color: var(--text); border-color: var(--accent); }
-.ai-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border); }
+.ai-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; padding: 10px 16px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--border); }
+/* v3.72 — 입력 칸과 「보내기」 버튼을 같은 44px 높이로 맞춰 한 줄일 때 글자·버튼
+   높낮이가 정확히 맞게 합니다. textarea 는 줄이 늘면 JS 가 height 를 늘리고(최대 120px),
+   패딩·줄간격은 그대로라 여러 줄에서도 글자가 위에서부터 고르게 쌓입니다. */
 .ai-form textarea {
-  resize: none; min-height: 44px; max-height: 120px; padding: 11px 12px; border-radius: 12px;
-  background: var(--panel); border: 1px solid var(--border); color: var(--text); font: 400 14px/1.5 var(--font);
+  box-sizing: border-box; resize: none; height: 44px; min-height: 44px; max-height: 120px;
+  padding: 10.5px 12px; border-radius: 12px;
+  background: var(--panel); border: 1px solid var(--border); color: var(--text);
+  font: 400 14px/21px var(--font);
 }
 .ai-form textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-.ai-form .btn { align-self: end; height: 44px; }
+.ai-form .btn { align-self: end; height: 44px; min-height: 44px; box-sizing: border-box; padding: 0 18px; line-height: 1; }
 .space-toast {
   position: fixed; left: 50%; bottom: 92px; transform: translate(-50%, 12px); z-index: 140;
   padding: 10px 16px; border-radius: 999px; background: rgba(10,15,28,.96); border: 1px solid var(--border-hi);
