@@ -5,33 +5,42 @@
      · v3.71 까지의 🤖 AI 천문 도우미는 사이트 안의 계산값(도감·오늘 밤 값)만
        조합해 답하는 '기본 도우미'였습니다.
      · 방문자가 API 키를 넣지 않아도 실제 AI 답변을 받게 하려고, 무료로 쓸 수
-       있는 GitHub Models(GPT-4o-mini)를 이 함수가 대신 호출합니다.
-       키는 Vercel 환경변수(GITHUB_MODELS_TOKEN)에만 있고 브라우저로 나가지
-       않습니다.
+       있는 AI를 이 함수가 대신 호출합니다. 키는 브라우저로 나가지 않습니다.
+
+   ★ 2026-11-29 확인 — GitHub Models 는 2026-07-30 에 **완전 종료**되었습니다.
+     (docs.github.com/en/github-models) 종료 후 models.github.ai 는 어떤 요청에도
+     HTTP 200 · text/plain · 본문 'OK' 4바이트만 돌려줍니다. 토큰이 있어도 답이
+     오지 않으므로, 1순위 제공자를 **Pollinations(키·비용 없음)**로 바꿨습니다.
+     · 1순위  Pollinations  https://text.pollinations.ai/openai  (무료·키 없음)
+     · 2순위  GitHub Models (환경변수 GITHUB_MODELS_TOKEN 이 있으면 시도 — 서비스가
+              되살아나면 자동으로 다시 쓰입니다. 지금은 'OK' 만 와서 실패합니다.)
+     · 셋 다 실패하면 503 → 클라이언트가 내장 천문 도우미로 매끄럽게 폴백합니다.
 
    요청   POST /api/ask
           { "question": "오늘 밤 뭐 보면 좋아?", "context": "관측지: …" }
-   응답   200 { "ok": true, "answer": "…", "left": 12, "model": "openai/gpt-4o-mini" }
-          429 { "error": "limit", "left": 0 }          — IP 별 하루 15회 초과
-          400 { "error": "empty" | "too-long" | "bad-json" }
-          405 { "error": "method" }                    — POST 만 받습니다
-          503 { "error": "no-token" | "upstream" | "empty-answer" }
+   응답   200 { "ok": true, "answer": "…", "left": 12, "provider": "pollinations" }
+          429 { "error": "limit", "left": 0 }      — 방문자 IP 별 하루 15회 초과
+          400 { "error": "empty" | "bad-json" }
+          405 { "error": "method" }                — POST 만 받습니다
+          503 { "error": "busy" | "no-token" | "upstream" | "empty-answer" }
 
    지키는 선
      · 질문 400자 · 컨텍스트 1200자로 잘라 보냅니다(과금·남용 방지).
      · IP + 한국 날짜(YYYY-MM-DD) 마다 15회. 메모리 Map 이라 함수가 새로 뜨면
-       초기화됩니다(무료 한도를 지키는 용도로는 충분하고, 한도가 조금 늘어날 뿐
-       남용을 막는 데는 문제가 없습니다).
+       초기화됩니다(무료 한도를 지키는 용도로는 충분합니다).
      · 성공·실패 모두 캐시하지 않습니다(no-store).
    ========================================================================= */
 'use strict';
 
-const ENDPOINT = 'https://models.github.ai/inference/chat/completions';
-const MODEL = 'openai/gpt-4o-mini';
+const POLL_URL = 'https://text.pollinations.ai/openai';
+const POLL_MODEL = 'openai';
+const GH_URL = 'https://models.github.ai/inference/chat/completions';
+const GH_MODEL = 'openai/gpt-4o-mini';
 const MAX_Q = 400;          // 질문 길이 상한
 const MAX_CTX = 1200;       // 관측 컨텍스트 상한
-const DAILY = 15;           // IP 별 하루 허용 횟수
-const TIMEOUT_MS = 22000;   // 상류 응답 기다리는 시간
+const DAILY = 15;           // 방문자 IP 별 하루 허용 횟수
+const TIMEOUT_MS = 22000;   // 제공자 한 곳을 기다리는 시간
+const HARD_MS = 40000;      // 두 제공자를 합쳐 기다리는 시간(함수 60초 안)
 
 /* IP + KST 날짜 → 그날 사용 횟수. 함수 인스턴스가 살아 있는 동안만 유지됩니다. */
 const HITS = new Map();
@@ -48,8 +57,6 @@ function clientIp(req) {
 }
 
 function keyOf(req) { return clientIp(req) + '|' + kstDay(); }
-
-function used(req) { return HITS.get(keyOf(req)) || 0; }
 
 /* 오래된 날짜 키는 버려 Map 이 무한정 커지지 않게 합니다. */
 function prune() {
@@ -97,49 +104,95 @@ function readBody(req) {
   });
 }
 
-async function askModel(question, ctx) {
+function fail(msg, status, up) {
+  const e = new Error(msg);
+  e.status = status || 0;
+  e.up = up || '';
+  return e;
+}
+
+/* OpenAI 호환 응답에서 답변 문자열만 뽑습니다. */
+function pickAnswer(text) {
+  let obj = null;
+  try { obj = JSON.parse(text); } catch (e) { obj = null; }
+  const msg = obj && obj.choices && obj.choices[0] && obj.choices[0].message;
+  const out = msg && typeof msg.content === 'string' ? msg.content.trim() : '';
+  return { answer: out, raw: obj ? JSON.stringify(obj).slice(0, 200) : String(text).slice(0, 200) };
+}
+
+async function post(url, headers, payload, ms) {
   const ctrl = new AbortController();
-  const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) { /* 이미 끝남 */ } }, TIMEOUT_MS);
+  const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) { /* 이미 끝남 */ } }, ms);
   try {
-    const res = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Authorization': 'Bearer ' + process.env.GITHUB_MODELS_TOKEN,
-        'Content-Type': 'application/json',
-        'Accept': 'application/json'
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: 700,
-        temperature: 0.4,
-        messages: [
-          { role: 'system', content: SYSTEM + '\n\n[사이트 데이터]\n' + ctx },
-          { role: 'user', content: question }
-        ]
-      }),
-      signal: ctrl.signal
-    });
+    const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload), signal: ctrl.signal });
     const text = await res.text();
-    if (!res.ok) {
-      const err = new Error('upstream-' + res.status);
-      err.status = res.status;
-      err.up = text.slice(0, 200);
-      throw err;
-    }
-    let obj = null;
-    try { obj = JSON.parse(text); } catch (e) { obj = null; }
-    const msg = obj && obj.choices && obj.choices[0] && obj.choices[0].message;
-    const answer = msg && typeof msg.content === 'string' ? msg.content.trim() : '';
-    if (!answer) {
-      const err = new Error('empty-answer');
-      err.status = 502;
-      err.up = (obj ? JSON.stringify(obj) : String(text)).slice(0, 200);
-      throw err;
-    }
-    return answer;
+    return { status: res.status, ok: res.ok, text };
   } finally {
     clearTimeout(timer);
   }
+}
+
+/* 1순위 — Pollinations (무료·키 없음). 한국어 답변이 실제로 옵니다. */
+async function askPollinations(system, question, ms) {
+  const got = await post(POLL_URL, {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'User-Agent': 'byeolneoul/3.72 (+https://byeolneoul.vercel.app)'
+  }, {
+    model: POLL_MODEL,
+    messages: [{ role: 'system', content: system }, { role: 'user', content: question }],
+    max_tokens: 700,
+    temperature: 0.4,
+    referrer: 'byeolneoul'
+  }, ms);
+  if (got.status === 402 || got.status === 429) throw fail('busy', got.status, got.text.slice(0, 200));
+  if (!got.ok) throw fail('upstream-' + got.status, got.status, got.text.slice(0, 200));
+  const picked = pickAnswer(got.text);
+  if (!picked.answer) throw fail('empty-answer', 502, picked.raw);
+  return picked.answer;
+}
+
+/* 2순위 — GitHub Models (2026-07-30 종료. 토큰이 있고 서비스가 되살아나면 자동 사용). */
+async function askGithub(system, question, ms) {
+  if (!process.env.GITHUB_MODELS_TOKEN) throw fail('no-token', 0, '');
+  const got = await post(GH_URL, {
+    'Authorization': 'Bearer ' + process.env.GITHUB_MODELS_TOKEN,
+    'Content-Type': 'application/json',
+    'Accept': 'application/json'
+  }, {
+    model: GH_MODEL,
+    max_tokens: 700,
+    temperature: 0.4,
+    messages: [{ role: 'system', content: system }, { role: 'user', content: question }]
+  }, ms);
+  if (!got.ok) throw fail('upstream-' + got.status, got.status, got.text.slice(0, 200));
+  const picked = pickAnswer(got.text);
+  if (!picked.answer) throw fail('empty-answer', 502, picked.raw);
+  return picked.answer;
+}
+
+async function askModel(system, question) {
+  const deadline = Date.now() + HARD_MS;
+  let busy = null, last = null;
+  /* Pollinations → GitHub Models. 'busy'(무료 한도)는 다른 제공자도 막혀 있을 수 있으니
+     그대로 다음 제공자를 시도하고, 모두 실패하면 busy 를 우선해 돌려줍니다. */
+  const tries = [
+    { name: 'pollinations', run: askPollinations },
+    { name: 'github', run: askGithub }
+  ];
+  for (const t of tries) {
+    const left = deadline - Date.now();
+    if (left < 1500) break;
+    try {
+      const answer = await t.run(system, question, Math.min(TIMEOUT_MS, left));
+      return { answer: answer, provider: t.name };
+    } catch (e) {
+      last = e;
+      if (e.message === 'busy') busy = e;
+      if (e.message === 'no-token') continue;
+    }
+  }
+  throw busy || last || fail('upstream', 0, '');
 }
 
 module.exports = async function handler(req, res) {
@@ -179,10 +232,6 @@ module.exports = async function handler(req, res) {
     json(res, 400, { error: 'empty' });
     return;
   }
-  if (!process.env.GITHUB_MODELS_TOKEN) {
-    json(res, 503, { error: 'no-token' });
-    return;
-  }
 
   prune();
   const k = keyOf(req);
@@ -194,17 +243,17 @@ module.exports = async function handler(req, res) {
   HITS.set(k, n + 1);   // 먼저 자리를 잡고, 실패하면 돌려 놓습니다(답을 못 받았는데 횟수만 잃지 않게).
 
   try {
-    const answer = await askModel(question, ctx);
+    const got = await askModel(SYSTEM + '\n\n[사이트 데이터]\n' + ctx, question);
     json(res, 200, {
       ok: true,
-      answer: answer,
+      answer: got.answer,
       left: Math.max(0, DAILY - (HITS.get(k) || 1)),
-      model: MODEL
+      provider: got.provider
     });
   } catch (e) {
     HITS.set(k, Math.max(0, (HITS.get(k) || 1) - 1));
-    const code = e && e.message === 'empty-answer' ? 'empty-answer' : 'upstream';
-    /* 실패 원인을 바로 알 수 있게 상류 상태·본문 첫부분을 짧게 돌려줍니다(키는 절대 넣지 않습니다). */
+    const code = e && (e.message === 'empty-answer' || e.message === 'busy') ? e.message : 'upstream';
+    /* 실패 원인을 바로 알 수 있게 상태·본문 첫부분을 짧게 돌려줍니다(키는 넣지 않습니다). */
     json(res, 503, { error: code, status: (e && e.status) || 0, up: (e && e.up) || '',
       left: Math.max(0, DAILY - (HITS.get(k) || 0)) });
   }

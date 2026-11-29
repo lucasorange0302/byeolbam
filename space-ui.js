@@ -1315,7 +1315,7 @@
     var log = $('#aiLog');
     if (!log) return;
     log.innerHTML = '<div class="ai-msg bot"><div class="ai-bubble">안녕하세요! 별너울의 <strong>AI 천문 도우미</strong>입니다.<br>' +
-      '이 사이트의 <strong>오늘 밤 하늘 정보</strong>(관측지·시각·달·행성·도감)를 알고 답하고, AI 답변은 <strong>하루 15회까지 무료</strong>입니다(한도를 넘으면 내장 도우미가 답합니다). ⚙️에서 Gemini·OpenAI 키를 넣으면 더 자유로운 질문도 가능합니다.<br>' +
+      '이 사이트의 <strong>오늘 밤 하늘 정보</strong>(관측지·시각·달·행성·도감)를 알고 답하고, AI 답변은 <strong>하루 15회까지 무료</strong>입니다. 무료 AI가 붐빈 때는 내장 도우미가 대신 답합니다. ⚙️에서 Gemini·OpenAI 키를 넣으면 더 자유로운 질문도 가능합니다.<br>' +
       '지금 상태: ' + esc(contextLine()) + '</div></div>';
   }
 
@@ -1418,7 +1418,11 @@
           try { j = JSON.parse(t); } catch (e) { j = null; }
           if (r.status === 429) { var e1 = new Error('limit'); e1.code = 429; throw e1; }
           if (r.status === 404 || r.status === 405 || r.status === 501) { var e2 = new Error('static'); e2.code = 'static'; throw e2; }
-          if (!r.ok) { var e3 = new Error('http ' + r.status); e3.code = r.status; throw e3; }
+          if (!r.ok) {
+            /* v3.72 — 503 이면 본문의 error(busy/upstream/empty-answer)를 그대로 코드로 씁니다. */
+            var code = (r.status === 503 && j && j.error) ? j.error : r.status;
+            var e3 = new Error('http ' + r.status); e3.code = code; throw e3;
+          }
           if (!j || !j.answer) { var e4 = new Error('empty'); e4.code = 'empty'; throw e4; }
           resolve({ answer: String(j.answer), left: j.left });
         });
@@ -1433,7 +1437,8 @@
 
   function aiFallbackNote(code) {
     if (code === 429) return '🎫 오늘 무료 AI 답변 한도(15회)를 다 써서 내장 도우미가 답합니다.';
-    if (code === 503) return '🤖 AI가 잠시 답하지 못해 내장 도우미가 답합니다.';
+    if (code === 'busy') return '🤖 무료 AI가 잠시 붐벼서(약 1분에 한 번) 내장 도우미가 답합니다. 잠시 뒤 다시 물어보세요.';
+    if (code === 'upstream' || code === 503) return '🤖 AI가 잠시 답하지 못해 내장 도우미가 답합니다.';
     if (code === 'empty' || code === 'empty-answer') return '🤖 AI 답변이 비어 있어 내장 도우미가 답합니다.';
     return '';   // 정적 호스팅·오프라인·시간 초과 — 조용히 내장 도우미로
   }
