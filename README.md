@@ -106,6 +106,7 @@ create policy "sky photo upload" on storage.objects for insert with check (
 - **F 버전(7)** APP_RELEASE 38 · APP_PATCH 0 · sw 2026-11-30.3 · **네 판 모두 「별너울 v3.8」** · 단일 파일판에 새 모듈 5종 포함 · build.py 인라인 목록 · sw 코어 목록.
 - **G 넘침·오류(9)** 390·320·1280px 에서 today·live·mysky·learn·calendar — **가로 넘침 0 · 화면 밖 요소 0 · 콘솔 오류 0**.
 - **합계 76/76 통과** (로컬). 실행: `python3 tools/test_v38.py` (A~G) · `python3 tools/test_v38.py live` (H 실서버).
+- **독립 구현 대조(위성)** — 같은 TLE로 파이썬 `sgp4` 2.27(다른 구현)로 다시 계산해 비교: ISS 상승 **18:08:15 az 314°** · 최대 **18:13:30 alt 49.0° az 35°** — 사이트의 SGP4·관측자 계산과 **최대 고도 49°·방위 35°로 일치**했습니다(2026-11-30). 실제 통과 시각에 라이브 하늘을 열어 위성이 궤적 위에 찍히는 것도 확인했습니다.
 - **회귀** — `test_v373.py` **23/23**(A·C·D) + 클릭 스윕 390/320/1280 **각 3/3**(220·220·252회 실클릭, 넘침 0) · `test_v372.py` 56/56 · `test_sites_links_v37.py` 48/48 · `test_alt90_v363.py` 31/31 · `test_quat_zenith_v371.py` 11/11 · `test_orientation.py` 8/8. 버전 기대값만 v3.8·release 38·patch 0·sw 2026-11-30.3 으로 맞췄습니다.
 - **스크린샷**(`tools/out/`) — `v38_A_sat_sky.png`(위성+궤적) · `v38_A_sat_info.png`(위성 카드) · `v38_A_sat_panel.png`(통과 패널) · `v38_B_fov.png`(화각 가이드) · `v38_C_dday_jump.png`(D-Day 점프) · `v38_D_lab.png`(실험실) · `v38_E_board_modal.png` · `v38_E_board_from_live.png` · `v38_m_*`/`v38_d_*`(모바일 390·데스크톱 1280 8장씩).
 
