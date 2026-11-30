@@ -25,6 +25,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 UA_M = ('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 '
         '(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1')
 BASE = 'https://byeolneoul.vercel.app'
+EXPECT_VER = '별너울 v3.74'
 VIEWS = ['live', 'today', 'skymap', 'catalog', 'spacearchive', 'calendar', 'sites',
          'lab', 'guide', 'science', 'learn', 'records', 'news', 'plan']
 RES = []
@@ -107,7 +108,7 @@ def run(w, h, mobile):
 
         served = pg.evaluate("() => ({url: location.href, ver: (document.getElementById('appVer')||{}).textContent || '',"
                              " sw: !!(navigator.serviceWorker)})")
-        ok(f'[{tag}] 서버 응답·버전', 'v3.73' in served['ver'], served)
+        ok(f'[{tag}] 서버 응답·버전', served['ver'] == EXPECT_VER, served)
 
         allover = []
         for v in VIEWS:
