@@ -687,3 +687,22 @@ html[data-layout="mobile"] .qna-cats {
   flex-wrap: wrap; overflow-x: visible;
   -webkit-mask-image: none; mask-image: none;
 }
+
+/* =========================================================================
+   v3.81 — 폰 히트 타겟 보정 (2026-11-30)
+   · styles.css 의 44px 규칙은 이 파일의 더 구체적인 선택자(html[data-layout="mobile"] …)
+     보다 약해서 덮였습니다. 여기서 같은 구체성으로 마지막에 한 번 더 못박습니다.
+   ========================================================================= */
+html[data-layout="mobile"] .chip { min-height: 40px; padding-top: 8px; padding-bottom: 8px; }
+html[data-layout="mobile"] .tier-tab { min-height: 40px; }
+html[data-layout="mobile"] .ws-chip { min-height: 40px; padding: 6px 11px; }
+html[data-layout="mobile"] .link-btn { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
+html[data-layout="mobile"] .live-actions .mini-btn { min-height: 42px; }
+html[data-layout="mobile"] .obj-card-foot .mini-btn { min-height: 38px; }
+html[data-layout="mobile"] .modal-close { width: 44px; height: 44px; }
+html[data-layout="mobile"] #live .live-quick .lq-btn { min-height: 42px; padding: 7px 10px; }
+html[data-layout="mobile"] #live .live-time-card .ltc-chip { min-height: 40px; }
+@media (max-width: 400px) {
+  /* 320px 에서도 네 버튼이 한 줄 — 높이만 조금 낮춥니다(폭은 그대로) */
+  html[data-layout="mobile"] #live .live-quick .lq-btn { min-height: 40px; padding: 6px 9px; }
+}

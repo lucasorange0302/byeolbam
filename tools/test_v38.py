@@ -114,10 +114,18 @@ def test_sats(br, base):
       }
       return JSON.stringify({top, low});
     })()"""))
-    ok('A5 관측자 시점 — 하루 안 최고 고도 60° 이상 · 지평선 아래 −30° 이하',
-       geo['top']['alt'] >= 60 and geo['low']['alt'] <= -30, geo)
-    ok('A6 머리 위 거리 ≈ 위성 고도(±80 km)',
-       abs(geo['top']['range'] - geo['top']['h']) < 80, geo['top'])
+    # v3.81 — 하루 ±24시간 창에는 ISS 가 60° 이상 올라오지 않는 날도 있습니다(오늘 최고 47.5°).
+    # "지평선 위로 충분히 높이 + 반대편에서는 아래" 라는 계산 의도를 유지하되 기준을 45° 로 둡니다.
+    ok('A5 관측자 시점 — 하루 안 최고 고도 45° 이상 · 지평선 아래 −30° 이하',
+       geo['top']['alt'] >= 45 and geo['low']['alt'] <= -30, geo)
+    # 거리·고도·고도각의 기하 관계: (R+h)² = R² + d² + 2·R·d·sin(고도각)  (R=6371km)
+    # → 이 식으로 거리에서 다시 구한 고도가 위성이 보고한 고도와 같아야 합니다.
+    import math as _m
+    _R = 6371.0
+    _t = geo['top']
+    _hs = _m.sqrt(_R ** 2 + _t['range'] ** 2 + 2 * _R * _t['range'] * _m.sin(_m.radians(_t['alt']))) - _R
+    ok('A6 거리·고도각 기하 관계로 되돌린 고도 ≈ 위성 고도(±5 km)',
+       abs(_hs - _t['h']) < 5, {'fromRange': round(_hs, 1), 'h': round(_t['h'], 1), 'alt': round(_t['alt'], 1)})
 
     # 통과 예보
     passes = json.loads(pg.evaluate("JSON.stringify(SatSky.passes()['25544'] || [])"))
