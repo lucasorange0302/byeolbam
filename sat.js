@@ -89,7 +89,7 @@ window.SatSky = (function () {
       .filter(function (k) { return !!S.recs[k]; });
     S.metaBase = {};
     catalogue().forEach(function (s) { S.metaBase[s.norad] = s; });
-    refreshTLE();
+    /* TLE 갱신은 위성 기능을 처음 켤 때 합니다 — 방문할 때마다 네트워크를 건드리지 않습니다. */
   }
 
   /* /api/sat 프록시 — 같은 사이트(Vercel)면 상대 주소, GitHub Pages·단일 파일판이면
@@ -333,18 +333,33 @@ window.SatSky = (function () {
     var t0 = (o.jd != null && isFinite(o.jd)) ? (o.jd - 2440587.5) * 86400000 : skyMs();
     if (!live.satHit) live.satHit = [];      // 프레임마다 재사용하는 터치 대상 풀
 
+    var sv = sunVec(t0 / 86400000 + 2440587.5);      // 프레임마다 한 번만
     for (var i = 0; i < S.order.length; i++) {
       var norad = S.order[i];
-      var cur = now(norad, o.lat, o.lon, t0);
-      if (!cur) continue;
-      var info = satInfo(norad);
-      /* 궤적 — 앞뒤 6분을 2분 간격으로. 지평선 아래 구간은 끊어 그립니다. */
-      var pts = [];
+      var rec = S.recs[norad];
+      if (!rec) continue;
+      /* 한 프레임에 위성마다 7번(앞뒤 6분·2분 간격)만 전파하고, 같은 표본을 궤적과
+         현재 위치에 함께 씁니다 — 센서 추적 중(초당 60프레임)에도 부담이 없습니다. */
+      var pts = [], curSt = null, curLk = null;
       for (var m = -6; m <= 6; m += 2) {
-        var st = now(norad, o.lat, o.lon, t0 + m * 60000);
-        var p = st && st.alt > -1 ? project(st.alt, st.az) : null;
-        pts.push(p);
+        var ms = t0 + m * 60000;
+        var stt = stateOf(rec, ms);
+        if (!stt) { pts.push(null); continue; }
+        var obsT = observerEci(o.lat, o.lon, 0.05, stt.gmst);
+        var lkT = look(stt.eci, obsT, stt.gmst, o.lat, o.lon);
+        if (m === 0) { curSt = stt; curLk = lkT; }
+        pts.push(lkT.alt > -1 ? project(lkT.alt, lkT.az) : null);
       }
+      if (!curLk) continue;
+      var cur = { alt: curLk.alt, az: curLk.az, range: curLk.range, ms: t0 };
+      if (curSt) {
+        var q = geodetic(curSt.eci, curSt.gmst);
+        var vel = curSt.vel || { x: 0, y: 0, z: 0 };
+        cur.heightKm = q.altKm; cur.subLat = q.lat; cur.subLon = q.lon;
+        cur.speed = Math.sqrt(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z);
+        cur.sunlit = sunlit(curSt.eci, sv);
+      }
+      var info = satInfo(norad);
       ctx.save();
       ctx.strokeStyle = line;
       ctx.lineWidth = 1.5;
@@ -474,7 +489,8 @@ window.SatSky = (function () {
       }
       html += '</div>';
     });
-    html += '<p class="sat-caveat">위성은 초속 7~8 km 로 지나가 4~6분이면 사라집니다. 가장 밝은 순간은 최대 고도 무렵입니다. TLE 오차로 ±1분 어긋날 수 있으니 1~2분 일찍 나가 하늘을 훑어보세요.</p>';
+    html += '<div class="sat-foot"><button class="mini-btn" type="button" data-sat-off>🛰 위성 표시 끄기</button></div>' +
+      '<p class="sat-caveat">위성은 초속 7~8 km 로 지나가 4~6분이면 사라집니다. 가장 밝은 순간은 최대 고도 무렵입니다. TLE 오차로 ±1분 어긋날 수 있으니 1~2분 일찍 나가 하늘을 훑어보세요.</p>';
     card.innerHTML = html;
   }
 
@@ -501,6 +517,7 @@ window.SatSky = (function () {
     var b = $('#liveSatBtn');
     if (b) { b.classList.toggle('is-on', S.on); b.setAttribute('aria-pressed', String(S.on)); }
     if (S.on) {
+      if (!S.fetched) { S.fetched = true; refreshTLE(); }
       if (S.timer) clearInterval(S.timer);
       S.timer = setInterval(function () {
         if (!S.on) return;
@@ -530,6 +547,7 @@ window.SatSky = (function () {
       card.dataset.wired = '1';
       card.addEventListener('click', function (e) {
         if (e.target.closest('[data-sat-close]')) { openPanel(false); return; }
+        if (e.target.closest('[data-sat-off]')) { setOn(false); openPanel(false); return; }
         var go = e.target.closest('[data-sat-go]');
         if (go) {
           var ms = Number(go.getAttribute('data-sat-ms'));

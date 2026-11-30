@@ -417,7 +417,15 @@ window.SkyBoard = (function () {
     }
   }
 
-  function boot() { load(); wire(); render(); }
+  function boot() {
+    load(); wire(); render();
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var f = $('#msForm'), m = $('#msModal');
+      if (f && !f.hidden) { f.hidden = true; f.innerHTML = ''; document.body.classList.remove('ms-open'); }
+      else if (m && !m.hidden) closePost();
+    });
+  }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); });
   else setTimeout(boot, 0);
 

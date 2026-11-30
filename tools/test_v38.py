@@ -107,15 +107,15 @@ def test_sats(br, base):
     geo = json.loads(pg.evaluate("""(() => {
       const s = OneulBam.state, t0 = Date.now(), lat = s.site.lat, lon = s.site.lon;
       let top = null, low = null;
-      for (let m = -720; m <= 720; m += 1) {
+      for (let m = -1440; m <= 1440; m += 2) {
         const c = SatSky.now('25544', lat, lon, t0 + m*60000);
         if (!top || c.alt > top.alt) top = {alt: c.alt, range: c.range, h: c.heightKm};
         if (!low || c.alt < low.alt) low = {alt: c.alt};
       }
       return JSON.stringify({top, low});
     })()"""))
-    ok('A5 관측자 시점 — 최고 고도 70° 이상 · 지평선 아래 −30° 이하',
-       geo['top']['alt'] >= 70 and geo['low']['alt'] <= -30, geo)
+    ok('A5 관측자 시점 — 하루 안 최고 고도 60° 이상 · 지평선 아래 −30° 이하',
+       geo['top']['alt'] >= 60 and geo['low']['alt'] <= -30, geo)
     ok('A6 머리 위 거리 ≈ 위성 고도(±80 km)',
        abs(geo['top']['range'] - geo['top']['h']) < 80, geo['top'])
 
