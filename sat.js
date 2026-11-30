@@ -480,9 +480,12 @@ window.SatSky = (function () {
         html += show.map(function (p) {
           var kind = p.visible ? '<i class="sat-badge is-vis">맨눈</i>'
             : (!p.sunlit ? '<i class="sat-badge">그림자</i>' : '<i class="sat-badge">낮</i>');
+          /* 이미 떠서 지나가는 중인 통과는 시작 시각을 '지금'으로 적습니다 —
+             안 그러면 방금 시작한 통과가 3분짜리처럼 보입니다. */
+          var inProg = p.riseMs <= Date.now() + 60000 && p.setMs > Date.now();
           return '<button class="sat-pass" type="button" data-sat-go="' + esc(norad) + '" data-sat-ms="' + p.maxMs + '">' +
             '<span class="sp-main">' +
-            '<span class="sp-when"><b>' + md(p.maxMs) + '</b> ' + hm(p.riseMs) + '~' + hm(p.setMs) + '</span>' +
+            '<span class="sp-when"><b>' + md(p.maxMs) + '</b> ' + (inProg ? '지금' : hm(p.riseMs)) + '~' + hm(p.setMs) + '</span>' +
             '<span class="sp-where">' + dirOf(p.azRise) + ' → ' + dirOf(p.azMax) + ' · 최대 ' + nf(p.maxEl, 0) + '° · ' + p.durMin + '분</span>' +
             '</span>' + kind + '</button>';
         }).join('');
