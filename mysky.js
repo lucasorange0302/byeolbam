@@ -1,0 +1,442 @@
+/* =========================================================================
+   mysky.js — 📸 「내가 찍은 하늘」 게시판 (v3.8)
+   -------------------------------------------------------------------------
+   · 자료관(#spacearchive)과 같은 카드 격자 + 큰 사진 모달. 다른 점은 사진을
+     **방문자가 직접 올린다**는 것 — 제목·관측 대상·관측 날짜/시각·촬영지·
+     장비/설정·닉네임·한 줄 소감을 적고, 브라우저가 사진을 1280px·JPEG 로
+     자동 축소해 저장합니다(원본 그대로 올리지 않아 용량·개인정보 노출이 적습니다).
+   · 저장 위치: 이 기기의 localStorage(오프라인·단일 파일판 포함 어디서나 동작).
+     모두에게 공유되는 게시판으로 넓히려면 Supabase 테이블이 필요합니다 —
+     준비된 SQL 은 README 의 「내가 찍은 하늘 — 공유 게시판으로 넓히기」에 있습니다.
+     (지금 연결된 Supabase 프로젝트에는 sky_photos 테이블이 없고, anon 키에는
+      테이블을 만들 권한이 없어 코드에서 임의로 만들지 않았습니다.)
+   · XSS: 모든 글자는 esc() 로 이스케이프하고, 사진은 data:image/(png|jpeg|webp)
+     로 시작하는 값만 <img> 에 넣습니다.
+   ========================================================================= */
+window.SkyBoard = (function () {
+  'use strict';
+  var KEY = 'bw.mysky.posts.v1';
+  var MAX_PX = 1280;              // 긴 변 기준 축소 크기
+  var QUALITY = 0.82;             // JPEG 품질
+  var BUDGET = 3.4 * 1024 * 1024; // 이 기기 저장 한도(문자 기준, dataURL 은 약 1.37배 부풀어 저장됩니다)
+
+  var B = { posts: [], filter: 'all', q: '', openId: null };
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function today() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); }
+  function isImg(u) { return typeof u === 'string' && /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=\s]+$/.test(u); }
+  function toast(m) { if (window.OneulBam && window.OneulBam.toast) window.OneulBam.toast(m); }
+
+  /* ------------------------------------------------------------ 저장소 */
+  function load() {
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
+    var arr = [];
+    if (raw) { try { arr = JSON.parse(raw) || []; } catch (e) { arr = []; } }
+    if (!Array.isArray(arr)) arr = [];
+    B.posts = arr.filter(function (p) {
+      if (!p || !p.id) return false;
+      if (p.sample) return /^assets\/mysky\/[\w.-]+$/.test(String(p.img));
+      return isImg(p.img);
+    });
+    if (!B.posts.length && !raw) seed();
+  }
+  function save() {
+    var txt = JSON.stringify(B.posts);
+    try {
+      localStorage.setItem(KEY, txt);
+      return { ok: true, bytes: txt.length };
+    } catch (e) {
+      return { ok: false, bytes: txt.length, err: String(e && e.name || e) };
+    }
+  }
+  function used() { try { return (localStorage.getItem(KEY) || '').length; } catch (e) { return 0; } }
+
+  /* 처음 연 방문자에게 보여 줄 예시 — 실제로 올린 글이 아니라 '이렇게 쓸 수 있다'는 안내입니다. */
+  function seed() {
+    var samples = [
+      { id: 'sim-1', img: 'assets/mysky/sample-milkyway.jpg', sample: true, title: '세마동 들판의 은하수', target: '은하수',
+        date: '2026-09-19', time: '23:40', place: '오산 세마동 들판', gear: '아이폰 15 Pro · 야간 모드 30초 × 12장 합성', nick: '별너울 예시',
+        memo: '동쪽 하늘로 은하수가 올라오는 밤. 논길 불빛이 지평선에 걸려서 위쪽만 담았습니다.' },
+      { id: 'sim-2', img: 'assets/mysky/sample-orion.jpg', sample: true, title: '오리온 대성운 (M42)', target: 'M42',
+        date: '2026-11-21', time: '01:20', place: '화성 화악산', gear: '8인치 돕소니언 · 25mm · 10초 × 30장', nick: '별너울 예시',
+        memo: '처음으로 성운의 날개가 보였던 밤. 고도가 40° 넘어가니 훨씬 또렷했습니다.' },
+      { id: 'sim-3', img: 'assets/mysky/sample-moon.jpg', sample: true, title: '상현달 크레이터', target: '달',
+        date: '2026-11-25', time: '19:05', place: '오산 세마동', gear: '70mm 굴절(700mm) · 10mm 아이피스 · 폰 직초점', nick: '별너울 예시',
+        memo: '명암 경계선(터미네이터)에 코페르니쿠스가 걸린 순간. 상현달이 크레이터 보기엔 제일 좋습니다.' }
+    ];
+    B.posts = samples;
+    try { localStorage.setItem(KEY, JSON.stringify(samples)); } catch (e) { }
+  }
+
+  /* --------------------------------------------------------- 사진 축소 */
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(file.type)) { reject(new Error('사진 파일(JPEG·PNG·WebP)만 올릴 수 있습니다.')); return; }
+      if (file.size > 30 * 1024 * 1024) { reject(new Error('사진이 너무 큽니다(30MB 이하).')); return; }
+      var fr = new FileReader();
+      fr.onerror = function () { reject(new Error('사진을 읽지 못했습니다.')); };
+      fr.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error('사진 형식을 읽지 못했습니다.')); };
+        img.onload = function () {
+          var w = img.naturalWidth, h = img.naturalHeight;
+          var k = Math.min(1, MAX_PX / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+          var c = document.createElement('canvas');
+          c.width = cw; c.height = ch;
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#05070f';
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var out = c.toDataURL('image/jpeg', QUALITY);
+          resolve({ data: out, w: cw, h: ch, bytes: Math.round(out.length * 0.75) });
+        };
+        img.src = String(fr.result);
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  /* ------------------------------------------------------------- 그리기 */
+  function allTargets() {
+    var set = {};
+    B.posts.forEach(function (p) { if (p.target) set[p.target] = 1; });
+    return Object.keys(set).slice(0, 14);
+  }
+
+  function visible() {
+    var q = B.q.trim().toLowerCase();
+    return B.posts.filter(function (p) {
+      if (B.filter !== 'all' && p.target !== B.filter) return false;
+      if (!q) return true;
+      return [p.title, p.target, p.place, p.gear, p.nick, p.memo].join(' ').toLowerCase().indexOf(q) >= 0;
+    }).sort(function (a, b) {
+      var ka = (a.date || '') + ' ' + (a.time || ''), kb = (b.date || '') + ' ' + (b.time || '');
+      return kb.localeCompare(ka);
+    });
+  }
+
+  function cardHtml(p) {
+    return '<button class="ms-card" type="button" data-ms-open="' + esc(p.id) + '" aria-label="' + esc(p.title) + ' 크게 보기">' +
+      '<span class="ms-thumb"><img src="' + esc(p.img) + '" alt="' + esc(p.title) + ' — ' + esc(p.target || '') + '" loading="lazy" decoding="async">' +
+      (p.sample ? '<span class="ms-badge">예시</span>' : '') + '</span>' +
+      '<span class="ms-body">' +
+      '  <span class="ms-target">' + esc(p.target || '관측 대상 미기록') + '</span>' +
+      '  <strong>' + esc(p.title) + '</strong>' +
+      '  <span class="ms-meta">' + esc(p.date || '') + (p.time ? ' ' + esc(p.time) : '') +
+      (p.place ? ' · ' + esc(p.place) : '') + '</span>' +
+      '  <span class="ms-nick">' + esc(p.nick || '익명') + '</span>' +
+      '</span></button>';
+  }
+
+  function render() {
+    var grid = $('#msGrid');
+    if (!grid) return;
+    var vis = visible();
+    grid.innerHTML = vis.length ? vis.map(cardHtml).join('')
+      : '<p class="ms-empty">아직 이 조건의 사진이 없습니다. <b>[＋ 사진 올리기]</b>로 첫 사진을 올려 보세요.</p>';
+    var cnt = $('#msCount');
+    if (cnt) cnt.textContent = vis.length ? vis.length + '장 · 카드를 누르면 크게 볼 수 있습니다' : '0장';
+    paintChips();
+  }
+
+  function paintChips() {
+    var box = $('#msChips');
+    if (!box) return;
+    var tags = allTargets();
+    var chips = [['all', '전체']].concat(tags.map(function (t) { return [t, t]; }));
+    box.innerHTML = chips.map(function (c) {
+      return '<button class="chip' + (B.filter === c[0] ? ' is-active' : '') + '" type="button" data-ms-tag="' + esc(c[0]) + '">' + esc(c[1]) + '</button>';
+    }).join('');
+  }
+
+  /* ------------------------------------------------------------- 모달 */
+  function openPost(id) {
+    var p = B.posts.filter(function (x) { return x.id === id; })[0];
+    var box = $('#msModal');
+    if (!p || !box) return;
+    B.openId = id;
+    var rows = [
+      ['관측 대상', p.target],
+      ['관측 날짜·시각', (p.date || '') + (p.time ? ' ' + p.time : '')],
+      ['촬영지', p.place],
+      ['장비 · 촬영 설정', p.gear],
+      ['작성자', p.nick],
+      ['한 줄 소감', p.memo]
+    ].filter(function (r) { return r[1]; });
+    box.innerHTML =
+      '<div class="ms-modal-bg" data-ms-close></div>' +
+      '<div class="ms-modal-card" role="dialog" aria-modal="true" aria-label="' + esc(p.title) + '">' +
+      '  <button class="ms-modal-x" type="button" data-ms-close aria-label="닫기">×</button>' +
+      '  <div class="ms-modal-photo"><img src="' + esc(p.img) + '" alt="' + esc(p.title) + '"></div>' +
+      '  <div class="ms-modal-body">' +
+      '    <p class="ms-modal-target">' + esc(p.target || '관측 대상 미기록') + (p.sample ? ' · 예시' : '') + '</p>' +
+      '    <h3>' + esc(p.title) + '</h3>' +
+      '    <dl class="ms-facts">' + rows.map(function (r) {
+        return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>';
+      }).join('') + '</dl>' +
+      '    <div class="ms-modal-actions">' +
+      (p.sample ? '<span class="ms-note">예시 카드입니다 — 실제로 올린 글이 아닙니다.</span>'
+        : '<button class="mini-btn" type="button" data-ms-del="' + esc(p.id) + '">🗑 이 글 삭제</button>') +
+      '      <button class="mini-btn" type="button" data-ms-close>닫기</button>' +
+      '    </div>' +
+      '  </div></div>';
+    box.hidden = false;
+    document.body.classList.add('ms-open');
+    var x = $('.ms-modal-x', box);
+    if (x) x.focus();
+  }
+  function closePost() {
+    var box = $('#msModal');
+    if (!box) return;
+    box.hidden = true;
+    box.innerHTML = '';
+    document.body.classList.remove('ms-open');
+    B.openId = null;
+  }
+
+  /* --------------------------------------------------------- 올리기 폼 */
+  var DRAFT = { img: '', w: 0, h: 0 };
+
+  function openForm(prefillImg) {
+    var box = $('#msForm');
+    if (!box) return;
+    DRAFT.img = prefillImg || '';
+    DRAFT.w = DRAFT.h = 0;
+    box.innerHTML =
+      '<div class="ms-modal-bg" data-ms-close></div>' +
+      '<div class="ms-form-card" role="dialog" aria-modal="true" aria-label="내가 찍은 하늘 올리기">' +
+      '  <button class="ms-modal-x" type="button" data-ms-close aria-label="닫기">×</button>' +
+      '  <h3>📸 내가 찍은 하늘 올리기</h3>' +
+      '  <p class="ms-form-lead">사진은 이 기기에서 자동으로 1280px·JPEG 로 줄여 저장합니다. 이 게시판은 지금 <b>내 브라우저에만</b> 저장됩니다.</p>' +
+      '  <div class="ms-pick">' +
+      '    <input type="file" id="msFile" accept="image/*" aria-label="사진 고르기">' +
+      '    <div class="ms-preview" id="msPreview">' + (prefillImg ? '<img src="' + esc(prefillImg) + '" alt="올릴 사진 미리보기">' : '<span>사진을 고르면 여기에 미리 보입니다</span>') + '</div>' +
+      '  </div>' +
+      '  <div class="ms-fields">' +
+      '    <label class="field"><span class="field-label">제목 *</span><input type="text" id="msTitle" maxlength="60" placeholder="예: 세마동 들판의 은하수"></label>' +
+      '    <label class="field"><span class="field-label">무엇을 관측했나요? *</span><input type="text" id="msTarget" maxlength="40" list="msTargetList" placeholder="예: M42 오리온대성운 · 은하수 · 달 · 목성"></label>' +
+      '    <datalist id="msTargetList"><option value="은하수"></option><option value="M42 오리온대성운"></option><option value="달"></option><option value="목성"></option><option value="토성"></option><option value="화성"></option><option value="금성"></option><option value="플레이아데스"></option><option value="안드로메다은하"></option><option value="유성우"></option><option value="금환일식"></option></datalist>' +
+      '    <div class="ms-field-row">' +
+      '      <label class="field"><span class="field-label">관측 날짜 *</span><input type="date" id="msDate" value="' + today() + '"></label>' +
+      '      <label class="field"><span class="field-label">관측 시각</span><input type="time" id="msTime" step="60" value="22:00"></label>' +
+      '    </div>' +
+      '    <label class="field"><span class="field-label">촬영지 *</span><input type="text" id="msPlace" maxlength="40" placeholder="예: 오산 세마동, 화성 화악산"></label>' +
+      '    <label class="field"><span class="field-label">장비 · 촬영 설정</span><input type="text" id="msGear" maxlength="70" placeholder="예: 아이폰 15 Pro 야간 모드, 10×50 쌍안경, DSLR + 200mm"></label>' +
+      '    <div class="ms-field-row">' +
+      '      <label class="field"><span class="field-label">닉네임</span><input type="text" id="msNick" maxlength="16" placeholder="익명"></label>' +
+      '      <label class="field"><span class="field-label">한 줄 소감</span><input type="text" id="msMemo" maxlength="80" placeholder="그 밤 어땠나요?"></label>' +
+      '    </div>' +
+      '  </div>' +
+      '  <p class="ms-form-err" id="msErr" hidden></p>' +
+      '  <div class="ms-form-actions">' +
+      '    <button class="btn btn-primary btn-sm" type="button" id="msSubmit">올리기</button>' +
+      '    <button class="mini-btn" type="button" data-ms-close>취소</button>' +
+      '  </div>' +
+      '</div>';
+    box.hidden = false;
+    document.body.classList.add('ms-open');
+    var f = $('#msFile');
+    if (f) f.addEventListener('change', function () { pickFile(f.files && f.files[0]); });
+    var sub = $('#msSubmit');
+    if (sub) sub.addEventListener('click', submit);
+  }
+
+  function pickFile(file) {
+    var prev = $('#msPreview'), err = $('#msErr');
+    if (!file) return;
+    if (err) err.hidden = true;
+    if (prev) prev.innerHTML = '<span>사진을 줄이는 중…</span>';
+    shrink(file).then(function (r) {
+      DRAFT.img = r.data; DRAFT.w = r.w; DRAFT.h = r.h;
+      if (prev) prev.innerHTML = '<img src="' + esc(r.data) + '" alt="올릴 사진 미리보기">' +
+        '<span class="ms-prev-note">' + r.w + '×' + r.h + ' · 약 ' + Math.max(1, Math.round(r.bytes / 1024)) + 'KB</span>';
+    }).catch(function (e) {
+      DRAFT.img = '';
+      if (prev) prev.innerHTML = '<span>사진을 고르면 여기에 미리 보입니다</span>';
+      if (err) { err.hidden = false; err.textContent = e.message; }
+    });
+  }
+
+  function val(id) { var el = $('#' + id); return el ? String(el.value || '').trim() : ''; }
+
+  function submit() {
+    var err = $('#msErr');
+    function fail(m) { if (err) { err.hidden = false; err.textContent = m; } toast(m); }
+    if (!DRAFT.img || !isImg(DRAFT.img)) { fail('사진을 먼저 골라 주세요.'); return; }
+    var title = val('msTitle'), target = val('msTarget'), date = val('msDate'), place = val('msPlace');
+    if (!title) { fail('제목을 적어 주세요.'); return; }
+    if (!target) { fail('무엇을 관측했는지 적어 주세요.'); return; }
+    if (!date) { fail('관측 날짜를 골라 주세요.'); return; }
+    if (!place) { fail('촬영지를 적어 주세요.'); return; }
+    var post = {
+      id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      img: DRAFT.img, title: title.slice(0, 60), target: target.slice(0, 40),
+      date: date, time: val('msTime'), place: place.slice(0, 40),
+      gear: val('msGear').slice(0, 70), nick: val('msNick').slice(0, 16) || '익명',
+      memo: val('msMemo').slice(0, 80), ts: Date.now()
+    };
+    var before = used();
+    B.posts.push(post);
+    var r = save();
+    if (!r.ok || r.bytes > BUDGET) {
+      /* 저장 한도를 넘으면 방금 것을 되돌리고 안내합니다(예전 글은 건드리지 않습니다). */
+      B.posts.pop();
+      save();
+      fail('이 기기의 저장 공간이 가득 찼습니다(약 ' + Math.round(BUDGET / 1024) + 'KB). 예전 글을 지우거나 더 작은 사진으로 올려 주세요.');
+      return;
+    }
+    closePost();
+    B.filter = 'all'; B.q = '';
+    var q = $('#msSearch');
+    if (q) q.value = '';
+    render();
+    toast('사진을 올렸습니다. (이 기기에 저장 · ' + Math.round(r.bytes / 1024) + 'KB 사용)');
+  }
+
+  /* ------------------------------------------------- 라이브 하늘 인증 카드 */
+  function proofDataUrl() {
+    var cv = document.getElementById('liveCanvas');
+    if (!cv || !cv.width) return '';
+    var st = (window.OneulBam && window.OneulBam.state) || null;
+    var lv = (window.OneulBam && window.OneulBam.live) || null;
+    var c = document.createElement('canvas');
+    c.width = cv.width;
+    c.height = cv.height;
+    var x = c.getContext('2d');
+    x.drawImage(cv, 0, 0);
+    var W = c.width, H = c.height;
+    var dpr = Math.min(3, window.devicePixelRatio || 1);
+    var barH = Math.round(Math.min(150, H * 0.2));
+    var g = x.createLinearGradient(0, H - barH, 0, H);
+    g.addColorStop(0, 'rgba(3,6,13,0)');
+    g.addColorStop(0.45, 'rgba(3,6,13,.72)');
+    g.addColorStop(1, 'rgba(3,6,13,.95)');
+    x.fillStyle = g;
+    x.fillRect(0, H - barH, W, barH);
+    x.strokeStyle = 'rgba(255,212,121,.55)';
+    x.lineWidth = Math.max(1, dpr);
+    x.strokeRect(barH * 0.08, barH * 0.08, W - barH * 0.16, H - barH * 0.16);
+    var fd = new Date(Date.now() + 9 * 3600000);
+    var ds = fd.getUTCFullYear() + '-' + String(fd.getUTCMonth() + 1).padStart(2, '0') + '-' + String(fd.getUTCDate()).padStart(2, '0');
+    var ts = String(fd.getUTCHours()).padStart(2, '0') + ':' + String(fd.getUTCMinutes()).padStart(2, '0');
+    var place = st && st.site ? st.site.name : '';
+    var dirs = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'];
+    var az = lv ? lv.az : 0, alt = lv ? lv.alt : 0;
+    var dir = dirs[Math.round((((az % 360) + 360) % 360) / 45) % 8];
+    x.textAlign = 'left';
+    x.fillStyle = '#ffffff';
+    x.font = '700 ' + Math.round(barH * 0.26) + 'px system-ui, -apple-system, sans-serif';
+    x.fillText('별너울 · 내가 찍은 하늘', barH * 0.2, H - barH * 0.56);
+    x.fillStyle = 'rgba(226,236,255,.88)';
+    x.font = '600 ' + Math.round(barH * 0.16) + 'px system-ui, -apple-system, sans-serif';
+    x.fillText((place ? place + ' · ' : '') + ds + ' ' + ts + ' KST · ' + dir + ' ' + Math.round(alt) + '° / 시야 ' + Math.round(lv ? lv.fov : 0) + '°',
+      barH * 0.2, H - barH * 0.26);
+    x.fillStyle = 'rgba(255,212,121,.85)';
+    x.font = '600 ' + Math.round(barH * 0.13) + 'px system-ui, -apple-system, sans-serif';
+    x.textAlign = 'right';
+    x.fillText('byeolneoul.vercel.app', W - barH * 0.2, H - barH * 0.26);
+    return c.toDataURL('image/jpeg', 0.9);
+  }
+
+  function saveProof() {
+    var url = proofDataUrl();
+    if (!url) { toast('하늘 화면을 아직 그리지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); return false; }
+    try {
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'byeolneoul-sky-' + today() + '.jpg';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (e) { /* 다운로드가 막힌 브라우저는 아래 '올리기'로 안내합니다 */ }
+    if (window.OneulBam && window.OneulBam.toast) {
+      window.OneulBam.toast('지금 하늘을 인증 카드로 저장했습니다. 게시판에도 바로 올릴 수 있어요.');
+    }
+    return true;
+  }
+
+  function postProof() {
+    var url = proofDataUrl();
+    var go = function () {
+      if (window.__views) window.__views.go('mysky');
+      setTimeout(function () { openForm(url || ''); }, 220);
+    };
+    go();
+  }
+
+  /* ------------------------------------------------------------ 배선 */
+  function wire() {
+    var sec = $('#mysky');
+    if (sec && !sec.dataset.wired) {
+      sec.dataset.wired = '1';
+      sec.addEventListener('click', function (e) {
+        if (e.target.closest('[data-ms-new]')) { openForm(''); return; }
+        var tag = e.target.closest('[data-ms-tag]');
+        if (tag) { B.filter = tag.getAttribute('data-ms-tag'); render(); return; }
+        var c = e.target.closest('[data-ms-open]');
+        if (c) { openPost(c.getAttribute('data-ms-open')); return; }
+      });
+      var q = $('#msSearch');
+      if (q) q.addEventListener('input', function () { B.q = q.value; render(); });
+    }
+    ['#msModal', '#msForm'].forEach(function (sel) {
+      var box = $(sel);
+      if (!box || box.dataset.wired) return;
+      box.dataset.wired = '1';
+      box.addEventListener('click', function (e) {
+        if (e.target.closest('[data-ms-close]')) { closePost(); if (sel === '#msForm') box.hidden = true, box.innerHTML = '', document.body.classList.remove('ms-open'); return; }
+        var del = e.target.closest('[data-ms-del]');
+        if (del) {
+          var id = del.getAttribute('data-ms-del');
+          if (!window.confirm('이 글을 이 기기에서 지울까요?')) return;
+          B.posts = B.posts.filter(function (p) { return p.id !== id; });
+          save();
+          closePost();
+          render();
+          toast('글을 지웠습니다.');
+        }
+      });
+    });
+    var proof = $('#liveProofBtn');
+    if (proof && !proof.dataset.wired) {
+      proof.dataset.wired = '1';
+      proof.addEventListener('click', function (e) { e.stopPropagation(); saveProof(); });
+    }
+    var toBoard = $('#liveProofBoard');
+    if (toBoard && !toBoard.dataset.wired) {
+      toBoard.dataset.wired = '1';
+      toBoard.addEventListener('click', function (e) { e.stopPropagation(); postProof(); });
+    }
+  }
+
+  function boot() { load(); wire(); render(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); });
+  else setTimeout(boot, 0);
+
+  return {
+    add: function (p) { B.posts.push(p); save(); render(); },
+    list: function () {
+      return visible().map(function (p) {
+        return { id: p.id, title: p.title, target: p.target, date: p.date, time: p.time,
+          place: p.place, gear: p.gear, nick: p.nick, memo: p.memo, sample: !!p.sample,
+          img: String(p.img).slice(0, 30) };
+      });
+    },
+    count: function () { return B.posts.length; },
+    used: used,
+    budget: BUDGET,
+    open: function (id) { openPost(id); },
+    form: function () { openForm(''); },
+    proof: proofDataUrl,
+    saveProof: saveProof,
+    close: closePost
+  };
+})();

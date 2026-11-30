@@ -2597,10 +2597,16 @@
       x.classList.toggle('is-active', on);
       x.setAttribute('aria-selected', String(on));
     });
-    var cur = $('#learnCurriculum'), his = $('#learnHistory'), qna = $('#learnQna');
+    var cur = $('#learnCurriculum'), his = $('#learnHistory'), qna = $('#learnQna'), lab = $('#learnLab');
     if (cur) cur.hidden = key !== 'curriculum';
     if (his) his.hidden = key !== 'history';
     if (qna) qna.hidden = key !== 'qna';
+    if (lab) lab.hidden = key !== 'lab';
+    /* 🧪 인터랙티브 실험실(v3.8) — 탭을 처음 열 때 캔버스를 그립니다(숨은 상태에서
+       크기를 재면 0 이 되므로, 보이는 순간에 그려야 슬라이더가 바로 반응합니다). */
+    if (key === 'lab' && window.LabSims) {
+      try { window.LabSims.render(); } catch (e) { if (window.console) console.warn('lab-sims', e); }
+    }
     if (key === 'qna') {
       var body = $('#learnQnaBody');
       if (body && window.LearnQnA) {

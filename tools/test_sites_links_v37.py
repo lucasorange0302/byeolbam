@@ -13,7 +13,7 @@
   F  레드라이트 모드 — 링크 대비 유지(적색 계열) · 넘침 0
   G  데스크톱판·단일 파일판 — 링크 렌더·넘침 0
   H  콘솔·페이지 오류 0건
-  I  실서버 — 「별너울 v3.72」·release 37·sw 2026-11-29.12·34장 카드 링크
+  I  실서버 — 「별너울 v3.72」·release 38·sw 2026-11-29.12·34장 카드 링크
 
   로컬 : LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
          python3 tools/test_sites_links_v37.py
@@ -361,8 +361,8 @@ def run_live(br, url):
       return { ver: (document.getElementById('appVer') || {}).textContent, rel: OneulBam.release,
                rng: LiveSky.altRange() };
     }""")
-    ok('%s I1 실서버 — 버전 표기(별너울 v3.7x)·release 37' % host,
-       re.match(r'별너울 v3\.\d+', (sw['ver'] or '').strip()) is not None and str(sw['rel']) == '37', sw)
+    ok('%s I1 실서버 — 버전 표기(별너울 v3.7x)·release 38' % host,
+       re.match(r'별너울 v3\.\d+', (sw['ver'] or '').strip()) is not None and str(sw['rel']) == '38', sw)
     r = check_CD(pg, load_sites(), host.upper())
     pg.wait_for_timeout(400)
     pg.locator('#siteGrid .site-card').nth(0).screenshot(path=str(OUT / ('sites-v37-%s-390.png' % host)))

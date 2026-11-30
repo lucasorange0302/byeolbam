@@ -203,6 +203,10 @@
               <span class="mi-ico" aria-hidden="true">🛰️</span>
               <span class="mi-txt"><b>🛰️ 자료관</b><small>세계 우주기관의 실제 사진</small></span>
             </a>
+            <a href="#mysky" class="more-item" role="menuitem">
+              <span class="mi-ico" aria-hidden="true">📸</span>
+              <span class="mi-txt"><b>내가 찍은 하늘</b><small>사진 올리고 구경하는 게시판</small></span>
+            </a>
           </div>
           <div class="more-group" role="group" aria-label="학습관과 소식">
             <p class="more-title"><span aria-hidden="true">🎓</span> 배움 · 소식</p>
@@ -266,7 +270,7 @@
               <span class="mi-txt"><b>별너울 공유하기</b><small>링크 보내기 · 친구에게 추천</small></span>
             </button>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.74</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.8</p>
         </div>
       </div>
     </div>
@@ -413,6 +417,16 @@
       </div>
     </div>
 
+    <!-- 🌗 다가오는 천문 이벤트 D-Day (events.js) -->
+    <div class="panel dday-panel">
+      <div class="panel-head">
+        <h2>🌗 다가오는 천문 이벤트</h2>
+        <span class="panel-note" id="ddayNote">—</span>
+      </div>
+      <div class="dday-rail" id="ddayRail"></div>
+      <p class="panel-foot">카드를 누르면 <b>그날 밤 하늘로 바로 이동</b>합니다 · 유성우는 복사점, 월식·보름달은 달, 행성은 그 행성 방향으로 시선이 돌아갑니다 · 자료: KASI · IMO · NASA GSFC</p>
+    </div>
+
     <!-- 밤 타임라인 -->
     <div class="panel timeline-panel">
       <div class="panel-head">
@@ -552,6 +566,8 @@
         </div>
         <div class="live-center-card" id="liveCenterCard">시야 중앙 —</div>
         <div class="live-zoom">
+          <button class="live-zbtn live-tool" id="liveSatBtn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="satCard" title="인공위성 궤적 표시 (ISS·톈궁·허블)">🛰</button>
+          <button class="live-zbtn live-tool" id="liveFovBtn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="fovCard" title="내 장비의 화각 가이드">🔭</button>
           <button class="live-zbtn" id="liveZoomIn" type="button" aria-label="확대">＋</button>
           <span class="live-fov-val" id="liveFovVal">65°</span>
           <button class="live-zbtn" id="liveZoomOut" type="button" aria-label="축소">－</button>
@@ -598,6 +614,10 @@
           </div>
           <p class="ltc-note">0~11시는 그 밤의 다음 날 새벽으로 계산합니다. 다이얼을 한 바퀴 돌리면 자정을 지나 다음 날로 이어집니다.</p>
         </div>
+        <!-- 🔭 장비 화각 가이드 (fov.js) -->
+        <div class="live-time-card fov-card" id="fovCard" hidden></div>
+        <!-- 🛰️ 인공위성 통과 예보 (sat.js) -->
+        <div class="live-time-card sat-card" id="satCard" hidden></div>
       </div>
 
       <div class="tm-dock tm-dock-live" data-tm>
@@ -652,6 +672,8 @@
             <label class="live-grid-range"><span>격자 진하기 <b id="liveGridVal">55%</b></span>
               <input type="range" id="liveGrid" min="0" max="100" step="5" value="55" aria-label="격자 진하기"></label>
           </div>
+          <button class="mini-btn" id="liveProofBtn" type="button" title="지금 보이는 하늘 그대로를 사진 카드로 저장합니다">📸 하늘 인증 카드</button>
+          <button class="mini-btn" id="liveProofBoard" type="button" title="지금 하늘을 게시판에 바로 올립니다">📤 게시판에 올리기</button>
           <button class="mini-btn" id="liveResetBtn" type="button">↺ 처음 시선</button>
           <button class="mini-btn" id="liveCalBtn" type="button" title="지금 보는 방향을 기준으로 나침반 오차를 0으로 맞춥니다">🎯 방향 맞추기</button>
           <div class="live-sens" role="group" aria-label="센서 따라오는 정도">
@@ -1256,6 +1278,29 @@
   </div>
 </section>
 
+<!-- ===================== 6-B. 내가 찍은 하늘 (사진 게시판) ===================== -->
+<section class="section" id="mysky" data-view="mysky">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">📸 내가 찍은 하늘 · 사진 게시판</p>
+      <h2>내가 담은 <span class="grad">밤하늘</span>을 한 장씩 모아 봅니다</h2>
+      <p class="section-sub">자료관이 우주기관의 사진이라면, 여기는 <b>내가 직접 찍은 사진</b>을 올리는 곳입니다. 무엇을 언제 어디서 어떤 장비로 담았는지 함께 적으면, 같은 하늘을 노리는 다음 사람에게 좋은 길잡이가 됩니다. 사진은 올릴 때 자동으로 줄여 이 기기에 저장합니다.</p>
+    </div>
+    <div class="ms-bar">
+      <button class="btn btn-primary btn-sm" type="button" data-ms-new>＋ 사진 올리기</button>
+      <label class="ms-search"><span class="ms-search-ico" aria-hidden="true">🔍</span>
+        <input type="search" id="msSearch" placeholder="관측 대상 · 촬영지 · 제목으로 찾기" aria-label="사진 검색">
+      </label>
+      <span class="result-count" id="msCount">—</span>
+    </div>
+    <div class="chip-row" id="msChips" role="group" aria-label="관측 대상으로 거르기"></div>
+    <div class="ms-grid" id="msGrid"></div>
+    <p class="ms-note">📌 지금은 <b>이 기기의 브라우저(localStorage)</b>에만 저장됩니다. 사진은 1280px·JPEG로 자동 축소되고, 원본 파일은 서버로 보내지 않습니다. 지우고 싶은 글은 카드를 열어 <b>🗑 이 글 삭제</b>를 누르면 됩니다.</p>
+  </div>
+  <div class="ms-modal" id="msModal" hidden></div>
+  <div class="ms-modal" id="msForm" hidden></div>
+</section>
+
 <!-- ===================== 7. 천문 캘린더 ===================== -->
 <section class="section section-alt" id="calendar" data-view="calendar">
   <div class="wrap">
@@ -1270,6 +1315,11 @@
       <div class="panel-head"><h2>⚠ 2027년에는 한국에서 볼 만한 월식이 없습니다</h2><span class="panel-note">NASA GSFC 월식 목록 확인</span></div>
       <p>2027년 월식은 <b>3회 모두 반영식</b>입니다. 2/21 08:13(한국 일출 이후·달 진 뒤), 7/19 01:03(식분 0.002로 사실상 없음), 8/17 16:14(한낮). 부분식·개기식은 한 번도 없습니다.</p>
       <p><b>다음 기회:</b> 2028-07-06 부분식(한국 2028-07-07 03:20 최대) → <b>2028-12-31 개기월식</b>(최대 16:53 UT = <b>2029-01-01 01:53 KST</b>, 개기 1시간 11분).</p>
+    </div>
+
+    <div class="panel dday-panel">
+      <div class="panel-head"><h2>🌗 D-Day 타임머신</h2><span class="panel-note">카드를 누르면 그날 밤 하늘로 이동합니다</span></div>
+      <div class="dday-rail" id="ddayRailCal"></div>
     </div>
 
     <div class="next-event" id="nextEvent"></div>
@@ -1334,6 +1384,10 @@
         <span class="lt-ico" aria-hidden="true">🌌</span>
         <span><b>빅뱅부터 지금까지</b><small>천문학사 타임라인 · 일반인용</small></span>
       </button>
+      <button type="button" class="learn-tab" data-learn-tab="lab" role="tab" aria-selected="false">
+        <span class="lt-ico" aria-hidden="true">🧪</span>
+        <span><b>인터랙티브 실험실</b><small>별의 일생 · 케플러 · 적색편이</small></span>
+      </button>
     </div>
     <div class="learn-panel" id="learnCurriculum" role="tabpanel">
       <div id="learnCurriculumBody"></div>
@@ -1343,6 +1397,9 @@
     </div>
     <div class="learn-panel" id="learnHistory" role="tabpanel" hidden>
       <div id="learnHistoryBody"></div>
+    </div>
+    <div class="learn-panel" id="learnLab" role="tabpanel" hidden>
+      <div id="learnLabBody"></div>
     </div>
   </div>
 </section>
@@ -1436,11 +1493,18 @@
 <script src="dial.js"></script>
 <script src="deep.js"></script>
 <script src="app.js"></script>
+<script src="satellite.min.js"></script>
+<script src="data-sat.js"></script>
+<script src="sat.js"></script>
+<script src="fov.js"></script>
+<script src="events.js"></script>
 <script src="space-ui.js"></script>
+<script src="mysky.js"></script>
 <script src="learn-figs.js"></script>
 <script src="learn-plus.js"></script>
 <script src="learn-qna.js"></script>
 <script src="learn.js"></script>
+<script src="lab-sims.js"></script>
 <script src="quiz.js"></script>
 <script src="records.js"></script>
 <script src="news.js"></script>

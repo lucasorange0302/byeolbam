@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+# 정적 페이지 생성:
+#   index.html  → (원본, 자동 라우터 포함)  https://…/  로 들어오면 화면에 맞는 판으로 보냄
+#   mobile.html / desktop.html → index.html 원본에서 레이아웃 판만 바꿔 생성
+#   별너울지도.html → CSS·JS를 모두 인라인한 단일 파일 (라우터 제외)
+import re, os
+
+import pathlib
+BASE = str(pathlib.Path(__file__).resolve().parent)
+html = open(os.path.join(BASE, 'index.html'), encoding='utf-8').read()
+css = open(os.path.join(BASE, 'styles.css'), encoding='utf-8').read()
+js_files = ['data.js', 'data-extra.js', 'regions-kr.js', 'data-catalog.js', 'space-data.js', 'catalog-photos.js', 'photo-sets.js', 'photo-ui.js', 'gallery.js', 'sky-weather.js', 'astro.js', 'splash.js', 'dial.js', 'deep.js', 'app.js', 'satellite.min.js', 'data-sat.js', 'sat.js', 'fov.js', 'events.js', 'space-ui.js', 'mysky.js', 'learn-figs.js', 'learn-plus.js', 'learn-qna.js', 'learn.js', 'lab-sims.js', 'quiz.js', 'records.js', 'news.js', 'feedback.js', 'views.js', 'pwa.js']
+
+STUB = '<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8">\n<meta http-equiv="refresh" content="0; url=별너울지도.html">\n<title>별너울 — 단일 파일판</title>\n<link rel="canonical" href="별너울지도.html">\n</head><body style="background:#05070f;color:#eef2fb;font-family:system-ui,sans-serif;padding:40px;text-align:center">\n<p>이 페이지는 이름이 바뀌었습니다.</p>\n<p><a style="color:#ffd479" href="별너울지도.html">별너울지도.html</a> 로 이동합니다.</p>\n</body></html>\n'
+
+ROUTER_OPEN = '<!-- ROUTER-START -->'
+ROUTER_CLOSE = '<!-- ROUTER-END -->'
+assert ROUTER_OPEN in html and ROUTER_CLOSE in html, 'index.html 라우터 마커가 없습니다'
+
+
+def strip_router(doc):
+    return re.sub(re.escape(ROUTER_OPEN) + r'.*?' + re.escape(ROUTER_CLOSE), '', doc, flags=re.S)
+
+
+def make_page(doc, mode):
+    """index.html 원본 → 모바일판/데스크톱판 전용 페이지."""
+    if mode == 'mobile':
+        label, icon, note = '모바일판', '📱', '한 손 조작 · 세로 화면 최적화'
+    else:
+        label, icon, note = '데스크톱판', '🖥️', '와이드 화면 · 다단 대시보드'
+    out = strip_router(doc)
+    out = out.replace('<html lang="ko">', '<html lang="ko" data-layout="%s">' % mode, 1)
+    out = out.replace('<link rel="stylesheet" href="styles.css">',
+                      '<link rel="stylesheet" href="styles.css">\n<link rel="stylesheet" href="layout-%s.css">' % mode, 1)
+    out = out.replace('<title>별너울 — 대한민국 천체관측 가이드</title>',
+                      '<title>별너울 — %s</title>' % label, 1)
+    out = out.replace('<meta name="theme-color" content="#070b14">',
+                      '<meta name="theme-color" content="#070b14">\n<meta name="ob-layout" content="%s">' % mode, 1)
+    if mode == 'desktop':
+        # 폰에서 데스크톱판을 열면 1280px 설계 폭을 그대로 축소해 보여 줍니다.
+        out = out.replace('<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">',
+                          '<meta name="viewport" content="width=1280, viewport-fit=cover">', 1)
+    out = out.replace('</body>', '<script src="layout.js"></script>\n</body>', 1)
+    out = out.replace('<meta name="description" content="',
+                      '<meta name="description" content="' + label + ' · ', 1)
+    path = os.path.join(BASE, mode + '.html')
+    open(path, 'w', encoding='utf-8').write(out)
+    print('page', mode, round(os.path.getsize(path) / 1024, 1), 'KB', '·', note)
+    return out
+
+
+def safe(text):
+    # </script> 문자열이 인라인 스크립트/스타일을 조기에 닫지 않도록 이스케이프
+    return text.replace('</script>', '<\\\\/script>').replace('</style>', '<\\\\/style>')
+
+
+# 1) 단일 파일 배포본 — 라우터가 없어야 그 파일 자체가 열립니다.
+bundle = strip_router(html)
+
+# 단일 파일판은 스스로 완결되어야 하므로, 바깥 파일을 가리키는 매니페스트·홈 아이콘 링크는 뺍니다.
+# (메타 태그는 그대로 둡니다 — 홈 화면에 추가했을 때 전체 화면으로 열리는 데 쓰입니다.)
+for _pat in (r'[ \t]*<link rel="manifest"[^>]*>\n?', r'[ \t]*<link rel="apple-touch-icon"[^>]*>\n?'):
+    bundle = re.sub(_pat, '', bundle)
+
+link = '<link rel="stylesheet" href="styles.css">'
+assert link in bundle
+bundle = bundle.replace(link, '<style>\n' + safe(css) + '\n</style>', 1)
+
+for name in js_files:
+    tag = '<script src="%s"></script>' % name
+    if tag not in bundle:
+        if name == 'splash.js':
+            continue   # 도입화면 스크립트는 도입화면 마크업 바로 뒤에 있음(위에서 이미 인라인됨)
+        raise AssertionError(tag)
+    src = open(os.path.join(BASE, name), encoding='utf-8').read()
+    bundle = bundle.replace(tag, '<script>\n/* ===== %s ===== */\n' % name + safe(src) + '\n</script>', 1)
+
+bundle = bundle.replace('<head>', '<head>\n<!-- 별너울 · 별너울지도 — 단일 파일 빌드 (CSS·JS 인라인, 외부 의존성 없음) -->', 1)
+bundle = bundle.replace('<html lang="ko">', '<html lang="ko" data-single="1">', 1)
+
+# 라우터·판 전용 스크립트가 남아 있으면 안 됩니다.
+assert 'location.replace' not in bundle.split('</head>')[0]
+assert '<script src="layout.js">' not in bundle
+
+_check = re.sub(r'<script>.*?</script>', '', bundle, flags=re.S)
+_check = re.sub(r'<style>.*?</style>', '', _check, flags=re.S)
+left = re.findall(r'(?:src|href)="(?!#|https?:|data:)([^"]+)"', _check)
+assert not left, left
+
+out = os.path.join(BASE, '별너울지도.html')
+open(out, 'w', encoding='utf-8').write(bundle)
+print('built', out, len(bundle), 'chars', round(os.path.getsize(out) / 1024, 1), 'KB')
+print('script tags:', bundle.count('<script>'), 'style tags:', bundle.count('<style>'))
+
+open(os.path.join(BASE, '별밤지도.html'), 'w', encoding='utf-8').write(STUB)
+
+# 2) 모바일판 · 데스크톱판
+make_page(html, 'mobile')
+make_page(html, 'desktop')
+print('index.html: 자동 라우터 포함 (모바일 UA/폭 ≤768 → mobile.html, 그 외 → desktop.html)')
+
+# 3) 표시용 수정판 번호와 서비스 워커 캐시 번호가 같은 배포인지 함께 찍어 둡니다.
+_sw = open(os.path.join(BASE, 'sw.js'), encoding='utf-8').read()
+_app = open(os.path.join(BASE, 'app.js'), encoding='utf-8').read()
+_m_ver = re.search(r"var VERSION = '([^']+)'", _sw)
+_m_rel = re.search(r"const APP_RELEASE = '(\d+)'", _app)
+_m_pat = re.search(r"const APP_PATCH = '(\d*)'", _app)
+assert _m_ver, 'sw.js VERSION 을 찾지 못했습니다'
+assert _m_rel, 'app.js APP_RELEASE 를 찾지 못했습니다'
+_n = int(_m_rel.group(1))
+_p = int(_m_pat.group(1)) if _m_pat and _m_pat.group(1) else 0
+print('수정판 v%d.%d%s (%d번째%s) · 서비스 워커 캐시 %s' % (
+    _n // 10, _n % 10, str(_p) if _p else '', _n, '· 세부 %d' % _p if _p else '', _m_ver.group(1)))

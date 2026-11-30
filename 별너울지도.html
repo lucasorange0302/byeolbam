@@ -4138,6 +4138,206 @@ body.red .qna-go { color: #ff9a72; }
   .qna-go { font-size: .76rem; padding: 6px 10px; }
 }
 
+/* =========================================================================
+   v3.8 — 🛰️ 위성 · 🔭 화각 · 🌗 D-Day · 🧪 실험실 · 📸 게시판
+   ========================================================================= */
+
+/* ---- 라이브 스테이지의 작은 도구 버튼 (🛰 / 🔭) ---- */
+.live-zbtn.live-tool { font-size: .95rem; }
+.live-zbtn.live-tool.is-on {
+  color: #0a1a16; background: var(--accent-2); border-color: var(--accent-2);
+}
+body.red .live-zbtn.live-tool.is-on { background: #ff6a3d; border-color: #ff6a3d; color: #1a0805; }
+
+/* ---- 위성 · 화각 카드 (live-time-card 와 같은 자리) ---- */
+.sat-card, .fov-card { max-width: 480px; }
+.sat-card { max-height: min(66%, 470px); }
+.sat-lead { margin: 6px 0 8px; font-size: .74rem; color: var(--muted); line-height: 1.5; }
+.sat-src { margin-left: auto; font-size: .66rem; color: var(--faint); font-weight: 700; }
+.sat-group { border-top: 1px solid var(--border); padding: 7px 0 3px; }
+.sat-group:first-of-type { border-top: 0; }
+.sat-g-name { margin: 0 0 5px; font-size: .78rem; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; }
+.sat-g-mag { font-size: .66rem; font-weight: 700; color: var(--faint); }
+.sat-pass {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; text-align: left; cursor: pointer; padding: 6px 9px; margin-bottom: 4px;
+  border-radius: 9px; background: rgba(255,255,255,.04); border: 1px solid var(--border);
+  color: var(--text); font: inherit;
+}
+.sat-pass:hover { background: rgba(255,255,255,.09); border-color: var(--border-hi); }
+.sp-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.sp-when { font-size: .76rem; }
+.sp-when b { color: var(--accent); font-weight: 800; }
+.sp-where { font-size: .68rem; color: var(--muted); }
+.sat-badge {
+  flex: 0 0 auto; font-size: .62rem; font-style: normal; font-weight: 800;
+  padding: 3px 6px; border-radius: 6px; background: rgba(255,255,255,.08); color: var(--muted);
+  white-space: nowrap;
+}
+.sat-badge.is-vis { background: var(--accent-2-soft); color: var(--accent-2); border: 1px solid rgba(126,224,192,.4); }
+.sat-none { font-size: .7rem; color: var(--faint); margin: 2px 0 6px; }
+.sat-caveat { margin: 8px 0 0; font-size: .66rem; line-height: 1.55; color: var(--faint); }
+.sat-sub { margin: 12px 0 4px; font-size: .8rem; color: var(--text); }
+.sat-pass-list { margin: 0 0 4px; padding-left: 16px; font-size: .74rem; color: var(--muted); line-height: 1.7; }
+.sat-pass-list b { color: var(--text); }
+.sat-empty { font-size: .74rem; color: var(--muted); line-height: 1.6; margin: 8px 0 2px; }
+
+/* ---- 화각 카드 ---- */
+.fov-presets { flex-wrap: wrap; overflow: visible; }
+.fov-now { margin-left: auto; font-size: .68rem; font-weight: 700; color: var(--accent-2); }
+.fov-read { display: flex; gap: 16px; margin: 8px 0 4px; flex-wrap: wrap; }
+.fov-read > div { display: flex; flex-direction: column; gap: 1px; font-size: .68rem; color: var(--faint); }
+.fov-read b { font-size: .86rem; color: var(--text); font-variant-numeric: tabular-nums; }
+.fov-note { margin: 4px 0 8px; font-size: .68rem; line-height: 1.5; color: var(--muted); }
+.fov-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ---- 🌗 D-Day 레일 ---- */
+.dday-panel { margin-top: 18px; }
+.dday-rail {
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(196px, 1fr);
+  gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.dday-rail::-webkit-scrollbar { height: 6px; }
+.dday-rail::-webkit-scrollbar-thumb { background: rgba(255,255,255,.16); border-radius: 4px; }
+.dd-card {
+  scroll-snap-align: start; text-align: left; cursor: pointer; font: inherit;
+  display: flex; flex-direction: column; gap: 5px; padding: 11px 12px;
+  border-radius: 14px; border: 1px solid var(--border); background: rgba(255,255,255,.035);
+  color: var(--text); min-height: 128px;
+}
+.dd-card:hover { border-color: var(--border-hi); background: rgba(255,255,255,.07); }
+.dd-card.is-today { border-color: rgba(255,212,121,.55); background: var(--accent-soft); }
+.dd-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dd-badge {
+  font-size: .72rem; font-weight: 900; color: #16110a; background: var(--accent);
+  padding: 2px 7px; border-radius: 7px; letter-spacing: .01em;
+}
+.dd-badge[data-days="0"] { background: var(--accent-2); }
+.dd-kind { font-size: .68rem; color: var(--muted); font-weight: 700; }
+.dd-hide { font-size: .62rem; color: var(--danger); font-weight: 800; }
+.dd-title { font-size: .82rem; line-height: 1.35; color: var(--text); }
+.dd-meta { font-size: .68rem; color: var(--faint); line-height: 1.4; }
+.dd-go { margin-top: auto; font-size: .68rem; font-weight: 800; color: var(--accent-2); }
+.dd-empty { font-size: .78rem; color: var(--muted); }
+body.red .dd-badge { color: #1a0805; }
+
+/* ---- 🧪 학습관 인터랙티브 실험실 ---- */
+.lsim-intro p { margin: 0 0 14px; font-size: .86rem; line-height: 1.75; color: var(--muted); }
+.lsim-intro b { color: var(--text); }
+.lsim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.lsim-slot .sim { height: 100%; }
+.lsim .sim-head h4 { font-size: .9rem; }
+.lsim .sim-canvas { background: rgba(2,5,11,.72); }
+.lsim .sim-readout { gap: 4px 14px; }
+.lsim .sim-ro { font-size: .74rem; }
+.lsim .sim-ro.is-wide { flex-basis: 100%; align-items: flex-start; }
+.lsim .sim-ro.is-wide strong { font-weight: 600; color: var(--muted); }
+.lsim .sim-controls { margin-top: 6px; }
+.lsim .sim-ctrl { grid-template-columns: 1fr 88px; row-gap: 2px; }
+.lsim .sim-ctrl-label { grid-column: 1 / -1; }
+.lsim .sim-ctrl input[type="range"] { grid-column: 1; }
+.lsim .sim-ctrl-val { grid-column: 2; }
+.lsim-foot { margin-top: 14px; }
+.sim-btns .mini-btn.is-on { color: var(--accent); border-color: rgba(255,212,121,.5); }
+@media (max-width: 420px) {
+  .lsim-grid { grid-template-columns: 1fr; }
+}
+
+/* ---- 📸 내가 찍은 하늘 게시판 ---- */
+.ms-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 10px; }
+.ms-search {
+  flex: 1 1 220px; display: flex; align-items: center; gap: 6px; min-width: 0;
+  padding: 7px 11px; border-radius: 11px; background: rgba(255,255,255,.05);
+  border: 1px solid var(--border);
+}
+.ms-search-ico { font-size: .8rem; opacity: .8; }
+.ms-search input {
+  flex: 1 1 auto; min-width: 0; background: none; border: 0; outline: 0;
+  color: var(--text); font: inherit; font-size: .84rem;
+}
+.ms-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
+  gap: 12px; margin-top: 6px;
+}
+.ms-card {
+  text-align: left; cursor: pointer; font: inherit; color: var(--text); padding: 0;
+  display: flex; flex-direction: column; overflow: hidden; border-radius: 14px;
+  background: rgba(255,255,255,.04); border: 1px solid var(--border);
+}
+.ms-card:hover { border-color: var(--border-hi); background: rgba(255,255,255,.075); }
+.ms-thumb { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; background: #04060d; }
+.ms-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ms-badge {
+  position: absolute; left: 8px; top: 8px; font-size: .62rem; font-weight: 800;
+  padding: 2px 6px; border-radius: 6px; background: rgba(6,10,20,.78); color: var(--accent);
+  border: 1px solid rgba(255,212,121,.4);
+}
+.ms-body { display: flex; flex-direction: column; gap: 3px; padding: 9px 11px 11px; min-width: 0; }
+.ms-target {
+  align-self: flex-start; font-size: .64rem; font-weight: 800; color: var(--accent-2);
+  background: var(--accent-2-soft); border-radius: 6px; padding: 1px 6px;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ms-body strong { font-size: .84rem; line-height: 1.35; overflow-wrap: anywhere; }
+.ms-meta, .ms-nick { font-size: .68rem; color: var(--faint); overflow-wrap: anywhere; }
+.ms-empty { grid-column: 1 / -1; padding: 26px 8px; text-align: center; color: var(--muted); font-size: .84rem; }
+.ms-empty b { color: var(--accent); }
+.ms-note { margin-top: 14px; font-size: .72rem; line-height: 1.6; color: var(--faint); }
+
+.ms-modal {
+  position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 16px;
+}
+.ms-modal[hidden] { display: none; }
+.ms-modal-bg { position: absolute; inset: 0; background: rgba(2,4,10,.78); backdrop-filter: blur(3px); }
+.ms-modal-card, .ms-form-card {
+  position: relative; z-index: 1; width: min(880px, 100%); max-height: min(92vh, 900px);
+  overflow-y: auto; border-radius: 18px; background: var(--panel-solid);
+  border: 1px solid var(--border-hi); box-shadow: var(--shadow);
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+}
+.ms-form-card { display: block; width: min(560px, 100%); padding: 18px 18px 16px; }
+.ms-modal-x {
+  position: absolute; right: 10px; top: 8px; z-index: 2; width: 34px; height: 34px;
+  border-radius: 10px; border: 1px solid var(--border-hi); background: rgba(6,10,20,.7);
+  color: var(--text); font-size: 1.1rem; cursor: pointer;
+}
+.ms-modal-photo { background: #03050b; display: flex; align-items: center; justify-content: center; min-height: 220px; }
+.ms-modal-photo img { width: 100%; height: 100%; max-height: min(78vh, 760px); object-fit: contain; display: block; }
+.ms-modal-body { padding: 16px 18px 18px; min-width: 0; }
+.ms-modal-target { margin: 0 0 4px; font-size: .7rem; font-weight: 800; color: var(--accent-2); }
+.ms-modal-body h3 { margin: 0 0 10px; font-size: 1.06rem; line-height: 1.35; overflow-wrap: anywhere; }
+.ms-facts { margin: 0 0 14px; display: flex; flex-direction: column; gap: 7px; }
+.ms-facts > div { display: grid; grid-template-columns: 88px 1fr; gap: 8px; align-items: baseline; }
+.ms-facts dt { font-size: .72rem; color: var(--faint); font-weight: 700; }
+.ms-facts dd { margin: 0; font-size: .84rem; color: var(--text); overflow-wrap: anywhere; line-height: 1.5; }
+.ms-modal-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.ms-note { font-size: .7rem; color: var(--faint); }
+body.ms-open { overflow: hidden; }
+
+.ms-form-card h3 { margin: 2px 0 6px; font-size: 1.05rem; }
+.ms-form-lead { margin: 0 0 12px; font-size: .76rem; line-height: 1.55; color: var(--muted); }
+.ms-pick { display: grid; grid-template-columns: 1fr; gap: 8px; margin-bottom: 12px; }
+.ms-pick input[type="file"] { font-size: .78rem; color: var(--muted); }
+.ms-preview {
+  min-height: 120px; border-radius: 12px; border: 1px dashed var(--border-hi);
+  background: rgba(255,255,255,.03); display: grid; place-items: center; overflow: hidden;
+  font-size: .76rem; color: var(--faint); text-align: center; padding: 6px;
+}
+.ms-preview img { max-width: 100%; max-height: 220px; border-radius: 8px; display: block; }
+.ms-prev-note { display: block; font-size: .68rem; color: var(--faint); margin-top: 4px; }
+.ms-fields { display: flex; flex-direction: column; gap: 9px; }
+.ms-field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.ms-form-err { margin: 10px 0 0; font-size: .76rem; color: var(--danger); font-weight: 700; }
+.ms-form-actions { display: flex; gap: 8px; margin-top: 12px; }
+@media (max-width: 640px) {
+  .ms-modal-card { grid-template-columns: 1fr; }
+  .ms-modal-photo img { max-height: 46vh; }
+  .ms-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 9px; }
+  .ms-facts > div { grid-template-columns: 76px 1fr; }
+  .ms-field-row { grid-template-columns: 1fr; }
+}
+
 </style>
 <!-- 홈 화면 설치(PWA) -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4518,6 +4718,10 @@ body.red .qna-go { color: #ff9a72; }
               <span class="mi-ico" aria-hidden="true">🛰️</span>
               <span class="mi-txt"><b>🛰️ 자료관</b><small>세계 우주기관의 실제 사진</small></span>
             </a>
+            <a href="#mysky" class="more-item" role="menuitem">
+              <span class="mi-ico" aria-hidden="true">📸</span>
+              <span class="mi-txt"><b>내가 찍은 하늘</b><small>사진 올리고 구경하는 게시판</small></span>
+            </a>
           </div>
           <div class="more-group" role="group" aria-label="학습관과 소식">
             <p class="more-title"><span aria-hidden="true">🎓</span> 배움 · 소식</p>
@@ -4581,7 +4785,7 @@ body.red .qna-go { color: #ff9a72; }
               <span class="mi-txt"><b>별너울 공유하기</b><small>링크 보내기 · 친구에게 추천</small></span>
             </button>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.74</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.8</p>
         </div>
       </div>
     </div>
@@ -4728,6 +4932,16 @@ body.red .qna-go { color: #ff9a72; }
       </div>
     </div>
 
+    <!-- 🌗 다가오는 천문 이벤트 D-Day (events.js) -->
+    <div class="panel dday-panel">
+      <div class="panel-head">
+        <h2>🌗 다가오는 천문 이벤트</h2>
+        <span class="panel-note" id="ddayNote">—</span>
+      </div>
+      <div class="dday-rail" id="ddayRail"></div>
+      <p class="panel-foot">카드를 누르면 <b>그날 밤 하늘로 바로 이동</b>합니다 · 유성우는 복사점, 월식·보름달은 달, 행성은 그 행성 방향으로 시선이 돌아갑니다 · 자료: KASI · IMO · NASA GSFC</p>
+    </div>
+
     <!-- 밤 타임라인 -->
     <div class="panel timeline-panel">
       <div class="panel-head">
@@ -4867,6 +5081,8 @@ body.red .qna-go { color: #ff9a72; }
         </div>
         <div class="live-center-card" id="liveCenterCard">시야 중앙 —</div>
         <div class="live-zoom">
+          <button class="live-zbtn live-tool" id="liveSatBtn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="satCard" title="인공위성 궤적 표시 (ISS·톈궁·허블)">🛰</button>
+          <button class="live-zbtn live-tool" id="liveFovBtn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="fovCard" title="내 장비의 화각 가이드">🔭</button>
           <button class="live-zbtn" id="liveZoomIn" type="button" aria-label="확대">＋</button>
           <span class="live-fov-val" id="liveFovVal">65°</span>
           <button class="live-zbtn" id="liveZoomOut" type="button" aria-label="축소">－</button>
@@ -4913,6 +5129,10 @@ body.red .qna-go { color: #ff9a72; }
           </div>
           <p class="ltc-note">0~11시는 그 밤의 다음 날 새벽으로 계산합니다. 다이얼을 한 바퀴 돌리면 자정을 지나 다음 날로 이어집니다.</p>
         </div>
+        <!-- 🔭 장비 화각 가이드 (fov.js) -->
+        <div class="live-time-card fov-card" id="fovCard" hidden></div>
+        <!-- 🛰️ 인공위성 통과 예보 (sat.js) -->
+        <div class="live-time-card sat-card" id="satCard" hidden></div>
       </div>
 
       <div class="tm-dock tm-dock-live" data-tm>
@@ -4967,6 +5187,8 @@ body.red .qna-go { color: #ff9a72; }
             <label class="live-grid-range"><span>격자 진하기 <b id="liveGridVal">55%</b></span>
               <input type="range" id="liveGrid" min="0" max="100" step="5" value="55" aria-label="격자 진하기"></label>
           </div>
+          <button class="mini-btn" id="liveProofBtn" type="button" title="지금 보이는 하늘 그대로를 사진 카드로 저장합니다">📸 하늘 인증 카드</button>
+          <button class="mini-btn" id="liveProofBoard" type="button" title="지금 하늘을 게시판에 바로 올립니다">📤 게시판에 올리기</button>
           <button class="mini-btn" id="liveResetBtn" type="button">↺ 처음 시선</button>
           <button class="mini-btn" id="liveCalBtn" type="button" title="지금 보는 방향을 기준으로 나침반 오차를 0으로 맞춥니다">🎯 방향 맞추기</button>
           <div class="live-sens" role="group" aria-label="센서 따라오는 정도">
@@ -5571,6 +5793,29 @@ body.red .qna-go { color: #ff9a72; }
   </div>
 </section>
 
+<!-- ===================== 6-B. 내가 찍은 하늘 (사진 게시판) ===================== -->
+<section class="section" id="mysky" data-view="mysky">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">📸 내가 찍은 하늘 · 사진 게시판</p>
+      <h2>내가 담은 <span class="grad">밤하늘</span>을 한 장씩 모아 봅니다</h2>
+      <p class="section-sub">자료관이 우주기관의 사진이라면, 여기는 <b>내가 직접 찍은 사진</b>을 올리는 곳입니다. 무엇을 언제 어디서 어떤 장비로 담았는지 함께 적으면, 같은 하늘을 노리는 다음 사람에게 좋은 길잡이가 됩니다. 사진은 올릴 때 자동으로 줄여 이 기기에 저장합니다.</p>
+    </div>
+    <div class="ms-bar">
+      <button class="btn btn-primary btn-sm" type="button" data-ms-new>＋ 사진 올리기</button>
+      <label class="ms-search"><span class="ms-search-ico" aria-hidden="true">🔍</span>
+        <input type="search" id="msSearch" placeholder="관측 대상 · 촬영지 · 제목으로 찾기" aria-label="사진 검색">
+      </label>
+      <span class="result-count" id="msCount">—</span>
+    </div>
+    <div class="chip-row" id="msChips" role="group" aria-label="관측 대상으로 거르기"></div>
+    <div class="ms-grid" id="msGrid"></div>
+    <p class="ms-note">📌 지금은 <b>이 기기의 브라우저(localStorage)</b>에만 저장됩니다. 사진은 1280px·JPEG로 자동 축소되고, 원본 파일은 서버로 보내지 않습니다. 지우고 싶은 글은 카드를 열어 <b>🗑 이 글 삭제</b>를 누르면 됩니다.</p>
+  </div>
+  <div class="ms-modal" id="msModal" hidden></div>
+  <div class="ms-modal" id="msForm" hidden></div>
+</section>
+
 <!-- ===================== 7. 천문 캘린더 ===================== -->
 <section class="section section-alt" id="calendar" data-view="calendar">
   <div class="wrap">
@@ -5585,6 +5830,11 @@ body.red .qna-go { color: #ff9a72; }
       <div class="panel-head"><h2>⚠ 2027년에는 한국에서 볼 만한 월식이 없습니다</h2><span class="panel-note">NASA GSFC 월식 목록 확인</span></div>
       <p>2027년 월식은 <b>3회 모두 반영식</b>입니다. 2/21 08:13(한국 일출 이후·달 진 뒤), 7/19 01:03(식분 0.002로 사실상 없음), 8/17 16:14(한낮). 부분식·개기식은 한 번도 없습니다.</p>
       <p><b>다음 기회:</b> 2028-07-06 부분식(한국 2028-07-07 03:20 최대) → <b>2028-12-31 개기월식</b>(최대 16:53 UT = <b>2029-01-01 01:53 KST</b>, 개기 1시간 11분).</p>
+    </div>
+
+    <div class="panel dday-panel">
+      <div class="panel-head"><h2>🌗 D-Day 타임머신</h2><span class="panel-note">카드를 누르면 그날 밤 하늘로 이동합니다</span></div>
+      <div class="dday-rail" id="ddayRailCal"></div>
     </div>
 
     <div class="next-event" id="nextEvent"></div>
@@ -5649,6 +5899,10 @@ body.red .qna-go { color: #ff9a72; }
         <span class="lt-ico" aria-hidden="true">🌌</span>
         <span><b>빅뱅부터 지금까지</b><small>천문학사 타임라인 · 일반인용</small></span>
       </button>
+      <button type="button" class="learn-tab" data-learn-tab="lab" role="tab" aria-selected="false">
+        <span class="lt-ico" aria-hidden="true">🧪</span>
+        <span><b>인터랙티브 실험실</b><small>별의 일생 · 케플러 · 적색편이</small></span>
+      </button>
     </div>
     <div class="learn-panel" id="learnCurriculum" role="tabpanel">
       <div id="learnCurriculumBody"></div>
@@ -5658,6 +5912,9 @@ body.red .qna-go { color: #ff9a72; }
     </div>
     <div class="learn-panel" id="learnHistory" role="tabpanel" hidden>
       <div id="learnHistoryBody"></div>
+    </div>
+    <div class="learn-panel" id="learnLab" role="tabpanel" hidden>
+      <div id="learnLabBody"></div>
     </div>
   </div>
 </section>
@@ -18585,6 +18842,16 @@ window.Astro = (function () {
        은은하게 비치고, 지평선 경계선은 그 위에 또렷하게 그어집니다. */
     drawGround();
 
+    /* 🛰️ 인공위성 궤적 · 🔭 장비 화각 가이드 (v3.8) — 각 모듈이 스스로 켜져 있을 때만
+       그립니다. 위성은 지평선 위에 있을 때만 찍고, 누르면 live.hits 로 잡힙니다. */
+    if (window.SatSky) {
+      window.SatSky.drawLive(ctx, { project: project, cx: cx, cy: cy, W: W, H: H, jd: jd, lat: lat, lon: lon,
+        fov: fovDeg, pal: pal, red: isRed(), live: live, label: drawLabel });
+    }
+    if (window.FovGuide) {
+      window.FovGuide.drawLive(ctx, { project: project, cx: cx, cy: cy, W: W, H: H, fov: fovDeg, pal: pal, red: isRed() });
+    }
+
     /* 선택한 천체 표시 링 */
     if (live.selected) {
       const sel = live.hits.find(function (h) {
@@ -18835,14 +19102,19 @@ window.Astro = (function () {
      배포할 때 sw.js 의 VERSION(빌드 번호 2026-11-29.01)과 함께 올리고, build.py 가
      「v3.1 (31번째) · 캐시 2026-11-29.01」을 같이 찍어 두 값이 같은 배포인지 확인합니다.
      ☰ 더보기 하단·공유 카드 하단의 [data-app-version] 에 자동으로 채워집니다. */
-  const APP_RELEASE = '37';
+  const APP_RELEASE = '38';
   /* v3.73 — 37번째 작업의 세부 수정판 3.
      전 사이트 전수 점검: 관측지 변경 시 콘솔 오류(정의되지 않은 함수 이름) 수정, 도감 숫자 표기를
      「내장 2,571종 / 확장까지 2만 3천여 종」으로 통일, 천문박명 길이·북두칠성 분류·달 14일 표 기준
      같은 사실 오류·모호한 표현 정리, 센서 권한 'prompt' 대응. */
   /* v3.74 — 세부 수정판 4: 관측 명소 34곳 링크 전수 점검에서 합천 황매산 공식 사이트의
      https 주소가 오류 페이지로 넘어가는 것을 확인해, 실제로 열리는 http 주소로 바꿈. */
-  const APP_PATCH = '4';
+  /* v3.8 — 38번째 작업(큰 묶음). 다섯 가지를 한 번에 넣었습니다.
+       🛰️ 실시간 인공위성 궤적(SGP4) + 맨눈 통과 예보  ·  🔭 장비 화각(FOV) 가이드
+       🌗 천문 이벤트 D-Day 타임머신  ·  🧪 학습관 인터랙티브 실험실 3종
+       📸 「내가 찍은 하늘」 사진 게시판  — 각각 sat.js · fov.js · events.js ·
+       lab-sims.js · mysky.js 로 나누어 담았고, 이 파일에는 연결 훅만 있습니다. */
+  const APP_PATCH = '0';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -19535,6 +19807,9 @@ window.Astro = (function () {
   function openLiveInfo(hit) {
     const box = $('#liveInfo');
     if (!box) return;
+    /* 🛰️ 인공위성은 하늘 좌표(적경·적위)가 아니라 '지금 이 순간의 위치'라, 도감·행성과
+       다른 카드(sat.js)로 엽니다. */
+    if (hit.kind === 'sat' && window.SatSky) { window.SatSky.openInfo(hit); return; }
     const jd = (state.last || computeNight()).jd;
     const info = hit.kind === 'aim' ? aimCardInfo()
       : hit.kind === 'wide' ? wideInfo(hit.key)
@@ -20060,6 +20335,8 @@ window.Astro = (function () {
       };
     },
     pause: function () { inertCancel(); if (track.raf) trackStop(); if (live.raf) { cancelAnimationFrame(live.raf); live.raf = null; } liveDirty = true; },
+    /* 새 모듈(위성·화각 가이드)이 한 프레임만 다시 그리게 합니다 — 관성·센서 추적을 끊지 않습니다. */
+    redraw: function () { liveDirty = true; kickLive(); },
     resume: function () { liveResize(); liveDirty = true; kickLive(); },
     /* 창 복귀 정렬을 직접 부릅니다(검증·외부 재개용). 실기기에서는 visibilitychange·pageshow·focus 가 부릅니다. */
     realign: function (reason) { trackRealign(reason || 'manual'); },
@@ -23139,6 +23416,1180 @@ window.Astro = (function () {
 
 </script>
 <script>
+/* ===== satellite.min.js ===== */
+/*!
+ * satellite-js v5.0.0
+ * (c) 2013 Shashwat Kandadai and UCSC
+ * https://github.com/shashwatak/satellite-js
+ * License: MIT
+ */
+
+!function(o,t){"object"==typeof exports&&"undefined"!=typeof module?module.exports=t():"function"==typeof define&&define.amd?define(t):(o="undefined"!=typeof globalThis?globalThis:o||self).satellite=t()}(this,(function(){"use strict";var o=Math.PI,t=2*o,e=o/180,s=180/o,a=1440,n=398600.8,d=6378.135,r=60/Math.sqrt(650942.9922085947),i=d*r/60,c=1/r,h=.001082616,m=-253881e-11,l=-165597e-11,p=m/h,x=2/3;function g(o,t){for(var e=[31,o%4==0?29:28,31,30,31,30,31,31,30,31,30,31],s=Math.floor(t),a=1,n=0;s>n+e[a-1]&&a<12;)n+=e[a-1],a+=1;var d=a,r=s-n,i=24*(t-s),c=Math.floor(i);i=60*(i-c);var h=Math.floor(i);return{mon:d,day:r,hr:c,minute:h,sec:60*(i-h)}}function M(o,t,e,s,a,n){var d=arguments.length>6&&void 0!==arguments[6]?arguments[6]:0;return 367*o-Math.floor(7*(o+Math.floor((t+9)/12))*.25)+Math.floor(275*t/9)+e+1721013.5+((d/6e4+n/60+a)/60+s)/24}function f(o,t,e,s,a,n,d){if(o instanceof Date){var r=o;return M(r.getUTCFullYear(),r.getUTCMonth()+1,r.getUTCDate(),r.getUTCHours(),r.getUTCMinutes(),r.getUTCSeconds(),r.getUTCMilliseconds())}return M(o,t,e,s,a,n,d)}function u(e,s){var a,n,d,r,i,c,h,m,l,p,x,g,M,f,u,z,v,y,b=e.e3,q=e.ee2,w=e.peo,T=e.pgho,j=e.pho,E=e.pinco,F=e.plo,A=e.se2,C=e.se3,L=e.sgh2,S=e.sgh3,U=e.sgh4,D=e.sh2,I=e.sh3,R=e.si2,_=e.si3,k=e.sl2,O=e.sl3,P=e.sl4,Z=e.t,G=e.xgh2,H=e.xgh3,Y=e.xgh4,$=e.xh2,B=e.xh3,J=e.xi2,K=e.xi3,N=e.xl2,Q=e.xl3,V=e.xl4,W=e.zmol,X=e.zmos,oo=s.init,to=s.opsmode,eo=s.ep,so=s.inclp,ao=s.nodep,no=s.argpp,ro=s.mp;y=X+119459e-10*Z,"y"===oo&&(y=X),v=y+.0335*Math.sin(y);var io=A*(h=.5*(f=Math.sin(v))*f-.25)+C*(m=-.5*f*Math.cos(v)),co=R*h+_*m,ho=k*h+O*m+P*f,mo=L*h+S*m+U*f,lo=D*h+I*m;return y=W+.00015835218*Z,"y"===oo&&(y=W),v=y+.1098*Math.sin(y),l=io+(q*(h=.5*(f=Math.sin(v))*f-.25)+b*(m=-.5*f*Math.cos(v))),g=co+(J*h+K*m),M=ho+(N*h+Q*m+V*f),p=mo+(G*h+H*m+Y*f),x=lo+($*h+B*m),"n"===oo&&(M-=F,p-=T,x-=j,so+=g-=E,eo+=l-=w,r=Math.sin(so),d=Math.cos(so),so>=.2?(no+=p-=d*(x/=r),ao+=x,ro+=M):(a=r*(c=Math.sin(ao)),n=r*(i=Math.cos(ao)),a+=x*i+g*d*c,n+=-x*c+g*d*i,(ao%=t)<0&&"a"===to&&(ao+=t),u=ro+no+d*ao,u+=M+p-g*ao*r,z=ao,(ao=Math.atan2(a,n))<0&&"a"===to&&(ao+=t),Math.abs(z-ao)>o&&(ao<z?ao+=t:ao-=t),no=u-(ro+=M)-d*ao)),{ep:eo,inclp:so,nodep:ao,argpp:no,mp:ro}}function z(o){var s=(o-2451545)/36525,a=-62e-7*s*s*s+.093104*s*s+3164400184.812866*s+67310.54841;return(a=a*e/240%t)<0&&(a+=t),a}function v(){return(arguments.length<=0?void 0:arguments[0])instanceof Date||arguments.length>1?z(f.apply(void 0,arguments)):z.apply(void 0,arguments)}function y(e,s){var a,n,c,m,l,g,M,f,z,v,y,b,q,w,T,j,E,F,A,C,L,S,U,D,I,R;e.t=s,e.error=0;var _=e.mo+e.mdot*e.t,k=e.argpo+e.argpdot*e.t,O=e.nodeo+e.nodedot*e.t;f=k,C=_;var P=e.t*e.t;if(S=O+e.nodecf*P,j=1-e.cc1*e.t,E=e.bstar*e.cc4*e.t,F=e.t2cof*P,1!==e.isimp){g=e.omgcof*e.t;var Z=1+e.eta*Math.cos(_);C=_+(T=g+e.xmcof*(Z*Z*Z-e.delmo)),f=k-T,b=(y=P*e.t)*e.t,j=j-e.d2*P-e.d3*y-e.d4*b,E+=e.bstar*e.cc5*(Math.sin(C)-e.sinmao),F=F+e.t3cof*y+b*(e.t4cof+e.t*e.t5cof)}L=e.no;var G=e.ecco;if(A=e.inclo,"d"===e.method){q=e.t;var H=function(o){var e,s,a,n,d,r,i,c,h=o.irez,m=o.d2201,l=o.d2211,p=o.d3210,x=o.d3222,g=o.d4410,M=o.d4422,f=o.d5220,u=o.d5232,z=o.d5421,v=o.d5433,y=o.dedt,b=o.del1,q=o.del2,w=o.del3,T=o.didt,j=o.dmdt,E=o.dnodt,F=o.domdt,A=o.argpo,C=o.argpdot,L=o.t,S=o.tc,U=o.gsto,D=o.xfact,I=o.xlamo,R=o.no,_=o.atime,k=o.em,O=o.argpm,P=o.inclm,Z=o.xli,G=o.mm,H=o.xni,Y=o.nodem,$=o.nm,B=.13130908,J=2.8843198,K=.37448087,N=5.7686396,Q=.95240898,V=1.8014998,W=1.050833,X=4.4108898,oo=259200,to=0,eo=0,so=(U+.0043752690880113*S)%t;if(k+=y*L,P+=T*L,O+=F*L,Y+=E*L,G+=j*L,0!==h){(0===_||L*_<=0||Math.abs(L)<Math.abs(_))&&(_=0,H=R,Z=I),e=L>0?720:-720;for(var ao=381;381===ao;)2!==h?(i=b*Math.sin(Z-B)+q*Math.sin(2*(Z-J))+w*Math.sin(3*(Z-K)),d=H+D,r=b*Math.cos(Z-B)+2*q*Math.cos(2*(Z-J))+3*w*Math.cos(3*(Z-K)),r*=d):(a=(c=A+C*_)+c,s=Z+Z,i=m*Math.sin(a+Z-N)+l*Math.sin(Z-N)+p*Math.sin(c+Z-Q)+x*Math.sin(-c+Z-Q)+g*Math.sin(a+s-V)+M*Math.sin(s-V)+f*Math.sin(c+Z-W)+u*Math.sin(-c+Z-W)+z*Math.sin(c+s-X)+v*Math.sin(-c+s-X),d=H+D,r=m*Math.cos(a+Z-N)+l*Math.cos(Z-N)+p*Math.cos(c+Z-Q)+x*Math.cos(-c+Z-Q)+f*Math.cos(c+Z-W)+u*Math.cos(-c+Z-W)+2*(g*Math.cos(a+s-V)+M*Math.cos(s-V)+z*Math.cos(c+s-X)+v*Math.cos(-c+s-X)),r*=d),Math.abs(L-_)>=720?ao=381:(eo=L-_,ao=0),381===ao&&(Z+=d*e+i*oo,H+=i*e+r*oo,_+=e);$=H+i*eo+r*eo*eo*.5,n=Z+d*eo+i*eo*eo*.5,1!==h?(G=n-2*Y+2*so,to=$-R):(G=n-Y-O+so,to=$-R),$=R+to}return{atime:_,em:k,argpm:O,inclm:P,xli:Z,mm:G,xni:H,nodem:Y,dndt:to,nm:$}}({irez:e.irez,d2201:e.d2201,d2211:e.d2211,d3210:e.d3210,d3222:e.d3222,d4410:e.d4410,d4422:e.d4422,d5220:e.d5220,d5232:e.d5232,d5421:e.d5421,d5433:e.d5433,dedt:e.dedt,del1:e.del1,del2:e.del2,del3:e.del3,didt:e.didt,dmdt:e.dmdt,dnodt:e.dnodt,domdt:e.domdt,argpo:e.argpo,argpdot:e.argpdot,t:e.t,tc:q,gsto:e.gsto,xfact:e.xfact,xlamo:e.xlamo,no:e.no,atime:e.atime,em:G,argpm:f,inclm:A,xli:e.xli,mm:C,xni:e.xni,nodem:S,nm:L});G=H.em,f=H.argpm,A=H.inclm,C=H.mm,S=H.nodem,L=H.nm}if(L<=0)return e.error=2,[!1,!1];var Y=Math.pow(r/L,x)*j*j;if(L=r/Math.pow(Y,1.5),(G-=E)>=1||G<-.001)return e.error=1,[!1,!1];G<1e-6&&(G=1e-6),D=(C+=e.no*F)+f+S;var $=G;if(U=A,z=f%=t,R=S%=t,I=C=((D%=t)-f-S)%t,m=Math.sin(A),c=Math.cos(A),"d"===e.method){var B=u(e,{inclo:e.inclo,init:"n",ep:$,inclp:U,nodep:R,argpp:z,mp:I,opsmode:e.operationmode});if($=B.ep,R=B.nodep,z=B.argpp,I=B.mp,(U=B.inclp)<0&&(U=-U,R+=o,z-=o),$<0||$>1)return e.error=3,[!1,!1]}"d"===e.method&&(m=Math.sin(U),c=Math.cos(U),e.aycof=-.5*p*m,Math.abs(c+1)>15e-13?e.xlcof=-.25*p*m*(3+5*c)/(1+c):e.xlcof=-.25*p*m*(3+5*c)/15e-13);var J=$*Math.cos(z);T=1/(Y*(1-$*$));var K=$*Math.sin(z)+T*e.aycof,N=(I+z+R+T*e.xlcof*J-R)%t;M=N,w=9999.9;for(var Q=1;Math.abs(w)>=1e-12&&Q<=10;)n=Math.sin(M),w=(N-K*(a=Math.cos(M))+J*n-M)/(w=1-a*J-n*K),Math.abs(w)>=.95&&(w=w>0?.95:-.95),M+=w,Q+=1;var V=J*a+K*n,W=J*n-K*a,X=J*J+K*K,oo=Y*(1-X);if(oo<0)return e.error=4,[!1,!1];var to=Y*(1-V),eo=Math.sqrt(Y)*W/to,so=Math.sqrt(oo)/to,ao=Math.sqrt(1-X),no=Y/to*(n-K-J*(T=W/(1+ao))),ro=Y/to*(a-J+K*T);v=Math.atan2(no,ro);var io=(ro+ro)*no,co=1-2*no*no,ho=.5*h*(T=1/oo),mo=ho*T;"d"===e.method&&(l=c*c,e.con41=3*l-1,e.x1mth2=1-l,e.x7thm1=7*l-1);var lo=to*(1-1.5*mo*ao*e.con41)+.5*ho*e.x1mth2*co;if(lo<1)return e.error=6,{position:!1,velocity:!1};v-=.25*mo*e.x7thm1*io;var po=R+1.5*mo*c*io,xo=U+1.5*mo*c*m*co,go=eo-L*ho*e.x1mth2*io/r,Mo=so+L*ho*(e.x1mth2*co+1.5*e.con41)/r,fo=Math.sin(v),uo=Math.cos(v),zo=Math.sin(po),vo=Math.cos(po),yo=Math.sin(xo),bo=Math.cos(xo),qo=-zo*bo,wo=vo*bo,To=qo*fo+vo*uo,jo=wo*fo+zo*uo,Eo=yo*fo;return{position:{x:lo*To*d,y:lo*jo*d,z:lo*Eo*d},velocity:{x:(go*To+Mo*(qo*uo-vo*fo))*i,y:(go*jo+Mo*(wo*uo-zo*fo))*i,z:(go*Eo+Mo*(yo*uo))*i}}}function b(e,s){var a,n,i,m,g,M,f,z,b,q,w,T,j,E,F,A,C,L,S,U,D,I,R,_,k,O,P,Z,G,H,Y,$,B,J,K,N,Q,V,W,X,oo,to,eo,so,ao,no,ro,io,co,ho,mo,lo,po=s.opsmode,xo=s.satn,go=s.epoch,Mo=s.xbstar,fo=s.xecco,uo=s.xargpo,zo=s.xinclo,vo=s.xmo,yo=s.xno,bo=s.xnodeo;e.isimp=0,e.method="n",e.aycof=0,e.con41=0,e.cc1=0,e.cc4=0,e.cc5=0,e.d2=0,e.d3=0,e.d4=0,e.delmo=0,e.eta=0,e.argpdot=0,e.omgcof=0,e.sinmao=0,e.t=0,e.t2cof=0,e.t3cof=0,e.t4cof=0,e.t5cof=0,e.x1mth2=0,e.x7thm1=0,e.mdot=0,e.nodedot=0,e.xlcof=0,e.xmcof=0,e.nodecf=0,e.irez=0,e.d2201=0,e.d2211=0,e.d3210=0,e.d3222=0,e.d4410=0,e.d4422=0,e.d5220=0,e.d5232=0,e.d5421=0,e.d5433=0,e.dedt=0,e.del1=0,e.del2=0,e.del3=0,e.didt=0,e.dmdt=0,e.dnodt=0,e.domdt=0,e.e3=0,e.ee2=0,e.peo=0,e.pgho=0,e.pho=0,e.pinco=0,e.plo=0,e.se2=0,e.se3=0,e.sgh2=0,e.sgh3=0,e.sgh4=0,e.sh2=0,e.sh3=0,e.si2=0,e.si3=0,e.sl2=0,e.sl3=0,e.sl4=0,e.gsto=0,e.xfact=0,e.xgh2=0,e.xgh3=0,e.xgh4=0,e.xh2=0,e.xh3=0,e.xi2=0,e.xi3=0,e.xl2=0,e.xl3=0,e.xl4=0,e.xlamo=0,e.zmol=0,e.zmos=0,e.atime=0,e.xli=0,e.xni=0,e.bstar=Mo,e.ecco=fo,e.argpo=uo,e.inclo=zo,e.mo=vo,e.no=yo,e.nodeo=bo,e.operationmode=po;e.init="y",e.t=0;var qo=function(o){var e=o.ecco,s=o.epoch,a=o.inclo,n=o.opsmode,d=o.no,i=e*e,c=1-i,m=Math.sqrt(c),l=Math.cos(a),p=l*l,g=Math.pow(r/d,x),M=.75*h*(3*p-1)/(m*c),f=M/(g*g),u=g*(1-f*f-f*(1/3+134*f*f/81));d/=1+(f=M/(u*u));var z,y=Math.pow(r/d,x),b=Math.sin(a),q=y*c,w=1-5*p,T=-w-p-p,j=1/y,E=q*q,F=y*(1-e);if("a"===n){var A=s-7305,C=Math.floor(A+1e-8),L=.017202791694070362;(z=(1.7321343856509375+L*C+(L+t)*(A-C)+A*A*5075514194322695e-30)%t)<0&&(z+=t)}else z=v(s+2433281.5);return{no:d,method:"n",ainv:j,ao:y,con41:T,con42:w,cosio:l,cosio2:p,eccsq:i,omeosq:c,posq:E,rp:F,rteosq:m,sinio:b,gsto:z}}({satn:xo,ecco:e.ecco,epoch:go,inclo:e.inclo,no:e.no,method:e.method,opsmode:e.operationmode}),wo=qo.ao,To=qo.con42,jo=qo.cosio,Eo=qo.cosio2,Fo=qo.eccsq,Ao=qo.omeosq,Co=qo.posq,Lo=qo.rp,So=qo.rteosq,Uo=qo.sinio;if(e.no=qo.no,e.con41=qo.con41,e.gsto=qo.gsto,e.a=Math.pow(e.no*c,-2/3),e.alta=e.a*(1+e.ecco)-1,e.altp=e.a*(1-e.ecco)-1,e.error=0,Ao>=0||e.no>=0){if(e.isimp=0,Lo<1.034492841559484&&(e.isimp=1),_=1.0122292801892716,L=1.880279159015271e-9,(F=(Lo-1)*d)<156){_=F-78,F<98&&(_=20);var Do=(120-_)/d;L=Do*Do*Do*Do,_=_/d+1}A=1/Co,to=1/(wo-_),e.eta=wo*e.ecco*to,T=e.eta*e.eta,w=e.ecco*e.eta,C=Math.abs(1-T),m=(f=(M=L*Math.pow(to,4))/Math.pow(C,3.5))*e.no*(wo*(1+1.5*T+w*(4+T))+.375*h*to/C*e.con41*(8+3*T*(8+T))),e.cc1=e.bstar*m,g=0,e.ecco>1e-4&&(g=-2*M*to*p*e.no*Uo/e.ecco),e.x1mth2=1-Eo,e.cc4=2*e.no*f*wo*Ao*(e.eta*(2+.5*T)+e.ecco*(.5+2*T)-h*to/(wo*C)*(-3*e.con41*(1-2*w+T*(1.5-.5*w))+.75*e.x1mth2*(2*T-w*(1+T))*Math.cos(2*e.argpo))),e.cc5=2*f*wo*Ao*(1+2.75*(T+w)+w*T),z=Eo*Eo,X=.5*(W=1.5*h*A*e.no)*h*A,oo=-.46875*l*A*A*e.no,e.mdot=e.no+.5*W*So*e.con41+.0625*X*So*(13-78*Eo+137*z),e.argpdot=-.5*W*To+.0625*X*(7-114*Eo+395*z)+oo*(3-36*Eo+49*z),so=-W*jo,e.nodedot=so+(.5*X*(4-19*Eo)+2*oo*(3-7*Eo))*jo,eo=e.argpdot+e.nodedot,e.omgcof=e.bstar*g*Math.cos(e.argpo),e.xmcof=0,e.ecco>1e-4&&(e.xmcof=-x*M*e.bstar/w),e.nodecf=3.5*Ao*so*e.cc1,e.t2cof=1.5*e.cc1,Math.abs(jo+1)>15e-13?e.xlcof=-.25*p*Uo*(3+5*jo)/(1+jo):e.xlcof=-.25*p*Uo*(3+5*jo)/15e-13,e.aycof=-.5*p*Uo;var Io=1+e.eta*Math.cos(e.mo);if(e.delmo=Io*Io*Io,e.sinmao=Math.sin(e.mo),e.x7thm1=7*Eo-1,2*o/e.no>=225){e.method="d",e.isimp=1,0,j=e.inclo;var Ro=function(o){var e,s,a,n,d,r,i,c,h,m,l,p,x,g,M,f,u,z,v,y,b,q,w,T,j,E,F,A,C,L,S,U,D,I,R,_,k,O,P,Z,G,H,Y,$,B,J,K,N,Q,V,W,X,oo,to,eo,so,ao,no,ro,io,co,ho,mo,lo=o.epoch,po=o.ep,xo=o.argpp,go=o.tc,Mo=o.inclp,fo=o.nodep,uo=.01675,zo=.0549,vo=o.np,yo=po,bo=Math.sin(fo),qo=Math.cos(fo),wo=Math.sin(xo),To=Math.cos(xo),jo=Math.sin(Mo),Eo=Math.cos(Mo),Fo=yo*yo,Ao=1-Fo,Co=Math.sqrt(Ao),Lo=lo+18261.5+go/1440,So=(4.523602-.00092422029*Lo)%t,Uo=Math.sin(So),Do=Math.cos(So),Io=.91375164-.03568096*Do,Ro=Math.sqrt(1-Io*Io),_o=.089683511*Uo/Ro,ko=Math.sqrt(1-_o*_o),Oo=5.8351514+.001944368*Lo,Po=.39785416*Uo/Ro,Zo=ko*Do+.91744867*_o*Uo;Po=Math.atan2(Po,Zo),Po+=Oo-So;var Go=Math.cos(Po),Ho=Math.sin(Po);y=.1945905,b=-.98088458,T=.91744867,j=.39785416,q=qo,w=bo,l=29864797e-13;for(var Yo=1/vo,$o=0;$o<2;)eo=-6*(e=y*q+b*T*w)*(d=-jo*(i=-y*w+b*T*q)+Eo*(c=b*j))+Fo*(-24*(p=e*To+(s=Eo*i+jo*c)*wo)*(z=d*To)-6*(g=-e*wo+s*To)*(f=d*wo)),so=-6*(e*(r=-jo*(h=b*w+y*T*q)+Eo*(m=y*j))+(a=-b*q+y*T*w)*d)+Fo*(-24*((x=a*To+(n=Eo*h+jo*m)*wo)*z+p*(v=r*To))+-6*(g*(u=r*wo)+(M=-a*wo+n*To)*f)),ao=-6*a*r+Fo*(-24*x*v-6*M*u),no=6*s*d+Fo*(24*p*f-6*g*z),ro=6*(n*d+s*r)+Fo*(24*(x*f+p*u)-6*(M*z+g*v)),io=6*n*r+Fo*(24*x*u-6*M*v),X=(X=3*(e*e+s*s)+(co=12*p*p-3*g*g)*Fo)+X+Ao*co,oo=(oo=6*(e*a+s*n)+(ho=24*p*x-6*g*M)*Fo)+oo+Ao*ho,to=(to=3*(a*a+n*n)+(mo=12*x*x-3*M*M)*Fo)+to+Ao*mo,J=-.5*(K=l*Yo)/Co,B=-15*yo*(N=K*Co),Q=p*g+x*M,V=x*g+p*M,W=x*M-p*g,1===($o+=1)&&(E=B,F=J,A=K,C=N,L=Q,S=V,U=W,D=X,I=oo,R=to,_=eo,k=so,O=ao,P=no,Z=ro,G=io,H=co,Y=ho,$=mo,y=Go,b=Ho,T=Io,j=Ro,q=ko*qo+_o*bo,w=bo*ko-qo*_o,l=4.7968065e-7);return{snodm:bo,cnodm:qo,sinim:jo,cosim:Eo,sinomm:wo,cosomm:To,day:Lo,e3:2*B*W,ee2:2*B*V,em:yo,emsq:Fo,gam:Oo,peo:0,pgho:0,pho:0,pinco:0,plo:0,rtemsq:Co,se2:2*E*S,se3:2*E*U,sgh2:2*C*Y,sgh3:2*C*($-H),sgh4:-18*C*uo,sh2:-2*F*Z,sh3:-2*F*(G-P),si2:2*F*k,si3:2*F*(O-_),sl2:-2*A*I,sl3:-2*A*(R-D),sl4:-2*A*(-21-9*Fo)*uo,s1:B,s2:J,s3:K,s4:N,s5:Q,s6:V,s7:W,ss1:E,ss2:F,ss3:A,ss4:C,ss5:L,ss6:S,ss7:U,sz1:D,sz2:I,sz3:R,sz11:_,sz12:k,sz13:O,sz21:P,sz22:Z,sz23:G,sz31:H,sz32:Y,sz33:$,xgh2:2*N*ho,xgh3:2*N*(mo-co),xgh4:-18*N*zo,xh2:-2*J*ro,xh3:-2*J*(io-no),xi2:2*J*so,xi3:2*J*(ao-eo),xl2:-2*K*oo,xl3:-2*K*(to-X),xl4:-2*K*(-21-9*Fo)*zo,nm:vo,z1:X,z2:oo,z3:to,z11:eo,z12:so,z13:ao,z21:no,z22:ro,z23:io,z31:co,z32:ho,z33:mo,zmol:(.2299715*Lo-Oo+4.7199672)%t,zmos:(6.2565837+.017201977*Lo)%t}}({epoch:go,ep:e.ecco,argpp:e.argpo,tc:0,inclp:e.inclo,nodep:e.nodeo,np:e.no,e3:e.e3,ee2:e.ee2,peo:e.peo,pgho:e.pgho,pho:e.pho,pinco:e.pinco,plo:e.plo,se2:e.se2,se3:e.se3,sgh2:e.sgh2,sgh3:e.sgh3,sgh4:e.sgh4,sh2:e.sh2,sh3:e.sh3,si2:e.si2,si3:e.si3,sl2:e.sl2,sl3:e.sl3,sl4:e.sl4,xgh2:e.xgh2,xgh3:e.xgh3,xgh4:e.xgh4,xh2:e.xh2,xh3:e.xh3,xi2:e.xi2,xi3:e.xi3,xl2:e.xl2,xl3:e.xl3,xl4:e.xl4,zmol:e.zmol,zmos:e.zmos});e.e3=Ro.e3,e.ee2=Ro.ee2,e.peo=Ro.peo,e.pgho=Ro.pgho,e.pho=Ro.pho,e.pinco=Ro.pinco,e.plo=Ro.plo,e.se2=Ro.se2,e.se3=Ro.se3,e.sgh2=Ro.sgh2,e.sgh3=Ro.sgh3,e.sgh4=Ro.sgh4,e.sh2=Ro.sh2,e.sh3=Ro.sh3,e.si2=Ro.si2,e.si3=Ro.si3,e.sl2=Ro.sl2,e.sl3=Ro.sl3,e.sl4=Ro.sl4,n=Ro.sinim,a=Ro.cosim,b=Ro.em,q=Ro.emsq,S=Ro.s1,U=Ro.s2,D=Ro.s3,I=Ro.s4,R=Ro.s5,k=Ro.ss1,O=Ro.ss2,P=Ro.ss3,Z=Ro.ss4,G=Ro.ss5,H=Ro.sz1,Y=Ro.sz3,$=Ro.sz11,B=Ro.sz13,J=Ro.sz21,K=Ro.sz23,N=Ro.sz31,Q=Ro.sz33,e.xgh2=Ro.xgh2,e.xgh3=Ro.xgh3,e.xgh4=Ro.xgh4,e.xh2=Ro.xh2,e.xh3=Ro.xh3,e.xi2=Ro.xi2,e.xi3=Ro.xi3,e.xl2=Ro.xl2,e.xl3=Ro.xl3,e.xl4=Ro.xl4,e.zmol=Ro.zmol,e.zmos=Ro.zmos,E=Ro.nm,ao=Ro.z1,no=Ro.z3,ro=Ro.z11,io=Ro.z13,co=Ro.z21,ho=Ro.z23,mo=Ro.z31,lo=Ro.z33;var _o=u(e,{inclo:j,init:e.init,ep:e.ecco,inclp:e.inclo,nodep:e.nodeo,argpp:e.argpo,mp:e.mo,opsmode:e.operationmode});e.ecco=_o.ep,e.inclo=_o.inclp,e.nodeo=_o.nodep,e.argpo=_o.argpp,e.mo=_o.mp,0,0,0;var ko=function(e){var s,a,n,d,i,c,h,m,l,p,g,M,f,u,z,v,y,b=e.cosim,q=e.argpo,w=e.s1,T=e.s2,j=e.s3,E=e.s4,F=e.s5,A=e.sinim,C=e.ss1,L=e.ss2,S=e.ss3,U=e.ss4,D=e.ss5,I=e.sz1,R=e.sz3,_=e.sz11,k=e.sz13,O=e.sz21,P=e.sz23,Z=e.sz31,G=e.sz33,H=e.t,Y=e.tc,$=e.gsto,B=e.mo,J=e.mdot,K=e.no,N=e.nodeo,Q=e.nodedot,V=e.xpidot,W=e.z1,X=e.z3,oo=e.z11,to=e.z13,eo=e.z21,so=e.z23,ao=e.z31,no=e.z33,ro=e.ecco,io=e.eccsq,co=e.emsq,ho=e.em,mo=e.argpm,lo=e.inclm,po=e.mm,xo=e.nm,go=e.nodem,Mo=e.irez,fo=e.atime,uo=e.d2201,zo=e.d2211,vo=e.d3210,yo=e.d3222,bo=e.d4410,qo=e.d4422,wo=e.d5220,To=e.d5232,jo=e.d5421,Eo=e.d5433,Fo=e.dedt,Ao=e.didt,Co=e.dmdt,Lo=e.dnodt,So=e.domdt,Uo=e.del1,Do=e.del2,Io=e.del3,Ro=e.xfact,_o=e.xlamo,ko=e.xli,Oo=e.xni,Po=.0043752690880113,Zo=.00015835218,Go=119459e-10;Mo=0,xo<.0052359877&&xo>.0034906585&&(Mo=1),xo>=.00826&&xo<=.00924&&ho>=.5&&(Mo=2);var Ho=-Go*L*(O+P);(lo<.052359877||lo>o-.052359877)&&(Ho=0),0!==A&&(Ho/=A);var Yo=-Zo*T*(eo+so);(lo<.052359877||lo>o-.052359877)&&(Yo=0),So=U*Go*(Z+G-6)-b*Ho+E*Zo*(ao+no-6),Lo=Ho,0!==A&&(So-=b/A*Yo,Lo+=Yo/A);var $o=($+Y*Po)%t;if(ho+=(Fo=C*Go*D+w*Zo*F)*H,lo+=(Ao=L*Go*(_+k)+T*Zo*(oo+to))*H,mo+=So*H,go+=Lo*H,po+=(Co=-Go*S*(I+R-14-6*co)-Zo*j*(W+X-14-6*co))*H,0!==Mo){if(z=Math.pow(xo/r,x),2===Mo){var Bo=ho,Jo=co;y=(ho=ro)*(co=io),ho<=.65?(n=3.616-13.247*ho+16.29*co,d=117.39*ho-19.302-228.419*co+156.591*y,i=109.7927*ho-18.9068-214.6334*co+146.5816*y,c=242.694*ho-41.122-471.094*co+313.953*y,h=841.88*ho-146.407-1629.014*co+1083.435*y,m=3017.977*ho-532.114-5740.032*co+3708.276*y):(n=331.819*ho-72.099-508.738*co+266.724*y,d=1582.851*ho-346.844-2415.925*co+1246.113*y,i=1554.908*ho-342.585-2366.899*co+1215.972*y,c=4758.686*ho-1052.797-7193.992*co+3651.957*y,h=16178.11*ho-3581.69-24462.77*co+12422.52*y,m=ho>.715?29936.92*ho-5149.66-54087.36*co+31324.56*y:1464.74-4664.75*ho+3763.64*co),ho<.7?(g=4988.61*ho-919.2277-9064.77*co+5542.21*y,l=4568.6173*ho-822.71072-8491.4146*co+5337.524*y,p=4690.25*ho-853.666-8624.77*co+5341.4*y):(g=161616.52*ho-37995.78-229838.2*co+109377.94*y,l=218913.95*ho-51752.104-309468.16*co+146349.42*y,p=170470.89*ho-40023.88-242699.48*co+115605.82*y),uo=(f=17891679e-13*(u=xo*xo*3*(z*z)))*(s=.75*(1+2*b+(v=b*b)))*(-.306-.44*(ho-.64)),zo=f*(1.5*(M=A*A))*n,vo=(f=3.7393792e-7*(u*=z))*(1.875*A*(1-2*b-3*v))*d,yo=f*(-1.875*A*(1+2*b-3*v))*i,bo=(f=2*(u*=z)*7.3636953e-9)*(35*M*s)*c,qo=f*(39.375*M*M)*h,wo=(f=1.1428639e-7*(u*=z))*(9.84375*A*(M*(1-2*b-5*v)+.33333333*(4*b-2+6*v)))*m,To=f*(A*(4.92187512*M*(-2-4*b+10*v)+6.56250012*(1+2*b-3*v)))*p,jo=(f=2*u*2.1765803e-9)*(29.53125*A*(2-8*b+v*(8*b-12+10*v)))*l,Eo=f*(29.53125*A*(-2-8*b+v*(12+8*b-10*v)))*g,_o=(B+N+N-($o+$o))%t,Ro=J+Co+2*(Q+Lo-Po)-K,ho=Bo,co=Jo}1===Mo&&(a=1+b,Do=2*(Uo=3*xo*xo*z*z)*(s=.75*(1+b)*(1+b))*(1+co*(.8125*co-2.5))*17891679e-13,Io=3*Uo*(a*=1.875*a*a)*(1+co*(6.60937*co-6))*2.2123015e-7*z,Uo=Uo*(.9375*A*A*(1+3*b)-.75*(1+b))*(d=1+2*co)*21460748e-13*z,_o=(B+N+q-$o)%t,Ro=J+V+Co+So+Lo-(K+Po)),ko=_o,Oo=K,fo=0,xo=K+0}return{em:ho,argpm:mo,inclm:lo,mm:po,nm:xo,nodem:go,irez:Mo,atime:fo,d2201:uo,d2211:zo,d3210:vo,d3222:yo,d4410:bo,d4422:qo,d5220:wo,d5232:To,d5421:jo,d5433:Eo,dedt:Fo,didt:Ao,dmdt:Co,dndt:0,dnodt:Lo,domdt:So,del1:Uo,del2:Do,del3:Io,xfact:Ro,xlamo:_o,xli:ko,xni:Oo}}({cosim:a,emsq:q,argpo:e.argpo,s1:S,s2:U,s3:D,s4:I,s5:R,sinim:n,ss1:k,ss2:O,ss3:P,ss4:Z,ss5:G,sz1:H,sz3:Y,sz11:$,sz13:B,sz21:J,sz23:K,sz31:N,sz33:Q,t:e.t,tc:0,gsto:e.gsto,mo:e.mo,mdot:e.mdot,no:e.no,nodeo:e.nodeo,nodedot:e.nodedot,xpidot:eo,z1:ao,z3:no,z11:ro,z13:io,z21:co,z23:ho,z31:mo,z33:lo,ecco:e.ecco,eccsq:Fo,em:b,argpm:0,inclm:j,mm:0,nm:E,nodem:0,irez:e.irez,atime:e.atime,d2201:e.d2201,d2211:e.d2211,d3210:e.d3210,d3222:e.d3222,d4410:e.d4410,d4422:e.d4422,d5220:e.d5220,d5232:e.d5232,d5421:e.d5421,d5433:e.d5433,dedt:e.dedt,didt:e.didt,dmdt:e.dmdt,dnodt:e.dnodt,domdt:e.domdt,del1:e.del1,del2:e.del2,del3:e.del3,xfact:e.xfact,xlamo:e.xlamo,xli:e.xli,xni:e.xni});e.irez=ko.irez,e.atime=ko.atime,e.d2201=ko.d2201,e.d2211=ko.d2211,e.d3210=ko.d3210,e.d3222=ko.d3222,e.d4410=ko.d4410,e.d4422=ko.d4422,e.d5220=ko.d5220,e.d5232=ko.d5232,e.d5421=ko.d5421,e.d5433=ko.d5433,e.dedt=ko.dedt,e.didt=ko.didt,e.dmdt=ko.dmdt,e.dnodt=ko.dnodt,e.domdt=ko.domdt,e.del1=ko.del1,e.del2=ko.del2,e.del3=ko.del3,e.xfact=ko.xfact,e.xlamo=ko.xlamo,e.xli=ko.xli,e.xni=ko.xni}1!==e.isimp&&(i=e.cc1*e.cc1,e.d2=4*wo*to*i,V=e.d2*to*e.cc1/3,e.d3=(17*wo+_)*V,e.d4=.5*V*wo*to*(221*wo+31*_)*e.cc1,e.t3cof=e.d2+2*i,e.t4cof=.25*(3*e.d3+e.cc1*(12*e.d2+10*i)),e.t5cof=.2*(3*e.d4+12*e.cc1*e.d3+6*e.d2*e.d2+15*i*(2*e.d2+i)))}y(e,0),e.init="n"}function q(o){return function(o){if(Array.isArray(o))return w(o)}(o)||function(o){if("undefined"!=typeof Symbol&&null!=o[Symbol.iterator]||null!=o["@@iterator"])return Array.from(o)}(o)||function(o,t){if(!o)return;if("string"==typeof o)return w(o,t);var e=Object.prototype.toString.call(o).slice(8,-1);"Object"===e&&o.constructor&&(e=o.constructor.name);if("Map"===e||"Set"===e)return Array.from(o);if("Arguments"===e||/^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(e))return w(o,t)}(o)||function(){throw new TypeError("Invalid attempt to spread non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.")}()}function w(o,t){(null==t||t>o.length)&&(t=o.length);for(var e=0,s=new Array(t);e<t;e++)s[e]=o[e];return s}function T(o){return o*s}function j(o){return o*e}function E(o){var t=o.longitude,e=o.latitude,s=o.height,a=6378.137,n=(a-6356.7523142)/a,d=2*n-n*n,r=a/Math.sqrt(1-d*(Math.sin(e)*Math.sin(e)));return{x:(r+s)*Math.cos(e)*Math.cos(t),y:(r+s)*Math.cos(e)*Math.sin(t),z:(r*(1-d)+s)*Math.sin(e)}}var F={constants:Object.freeze({__proto__:null,deg2rad:e,earthRadius:d,j2:h,j3:m,j3oj2:p,j4:l,minutesPerDay:a,mu:n,pi:o,rad2deg:s,tumin:c,twoPi:t,vkmpersec:i,x2o3:x,xke:r}),propagate:function(){for(var o=arguments.length,t=new Array(o),e=0;e<o;e++)t[e]=arguments[e];var s=t[0],n=Array.prototype.slice.call(t,1),d=f.apply(void 0,q(n)),r=(d-s.jdsatepoch)*a;return y(s,r)},sgp4:y,twoline2satrec:function(t,s){var a=1440/(2*o),n=0,d={error:0};d.satnum=t.substring(2,7),d.epochyr=parseInt(t.substring(18,20),10),d.epochdays=parseFloat(t.substring(20,32)),d.ndot=parseFloat(t.substring(33,43)),d.nddot=parseFloat(".".concat(parseInt(t.substring(44,50),10),"E").concat(t.substring(50,52))),d.bstar=parseFloat("".concat(t.substring(53,54),".").concat(parseInt(t.substring(54,59),10),"E").concat(t.substring(59,61))),d.inclo=parseFloat(s.substring(8,16)),d.nodeo=parseFloat(s.substring(17,25)),d.ecco=parseFloat(".".concat(s.substring(26,33))),d.argpo=parseFloat(s.substring(34,42)),d.mo=parseFloat(s.substring(43,51)),d.no=parseFloat(s.substring(52,63)),d.no/=a,d.inclo*=e,d.nodeo*=e,d.argpo*=e,d.mo*=e;var r=g(n=d.epochyr<57?d.epochyr+2e3:d.epochyr+1900,d.epochdays),i=r.mon,c=r.day,h=r.hr,m=r.minute,l=r.sec;return d.jdsatepoch=f(n,i,c,h,m,l),b(d,{opsmode:"i",satn:d.satnum,epoch:d.jdsatepoch-2433281.5,xbstar:d.bstar,xecco:d.ecco,xargpo:d.argpo,xinclo:d.inclo,xmo:d.mo,xno:d.no,xnodeo:d.nodeo}),d},gstime:v,jday:f,invjday:function(o,t){var e=o-2415019.5,s=e/365.25,a=1900+Math.floor(s),n=Math.floor(.25*(a-1901)),d=e-(365*(a-1900)+n)+1e-11;d<1&&(d=e-(365*((a-=1)-1900)+(n=Math.floor(.25*(a-1901)))));var r=g(a,d),i=r.mon,c=r.day,h=r.hr,m=r.minute,l=r.sec-864e-9;return t?[a,i,c,h,m,Math.floor(l)]:new Date(Date.UTC(a,i-1,c,h,m,Math.floor(l)))},dopplerFactor:function(o,t,e){var s=7292115e-11,a={x:t.x-o.x,y:t.y-o.y,z:t.z-o.z};a.w=Math.sqrt(Math.pow(a.x,2)+Math.pow(a.y,2)+Math.pow(a.z,2));var n=e.x+s*o.y,d=e.y-s*o.x,r=e.z,i=(a.x*n+a.y*d+a.z*r)/a.w;return 1+i/299792.458*(i>=0?1:-1)},radiansToDegrees:T,degreesToRadians:j,degreesLat:function(t){if(t<-o/2||t>o/2)throw new RangeError("Latitude radians must be in range [-pi/2; pi/2].");return T(t)},degreesLong:function(t){if(t<-o||t>o)throw new RangeError("Longitude radians must be in range [-pi; pi].");return T(t)},radiansLat:function(o){if(o<-90||o>90)throw new RangeError("Latitude degrees must be in range [-90; 90].");return j(o)},radiansLong:function(o){if(o<-180||o>180)throw new RangeError("Longitude degrees must be in range [-180; 180].");return j(o)},geodeticToEcf:E,eciToGeodetic:function(e,s){for(var a=6378.137,n=Math.sqrt(e.x*e.x+e.y*e.y),d=(a-6356.7523142)/a,r=2*d-d*d,i=Math.atan2(e.y,e.x)-s;i<-o;)i+=t;for(;i>o;)i-=t;for(var c,h=0,m=Math.atan2(e.z,Math.sqrt(e.x*e.x+e.y*e.y));h<20;)c=1/Math.sqrt(1-r*(Math.sin(m)*Math.sin(m))),m=Math.atan2(e.z+a*c*r*Math.sin(m),n),h+=1;return{longitude:i,latitude:m,height:n/Math.cos(m)-a*c}},eciToEcf:function(o,t){return{x:o.x*Math.cos(t)+o.y*Math.sin(t),y:o.x*-Math.sin(t)+o.y*Math.cos(t),z:o.z}},ecfToEci:function(o,t){return{x:o.x*Math.cos(t)-o.y*Math.sin(t),y:o.x*Math.sin(t)+o.y*Math.cos(t),z:o.z}},ecfToLookAngles:function(t,e){var s,a,n,d,r,i,c=function(o,t){var e=o.longitude,s=o.latitude,a=E(o),n=t.x-a.x,d=t.y-a.y,r=t.z-a.z;return{topS:Math.sin(s)*Math.cos(e)*n+Math.sin(s)*Math.sin(e)*d-Math.cos(s)*r,topE:-Math.sin(e)*n+Math.cos(e)*d,topZ:Math.cos(s)*Math.cos(e)*n+Math.cos(s)*Math.sin(e)*d+Math.sin(s)*r}}(t,e);return a=(s=c).topS,n=s.topE,d=s.topZ,r=Math.sqrt(a*a+n*n+d*d),i=Math.asin(d/r),{azimuth:Math.atan2(-n,a)+o,elevation:i,rangeSat:r}}};return F}));
+
+</script>
+<script>
+/* ===== data-sat.js ===== */
+/* =========================================================================
+   data-sat.js — 🛰️ 실시간 인공위성 궤적 추적의 내장 TLE (v3.8)
+   -------------------------------------------------------------------------
+   · TLE 는 CelesTrak(https://celestrak.org) GP 데이터에서 2026-11-30 에 받은
+     최신 궤도요소입니다. 각 줄은 그대로 넣었습니다(가공 없음).
+   · 이 파일은 **오프라인 폴백**입니다. 온라인에서는 /api/sat 프록시가 더 새
+     TLE 를 받아 오고, 성공하면 이 값보다 우선합니다(하루 한 번 갱신).
+   · 궤도요소는 며칠~몇 주면 오차가 커집니다(ISS 는 하루에 지구를 15.5바퀴 돌아
+     위치 오차가 시간당 수 km 씩 늘어납니다). 그래서 화면에는 늘 "TLE 기준일"을
+     함께 적고, 내장 값이 30일을 넘게 지나면 그 사실도 표시합니다.
+   ========================================================================= */
+window.SAT_TLE_SNAPSHOT = {
+  updated: '2026-11-30',
+  source: 'CelesTrak GP (celestrak.org)',
+  sats: [
+    {
+      norad: '25544',
+      name: 'ISS (국제우주정거장)',
+      short: 'ISS',
+      mag: '−3.9 ~ −1등',
+      note: '1998년부터 사람이 사는 가장 큰 인공물(약 109 m×73 m). 태양전지판이 햇빛을 반사해 새벽·저녁 하늘을 수 분에 걸쳐 가로지르며, 금성보다 밝게 보일 때가 있습니다.',
+      l1: '1 25544U 98067A   26334.10394021  .00004567  00000+0  88986-4 0  9992',
+      l2: '2 25544  51.6306 198.9932 0007435  79.6878 280.4949 15.49657432597472'
+    },
+    {
+      norad: '48274',
+      name: '톈궁 (중국 우주정거장 · 톈허 핵심모듈)',
+      short: '톈궁',
+      mag: '−2 ~ 0등',
+      note: '2021년 발사된 중국 우주정거장의 핵심모듈(CSS). ISS 보다 궤도가 낮고 경사각이 작아(41.5°) 한국 상공을 자주 지나갑니다.',
+      l1: '1 48274U 21035A   26334.18286918  .00014316  00000+0  17654-3 0  9997',
+      l2: '2 48274  41.4708  33.1834 0009358 322.6835  37.3353 15.59853714319091'
+    },
+    {
+      norad: '20580',
+      name: '허블 우주망원경',
+      short: '허블',
+      mag: '1 ~ 3등',
+      note: '1990년 발사된 2.4 m 반사망원경. 길이 13.2 m 로 작아 ISS 보다 어둡지만, 머리 위를 지날 때 1~2등급으로 반짝입니다.',
+      l1: '1 20580U 90037B   26334.17006481  .00005159  00000+0  15258-3 0  9992',
+      l2: '2 20580  28.4750  24.6816 0002200 183.9321 176.1258 15.32456714814046'
+    },
+    {
+      norad: '53807',
+      name: '블루워커 3 (BlueWalker 3)',
+      short: '블루워커3',
+      mag: '0 ~ 2등',
+      note: '2022년 발사된 통신위성 시험체. 64 m² 짜리 거대한 평면 안테나를 펼쳐, 천문학계가 "밝은 위성의 빛공해" 문제로 주목한 위성입니다.',
+      l1: '1 53807U 22111AL  26333.30422891  .00004904  00000+0  13036-3 0  9998',
+      l2: '2 53807  53.2288 337.7087 0005353 349.1470  10.9420 15.40132037235633'
+    },
+    {
+      norad: '33591',
+      name: 'NOAA 19 (미국 기상위성)',
+      short: 'NOAA 19',
+      mag: '2 ~ 4등',
+      note: '2009년 발사된 극궤도 기상위성. 99° 경사각이라 한국 상공을 북→남(또는 남→북)으로 빠르게 지나갑니다. 망원경 없이 3등성 정도로 보입니다.',
+      l1: '1 33591U 09005A   26334.11519634  .00000009  00000+0  28544-4 0  9998',
+      l2: '2 33591  98.9358  44.9604 0012762 281.4137  78.5601 14.13496022917923'
+    }
+  ]
+};
+
+</script>
+<script>
+/* ===== sat.js ===== */
+/* =========================================================================
+   sat.js — 🛰️ 실시간 인공위성 궤적 추적 (v3.8)
+   -------------------------------------------------------------------------
+   · SGP4 전파는 satellite.js 5.0.0(MIT, satellite.min.js)을 그대로 씁니다.
+   · TLE 는 ① /api/sat 프록시(가장 새 값) → ② 내장 스냅샷(data-sat.js) 순서로
+     고릅니다. 둘 다 없거나 인터넷이 없어도 내장 스냅샷으로 즉시 동작합니다.
+   · 라이브 하늘 캔버스에 현재 위치 + 앞뒤 6분 궤적을 그리고, 누르면 고도·속도·
+     현재 방위/고도·앞으로 3일 통과 예보를 보여 줍니다.
+   · 통과 예보는 "관측 가능(맨눈)" 판정을 진짜 조건으로 계산합니다 —
+     위성이 태양빛을 받고(지구 그림자 밖) 관측지 하늘은 어두울 때(태양 고도 −6°
+     이하)만 맨눈 후보로 표시합니다. 낮이나 그림자 속 통과는 따로 표시합니다.
+   ========================================================================= */
+window.SatSky = (function () {
+  'use strict';
+  var DEG = Math.PI / 180;
+  var POLL_MS = 2000;              // 화면 다시 그리기 간격
+  var PASS_DAYS = 3;               // 통과 예보 기간
+  var PASS_TTL = 15 * 60 * 1000;   // 예보 캐시 15분
+  var R_EARTH = 6371;              // 그림자 판정용 지구 반지름(km)
+
+  var S = {
+    on: false, recs: {}, meta: {}, order: [],
+    updated: '', src: '', err: '',
+    passes: {}, passAt: 0, passSite: '',
+    timer: null, busy: false, panelOpen: false, drawn: 0, lastSrc: ''
+  };
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function nf(v, d) {
+    if (v == null || !isFinite(v)) return '—';
+    return Number(v).toLocaleString('ko-KR', { maximumFractionDigits: d == null ? 0 : d, minimumFractionDigits: 0 });
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function dirOf(az) {
+    var d = ['북', '북북동', '북동', '동북동', '동', '동남동', '남동', '남남동',
+      '남', '남남서', '남서', '서남서', '서', '서북서', '북서', '북북서'];
+    return d[Math.round((((az % 360) + 360) % 360) / 22.5) % 16];
+  }
+  function kst(ms) {
+    var d = new Date(ms + 9 * 3600000);
+    return { y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, d: d.getUTCDate(),
+      h: d.getUTCHours(), mi: d.getUTCMinutes(), dow: ['일', '월', '화', '수', '목', '금', '토'][d.getUTCDay()] };
+  }
+  function hm(ms) { var k = kst(ms); return pad2(k.h) + ':' + pad2(k.mi); }
+  function md(ms) { var k = kst(ms); return (k.mo) + '월 ' + k.d + '일(' + k.dow + ')'; }
+
+  /* ------------------------------------------------------------ TLE 준비 */
+  function ingest(list) {
+    if (!window.satellite || !list || !list.length) return 0;
+    var n = 0;
+    for (var i = 0; i < list.length; i++) {
+      var it = list[i] || {};
+      var l1 = String(it.l1 || ''), l2 = String(it.l2 || '');
+      if (l1.indexOf('1 ') !== 0 || l2.indexOf('2 ') !== 0) continue;
+      var norad = String(it.norad || l1.slice(2, 7)).trim();
+      try {
+        var rec = window.satellite.twoline2satrec(l1, l2);
+        if (!rec || rec.error) continue;
+        S.recs[norad] = rec;
+        S.meta[norad] = S.meta[norad] || {};
+        S.meta[norad].l1 = l1; S.meta[norad].l2 = l2;
+        if (it.name) S.meta[norad].tleName = it.name;
+        n++;
+      } catch (e) { /* 형식이 깨진 TLE 한 줄은 건너뜁니다 */ }
+    }
+    return n;
+  }
+
+  function catalogue() {
+    var snap = window.SAT_TLE_SNAPSHOT || { sats: [] };
+    return snap.sats.map(function (s) { return s; });
+  }
+
+  function init() {
+    var snap = window.SAT_TLE_SNAPSHOT || {};
+    if (window.satellite) {
+      ingest(snap.sats || []);
+      S.updated = snap.updated || '';
+      S.src = '내장 TLE';
+    } else {
+      S.err = 'SGP4 라이브러리를 불러오지 못했습니다.';
+    }
+    S.order = catalogue().map(function (s) { return s.norad; })
+      .filter(function (k) { return !!S.recs[k]; });
+    S.metaBase = {};
+    catalogue().forEach(function (s) { S.metaBase[s.norad] = s; });
+    refreshTLE();
+  }
+
+  /* /api/sat 프록시 — 같은 사이트(Vercel)면 상대 주소, GitHub Pages·단일 파일판이면
+     대표 주소를 부릅니다. 둘 다 실패하면 내장 TLE 를 그대로 씁니다. */
+  function refreshTLE() {
+    if (!window.fetch || !S.order.length) return Promise.resolve(false);
+    /* 로컬 개발 서버·localhost 에서는 상대 주소만 시도합니다 — 아직 배포되지 않은
+       대표 주소를 부르면 CORS 오류가 콘솔에 남기 때문입니다. GitHub Pages·단일 파일판
+       (file://)에서는 대표 주소(Vercel)가 CORS 를 열어 주므로 그대로 씁니다. */
+    var host = String(location.hostname || '');
+    var urls;
+    if (host === 'localhost' || host === '127.0.0.1') urls = ['api/sat'];
+    else if (!host || /(^|\.)github\.io$/.test(host)) urls = ['https://byeolneoul.vercel.app/api/sat'];  // file:// · GitHub Pages
+    else urls = ['api/sat', 'https://byeolneoul.vercel.app/api/sat'];
+    var i = 0;
+    function tryNext() {
+      if (i >= urls.length) return Promise.resolve(false);
+      var u = urls[i++];
+      var ac = window.AbortController ? new AbortController() : null;
+      var to = ac ? setTimeout(function () { ac.abort(); }, 7000) : null;
+      return fetch(u, ac ? { signal: ac.signal } : undefined).then(function (r) {
+        if (to) clearTimeout(to);
+        if (!r.ok) throw new Error('http ' + r.status);
+        return r.json();
+      }).then(function (j) {
+        if (!j || !j.sats || !j.sats.length) throw new Error('empty');
+        var n = ingest(j.sats);
+        if (!n) throw new Error('bad');
+        S.updated = String(j.updated || '').slice(0, 10) || S.updated;
+        S.src = 'CelesTrak · 방금 갱신';
+        S.passAt = 0;
+        S.err = '';
+        paintPanel();
+        return true;
+      }).catch(function () { return tryNext(); });
+    }
+    return tryNext().then(function (ok) {
+      if (!ok && S.src) S.src = '내장 TLE (오프라인)';
+      return ok;
+    });
+  }
+
+  /* ------------------------------------------------------------ 전파 계산 */
+  function stateOf(rec, ms) {
+    var date = new Date(ms);
+    var pv;
+    try { pv = window.satellite.propagate(rec, date); } catch (e) { return null; }
+    if (!pv || !pv.position || typeof pv.position.x !== 'number' ||
+        !isFinite(pv.position.x) || pv.position.x === 0) return null;
+    var g = window.satellite.gstime(date);
+    return { eci: pv.position, vel: pv.velocity, gmst: g };
+  }
+
+  function observerEci(lat, lon, hKm, gmst) {
+    var a = 6378.137, f = 1 / 298.257223563, e2 = f * (2 - f);
+    var phi = lat * DEG, lam = lon * DEG;
+    var N = a / Math.sqrt(1 - e2 * Math.sin(phi) * Math.sin(phi));
+    var x = (N + hKm) * Math.cos(phi) * Math.cos(lam);
+    var y = (N + hKm) * Math.cos(phi) * Math.sin(lam);
+    var z = (N * (1 - e2) + hKm) * Math.sin(phi);
+    var c = Math.cos(gmst), s = Math.sin(gmst);
+    return { x: x * c - y * s, y: x * s + y * c, z: z };
+  }
+
+  /* 지상 관측자 시점의 고도·방위 — 위성 벡터를 ECI → ECEF 로 돌린 뒤 ENU 로 폅니다.
+     (ENU 기준틀은 '지구에 붙은' 좌표계라, ECI 델타를 그대로 쓰면 경도에 태양시각만큼
+      차이가 생겨 방위·고도가 완전히 틀어집니다. 2026-11-30 이 계산으로 바로잡음.) */
+  function look(eci, obs, gmst, lat, lon) {
+    var dx0 = eci.x - obs.x, dy0 = eci.y - obs.y, dz = eci.z - obs.z;
+    var cg = Math.cos(gmst), sg = Math.sin(gmst);
+    var dx = dx0 * cg + dy0 * sg, dy = -dx0 * sg + dy0 * cg;
+    var phi = lat * DEG, lam = lon * DEG;
+    var e = -Math.sin(lam) * dx + Math.cos(lam) * dy;
+    var n = -Math.sin(phi) * Math.cos(lam) * dx - Math.sin(phi) * Math.sin(lam) * dy + Math.cos(phi) * dz;
+    var u = Math.cos(phi) * Math.cos(lam) * dx + Math.cos(phi) * Math.sin(lam) * dy + Math.sin(phi) * dz;
+    var r = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1;
+    var alt = Math.asin(Math.max(-1, Math.min(1, u / r))) / DEG;
+    var az = Math.atan2(e, n) / DEG;
+    return { alt: alt, az: ((az % 360) + 360) % 360, range: r };
+  }
+
+  function geodetic(eci, gmst) {
+    var c = Math.cos(gmst), s = Math.sin(gmst);
+    var x = eci.x * c + eci.y * s, y = -eci.x * s + eci.y * c, z = eci.z;
+    var a = 6378.137, f = 1 / 298.257223563, e2 = f * (2 - f);
+    var lon = Math.atan2(y, x), p = Math.hypot(x, y);
+    var lat = Math.atan2(z, p * (1 - e2));
+    for (var i = 0; i < 4; i++) {
+      var N = a / Math.sqrt(1 - e2 * Math.sin(lat) * Math.sin(lat));
+      var h = p / Math.cos(lat) - N;
+      lat = Math.atan2(z, p * (1 - e2 * N / (N + h)));
+    }
+    var N2 = a / Math.sqrt(1 - e2 * Math.sin(lat) * Math.sin(lat));
+    var h2 = p / Math.cos(lat) - N2;
+    var lonD = ((lon / DEG % 360) + 540) % 360 - 180;
+    return { lat: lat / DEG, lon: lonD, altKm: h2 };
+  }
+
+  /* 태양 방향(적도좌표 단위벡터) — 지구 그림자 판정에 씁니다. */
+  function sunVec(jd) {
+    var sp = window.Astro.sunPos(jd);
+    var ra = sp.raH * 15 * DEG, dec = sp.decD * DEG;
+    return [Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)];
+  }
+  function sunlit(eci, sv) {
+    var dot = eci.x * sv[0] + eci.y * sv[1] + eci.z * sv[2];
+    if (dot > 0) return true;
+    var px = eci.x - dot * sv[0], py = eci.y - dot * sv[1], pz = eci.z - dot * sv[2];
+    return Math.sqrt(px * px + py * py + pz * pz) > R_EARTH;
+  }
+  function sunAltAt(ms, lat, lon) {
+    var jd = ms / 86400000 + 2440587.5;
+    var sp = window.Astro.sunPos(jd);
+    var h = window.Astro.equatorialToHorizontal(sp.raH, sp.decD, lat, lon, jd);
+    return h.alt;
+  }
+
+  /* 화면에 그리는 '지금' — 하늘 시각을 과거·미래로 옮겨 보는 중이면 그 시각을 씁니다.
+     (라이브 뷰의 다른 천체와 위성이 같은 시각에 있어야 궤적이 말이 됩니다.) */
+  function skyMs() {
+    var st = window.OneulBam && window.OneulBam.state;
+    if (st && st.last && st.last.jd) {
+      var ms = (st.last.jd - 2440587.5) * 86400000;
+      if (isFinite(ms)) return ms;
+    }
+    return Date.now();
+  }
+
+  /* 위성 하나의 '지금' 상태 — 화면·정보 카드·검증이 모두 이 함수를 씁니다. */
+  function now(norad, lat, lon, ms) {
+    var rec = S.recs[norad];
+    if (!rec) return null;
+    var t = ms == null ? Date.now() : ms;
+    var st = stateOf(rec, t);
+    if (!st) return null;
+    var obs = observerEci(lat, lon, 0.05, st.gmst);
+    var lk = look(st.eci, obs, st.gmst, lat, lon);
+    var vel = st.vel || { x: 0, y: 0, z: 0 };
+    var q = geodetic(st.eci, st.gmst);
+    return {
+      norad: norad, ms: t, alt: lk.alt, az: lk.az, range: lk.range,
+      heightKm: q.altKm, subLat: q.lat, subLon: q.lon,
+      speed: Math.sqrt(vel.x * vel.x + vel.y * vel.y + vel.z * vel.z),
+      sunlit: sunlit(st.eci, sunVec(t / 86400000 + 2440587.5))
+    };
+  }
+
+  function satInfo(norad) {
+    var m = (S.metaBase && S.metaBase[norad]) || null;
+    var tle = S.meta[norad] || {};
+    return {
+      norad: norad,
+      name: m ? m.name : (tle.tleName || '위성 ' + norad),
+      short: m ? m.short : (tle.tleName || norad),
+      mag: m ? m.mag : '—',
+      note: m ? m.note : ''
+    };
+  }
+
+  /* ------------------------------------------------------- 통과(pass) 예보 */
+  function predictPasses(norad, lat, lon, fromMs, days) {
+    var rec = S.recs[norad];
+    if (!rec) return [];
+    var step = 60000, t0 = Math.floor(fromMs / step) * step;
+    var end = t0 + (days || PASS_DAYS) * 86400000;
+    var out = [], cur = null, prevAlt = -90;
+    for (var t = t0; t <= end; t += step) {
+      var st = stateOf(rec, t);
+      if (!st) { prevAlt = -90; continue; }
+      var obs = observerEci(lat, lon, 0.05, st.gmst);
+      var lk = look(st.eci, obs, st.gmst, lat, lon);
+      if (lk.alt > 0) {
+        if (!cur) cur = { riseMs: t, azRise: lk.az, maxEl: lk.alt, maxMs: t, azMax: lk.az };
+        else if (lk.alt > cur.maxEl) { cur.maxEl = lk.alt; cur.maxMs = t; cur.azMax = lk.az; }
+      } else if (cur) {
+        cur.setMs = t; cur.azSet = lk.az;
+        out.push(cur); cur = null;
+      }
+      prevAlt = lk.alt;
+    }
+    if (cur) { cur.setMs = end; cur.azSet = null; out.push(cur); }
+    /* 60초 표본이라 실제 출몰이 최대 1분 어긋납니다 — 5초 간격으로 다시 좁힙니다. */
+    out.forEach(function (p) {
+      p.riseMs = refine(rec, lat, lon, p.riseMs - 60000, 5000, true);
+      p.setMs = refine(rec, lat, lon, p.setMs, 5000, false);
+      var best = -90, bestT = p.maxMs;
+      for (var t = p.riseMs; t <= p.setMs; t += 5000) {
+        var st2 = stateOf(rec, t); if (!st2) continue;
+        var obs2 = observerEci(lat, lon, 0.05, st2.gmst);
+        var lk2 = look(st2.eci, obs2, st2.gmst, lat, lon);
+        if (lk2.alt > best) { best = lk2.alt; bestT = t; p.azMax = lk2.az; }
+      }
+      p.maxEl = best; p.maxMs = bestT;
+      var stm = stateOf(rec, p.maxMs);
+      p.sunlit = stm ? sunlit(stm.eci, sunVec(p.maxMs / 86400000 + 2440587.5)) : false;
+      p.sunAlt = sunAltAt(p.maxMs, lat, lon);
+      p.visible = p.sunlit && p.sunAlt < -6 && p.maxEl >= 10;
+      p.mag = satInfo(norad).mag;
+      p.durMin = Math.max(1, Math.round((p.setMs - p.riseMs) / 60000));
+    });
+    return out;
+  }
+  function refine(rec, lat, lon, aroundMs, step, rising) {
+    var t = aroundMs - step * 12;
+    for (var k = 0; k <= 24; k++, t += step) {
+      var st = stateOf(rec, t); if (!st) continue;
+      var obs = observerEci(lat, lon, 0.05, st.gmst);
+      var lk = look(st.eci, obs, st.gmst, lat, lon);
+      if (rising ? lk.alt > 0 : lk.alt < 0) return t;
+    }
+    return aroundMs;
+  }
+
+  function siteKey() {
+    var st = window.OneulBam && window.OneulBam.state;
+    if (!st || !st.site) return '';
+    return st.site.lat.toFixed(3) + ',' + st.site.lon.toFixed(3);
+  }
+  function allPasses(force) {
+    var st = window.OneulBam && window.OneulBam.state;
+    if (!st || !st.site) return {};
+    var key = siteKey();
+    if (!force && S.passAt && S.passSite === key && Date.now() - S.passAt < PASS_TTL) return S.passes;
+    var out = {};
+    S.order.forEach(function (n) {
+      out[n] = predictPasses(n, st.site.lat, st.site.lon, Date.now(), PASS_DAYS);
+    });
+    S.passes = out; S.passAt = Date.now(); S.passSite = key;
+    return out;
+  }
+
+  /* --------------------------------------------------------------- 화면 */
+  function drawLive(ctx, o) {
+    if (!S.on || !S.order.length) return;
+    S.drawn++;
+    var project = o.project, W = o.W, H = o.H, live = o.live;
+    var pal = o.pal || {};
+    var red = !!o.red;
+    var line = red ? 'rgba(255,140,110,.65)' : 'rgba(150,240,210,.62)';
+    var dot = red ? '#ff8a6a' : '#7ef0d0';
+    var t0 = (o.jd != null && isFinite(o.jd)) ? (o.jd - 2440587.5) * 86400000 : skyMs();
+    if (!live.satHit) live.satHit = [];      // 프레임마다 재사용하는 터치 대상 풀
+
+    for (var i = 0; i < S.order.length; i++) {
+      var norad = S.order[i];
+      var cur = now(norad, o.lat, o.lon, t0);
+      if (!cur) continue;
+      var info = satInfo(norad);
+      /* 궤적 — 앞뒤 6분을 2분 간격으로. 지평선 아래 구간은 끊어 그립니다. */
+      var pts = [];
+      for (var m = -6; m <= 6; m += 2) {
+        var st = now(norad, o.lat, o.lon, t0 + m * 60000);
+        var p = st && st.alt > -1 ? project(st.alt, st.az) : null;
+        pts.push(p);
+      }
+      ctx.save();
+      ctx.strokeStyle = line;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      var started = false;
+      for (var k = 0; k < pts.length; k++) {
+        var pp = pts[k];
+        if (!pp) { started = false; continue; }
+        if (!started) { ctx.moveTo(pp.x, pp.y); started = true; } else ctx.lineTo(pp.x, pp.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+
+      if (cur.alt < -1) continue;          // 지평선 아래 위성은 아이콘을 그리지 않습니다
+      var pc = project(cur.alt, cur.az);
+      if (!pc) continue;
+      if (pc.x < -60 || pc.x > W + 60 || pc.y < -60 || pc.y > H + 60) continue;
+
+      /* 아이콘 — 작은 본체 + 태양전지판 두 장 */
+      ctx.save();
+      ctx.globalAlpha = cur.alt < 0 ? 0.4 : 0.95;
+      ctx.strokeStyle = dot;
+      ctx.fillStyle = red ? 'rgba(255,140,110,.95)' : 'rgba(190,255,240,.95)';
+      ctx.lineWidth = 1.4;
+      ctx.fillRect(pc.x - 2.2, pc.y - 3.2, 4.4, 6.4);
+      ctx.beginPath();
+      ctx.moveTo(pc.x - 2.2, pc.y); ctx.lineTo(pc.x - 9, pc.y);
+      ctx.moveTo(pc.x + 2.2, pc.y); ctx.lineTo(pc.x + 9, pc.y);
+      ctx.stroke();
+      ctx.strokeRect(pc.x - 9, pc.y - 2.4, 6.2, 4.8);
+      ctx.strokeRect(pc.x + 2.8, pc.y - 2.4, 6.2, 4.8);
+      ctx.globalAlpha = 1;
+      if (live.labels !== false) {
+        if (o.label) o.label(info.short + ' · ' + nf(cur.alt, 0) + '°', pc.x + 12, pc.y - 6, dot, '700 11px system-ui, sans-serif');
+      }
+      ctx.restore();
+
+      var hit = live.satHit[i] || (live.satHit[i] = { kind: 'sat', x: 0, y: 0, key: '', name: '', mag: 0 });
+      hit.x = pc.x; hit.y = pc.y; hit.key = norad; hit.name = info.short; hit.mag = 1;
+      live.hits.push(hit);
+    }
+  }
+
+  /* 눌렀을 때 뜨는 카드 — #liveInfo 안에 같은 .li-card 모양으로 넣습니다. */
+  function openInfo(hit) {
+    var box = $('#liveInfo');
+    if (!box) return;
+    var norad = String(hit.key || '');
+    var st = window.OneulBam && window.OneulBam.state;
+    if (!st || !st.site) return;
+    var lat = st.site.lat, lon = st.site.lon;
+    var cur = now(norad, lat, lon, skyMs());
+    var info = satInfo(norad);
+    if (!cur) return;
+    var passes = allPasses()[norad] || [];
+    var vis = passes.filter(function (p) { return p.visible; }).slice(0, 3);
+
+    var facts = [
+      ['지금 방위·고도', dirOf(cur.az) + ' ' + nf(cur.alt, 0) + '° (방위 ' + nf(cur.az, 0) + '°)'],
+      ['지상 고도', nf(cur.heightKm, 0) + ' km'],
+      ['속도', nf(cur.speed, 2) + ' km/s (시속 ' + nf(cur.speed * 3600, 0) + ' km)'],
+      ['지구까지 거리', nf(cur.range, 0) + ' km'],
+      ['지금 햇빛', cur.sunlit ? '☀️ 받는 중 — 밝게 보입니다' : '🌑 지구 그림자 속'],
+      ['겉보기 밝기(보통)', info.mag],
+      ['궤도 아래 지점', nf(cur.subLat, 1) + '°, ' + nf(cur.subLon, 1) + '°'],
+      ['TLE 기준일', S.updated + ' · ' + (S.src || '내장 TLE')]
+    ];
+    var passHtml = vis.length
+      ? vis.map(function (p) {
+        return '<li><b>' + md(p.maxMs) + ' ' + hm(p.riseMs) + '~' + hm(p.setMs) + '</b>' +
+          ' <span>' + dirOf(p.azRise) + '→' + dirOf(p.azSet || p.azMax) + ' · 최대 ' + nf(p.maxEl, 0) + '°</span></li>';
+      }).join('')
+      : '<li class="sat-none">앞으로 ' + PASS_DAYS + '일 안에 맨눈으로 볼 만한 통과가 없습니다. 아래 「통과 예보 전체」에서 그림자 속 통과까지 볼 수 있습니다.</li>';
+
+    box.innerHTML =
+      '<div class="li-backdrop" data-li-close></div>' +
+      '<div class="li-card" role="dialog" aria-label="' + esc(info.name) + ' 정보">' +
+      '  <button class="li-close" type="button" data-li-close aria-label="닫기">×</button>' +
+      '  <div class="li-head"><h3>🛰️ ' + esc(info.name) + '</h3><p>NORAD ' + esc(norad) + ' · SGP4 실시간 계산</p></div>' +
+      '  <div class="li-facts">' + facts.map(function (f) {
+        return '<div class="fact"><span>' + esc(f[0]) + '</span><b>' + esc(f[1]) + '</b></div>';
+      }).join('') + '</div>' +
+      (info.note ? '<p class="li-note">' + esc(info.note) + '</p>' : '') +
+      '  <h4 class="sat-sub">👁️ 맨눈으로 볼 수 있는 다음 통과</h4>' +
+      '  <ul class="sat-pass-list">' + passHtml + '</ul>' +
+      '  <p class="sat-caveat">통과 예보는 지금 관측지(' + esc(st.site.name || '내 위치') + ') 기준 SGP4 계산입니다. 위성이 태양빛을 받고 하늘이 어두울 때만 맨눈 후보로 표시하며, 실제 밝기는 위성 자세·반사각에 따라 크게 달라집니다. 정확한 시각은 ±1분 차이가 날 수 있습니다.</p>' +
+      '  <div class="li-actions"><button class="btn btn-primary btn-sm" type="button" data-sat-all="' + esc(norad) + '">통과 예보 전체 보기</button></div>' +
+      '</div>';
+    box.hidden = false;
+    document.body.classList.add('li-open');
+  }
+
+  /* ------------------------------------------------------ 라이브 패널 */
+  function paintPanel() {
+    var card = $('#satCard');
+    if (!card) return;
+    if (!S.order.length) {
+      card.innerHTML = '<div class="ltc-head"><b>🛰️ 인공위성</b><button class="ltc-x" type="button" data-sat-close aria-label="닫기">✕</button></div>' +
+        '<p class="sat-empty">위성 궤도 데이터를 불러오지 못했습니다. 인터넷이 없으면 내장 TLE 로도 동작하니, 잠시 뒤 다시 눌러 주세요.</p>';
+      return;
+    }
+    var passes = allPasses();
+    var html = '<div class="ltc-head"><b>🛰️ 앞으로 ' + PASS_DAYS + '일 위성 통과</b>' +
+      '<span class="sat-src">' + esc(S.updated ? 'TLE ' + S.updated : '') + '</span>' +
+      '<button class="ltc-x" type="button" data-sat-close aria-label="닫기">✕</button></div>' +
+      '<p class="sat-lead">지금 관측지 기준 · <b>맨눈</b>은 위성이 햇빛을 받고 하늘이 어두운 통과만 골랐습니다.</p>';
+    S.order.forEach(function (norad) {
+      var info = satInfo(norad);
+      var list = (passes[norad] || []).slice();
+      var vis = list.filter(function (p) { return p.visible; });
+      var show = (vis.length ? vis : list).slice(0, 2);
+      html += '<div class="sat-group"><p class="sat-g-name">' + esc(info.name) +
+        '<span class="sat-g-mag">' + esc(info.mag) + '</span></p>';
+      if (!show.length) {
+        html += '<p class="sat-none">이 기간 통과 없음</p>';
+      } else {
+        html += show.map(function (p) {
+          var kind = p.visible ? '<i class="sat-badge is-vis">맨눈</i>'
+            : (!p.sunlit ? '<i class="sat-badge">그림자</i>' : '<i class="sat-badge">낮</i>');
+          return '<button class="sat-pass" type="button" data-sat-go="' + esc(norad) + '" data-sat-ms="' + p.maxMs + '">' +
+            '<span class="sp-main">' +
+            '<span class="sp-when"><b>' + md(p.maxMs) + '</b> ' + hm(p.riseMs) + '~' + hm(p.setMs) + '</span>' +
+            '<span class="sp-where">' + dirOf(p.azRise) + ' → ' + dirOf(p.azMax) + ' · 최대 ' + nf(p.maxEl, 0) + '° · ' + p.durMin + '분</span>' +
+            '</span>' + kind + '</button>';
+        }).join('');
+      }
+      html += '</div>';
+    });
+    html += '<p class="sat-caveat">위성은 초속 7~8 km 로 지나가 4~6분이면 사라집니다. 가장 밝은 순간은 최대 고도 무렵입니다. TLE 오차로 ±1분 어긋날 수 있으니 1~2분 일찍 나가 하늘을 훑어보세요.</p>';
+    card.innerHTML = html;
+  }
+
+  function openPanel(open) {
+    var card = $('#satCard');
+    if (!card) return;
+    S.panelOpen = open != null ? !!open : !S.panelOpen;
+    /* 라이브 스테이지의 카드(시각·화각·위성)는 같은 자리를 쓰므로 하나만 엽니다. */
+    if (S.panelOpen) {
+      var f = $('#fovCard'); if (f) f.hidden = true;
+      var t = $('#liveTimeCard'); if (t) t.hidden = true;
+      var tbtn = $('#liveTimeBtn'); if (tbtn) { tbtn.setAttribute('aria-expanded', 'false'); tbtn.classList.remove('is-on'); }
+      var fb = $('#liveFovBtn'); if (fb) { fb.classList.remove('is-on'); fb.setAttribute('aria-expanded', 'false'); }
+      if (window.FovGuide && window.FovGuide.closeCard) window.FovGuide.closeCard();
+    }
+    card.hidden = !S.panelOpen;
+    var b = $('#liveSatBtn');
+    if (b) { b.classList.toggle('is-on', S.panelOpen); b.setAttribute('aria-expanded', String(S.panelOpen)); }
+    if (S.panelOpen) { paintPanel(); if (!S.passAt) setTimeout(function () { allPasses(); paintPanel(); }, 30); }
+  }
+
+  function setOn(on) {
+    S.on = !!on;
+    var b = $('#liveSatBtn');
+    if (b) { b.classList.toggle('is-on', S.on); b.setAttribute('aria-pressed', String(S.on)); }
+    if (S.on) {
+      if (S.timer) clearInterval(S.timer);
+      S.timer = setInterval(function () {
+        if (!S.on) return;
+        var sec = $('#live');
+        if (sec && sec.hidden) return;
+        if (window.LiveSky && window.LiveSky.redraw) window.LiveSky.redraw();
+      }, POLL_MS);
+      var st = window.OneulBam && window.OneulBam.state;
+      if (st && st.site) allPasses();
+    } else if (S.timer) { clearInterval(S.timer); S.timer = null; }
+    if (window.LiveSky && window.LiveSky.redraw) window.LiveSky.redraw();
+  }
+
+  /* ------------------------------------------------------------ 배선 */
+  function wire() {
+    var btn = $('#liveSatBtn');
+    if (btn && !btn.dataset.wired) {
+      btn.dataset.wired = '1';
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (!S.on) { setOn(true); openPanel(true); }
+        else openPanel();
+      });
+    }
+    var card = $('#satCard');
+    if (card && !card.dataset.wired) {
+      card.dataset.wired = '1';
+      card.addEventListener('click', function (e) {
+        if (e.target.closest('[data-sat-close]')) { openPanel(false); return; }
+        var go = e.target.closest('[data-sat-go]');
+        if (go) {
+          var ms = Number(go.getAttribute('data-sat-ms'));
+          jumpToPass(go.getAttribute('data-sat-go'), ms);
+          return;
+        }
+      });
+    }
+    var info = $('#liveInfo');
+    if (info && !info.dataset.satWired) {
+      info.dataset.satWired = '1';
+      info.addEventListener('click', function (e) {
+        var all = e.target.closest('[data-sat-all]');
+        if (all) {
+          var bx = $('#liveInfo'); if (bx) { bx.hidden = true; bx.innerHTML = ''; document.body.classList.remove('li-open'); }
+          setOn(true); openPanel(true);
+        }
+      });
+    }
+  }
+
+  /* 통과 시각으로 라이브 뷰를 그 순간에 맞추고, 그 방향으로 시선을 돌립니다. */
+  function jumpToPass(norad, ms) {
+    var st = window.OneulBam && window.OneulBam.state;
+    if (!st || !st.site) return;
+    var cur = now(norad, st.site.lat, st.site.lon, ms);
+    if (!cur) return;
+    var k = kst(ms);
+    var dateStr = k.y + '-' + pad2(k.mo) + '-' + pad2(k.d);
+    var timeStr = pad2(k.h) + ':' + pad2(k.mi);
+    if (window.OneulBam && window.OneulBam.setViewDate) window.OneulBam.setViewDate(dateStr, timeStr);
+    /* 하늘 시각은 분 단위로 맞춰지므로, 그 분의 위성 위치로 시선을 다시 잡습니다.
+       (ISS 는 최대 고도 무렵 1초에 1° 가까이 움직여, 30초만 달라도 화면 밖으로 나갑니다.) */
+    var st2 = window.OneulBam && window.OneulBam.state;
+    var jd2 = st2 && st2.last && st2.last.jd;
+    var c2 = (jd2 ? now(norad, st.site.lat, st.site.lon, (jd2 - 2440587.5) * 86400000) : null) || cur;
+    if (window.LiveSky && window.LiveSky.setView) window.LiveSky.setView(c2.az, Math.max(5, Math.min(85, c2.alt)), 70);
+    if (window.__views) window.__views.go('live');
+    var info = satInfo(norad);
+    if (window.OneulBam && window.OneulBam.toast) {
+      window.OneulBam.toast(info.short + ' 통과 시각(' + md(ms) + ' ' + hm(ms) + ')으로 하늘을 맞췄습니다.');
+    }
+    openPanel(false);
+  }
+
+  function boot() {
+    try { init(); } catch (e) { S.err = String(e && e.message || e); }
+    wire();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else setTimeout(boot, 0);
+
+  return {
+    drawLive: drawLive,
+    openInfo: openInfo,
+    setOn: setOn,
+    openPanel: openPanel,
+    closePanel: function () { openPanel(false); },
+    passes: function (force) { return allPasses(force); },
+    now: now,
+    predict: predictPasses,
+    jumpToPass: jumpToPass,
+    status: function () {
+      return { on: S.on, n: S.order.length, updated: S.updated, src: S.src, err: S.err,
+        drawn: S.drawn, recs: Object.keys(S.recs), panel: S.panelOpen };
+    }
+  };
+})();
+
+</script>
+<script>
+/* ===== fov.js ===== */
+/* =========================================================================
+   fov.js — 🔭 라이브 하늘 장비 화각(FOV) 시뮬레이터 (v3.8)
+   -------------------------------------------------------------------------
+   · 고른 망원경·쌍안경·카메라 렌즈가 하늘에서 실제로 몇 도를 담는지, 라이브
+     하늘 캔버스 가운데에 **진짜 각도 크기**로 겹쳐 그립니다.
+   · 크기는 현재 시야(live.fov, 화면 세로 시야)와 같은 입체 투영(project)으로
+     계산합니다 — 중심에서 반화각만큼 떨어진 점의 화면 좌표를 그대로 쓰므로,
+     넓은 시야에서도 프레임이 화면과 정확히 같은 비율로 커지고 작아집니다.
+   · 프리셋은 실제 장비 스펙(배율 = 초점거리 ÷ 아이피스, 화각 = 겉보기시야 ÷ 배율,
+     카메라는 2·atan(센서/2f))으로 계산한 값이고, 계산기 탭(#fovFocal …)과
+     값을 주고받아 두 화면의 숫자가 어긋나지 않습니다.
+   ========================================================================= */
+window.FovGuide = (function () {
+  'use strict';
+  var DEG = Math.PI / 180;
+
+  var PRESETS = [
+    { id: 'eye', name: '맨눈', w: 60, h: 60, shape: 'circle', note: '두 눈으로 보는 전체 시야는 약 60°. 가운데 선명하게 읽히는 범위는 20~30°입니다.' },
+    { id: 'bino', name: '10×50 쌍안경', w: 6.5, h: 6.5, shape: 'circle', note: '보급형 10×50 쌍안경의 실제 시야는 6~7°. 달·플레이아데스·은하수 흐름을 담기 좋습니다.', calc: { mode: 'scope', focal: 500, eyepiece: 25, afov: 65 } },
+    { id: 'ref70', name: '입문 굴절 70/700 + 25mm', w: 1.79, h: 1.79, shape: 'circle', note: '700÷25 = 28배, 겉보기시야 50° → 실제 1.79°. 달 전체가 딱 들어갑니다.', calc: { mode: 'scope', focal: 700, eyepiece: 25, afov: 50 } },
+    { id: 'dob8', name: '8인치 돕소니언 + 10mm', w: 0.65, h: 0.65, shape: 'circle', note: '1200÷10 = 120배, 광시야 아이피스 78° → 0.65°. 목성 원반과 위성 4개가 한 시야에 들어갑니다.', calc: { mode: 'scope', focal: 1200, eyepiece: 10, afov: 78 } },
+    { id: 'ff50', name: '풀프레임 DSLR + 50mm', w: 39.6, h: 27.0, shape: 'rect', note: '2·atan(36/2·50) = 39.6°. 별자리 하나를 통째로 담는 화각입니다.', calc: { mode: 'camera', focal: 50, sensor: '36,24' } },
+    { id: 'ff200', name: '풀프레임 DSLR + 200mm', w: 10.3, h: 6.9, shape: 'rect', note: '10.3°×6.9°. 오리온 대성운과 주변 별밭이 한 장에 들어갑니다.', calc: { mode: 'camera', focal: 200, sensor: '36,24' } },
+    { id: 'ff400', name: '풀프레임 DSLR + 400mm', w: 5.2, h: 3.4, shape: 'rect', note: '5.2°×3.4°. 안드로메다은하(M31) 전체가 들어가는 대표적인 은하 촬영 화각입니다.', calc: { mode: 'camera', focal: 400, sensor: '36,24' } },
+    { id: 'phone', name: '스마트폰 메인(24mm 환산)', w: 73.7, h: 53.1, shape: 'rect', note: '35mm 환산 24mm · 36×24mm 센서 기준. 야간 모드로 은하수·유성우를 담을 때의 화각입니다.' }
+  ];
+
+  var P = { on: false, id: 'bino', w: 6.5, h: 6.5, shape: 'circle', name: '10×50 쌍안경', custom: false, anim: null };
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function nf(v, d) {
+    if (v == null || !isFinite(v)) return '—';
+    return Number(v).toLocaleString('ko-KR', { maximumFractionDigits: d == null ? 1 : d, minimumFractionDigits: 0 });
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function fmtDeg(v) {
+    if (v >= 10) return nf(v, 1) + '°';
+    if (v >= 1) return nf(v, 2) + '°';
+    return nf(v * 60, 1) + '′';
+  }
+
+  /* ------------------------------------------------------------ 프리셋 적용 */
+  function applyPreset(id, silent) {
+    var p = PRESETS.filter(function (x) { return x.id === id; })[0];
+    if (!p) return;
+    P.id = p.id; P.w = p.w; P.h = p.h; P.shape = p.shape; P.name = p.name; P.custom = false;
+    syncCalcFromPreset(p);
+    paint();
+    if (window.LiveSky && window.LiveSky.redraw) window.LiveSky.redraw();
+    if (!silent && window.OneulBam && window.OneulBam.toast) {
+      window.OneulBam.toast(p.name + ' — ' + (p.shape === 'circle'
+        ? '원형 시야 ' + fmtDeg(p.w) : '사각 시야 ' + fmtDeg(p.w) + ' × ' + fmtDeg(p.h)));
+    }
+  }
+
+  /* 계산기 탭과 값 맞추기 — 같은 숫자를 두 곳에서 다르게 보여 주지 않습니다. */
+  function syncCalcFromPreset(p) {
+    if (!p.calc) return;
+    var modeBtn = document.querySelector('[data-fovmode="' + p.calc.mode + '"]');
+    try {
+      if (modeBtn) modeBtn.click();
+      if (p.calc.mode === 'scope') {
+        var f = $('#fovFocal'), e = $('#fovEyepiece'), a = $('#fovAfov');
+        if (f && p.calc.focal) { f.value = String(p.calc.focal); f.dispatchEvent(new Event('input', { bubbles: true })); }
+        if (e && p.calc.eyepiece) { e.value = String(p.calc.eyepiece); e.dispatchEvent(new Event('input', { bubbles: true })); }
+        if (a && p.calc.afov) { a.value = String(p.calc.afov); a.dispatchEvent(new Event('input', { bubbles: true })); }
+      } else {
+        var cf = $('#fovCamFocal'), sn = $('#fovSensor');
+        if (cf && p.calc.focal) { cf.value = String(p.calc.focal); cf.dispatchEvent(new Event('input', { bubbles: true })); }
+        if (sn && p.calc.sensor) { sn.value = String(p.calc.sensor); sn.dispatchEvent(new Event('input', { bubbles: true })); }
+      }
+    } catch (err) { /* 계산기 화면이 아직 없어도 가이드는 그대로 동작합니다 */ }
+  }
+
+  /* 계산기 탭의 지금 값을 가이드로 가져옵니다. */
+  function readCalc() {
+    var scopeTab = document.querySelector('[data-fovmode="scope"]');
+    var isScope = !scopeTab || scopeTab.classList.contains('is-active');
+    if (isScope) {
+      var f = Number(($('#fovFocal') || {}).value) || 700;
+      var ep = Number(($('#fovEyepiece') || {}).value) || 25;
+      var af = Number(($('#fovAfov') || {}).value) || 50;
+      var tf = af / (f / ep);
+      if (!(tf > 0) || !isFinite(tf)) return false;
+      P.id = 'custom'; P.name = '직접 입력 ' + nf(f, 0) + '/' + nf(ep, 0) + 'mm';
+      P.w = tf; P.h = tf; P.shape = 'circle'; P.custom = true;
+    } else {
+      var cf = Number(($('#fovCamFocal') || {}).value) || 200;
+      var sensor = String(($('#fovSensor') || {}).value || '36,24').split(',').map(Number);
+      var sw = sensor[0] || 36, sh = sensor[1] || 24;
+      P.id = 'custom'; P.name = '직접 입력 ' + nf(cf, 0) + 'mm';
+      P.w = 2 * Math.atan(sw / (2 * cf)) / DEG;
+      P.h = 2 * Math.atan(sh / (2 * cf)) / DEG;
+      P.shape = 'rect'; P.custom = true;
+    }
+    paint();
+    if (window.LiveSky && window.LiveSky.redraw) window.LiveSky.redraw();
+    return true;
+  }
+
+  /* --------------------------------------------------------------- 그리기 */
+  function drawLive(ctx, o) {
+    if (!P.on) return;
+    var project = o.project, W = o.W, H = o.H;
+    var liveObj = (window.OneulBam && window.OneulBam.live) || null;
+    var az = liveObj ? liveObj.az : 180, alt = liveObj ? liveObj.alt : 30;
+    var c = project(alt, az);
+    if (!c) return;
+    var hw = Math.min(80, P.w / 2), hh = Math.min(80, P.h / 2);
+    var px = project(alt, (az + hw) % 360);
+    var mx = project(alt, ((az - hw) % 360 + 360) % 360);
+    var py = project(clamp(alt + hh, -90, 90), az);
+    var my = project(clamp(alt - hh, -90, 90), az);
+    if (!px || !mx || !py || !my) return;
+    var rx = Math.abs(px.x - mx.x) / 2, ry = Math.abs(py.y - my.y) / 2;
+    /* 화면 밖으로 너무 커지면(화각 > 시야) 테두리만 살짝 보이게 두고 안내를 띄웁니다. */
+    var huge = Math.max(rx, ry) > Math.max(W, H) * 0.75;
+    var red = !!o.red;
+    var col = red ? 'rgba(255,150,120,.85)' : 'rgba(126,224,192,.85)';
+    var colDim = red ? 'rgba(255,150,120,.3)' : 'rgba(126,224,192,.32)';
+
+    ctx.save();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    if (P.shape === 'circle') ctx.ellipse(c.x, c.y, Math.max(2, rx), Math.max(2, ry), 0, 0, Math.PI * 2);
+    else ctx.rect(c.x - rx, c.y - ry, rx * 2, ry * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    /* 모서리·중심 표시 — 프레임이 별 위에 묻히지 않게 */
+    ctx.strokeStyle = colDim;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(c.x - 8, c.y); ctx.lineTo(c.x + 8, c.y);
+    ctx.moveTo(c.x, c.y - 8); ctx.lineTo(c.x, c.y + 8);
+    ctx.stroke();
+    if (!huge) {
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 1.6;
+      var t = 10;
+      ctx.beginPath();
+      if (P.shape === 'rect') {
+        [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (s) {
+          ctx.moveTo(c.x + s[0] * rx, c.y + s[1] * ry - s[1] * t);
+          ctx.lineTo(c.x + s[0] * rx, c.y + s[1] * ry);
+          ctx.lineTo(c.x + s[0] * rx - s[0] * t, c.y + s[1] * ry);
+        });
+      } else {
+        for (var a = 0; a < 360; a += 90) {
+          var r1 = rx - 8, r2 = rx;
+          ctx.moveTo(c.x + Math.cos(a * DEG) * r1, c.y + Math.sin(a * DEG) * r1);
+          ctx.lineTo(c.x + Math.cos(a * DEG) * r2, c.y + Math.sin(a * DEG) * r2);
+        }
+      }
+      ctx.stroke();
+    }
+    /* 이름표 — 프레임 위쪽 모서리 */
+    var label = P.name + ' · ' + (P.shape === 'circle' ? fmtDeg(P.w) : fmtDeg(P.w) + '×' + fmtDeg(P.h));
+    ctx.font = '700 10.5px system-ui, sans-serif';
+    var tw = ctx.measureText(label).width;
+    var lx = clamp(c.x - rx, 6, W - tw - 10), ly = clamp(c.y - ry - 16, 8, H - 8);
+    ctx.fillStyle = red ? 'rgba(24,4,2,.72)' : 'rgba(4,10,18,.72)';
+    ctx.fillRect(lx - 4, ly - 11, tw + 8, 15);
+    ctx.fillStyle = col;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, lx, ly - 3);
+    if (huge) {
+      var hint = '화각이 지금 시야보다 넓습니다 —「이 화각으로 맞춤」을 누르세요';
+      ctx.font = '600 10px system-ui, sans-serif';
+      var hw2 = ctx.measureText(hint).width;
+      ctx.fillStyle = red ? 'rgba(24,4,2,.72)' : 'rgba(4,10,18,.72)';
+      ctx.fillRect(W / 2 - hw2 / 2 - 6, H - 30, hw2 + 12, 17);
+      ctx.fillStyle = col;
+      ctx.textAlign = 'center';
+      ctx.fillText(hint, W / 2, H - 21);
+    }
+    ctx.restore();
+  }
+
+  /* ---------------------------------------------------------- 확대 맞춤 */
+  function targetFov() {
+    var need = Math.max(P.w, P.h) * 1.35;
+    return clamp(need, 1 / 60, 115);
+  }
+  function zoomTo() {
+    var liveObj = window.OneulBam && window.OneulBam.live;
+    if (!liveObj) return;
+    var from = liveObj.fov, to = targetFov(), t0 = performance.now(), dur = 460;
+    if (P.anim) cancelAnimationFrame(P.anim);
+    function step() {
+      var t = Math.min(1, (performance.now() - t0) / dur);
+      var k = 1 - Math.pow(1 - t, 3);
+      var f = from + (to - from) * k;
+      if (window.LiveSky && window.LiveSky.setView) window.LiveSky.setView(null, null, f);
+      P.anim = t < 1 ? requestAnimationFrame(step) : null;
+    }
+    P.anim = requestAnimationFrame(step);
+    if (window.OneulBam && window.OneulBam.toast) {
+      window.OneulBam.toast(P.name + ' 화각(' + (P.shape === 'circle' ? fmtDeg(P.w) : fmtDeg(P.w) + '×' + fmtDeg(P.h)) + ')에 맞춰 확대했습니다.');
+    }
+  }
+
+  /* --------------------------------------------------------------- 카드 UI */
+  function paint() {
+    var box = $('#fovCard');
+    if (!box) return;
+    var chips = PRESETS.map(function (p) {
+      return '<button class="ltc-chip' + (!P.custom && P.id === p.id ? ' is-active' : '') + '" type="button" data-fov="' + p.id + '">' + esc(p.name) + '</button>';
+    }).join('');
+    var p = PRESETS.filter(function (x) { return x.id === P.id; })[0];
+    box.innerHTML =
+      '<div class="ltc-head"><b>🔭 장비 화각 가이드</b>' +
+      '<span class="fov-now">' + esc(P.custom ? P.name : (p ? p.name : '')) + '</span>' +
+      '<button class="ltc-x" type="button" data-fov-close aria-label="화각 가이드 닫기">✕</button></div>' +
+      '<div class="ltc-presets fov-presets">' + chips + '</div>' +
+      '<div class="fov-read">' +
+      '  <div><span>지금 화각</span><b>' + (P.shape === 'circle' ? fmtDeg(P.w) : fmtDeg(P.w) + ' × ' + fmtDeg(P.h)) + '</b></div>' +
+      '  <div><span>내 시야</span><b>' + nf((window.OneulBam && window.OneulBam.live ? window.OneulBam.live.fov : 0), 1) + '°</b></div>' +
+      '</div>' +
+      (p && p.note ? '<p class="fov-note">' + esc(p.note) + '</p>' : '') +
+      '<div class="fov-actions">' +
+      '  <button class="btn btn-primary btn-sm" type="button" data-fov-zoom>이 화각으로 맞춤</button>' +
+      '  <button class="mini-btn" type="button" data-fov-calc>계산기 값 그대로</button>' +
+      '  <button class="mini-btn" type="button" data-fov-off>' + (P.on ? '가이드 끄기' : '가이드 켜기') + '</button>' +
+      '</div>';
+  }
+
+  function openCard(open) {
+    var card = $('#fovCard');
+    if (!card) return;
+    var want = open != null ? !!open : card.hidden;
+    if (want) {
+      /* 같은 자리를 쓰는 다른 카드(시각·위성)는 닫습니다. */
+      var sc = $('#satCard'); if (sc) sc.hidden = true;
+      var tc = $('#liveTimeCard'); if (tc) tc.hidden = true;
+      var tb = $('#liveTimeBtn'); if (tb) { tb.setAttribute('aria-expanded', 'false'); tb.classList.remove('is-on'); }
+      var sb = $('#liveSatBtn'); if (sb) { sb.classList.remove('is-on'); sb.setAttribute('aria-expanded', 'false'); }
+      if (window.SatSky && window.SatSky.closePanel) window.SatSky.closePanel();
+    }
+    card.hidden = !want;
+    var b = $('#liveFovBtn');
+    if (b) { b.classList.toggle('is-on', want); b.setAttribute('aria-expanded', String(want)); }
+    if (want) { paint(); if (P.on) readCalcQuiet(); }
+  }
+  function readCalcQuiet() { /* 카드가 열릴 때 계산기 값과 다르면 안내만 */ }
+
+  function setOn(on) {
+    P.on = !!on;
+    var b = $('#liveFovBtn');
+    if (b) { b.classList.toggle('is-on', P.on); b.setAttribute('aria-pressed', String(P.on)); }
+    paint();
+    if (window.LiveSky && window.LiveSky.redraw) window.LiveSky.redraw();
+  }
+
+  function wire() {
+    var btn = $('#liveFovBtn');
+    if (btn && !btn.dataset.wired) {
+      btn.dataset.wired = '1';
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var card = $('#fovCard');
+        var opening = card && card.hidden;
+        openCard(opening);
+        if (opening && !P.on) setOn(true);
+        else if (opening) paint();
+      });
+    }
+    var card = $('#fovCard');
+    if (card && !card.dataset.wired) {
+      card.dataset.wired = '1';
+      card.addEventListener('click', function (e) {
+        if (e.target.closest('[data-fov-close]')) { openCard(false); return; }
+        var chip = e.target.closest('[data-fov]');
+        if (chip) { applyPreset(chip.getAttribute('data-fov')); return; }
+        if (e.target.closest('[data-fov-zoom]')) { if (!P.on) setOn(true); zoomTo(); return; }
+        if (e.target.closest('[data-fov-calc]')) {
+          if (readCalc()) {
+            if (window.OneulBam && window.OneulBam.toast) window.OneulBam.toast('계산기 탭의 값을 가이드에 그대로 옮겼습니다.');
+          } else if (window.OneulBam) {
+            window.OneulBam.toast('계산기 값을 읽지 못했습니다. 계산기 탭에서 초점거리를 확인해 주세요.');
+          }
+          return;
+        }
+        if (e.target.closest('[data-fov-off]')) { setOn(!P.on); paint(); return; }
+      });
+    }
+  }
+
+  function boot() { wire(); paint(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else setTimeout(boot, 0);
+
+  return {
+    drawLive: drawLive,
+    setOn: setOn,
+    open: openCard,
+    closeCard: function () { openCard(false); },
+    preset: applyPreset,
+    zoomTo: zoomTo,
+    targetFov: targetFov,
+    readCalc: readCalc,
+    status: function () {
+      return { on: P.on, id: P.id, name: P.name, w: P.w, h: P.h, shape: P.shape,
+        custom: P.custom, fov: (window.OneulBam && window.OneulBam.live ? window.OneulBam.live.fov : null) };
+    }
+  };
+})();
+
+</script>
+<script>
+/* ===== events.js ===== */
+/* =========================================================================
+   events.js — 🌗 주요 천문 이벤트 D-Day & 타임머신 점프 (v3.8)
+   -------------------------------------------------------------------------
+   · 자료는 사이트가 이미 쓰는 검증된 천문력(D.events = window.SKY_DATA.events)을
+     그대로 씁니다 — KASI 월별 천문현상·IMO 유성우 달력·NASA GSFC 일식/월식 목록·
+     NAOJ·AstroPixels 를 대조해 만든 목록이고, 각 항목에 출처가 붙어 있습니다.
+   · 카드를 누르면 그날 밤(또는 본문에 적힌 극대 시각)으로 하늘 시각을 옮기고,
+     유성우는 복사점, 월식·보름달은 달, 행성 이벤트는 그 행성 방향으로 시선을
+     돌린 뒤 라이브 하늘 화면으로 넘어갑니다.
+   ========================================================================= */
+window.DDay = (function () {
+  'use strict';
+
+  var MAX_RAIL = 8;
+
+  /* 유성우 복사점(적경 도, 적위 도) — 국제유성기구(IMO) 달력의 복사점 값입니다. */
+  var RADIANT = {
+    '쌍둥이자리': [112, 32], '작은곰자리': [217, 76], '사분의자리': [230, 49],
+    '거문고자리': [271, 34], '물병자리 에타': [338, -1], '남쪽 물병자리 델타': [340, -16],
+    '페르세우스자리': [48, 58], '마차부자리': [91, 39], '오리온자리': [95, 16],
+    '사자자리': [152, 22]
+  };
+  var PLANET_KEY = [
+    ['수성', 'mercury'], ['금성', 'venus'], ['화성', 'mars'], ['목성', 'jupiter'],
+    ['토성', 'saturn'], ['천왕성', 'uranus'], ['해왕성', 'neptune']
+  ];
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function todayKST() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); }
+  function daysUntil(dateStr) {
+    var a = todayKST().split('-').map(Number), b = dateStr.split('-').map(Number);
+    return Math.round((Date.UTC(b[0], b[1] - 1, b[2]) - Date.UTC(a[0], a[1] - 1, a[2])) / 86400000);
+  }
+  function weekday(dateStr) {
+    var p = dateStr.split('-').map(Number);
+    return ['일', '월', '화', '수', '목', '금', '토'][new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()];
+  }
+  function icon(t) {
+    return t === '유성우' ? '☄️' : t === '월식' ? '🌘' : t === '일식' ? '🌞'
+      : t === '행성' ? '🪐' : t === '달' ? '🌕' : '🍂';
+  }
+  function ddayLabel(n) {
+    if (n === 0) return '오늘';
+    if (n === 1) return '내일';
+    if (n < 0) return '지남';
+    return 'D-' + n;
+  }
+
+  /* 본문·제목에 적힌 KST 시각을 그대로 쓰되, 밤 시간(17~05시)일 때만 씁니다. */
+  function eventTime(e) {
+    var txt = String(e.title || '') + ' ' + String(e.body || '');
+    var m = /(\d{1,2}):(\d{2})\s*KST/.exec(txt) || /(\d{1,2}):(\d{2})/.exec(txt);
+    if (m) {
+      var h = Number(m[1]);
+      if ((h >= 17 && h <= 23) || h <= 5) return pad2(h) + ':' + m[2];
+    }
+    return e.type === '유성우' ? '23:00' : '21:00';
+  }
+
+  function upcoming(n) {
+    var ev = (window.SKY_DATA && window.SKY_DATA.events) || [];
+    var t = todayKST().replace(/-/g, '');
+    return ev.filter(function (e) { return Number(e.sort) >= Number(t); })
+      .sort(function (a, b) { return a.sort - b.sort; })
+      .slice(0, n || MAX_RAIL);
+  }
+
+  /* ------------------------------------------------------------ 카드 그리기 */
+  function cardHtml(e, i) {
+    var n = daysUntil(e.date);
+    var p = e.date.split('-');
+    return '<button class="dd-card' + (n === 0 ? ' is-today' : '') + '" type="button" data-dd="' + i + '" ' +
+      'aria-label="' + esc(e.title) + ' — ' + esc(e.date) + ' 밤 하늘로 이동">' +
+      '<span class="dd-top"><span class="dd-badge" data-days="' + n + '">' + ddayLabel(n) + '</span>' +
+      '<span class="dd-kind">' + icon(e.type) + ' ' + esc(e.type) + '</span>' +
+      (e.visible ? '' : '<span class="dd-hide">한국에서 안 보임</span>') + '</span>' +
+      '<strong class="dd-title">' + esc(e.title) + '</strong>' +
+      '<span class="dd-meta">' + p[0] + '.' + p[1] + '.' + p[2] + ' (' + weekday(e.date) + ') · 달 ' + esc(e.moon) + '</span>' +
+      '<span class="dd-go">그날 ' + eventTime(e) + ' 하늘로 →</span>' +
+      '</button>';
+  }
+
+  var LIST = [];
+
+  function render() {
+    LIST = upcoming(MAX_RAIL);
+    var today = $('#ddayRail'), cal = $('#ddayRailCal');
+    var rail = LIST.length
+      ? LIST.map(cardHtml).join('')
+      : '<p class="dd-empty">앞으로 예정된 천문 일정이 없습니다.</p>';
+    if (today) today.innerHTML = rail;
+    if (cal) cal.innerHTML = rail;
+    paintNote();
+  }
+
+  function paintNote() {
+    var box = $('#ddayNote');
+    if (!box) return;
+    var nx = LIST[0];
+    if (!nx) { box.textContent = ''; return; }
+    var n = daysUntil(nx.date);
+    box.innerHTML = '가장 가까운 일정 <b>' + esc(nx.title) + '</b> · ' + ddayLabel(n) + ' (' + esc(nx.date) + ')';
+  }
+
+  /* ---------------------------------------------------- 타임머신 점프 */
+  function jump(i) {
+    var e = LIST[i];
+    if (!e) return;
+    var time = eventTime(e);
+    var hit = null;
+    try {
+      if (window.OneulBam && window.OneulBam.setViewDate) window.OneulBam.setViewDate(e.date, time);
+      var name = String(e.title);
+      if (e.type === '유성우') {
+        var key = Object.keys(RADIANT).filter(function (k) { return name.indexOf(k) >= 0; })[0];
+        if (key && window.OneulBam && window.OneulBam.aimRaDec) {
+          hit = RADIANT[key];
+          window.OneulBam.aimRaDec(hit[0], hit[1], key + ' 유성우 복사점');
+        }
+      } else if (e.type === '월식' || e.type === '달') {
+        if (window.OneulBam && window.OneulBam.aimAt) window.OneulBam.aimAt('moon', '');
+      } else if (e.type === '행성') {
+        var pk = PLANET_KEY.filter(function (p) { return name.indexOf(p[0]) >= 0; })[0];
+        if (pk && window.OneulBam && window.OneulBam.aimAt) window.OneulBam.aimAt('planet', pk[1]);
+      }
+      if (window.__views) window.__views.go('live');
+      if (!hit && window.OneulBam && window.OneulBam.toast) {
+        window.OneulBam.toast('하늘 시각을 ' + e.date + ' ' + time + '(KST)로 옮겼습니다.');
+      }
+    } catch (err) {
+      if (window.OneulBam && window.OneulBam.toast) window.OneulBam.toast('시간 이동에 실패했습니다: ' + (err && err.message));
+    }
+  }
+
+  function wire() {
+    [['#ddayRail', '#ddayRail'], ['#ddayRailCal', '#ddayRailCal']].forEach(function (pair) {
+      var el = $(pair[0]);
+      if (!el || el.dataset.wired) return;
+      el.dataset.wired = '1';
+      el.addEventListener('click', function (ev) {
+        var c = ev.target.closest('[data-dd]');
+        if (!c) return;
+        jump(Number(c.getAttribute('data-dd')));
+      });
+    });
+  }
+
+  function boot() { wire(); render(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); });
+  else setTimeout(boot, 0);
+
+  return {
+    render: render,
+    jump: function (i) { jump(i); },
+    list: function () {
+      return LIST.map(function (e) {
+        return { date: e.date, type: e.type, title: e.title, visible: !!e.visible,
+          days: daysUntil(e.date), time: eventTime(e), moon: e.moon, source: e.source };
+      });
+    },
+    todayKST: todayKST,
+    daysUntil: daysUntil
+  };
+})();
+
+</script>
+<script>
 /* ===== space-ui.js ===== */
 /* 🍪 우주 쿠키 · 🛰️ NASA·SpaceX 관측 자료관 · 🌌 전체 하늘 도감 · 🤖 AI 천문 도우미
    space-data.js / data-catalog.js 를 읽어 화면을 만든다. */
@@ -25032,6 +26483,452 @@ window.Astro = (function () {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); });
   else setTimeout(init, 0);
+})();
+
+</script>
+<script>
+/* ===== mysky.js ===== */
+/* =========================================================================
+   mysky.js — 📸 「내가 찍은 하늘」 게시판 (v3.8)
+   -------------------------------------------------------------------------
+   · 자료관(#spacearchive)과 같은 카드 격자 + 큰 사진 모달. 다른 점은 사진을
+     **방문자가 직접 올린다**는 것 — 제목·관측 대상·관측 날짜/시각·촬영지·
+     장비/설정·닉네임·한 줄 소감을 적고, 브라우저가 사진을 1280px·JPEG 로
+     자동 축소해 저장합니다(원본 그대로 올리지 않아 용량·개인정보 노출이 적습니다).
+   · 저장 위치: 이 기기의 localStorage(오프라인·단일 파일판 포함 어디서나 동작).
+     모두에게 공유되는 게시판으로 넓히려면 Supabase 테이블이 필요합니다 —
+     준비된 SQL 은 README 의 「내가 찍은 하늘 — 공유 게시판으로 넓히기」에 있습니다.
+     (지금 연결된 Supabase 프로젝트에는 sky_photos 테이블이 없고, anon 키에는
+      테이블을 만들 권한이 없어 코드에서 임의로 만들지 않았습니다.)
+   · XSS: 모든 글자는 esc() 로 이스케이프하고, 사진은 data:image/(png|jpeg|webp)
+     로 시작하는 값만 <img> 에 넣습니다.
+   ========================================================================= */
+window.SkyBoard = (function () {
+  'use strict';
+  var KEY = 'bw.mysky.posts.v1';
+  var MAX_PX = 1280;              // 긴 변 기준 축소 크기
+  var QUALITY = 0.82;             // JPEG 품질
+  var BUDGET = 3.4 * 1024 * 1024; // 이 기기 저장 한도(문자 기준, dataURL 은 약 1.37배 부풀어 저장됩니다)
+
+  var B = { posts: [], filter: 'all', q: '', openId: null };
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function today() { return new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10); }
+  function isImg(u) { return typeof u === 'string' && /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=\s]+$/.test(u); }
+  function toast(m) { if (window.OneulBam && window.OneulBam.toast) window.OneulBam.toast(m); }
+
+  /* ------------------------------------------------------------ 저장소 */
+  function load() {
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { raw = null; }
+    var arr = [];
+    if (raw) { try { arr = JSON.parse(raw) || []; } catch (e) { arr = []; } }
+    if (!Array.isArray(arr)) arr = [];
+    B.posts = arr.filter(function (p) {
+      if (!p || !p.id) return false;
+      if (p.sample) return /^assets\/mysky\/[\w.-]+$/.test(String(p.img));
+      return isImg(p.img);
+    });
+    if (!B.posts.length && !raw) seed();
+  }
+  function save() {
+    var txt = JSON.stringify(B.posts);
+    try {
+      localStorage.setItem(KEY, txt);
+      return { ok: true, bytes: txt.length };
+    } catch (e) {
+      return { ok: false, bytes: txt.length, err: String(e && e.name || e) };
+    }
+  }
+  function used() { try { return (localStorage.getItem(KEY) || '').length; } catch (e) { return 0; } }
+
+  /* 처음 연 방문자에게 보여 줄 예시 — 실제로 올린 글이 아니라 '이렇게 쓸 수 있다'는 안내입니다. */
+  function seed() {
+    var samples = [
+      { id: 'sim-1', img: 'assets/mysky/sample-milkyway.jpg', sample: true, title: '세마동 들판의 은하수', target: '은하수',
+        date: '2026-09-19', time: '23:40', place: '오산 세마동 들판', gear: '아이폰 15 Pro · 야간 모드 30초 × 12장 합성', nick: '별너울 예시',
+        memo: '동쪽 하늘로 은하수가 올라오는 밤. 논길 불빛이 지평선에 걸려서 위쪽만 담았습니다.' },
+      { id: 'sim-2', img: 'assets/mysky/sample-orion.jpg', sample: true, title: '오리온 대성운 (M42)', target: 'M42',
+        date: '2026-11-21', time: '01:20', place: '화성 화악산', gear: '8인치 돕소니언 · 25mm · 10초 × 30장', nick: '별너울 예시',
+        memo: '처음으로 성운의 날개가 보였던 밤. 고도가 40° 넘어가니 훨씬 또렷했습니다.' },
+      { id: 'sim-3', img: 'assets/mysky/sample-moon.jpg', sample: true, title: '상현달 크레이터', target: '달',
+        date: '2026-11-25', time: '19:05', place: '오산 세마동', gear: '70mm 굴절(700mm) · 10mm 아이피스 · 폰 직초점', nick: '별너울 예시',
+        memo: '명암 경계선(터미네이터)에 코페르니쿠스가 걸린 순간. 상현달이 크레이터 보기엔 제일 좋습니다.' }
+    ];
+    B.posts = samples;
+    try { localStorage.setItem(KEY, JSON.stringify(samples)); } catch (e) { }
+  }
+
+  /* --------------------------------------------------------- 사진 축소 */
+  function shrink(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(file.type)) { reject(new Error('사진 파일(JPEG·PNG·WebP)만 올릴 수 있습니다.')); return; }
+      if (file.size > 30 * 1024 * 1024) { reject(new Error('사진이 너무 큽니다(30MB 이하).')); return; }
+      var fr = new FileReader();
+      fr.onerror = function () { reject(new Error('사진을 읽지 못했습니다.')); };
+      fr.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error('사진 형식을 읽지 못했습니다.')); };
+        img.onload = function () {
+          var w = img.naturalWidth, h = img.naturalHeight;
+          var k = Math.min(1, MAX_PX / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+          var c = document.createElement('canvas');
+          c.width = cw; c.height = ch;
+          var ctx = c.getContext('2d');
+          ctx.fillStyle = '#05070f';
+          ctx.fillRect(0, 0, cw, ch);
+          ctx.drawImage(img, 0, 0, cw, ch);
+          var out = c.toDataURL('image/jpeg', QUALITY);
+          resolve({ data: out, w: cw, h: ch, bytes: Math.round(out.length * 0.75) });
+        };
+        img.src = String(fr.result);
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+
+  /* ------------------------------------------------------------- 그리기 */
+  function allTargets() {
+    var set = {};
+    B.posts.forEach(function (p) { if (p.target) set[p.target] = 1; });
+    return Object.keys(set).slice(0, 14);
+  }
+
+  function visible() {
+    var q = B.q.trim().toLowerCase();
+    return B.posts.filter(function (p) {
+      if (B.filter !== 'all' && p.target !== B.filter) return false;
+      if (!q) return true;
+      return [p.title, p.target, p.place, p.gear, p.nick, p.memo].join(' ').toLowerCase().indexOf(q) >= 0;
+    }).sort(function (a, b) {
+      var ka = (a.date || '') + ' ' + (a.time || ''), kb = (b.date || '') + ' ' + (b.time || '');
+      return kb.localeCompare(ka);
+    });
+  }
+
+  function cardHtml(p) {
+    return '<button class="ms-card" type="button" data-ms-open="' + esc(p.id) + '" aria-label="' + esc(p.title) + ' 크게 보기">' +
+      '<span class="ms-thumb"><img src="' + esc(p.img) + '" alt="' + esc(p.title) + ' — ' + esc(p.target || '') + '" loading="lazy" decoding="async">' +
+      (p.sample ? '<span class="ms-badge">예시</span>' : '') + '</span>' +
+      '<span class="ms-body">' +
+      '  <span class="ms-target">' + esc(p.target || '관측 대상 미기록') + '</span>' +
+      '  <strong>' + esc(p.title) + '</strong>' +
+      '  <span class="ms-meta">' + esc(p.date || '') + (p.time ? ' ' + esc(p.time) : '') +
+      (p.place ? ' · ' + esc(p.place) : '') + '</span>' +
+      '  <span class="ms-nick">' + esc(p.nick || '익명') + '</span>' +
+      '</span></button>';
+  }
+
+  function render() {
+    var grid = $('#msGrid');
+    if (!grid) return;
+    var vis = visible();
+    grid.innerHTML = vis.length ? vis.map(cardHtml).join('')
+      : '<p class="ms-empty">아직 이 조건의 사진이 없습니다. <b>[＋ 사진 올리기]</b>로 첫 사진을 올려 보세요.</p>';
+    var cnt = $('#msCount');
+    if (cnt) cnt.textContent = vis.length ? vis.length + '장 · 카드를 누르면 크게 볼 수 있습니다' : '0장';
+    paintChips();
+  }
+
+  function paintChips() {
+    var box = $('#msChips');
+    if (!box) return;
+    var tags = allTargets();
+    var chips = [['all', '전체']].concat(tags.map(function (t) { return [t, t]; }));
+    box.innerHTML = chips.map(function (c) {
+      return '<button class="chip' + (B.filter === c[0] ? ' is-active' : '') + '" type="button" data-ms-tag="' + esc(c[0]) + '">' + esc(c[1]) + '</button>';
+    }).join('');
+  }
+
+  /* ------------------------------------------------------------- 모달 */
+  function openPost(id) {
+    var p = B.posts.filter(function (x) { return x.id === id; })[0];
+    var box = $('#msModal');
+    if (!p || !box) return;
+    B.openId = id;
+    var rows = [
+      ['관측 대상', p.target],
+      ['관측 날짜·시각', (p.date || '') + (p.time ? ' ' + p.time : '')],
+      ['촬영지', p.place],
+      ['장비 · 촬영 설정', p.gear],
+      ['작성자', p.nick],
+      ['한 줄 소감', p.memo]
+    ].filter(function (r) { return r[1]; });
+    box.innerHTML =
+      '<div class="ms-modal-bg" data-ms-close></div>' +
+      '<div class="ms-modal-card" role="dialog" aria-modal="true" aria-label="' + esc(p.title) + '">' +
+      '  <button class="ms-modal-x" type="button" data-ms-close aria-label="닫기">×</button>' +
+      '  <div class="ms-modal-photo"><img src="' + esc(p.img) + '" alt="' + esc(p.title) + '"></div>' +
+      '  <div class="ms-modal-body">' +
+      '    <p class="ms-modal-target">' + esc(p.target || '관측 대상 미기록') + (p.sample ? ' · 예시' : '') + '</p>' +
+      '    <h3>' + esc(p.title) + '</h3>' +
+      '    <dl class="ms-facts">' + rows.map(function (r) {
+        return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>';
+      }).join('') + '</dl>' +
+      '    <div class="ms-modal-actions">' +
+      (p.sample ? '<span class="ms-note">예시 카드입니다 — 실제로 올린 글이 아닙니다.</span>'
+        : '<button class="mini-btn" type="button" data-ms-del="' + esc(p.id) + '">🗑 이 글 삭제</button>') +
+      '      <button class="mini-btn" type="button" data-ms-close>닫기</button>' +
+      '    </div>' +
+      '  </div></div>';
+    box.hidden = false;
+    document.body.classList.add('ms-open');
+    var x = $('.ms-modal-x', box);
+    if (x) x.focus();
+  }
+  function closePost() {
+    var box = $('#msModal');
+    if (!box) return;
+    box.hidden = true;
+    box.innerHTML = '';
+    document.body.classList.remove('ms-open');
+    B.openId = null;
+  }
+
+  /* --------------------------------------------------------- 올리기 폼 */
+  var DRAFT = { img: '', w: 0, h: 0 };
+
+  function openForm(prefillImg) {
+    var box = $('#msForm');
+    if (!box) return;
+    DRAFT.img = prefillImg || '';
+    DRAFT.w = DRAFT.h = 0;
+    box.innerHTML =
+      '<div class="ms-modal-bg" data-ms-close></div>' +
+      '<div class="ms-form-card" role="dialog" aria-modal="true" aria-label="내가 찍은 하늘 올리기">' +
+      '  <button class="ms-modal-x" type="button" data-ms-close aria-label="닫기">×</button>' +
+      '  <h3>📸 내가 찍은 하늘 올리기</h3>' +
+      '  <p class="ms-form-lead">사진은 이 기기에서 자동으로 1280px·JPEG 로 줄여 저장합니다. 이 게시판은 지금 <b>내 브라우저에만</b> 저장됩니다.</p>' +
+      '  <div class="ms-pick">' +
+      '    <input type="file" id="msFile" accept="image/*" aria-label="사진 고르기">' +
+      '    <div class="ms-preview" id="msPreview">' + (prefillImg ? '<img src="' + esc(prefillImg) + '" alt="올릴 사진 미리보기">' : '<span>사진을 고르면 여기에 미리 보입니다</span>') + '</div>' +
+      '  </div>' +
+      '  <div class="ms-fields">' +
+      '    <label class="field"><span class="field-label">제목 *</span><input type="text" id="msTitle" maxlength="60" placeholder="예: 세마동 들판의 은하수"></label>' +
+      '    <label class="field"><span class="field-label">무엇을 관측했나요? *</span><input type="text" id="msTarget" maxlength="40" list="msTargetList" placeholder="예: M42 오리온대성운 · 은하수 · 달 · 목성"></label>' +
+      '    <datalist id="msTargetList"><option value="은하수"></option><option value="M42 오리온대성운"></option><option value="달"></option><option value="목성"></option><option value="토성"></option><option value="화성"></option><option value="금성"></option><option value="플레이아데스"></option><option value="안드로메다은하"></option><option value="유성우"></option><option value="금환일식"></option></datalist>' +
+      '    <div class="ms-field-row">' +
+      '      <label class="field"><span class="field-label">관측 날짜 *</span><input type="date" id="msDate" value="' + today() + '"></label>' +
+      '      <label class="field"><span class="field-label">관측 시각</span><input type="time" id="msTime" step="60" value="22:00"></label>' +
+      '    </div>' +
+      '    <label class="field"><span class="field-label">촬영지 *</span><input type="text" id="msPlace" maxlength="40" placeholder="예: 오산 세마동, 화성 화악산"></label>' +
+      '    <label class="field"><span class="field-label">장비 · 촬영 설정</span><input type="text" id="msGear" maxlength="70" placeholder="예: 아이폰 15 Pro 야간 모드, 10×50 쌍안경, DSLR + 200mm"></label>' +
+      '    <div class="ms-field-row">' +
+      '      <label class="field"><span class="field-label">닉네임</span><input type="text" id="msNick" maxlength="16" placeholder="익명"></label>' +
+      '      <label class="field"><span class="field-label">한 줄 소감</span><input type="text" id="msMemo" maxlength="80" placeholder="그 밤 어땠나요?"></label>' +
+      '    </div>' +
+      '  </div>' +
+      '  <p class="ms-form-err" id="msErr" hidden></p>' +
+      '  <div class="ms-form-actions">' +
+      '    <button class="btn btn-primary btn-sm" type="button" id="msSubmit">올리기</button>' +
+      '    <button class="mini-btn" type="button" data-ms-close>취소</button>' +
+      '  </div>' +
+      '</div>';
+    box.hidden = false;
+    document.body.classList.add('ms-open');
+    var f = $('#msFile');
+    if (f) f.addEventListener('change', function () { pickFile(f.files && f.files[0]); });
+    var sub = $('#msSubmit');
+    if (sub) sub.addEventListener('click', submit);
+  }
+
+  function pickFile(file) {
+    var prev = $('#msPreview'), err = $('#msErr');
+    if (!file) return;
+    if (err) err.hidden = true;
+    if (prev) prev.innerHTML = '<span>사진을 줄이는 중…</span>';
+    shrink(file).then(function (r) {
+      DRAFT.img = r.data; DRAFT.w = r.w; DRAFT.h = r.h;
+      if (prev) prev.innerHTML = '<img src="' + esc(r.data) + '" alt="올릴 사진 미리보기">' +
+        '<span class="ms-prev-note">' + r.w + '×' + r.h + ' · 약 ' + Math.max(1, Math.round(r.bytes / 1024)) + 'KB</span>';
+    }).catch(function (e) {
+      DRAFT.img = '';
+      if (prev) prev.innerHTML = '<span>사진을 고르면 여기에 미리 보입니다</span>';
+      if (err) { err.hidden = false; err.textContent = e.message; }
+    });
+  }
+
+  function val(id) { var el = $('#' + id); return el ? String(el.value || '').trim() : ''; }
+
+  function submit() {
+    var err = $('#msErr');
+    function fail(m) { if (err) { err.hidden = false; err.textContent = m; } toast(m); }
+    if (!DRAFT.img || !isImg(DRAFT.img)) { fail('사진을 먼저 골라 주세요.'); return; }
+    var title = val('msTitle'), target = val('msTarget'), date = val('msDate'), place = val('msPlace');
+    if (!title) { fail('제목을 적어 주세요.'); return; }
+    if (!target) { fail('무엇을 관측했는지 적어 주세요.'); return; }
+    if (!date) { fail('관측 날짜를 골라 주세요.'); return; }
+    if (!place) { fail('촬영지를 적어 주세요.'); return; }
+    var post = {
+      id: 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      img: DRAFT.img, title: title.slice(0, 60), target: target.slice(0, 40),
+      date: date, time: val('msTime'), place: place.slice(0, 40),
+      gear: val('msGear').slice(0, 70), nick: val('msNick').slice(0, 16) || '익명',
+      memo: val('msMemo').slice(0, 80), ts: Date.now()
+    };
+    var before = used();
+    B.posts.push(post);
+    var r = save();
+    if (!r.ok || r.bytes > BUDGET) {
+      /* 저장 한도를 넘으면 방금 것을 되돌리고 안내합니다(예전 글은 건드리지 않습니다). */
+      B.posts.pop();
+      save();
+      fail('이 기기의 저장 공간이 가득 찼습니다(약 ' + Math.round(BUDGET / 1024) + 'KB). 예전 글을 지우거나 더 작은 사진으로 올려 주세요.');
+      return;
+    }
+    closePost();
+    B.filter = 'all'; B.q = '';
+    var q = $('#msSearch');
+    if (q) q.value = '';
+    render();
+    toast('사진을 올렸습니다. (이 기기에 저장 · ' + Math.round(r.bytes / 1024) + 'KB 사용)');
+  }
+
+  /* ------------------------------------------------- 라이브 하늘 인증 카드 */
+  function proofDataUrl() {
+    var cv = document.getElementById('liveCanvas');
+    if (!cv || !cv.width) return '';
+    var st = (window.OneulBam && window.OneulBam.state) || null;
+    var lv = (window.OneulBam && window.OneulBam.live) || null;
+    var c = document.createElement('canvas');
+    c.width = cv.width;
+    c.height = cv.height;
+    var x = c.getContext('2d');
+    x.drawImage(cv, 0, 0);
+    var W = c.width, H = c.height;
+    var dpr = Math.min(3, window.devicePixelRatio || 1);
+    var barH = Math.round(Math.min(150, H * 0.2));
+    var g = x.createLinearGradient(0, H - barH, 0, H);
+    g.addColorStop(0, 'rgba(3,6,13,0)');
+    g.addColorStop(0.45, 'rgba(3,6,13,.72)');
+    g.addColorStop(1, 'rgba(3,6,13,.95)');
+    x.fillStyle = g;
+    x.fillRect(0, H - barH, W, barH);
+    x.strokeStyle = 'rgba(255,212,121,.55)';
+    x.lineWidth = Math.max(1, dpr);
+    x.strokeRect(barH * 0.08, barH * 0.08, W - barH * 0.16, H - barH * 0.16);
+    var fd = new Date(Date.now() + 9 * 3600000);
+    var ds = fd.getUTCFullYear() + '-' + String(fd.getUTCMonth() + 1).padStart(2, '0') + '-' + String(fd.getUTCDate()).padStart(2, '0');
+    var ts = String(fd.getUTCHours()).padStart(2, '0') + ':' + String(fd.getUTCMinutes()).padStart(2, '0');
+    var place = st && st.site ? st.site.name : '';
+    var dirs = ['북', '북동', '동', '남동', '남', '남서', '서', '북서'];
+    var az = lv ? lv.az : 0, alt = lv ? lv.alt : 0;
+    var dir = dirs[Math.round((((az % 360) + 360) % 360) / 45) % 8];
+    x.textAlign = 'left';
+    x.fillStyle = '#ffffff';
+    x.font = '700 ' + Math.round(barH * 0.26) + 'px system-ui, -apple-system, sans-serif';
+    x.fillText('별너울 · 내가 찍은 하늘', barH * 0.2, H - barH * 0.56);
+    x.fillStyle = 'rgba(226,236,255,.88)';
+    x.font = '600 ' + Math.round(barH * 0.16) + 'px system-ui, -apple-system, sans-serif';
+    x.fillText((place ? place + ' · ' : '') + ds + ' ' + ts + ' KST · ' + dir + ' ' + Math.round(alt) + '° / 시야 ' + Math.round(lv ? lv.fov : 0) + '°',
+      barH * 0.2, H - barH * 0.26);
+    x.fillStyle = 'rgba(255,212,121,.85)';
+    x.font = '600 ' + Math.round(barH * 0.13) + 'px system-ui, -apple-system, sans-serif';
+    x.textAlign = 'right';
+    x.fillText('byeolneoul.vercel.app', W - barH * 0.2, H - barH * 0.26);
+    return c.toDataURL('image/jpeg', 0.9);
+  }
+
+  function saveProof() {
+    var url = proofDataUrl();
+    if (!url) { toast('하늘 화면을 아직 그리지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); return false; }
+    try {
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'byeolneoul-sky-' + today() + '.jpg';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (e) { /* 다운로드가 막힌 브라우저는 아래 '올리기'로 안내합니다 */ }
+    if (window.OneulBam && window.OneulBam.toast) {
+      window.OneulBam.toast('지금 하늘을 인증 카드로 저장했습니다. 게시판에도 바로 올릴 수 있어요.');
+    }
+    return true;
+  }
+
+  function postProof() {
+    var url = proofDataUrl();
+    var go = function () {
+      if (window.__views) window.__views.go('mysky');
+      setTimeout(function () { openForm(url || ''); }, 220);
+    };
+    go();
+  }
+
+  /* ------------------------------------------------------------ 배선 */
+  function wire() {
+    var sec = $('#mysky');
+    if (sec && !sec.dataset.wired) {
+      sec.dataset.wired = '1';
+      sec.addEventListener('click', function (e) {
+        if (e.target.closest('[data-ms-new]')) { openForm(''); return; }
+        var tag = e.target.closest('[data-ms-tag]');
+        if (tag) { B.filter = tag.getAttribute('data-ms-tag'); render(); return; }
+        var c = e.target.closest('[data-ms-open]');
+        if (c) { openPost(c.getAttribute('data-ms-open')); return; }
+      });
+      var q = $('#msSearch');
+      if (q) q.addEventListener('input', function () { B.q = q.value; render(); });
+    }
+    ['#msModal', '#msForm'].forEach(function (sel) {
+      var box = $(sel);
+      if (!box || box.dataset.wired) return;
+      box.dataset.wired = '1';
+      box.addEventListener('click', function (e) {
+        if (e.target.closest('[data-ms-close]')) { closePost(); if (sel === '#msForm') box.hidden = true, box.innerHTML = '', document.body.classList.remove('ms-open'); return; }
+        var del = e.target.closest('[data-ms-del]');
+        if (del) {
+          var id = del.getAttribute('data-ms-del');
+          if (!window.confirm('이 글을 이 기기에서 지울까요?')) return;
+          B.posts = B.posts.filter(function (p) { return p.id !== id; });
+          save();
+          closePost();
+          render();
+          toast('글을 지웠습니다.');
+        }
+      });
+    });
+    var proof = $('#liveProofBtn');
+    if (proof && !proof.dataset.wired) {
+      proof.dataset.wired = '1';
+      proof.addEventListener('click', function (e) { e.stopPropagation(); saveProof(); });
+    }
+    var toBoard = $('#liveProofBoard');
+    if (toBoard && !toBoard.dataset.wired) {
+      toBoard.dataset.wired = '1';
+      toBoard.addEventListener('click', function (e) { e.stopPropagation(); postProof(); });
+    }
+  }
+
+  function boot() { load(); wire(); render(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); });
+  else setTimeout(boot, 0);
+
+  return {
+    add: function (p) { B.posts.push(p); save(); render(); },
+    list: function () {
+      return visible().map(function (p) {
+        return { id: p.id, title: p.title, target: p.target, date: p.date, time: p.time,
+          place: p.place, gear: p.gear, nick: p.nick, memo: p.memo, sample: !!p.sample,
+          img: String(p.img).slice(0, 30) };
+      });
+    },
+    count: function () { return B.posts.length; },
+    used: used,
+    budget: BUDGET,
+    open: function (id) { openPost(id); },
+    form: function () { openForm(''); },
+    proof: proofDataUrl,
+    saveProof: saveProof,
+    close: closePost
+  };
 })();
 
 </script>
@@ -30810,10 +32707,16 @@ window.Astro = (function () {
       x.classList.toggle('is-active', on);
       x.setAttribute('aria-selected', String(on));
     });
-    var cur = $('#learnCurriculum'), his = $('#learnHistory'), qna = $('#learnQna');
+    var cur = $('#learnCurriculum'), his = $('#learnHistory'), qna = $('#learnQna'), lab = $('#learnLab');
     if (cur) cur.hidden = key !== 'curriculum';
     if (his) his.hidden = key !== 'history';
     if (qna) qna.hidden = key !== 'qna';
+    if (lab) lab.hidden = key !== 'lab';
+    /* 🧪 인터랙티브 실험실(v3.8) — 탭을 처음 열 때 캔버스를 그립니다(숨은 상태에서
+       크기를 재면 0 이 되므로, 보이는 순간에 그려야 슬라이더가 바로 반응합니다). */
+    if (key === 'lab' && window.LabSims) {
+      try { window.LabSims.render(); } catch (e) { if (window.console) console.warn('lab-sims', e); }
+    }
     if (key === 'qna') {
       var body = $('#learnQnaBody');
       if (body && window.LearnQnA) {
@@ -30899,6 +32802,494 @@ window.Astro = (function () {
   } else {
     init();
   }
+})();
+
+</script>
+<script>
+/* ===== lab-sims.js ===== */
+/* =========================================================================
+   lab-sims.js — 🧪 학습관 인터랙티브 시뮬레이션 실험실 (v3.8)
+   -------------------------------------------------------------------------
+   슬라이더를 직접 움직여 원리를 몸으로 익히는 실험 3종:
+     ① 별의 질량 → 수명 · 표면온도 · 최후 진화 (HR도 위에서)
+     ② 케플러 타원 궤도 & 면적속도 일정 법칙
+     ③ 도플러 효과 & 우주 적색편이 (흡수선이 움직이는 스펙트럼)
+   · 모든 수치는 교과서에 실리는 근사식 그대로입니다(각 실험 아래에 식과
+     적용 범위를 적었습니다). 실제 천체의 정밀 값이 아니라 '경향'을 보는 실험입니다.
+   · 학습관 4번째 탭(#learnLabBody)에 그려집니다.
+   ========================================================================= */
+window.LabSims = (function () {
+  'use strict';
+  var DEG = Math.PI / 180, RAD = Math.PI / 180;
+  var T_SUN = 5772, L_SUN = 1, GYR = 1e9;
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function nf(v, d) {
+    if (v == null || !isFinite(v)) return '—';
+    return Number(v).toLocaleString('ko-KR', { maximumFractionDigits: d == null ? 1 : d, minimumFractionDigits: 0 });
+  }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+  /* 흑체 온도 → 화면 색 (Tanner Helland 근사). 1,000~40,000 K 에서 자연스럽습니다. */
+  function kelvinRGB(k) {
+    var t = clamp(k, 1000, 40000) / 100, r, g, b;
+    if (t <= 66) r = 255; else { r = t - 60; r = 329.698727446 * Math.pow(r, -0.1332047592); }
+    if (t <= 66) g = 99.4708025861 * Math.log(t) - 161.1195681661;
+    else g = 288.1221695283 * Math.pow(t - 60, -0.0755148492);
+    if (t >= 66) b = 255; else if (t <= 19) b = 0; else b = 138.5177312231 * Math.log(t - 10) - 305.0447927307;
+    return [clamp(r, 0, 255) | 0, clamp(g, 0, 255) | 0, clamp(b, 0, 255) | 0];
+  }
+  function rgbCss(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a == null ? 1 : a) + ')'; }
+
+  /* 검증이 읽기 쉬운 자리 — heat(0~1)를 받아 그 자리의 배경광을 더합니다. */
+  function fg() { return getComputedStyle(document.body).getPropertyValue('--text').trim() || '#eef2fb'; }
+  function muted() { return getComputedStyle(document.body).getPropertyValue('--muted').trim() || '#9fb0c9'; }
+  function faint() { return getComputedStyle(document.body).getPropertyValue('--faint').trim() || '#6b7a90'; }
+  function accent() { return getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#ffd479'; }
+  function border() { return getComputedStyle(document.body).getPropertyValue('--border').trim() || 'rgba(255,255,255,.12)'; }
+
+  /* ---------------------------------------------------- 공통 실험 틀 */
+  function makeSim(host, cfg) {
+    var wrap = document.createElement('div');
+    wrap.className = 'sim lsim';
+    wrap.setAttribute('data-sim', cfg.id);
+    var ctrls = (cfg.controls || []).map(function (c) {
+      return '<label class="sim-ctrl"><span class="sim-ctrl-label">' + esc(c.label) + '</span>' +
+        '<input type="range" data-k="' + c.k + '" min="' + c.min + '" max="' + c.max + '" step="' + c.step + '" value="' + c.value + '" aria-label="' + esc(c.label) + '">' +
+        '<output class="sim-ctrl-val" data-out="' + c.k + '"></output></label>';
+    }).join('');
+    wrap.innerHTML =
+      '<div class="sim-head"><h4>' + cfg.title + '</h4>' +
+      '<div class="sim-btns"><button class="mini-btn" type="button" data-act="play">▶ ' + (cfg.playLabel || '재생') + '</button>' +
+      '<button class="mini-btn" type="button" data-act="reset">↺ 처음</button></div></div>' +
+      '<div class="sim-canvas"><canvas aria-label="' + esc(cfg.label || cfg.title) + '"></canvas></div>' +
+      '<div class="sim-readout" aria-live="polite"></div>' +
+      '<div class="sim-controls">' + ctrls + '</div>' +
+      (cfg.hint ? '<p class="sim-hint">' + cfg.hint + '</p>' : '');
+    host.appendChild(wrap);
+
+    var cv = wrap.querySelector('canvas');
+    var ctx = cv.getContext('2d');
+    var ro = wrap.querySelector('.sim-readout');
+    var S = {};
+    (cfg.controls || []).forEach(function (c) { S[c.k] = c.value; });
+    var T = { t: 0, playing: false, raf: null, last: 0 };
+
+    wrap.querySelectorAll('input[type="range"]').forEach(function (inp) {
+      inp.addEventListener('input', function () {
+        S[inp.getAttribute('data-k')] = Number(inp.value);
+        paint();
+      });
+    });
+    wrap.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act]');
+      if (!b) return;
+      var act = b.getAttribute('data-act');
+      if (act === 'play') {
+        T.playing = !T.playing;
+        b.textContent = T.playing ? '⏸ 멈춤' : '▶ ' + (cfg.playLabel || '재생');
+        b.classList.toggle('is-on', T.playing);
+        if (T.playing) { T.last = 0; loop(0); } else if (T.raf) { cancelAnimationFrame(T.raf); T.raf = null; }
+      } else if (act === 'reset') {
+        T.t = 0; T.playing = false;
+        if (T.raf) { cancelAnimationFrame(T.raf); T.raf = null; }
+        var pb = wrap.querySelector('[data-act="play"]');
+        if (pb) { pb.textContent = '▶ ' + (cfg.playLabel || '재생'); pb.classList.remove('is-on'); }
+        (cfg.controls || []).forEach(function (c) { S[c.k] = c.value; });
+        wrap.querySelectorAll('input[type="range"]').forEach(function (inp) { inp.value = String(S[inp.getAttribute('data-k')]); });
+        paint();
+      }
+    });
+
+    function size() {
+      var w = cv.parentNode.clientWidth || 320;
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      var h = Math.round(clamp(w * 0.62, 210, 340));
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+      cv.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { W: w, H: h };
+    }
+
+    function paint() {
+      var d = size();
+      ctx.clearRect(0, 0, d.W, d.H);
+      var rows = [];
+      try { rows = cfg.draw(ctx, d.W, d.H, S, T) || []; } catch (err) { rows = [['오류', String(err && err.message || err)]]; }
+      if (rows && rows.length) {
+        ro.innerHTML = rows.map(function (r) {
+          var wide = String(r[1]).replace(/<[^>]*>/g, '').length > 26;
+          return '<span class="sim-ro' + (r[2] ? ' is-key' : '') + (wide ? ' is-wide' : '') + '"><span>' + esc(r[0]) + '</span><strong>' + (r[1]) + '</strong></span>';
+        }).join('');
+      }
+      wrap.querySelectorAll('output[data-out]').forEach(function (o) {
+        var k = o.getAttribute('data-out');
+        var c = (cfg.controls || []).filter(function (x) { return x.k === k; })[0];
+        o.textContent = c && c.fmt ? c.fmt(S[k]) : nf(S[k], 1);
+      });
+    }
+
+    function loop(ts) {
+      if (!T.playing) return;
+      if (!T.last) T.last = ts;
+      var dt = Math.min(0.05, (ts - T.last) / 1000);
+      T.last = ts;
+      T.t += dt;
+      if (cfg.tick) cfg.tick(S, T, dt);
+      paint();
+      T.raf = requestAnimationFrame(loop);
+    }
+
+    if (window.ResizeObserver) new ResizeObserver(function () { paint(); }).observe(cv.parentNode);
+    setTimeout(paint, 0);
+    paint();
+    return { paint: paint, wrap: wrap, S: S, T: T };
+  }
+
+  /* ==================================================================
+     ① 별의 질량 → 수명 · 표면온도 · 최후 진화
+     · 주계열: L ≈ M^3.5 (M≳1), R ≈ M^0.8, T = T☉(L/R²)^0.25
+     · 수명: t ≈ 10 Gyr × M^-2.5  (질량이 클수록 연료를 훨씬 빠르게 태웁니다)
+     · 최후: 8 M☉ 이상은 철 핵이 무너져 초신성 → 중성자별(≲25 M☉) / 블랙홀
+     ================================================================== */
+  function simMass(host) {
+    function star(m) {
+      var L = Math.pow(m, 3.5);
+      var R = Math.pow(m, 0.8);
+      var Tk = T_SUN * Math.pow(L / (R * R), 0.25);
+      var life = 10 * Math.pow(m, -2.5);          // Gyr
+      var fate, fateNote, fateColor;
+      if (m < 8) {
+        fate = '백색왜성'; fateColor = '#cfe3ff';
+        fateNote = '적색거성 → 행성상성운 → 탄소·산소 백색왜성(지구 크기, 약 0.6 M☉)';
+      } else if (m < 25) {
+        fate = '중성자별'; fateColor = '#9fd8ff';
+        fateNote = '초신성(II형) 폭발 → 지름 20 km 남짓 중성자별';
+      } else {
+        fate = '블랙홀'; fateColor = '#b48cff';
+        fateNote = '초신성 폭발 뒤 중심핵이 블랙홀로 붕괴(경계는 회전·금속함량에 따라 20~25 M☉)';
+      }
+      return { L: L, R: R, T: Tk, life: life, fate: fate, fateNote: fateNote, fateColor: fateColor };
+    }
+
+    return makeSim(host, {
+      id: 'mass', title: '⭐ 별의 질량 → 수명 · 최후', playLabel: '수명 흐름 보기',
+      label: '별의 질량에 따른 HR도 위치',
+      controls: [{ k: 'm', label: '별의 질량 (태양 = 1)', min: 0.5, max: 40, step: 0.5, value: 1, fmt: function (v) { return nf(v, 1) + ' M☉'; } }],
+      hint: '태양(1 M☉)의 주계열 수명을 약 100억 년(10 Gyr)으로 두면 <b>수명 ≈ 10 Gyr × (질량)^−2.5</b>입니다. 질량이 10배면 연료는 10배지만 밝기는 3,000배가 넘어 수명은 1/300로 줄어듭니다. 그래서 파란 별은 짧게 살고, 빨간 왜성은 우주 나이보다 오래 삽니다.',
+      tick: function (S, T) { if (T.t > 6) T.t = 0; },
+      draw: function (ctx, W, H, S, T) {
+        var m = S.m, st = star(m), col = kelvinRGB(st.T);
+        var pad = 34, w = W - pad * 2, h = H - pad * 2;
+        /* HR도 축 — 오른쪽이 차가운 별(교과서식) */
+        ctx.strokeStyle = border(); ctx.lineWidth = 1;
+        ctx.strokeRect(pad, pad * 0.6, w, h);
+        var tMin = 2500, tMax = 40000;
+        function xOf(t) { return pad + w * (Math.log(tMax) - Math.log(clamp(t, tMin, tMax))) / (Math.log(tMax) - Math.log(tMin)); }
+        function yOf(l) { return pad * 0.6 + h * (1 - clamp((Math.log10(clamp(l, 1e-4, 1e6)) + 4) / 10, 0, 1)); }
+        ctx.fillStyle = faint(); ctx.font = '600 9px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ['40,000 K', '10,000 K', '5,000 K', '3,000 K'].forEach(function (lb, i) {
+          var t = [40000, 10000, 5000, 3000][i];
+          ctx.fillText(lb, xOf(t), pad * 0.6 + h + 12);
+        });
+        ctx.save(); ctx.translate(11, pad * 0.6 + h / 2); ctx.rotate(-Math.PI / 2);
+        ctx.fillText('광도 (태양 = 1)', 0, 0); ctx.restore();
+        ctx.textAlign = 'left';
+        ctx.fillText('← 뜨거움 (O·B)', pad + 4, pad * 0.6 + 12);
+        ctx.textAlign = 'right';
+        ctx.fillText('차가움 (K·M) →', pad + w - 4, pad * 0.6 + 12);
+        /* 주계열 곡선 */
+        ctx.beginPath();
+        for (var mm = 0.5; mm <= 40; mm += 0.5) {
+          var s2 = star(mm);
+          var x = xOf(s2.T), y = yOf(s2.L);
+          if (mm === 0.5) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = 'rgba(140,180,255,.55)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = muted(); ctx.font = '600 9px system-ui, sans-serif';
+        ctx.fillText('주계열', xOf(9000) + 6, yOf(200) - 6);
+        /* 태양 표시 */
+        var sun = star(1);
+        ctx.beginPath(); ctx.arc(xOf(sun.T), yOf(sun.L), 3, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffd479'; ctx.fill();
+        /* 지금 별 */
+        var c = kelvinRGB(st.T);
+        var glow = ctx.createRadialGradient(xOf(st.T), yOf(st.L), 0, xOf(st.T), yOf(st.L), 22);
+        glow.addColorStop(0, rgbCss(c, .9)); glow.addColorStop(1, rgbCss(c, 0));
+        ctx.fillStyle = glow;
+        ctx.beginPath(); ctx.arc(xOf(st.T), yOf(st.L), 22, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(xOf(st.T), yOf(st.L), clamp(3 + Math.log10(st.R + 1) * 2.4, 3, 11), 0, Math.PI * 2);
+        ctx.fillStyle = rgbCss(c, 1); ctx.fill();
+        /* 수명 막대 */
+        var barY = H - 12, barW = W - pad * 2;
+        var frac = clamp(Math.log10(st.life * GYR / 1e6) / 6, 0, 1);   // 1 Myr ~ 1 Tyr
+        ctx.fillStyle = 'rgba(255,255,255,.09)';
+        ctx.fillRect(pad, barY, barW, 5);
+        ctx.fillStyle = rgbCss(c, .95);
+        ctx.fillRect(pad, barY, barW * frac, 5);
+        ctx.fillStyle = faint(); ctx.font = '600 9px system-ui, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('수명', pad, barY - 5);
+        ctx.textAlign = 'right';
+        ctx.fillText(st.life > 1 ? nf(st.life, 1) + ' Gyr' : nf(st.life * 1000, 0) + ' Myr', pad + barW, barY - 5);
+        return [
+          ['표면 온도', nf(st.T, 0) + ' K', true],
+          ['밝기(광도)', nf(st.L, st.L >= 100 ? 0 : 2) + ' L☉'],
+          ['반지름', nf(st.R, 2) + ' R☉'],
+          ['주계열 수명', st.life >= 0.1 ? nf(st.life, 1) + ' Gyr (약 ' + nf(st.life * 10, 0) + '억 년)' : nf(st.life * 1000, 0) + '백만 년', true],
+          ['최후 단계', '<span style="color:' + st.fateColor + '">' + esc(st.fate) + '</span>', true],
+          ['진화 경로', esc(st.fateNote)]
+        ];
+      }
+    });
+  }
+
+  /* ==================================================================
+     ② 케플러 타원 궤도 & 면적속도 일정 법칙
+     · r = a(1−e²)/(1+e·cosν)   · v = √(GM(2/r − 1/a))
+     · 같은 시간에 쓸고 지나간 면적은 항상 같습니다(각운동량 보존).
+     ================================================================== */
+  function simKepler(host) {
+    var GM = 4 * Math.PI * Math.PI;   // AU³/yr² (태양 질량 기준)
+    function speedAt(r) { return Math.sqrt(GM * (2 / r - 1)); }   // AU/yr
+    return makeSim(host, {
+      id: 'kepler', title: '🪐 케플러 타원 궤도 · 면적속도 일정', playLabel: '공전 재생',
+      label: '타원 궤도 위 행성의 공전',
+      controls: [{ k: 'e', label: '이심률 e', min: 0, max: 0.8, step: 0.02, value: 0.5, fmt: function (v) { return nf(v, 2); } }],
+      hint: '이심률이 커질수록 근일점에서 빠르게, 원일점에서 느리게 움직입니다 — 쓸고 지나간 <b>면적</b>은 같습니다(케플러 제2법칙). 태양은 타원의 중심이 아니라 <b>초점</b>에 있습니다.',
+      tick: function (S, T, dt) {
+        /* 편심근 E 를 일정하게 돌리면 근일점에서 실제로 빨라집니다(면적속도 일정). */
+        T.t += dt * 0.55 * (1 - S.e * 0.35);
+      },
+      draw: function (ctx, W, H, S, T) {
+        var e = S.e, a = 1, b = a * Math.sqrt(1 - e * e), cxa = a * e;
+        var sc = Math.min((W - 70) / (2 * a), (H - 70) / (2 * b)) * 1.0;
+        var cx = W / 2, cy = H / 2;
+        function P(nu) {   // 진근점이각 → 화면 좌표(태양 = 초점이 원점)
+          var r = a * (1 - e * e) / (1 + e * Math.cos(nu));
+          return { x: cx + (r * Math.cos(nu) - cxa) * sc * 1, y: cy - r * Math.sin(nu) * sc };
+        }
+        /* 궤도 */
+        ctx.beginPath();
+        for (var i = 0; i <= 360; i += 2) { var p = P(i * DEG); if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); }
+        ctx.strokeStyle = 'rgba(160,190,255,.5)'; ctx.lineWidth = 1.6; ctx.stroke();
+        /* 같은 시간 → 같은 면적: 근일점·원일점에서 각각 1/12 주기를 칠합니다 */
+        var nuFromE = function (E) { return 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2)); };
+        var n1 = nuFromE(0.0), n2 = nuFromE(2 * Math.PI / 12);
+        var sunX2 = cx - cxa * sc;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(126,224,192,.85)'; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (var k = 0; k <= 24; k++) { var p = P(k * (n2 - n1) / 24); if (k === 0) ctx.moveTo(sunX2, cy); ctx.lineTo(p.x, p.y); }
+        ctx.closePath(); ctx.fillStyle = 'rgba(126,224,192,.20)'; ctx.fill(); ctx.stroke();
+        /* 원일점 쪽 같은 시간(π 근처) */
+        var e1 = Math.PI, e2 = Math.PI + 2 * Math.PI / 12;
+        var q1 = nuFromE(e1), q2 = nuFromE(e2);
+        ctx.beginPath();
+        for (var k2 = 0; k2 <= 24; k2++) { var p2 = P(q1 + (q2 - q1) * k2 / 24); if (k2 === 0) ctx.moveTo(sunX2, cy); ctx.lineTo(p2.x, p2.y); }
+        ctx.closePath(); ctx.fillStyle = 'rgba(255,212,121,.18)'; ctx.fill(); ctx.stroke();
+        ctx.restore();
+        /* 태양(초점) */
+        ctx.beginPath(); ctx.arc(sunX2, cy, 7, 0, Math.PI * 2);
+        var sg = ctx.createRadialGradient(sunX2, cy, 0, sunX2, cy, 14);
+        sg.addColorStop(0, 'rgba(255,230,150,1)'); sg.addColorStop(1, 'rgba(255,190,80,0)');
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sunX2, cy, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(sunX2, cy, 5.5, 0, Math.PI * 2); ctx.fillStyle = '#ffe9a8'; ctx.fill();
+        /* 행성 — 편심근 E 를 시간에 비례해 돌립니다 */
+        var E = (T.t * 1.0) % (2 * Math.PI);
+        var nu = nuFromE(E);
+        var pos = P(nu);
+        var r = a * (1 - e * e) / (1 + e * Math.cos(nu));
+        var v = speedAt(r);
+        /* 속도 화살표(궤도 접선) */
+        var p3 = P(nu + 0.02);
+        var dx = p3.x - pos.x, dy = p3.y - pos.y, dl = Math.hypot(dx, dy) || 1;
+        var len = clamp(v * 12, 10, 46);
+        ctx.strokeStyle = 'rgba(126,224,192,.9)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(pos.x, pos.y);
+        ctx.lineTo(pos.x + dx / dl * len, pos.y + dy / dl * len); ctx.stroke();
+        ctx.beginPath(); ctx.arc(pos.x, pos.y, 6, 0, Math.PI * 2);
+        ctx.fillStyle = '#8ab6ff'; ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1; ctx.stroke();
+        /* 라벨 */
+        ctx.font = '600 9.5px system-ui, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(126,224,192,.95)';
+        ctx.fillText('근일점 — 같은 시간에 넓은 면적', 8, 14);
+        ctx.fillStyle = 'rgba(255,212,121,.95)';
+        ctx.fillText('원일점 — 같은 시간, 좁고 긴 면적', 8, 27);
+        var rP = a * (1 - e), rA = a * (1 + e);
+        return [
+          ['근일점 거리', nf(rP, 3) + ' AU'],
+          ['원일점 거리', nf(rA, 3) + ' AU'],
+          ['근일점 속도', nf(speedAt(rP) * 4.74047, 2) + ' km/s', true],
+          ['원일점 속도', nf(speedAt(rA) * 4.74047, 2) + ' km/s', true],
+          ['속도 비 (근/원)', nf((rA / rP), 2) + '배'],
+          ['지금 거리·속도', nf(r, 3) + ' AU · ' + nf(v * 4.74047, 2) + ' km/s']
+        ];
+      }
+    });
+  }
+
+  /* ==================================================================
+     ③ 도플러 효과 & 우주 적색편이
+     · z = √((1+β)/(1−β)) − 1  (β = v/c)
+     · 관측 파장 λ_obs = λ_rest × (1+z)
+     · 허블 법칙(가까운 우주 근사) 거리 d ≈ (c·z)/H₀, H₀ = 70 km/s/Mpc
+     ================================================================== */
+  var LINES = [
+    { nm: 393.37, name: 'Ca K', col: '#b9a6ff' },
+    { nm: 486.13, name: 'Hβ', col: '#8ad7ff' },
+    { nm: 500.68, name: 'O III', col: '#7ef0d0' },
+    { nm: 517.7, name: 'Mg b', col: '#a8e06a' },
+    { nm: 589.29, name: 'Na D', col: '#ffd479' },
+    { nm: 656.28, name: 'Hα', col: '#ff8a8a' }
+  ];
+
+  function simRedshift(host) {
+    var C = 299792.458, H0 = 70;
+    return makeSim(host, {
+      id: 'redshift', title: '🌈 도플러 효과 · 우주 적색편이', playLabel: '은하 흐름 보기',
+      label: '흡수선이 이동하는 스펙트럼',
+      controls: [
+        { k: 'v', label: '후퇴 속도 (광속 대비)', min: 0, max: 0.95, step: 0.01, value: 0.03, fmt: function (v) { return nf(v * 100, 0) + '% c'; } }
+      ],
+      hint: '은하가 멀어지면 빛의 파장이 늘어나 흡수선이 <b>붉은 쪽(오른쪽)</b>으로 밀립니다. z 는 파장이 늘어난 비율(λ_obs/λ_rest − 1)이고, 가까운 은하에서는 허블 법칙으로 거리와 이어집니다(먼 우주는 우주론적 적색편이).',
+      tick: function (S, T, dt) { T.t += dt; },
+      draw: function (ctx, W, H, S, T) {
+        var beta = clamp(S.v, 0, 0.95);
+        var z = Math.sqrt((1 + beta) / (1 - beta)) - 1;
+        var lam0 = 380, lam1 = 900;
+        var padX = 12, barY = H * 0.42, barH = 54;
+        var barW = W - padX * 2;
+        function xOf(nm) { return padX + barW * clamp((nm - lam0) / (lam1 - lam0), 0, 1); }
+        /* 스펙트럼 바탕 — 파장별 색 */
+        for (var x = 0; x < barW; x++) {
+          var nm = lam0 + (lam1 - lam0) * x / barW;
+          var c = wavelengthRGB(nm);
+          ctx.fillStyle = rgbCss(c, 1);
+          ctx.fillRect(padX + x, barY, 1.2, barH);
+        }
+        /* 기준 흡수선(회색)과 관측 흡수선(검은 선 + 색 이름표) */
+        LINES.forEach(function (L) {
+          var xr = xOf(L.nm), xo = xOf(L.nm * (1 + z));
+          ctx.strokeStyle = 'rgba(0,0,0,.45)';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(xr, barY); ctx.lineTo(xr, barY + barH); ctx.stroke();
+          ctx.strokeStyle = '#05070f'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(xo, barY); ctx.lineTo(xo, barY + barH); ctx.stroke();
+          if (Math.abs(xo - xr) > 3) {
+            ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1;
+            ctx.setLineDash([2, 2]);
+            ctx.beginPath(); ctx.moveTo(xr, barY - 8); ctx.lineTo(xo, barY - 8); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        });
+        ctx.fillStyle = faint(); ctx.font = '600 9px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ['400', '500', '600', '700', '800', '900'].forEach(function (nm) {
+          ctx.fillText(nm + ' nm', xOf(Number(nm)), barY + barH + 12);
+        });
+        /* 흡수선 이름 — 관측된 자리 아래에 두 줄로 엇갈려 적습니다(겹침 방지). */
+        ctx.font = '700 9px system-ui, sans-serif';
+        LINES.forEach(function (L, li) {
+          var xo = xOf(L.nm * (1 + z));
+          ctx.fillStyle = L.col;
+          ctx.textAlign = 'center';
+          ctx.fillText(L.name, xo, barY + barH + 26 + (li % 2) * 11);
+        });
+        /* 위: 원래 스펙트럼, 아래: 관측 */
+        ctx.textAlign = 'left'; ctx.font = '700 10px system-ui, sans-serif';
+        ctx.fillStyle = muted();
+        ctx.fillText('실험실 기준선 (정지한 기체)', padX, barY - 16);
+        /* 화살표: 적색 이동 */
+        var hA = 656.28, x0 = xOf(hA), x1 = xOf(hA * (1 + z));
+        ctx.strokeStyle = 'rgba(255,138,138,.9)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(x0, barY - 26); ctx.lineTo(Math.max(x0 + 2, x1), barY - 26); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(Math.max(x0 + 2, x1), barY - 30); ctx.lineTo(Math.max(x0 + 2, x1) + 5, barY - 26);
+        ctx.lineTo(Math.max(x0 + 2, x1), barY - 22); ctx.fillStyle = 'rgba(255,138,138,.9)'; ctx.fill();
+        ctx.fillStyle = 'rgba(255,138,138,.95)'; ctx.font = '700 9px system-ui, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('Hα ' + nf(hA * (1 + z), 1) + ' nm', Math.max(x0 + 6, x1 + 8), barY - 30);
+        /* 아래: 파장 늘어남 비율 막대 */
+        var by = H - 26, bw = W - padX * 2;
+        ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.fillRect(padX, by, bw, 6);
+        ctx.fillStyle = 'rgba(255,138,138,.85)'; ctx.fillRect(padX, by, bw * clamp(z / 2, 0, 1), 6);
+        ctx.fillStyle = faint(); ctx.font = '600 9px system-ui, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText('적색편이 z = 0', padX, by - 4);
+        ctx.textAlign = 'right'; ctx.fillText('z = 2', padX + bw, by - 4);
+        var vKm = beta * C;
+        var dMpc = z < 0.3 ? z * C / H0 : null;   // 가까운 우주 근사만 정직하게
+        return [
+          ['적색편이 z', nf(z, 3), true],
+          ['후퇴 속도', nf(vKm, 0) + ' km/s'],
+          ['Hα 관측 파장', nf(656.28 * (1 + z), 1) + ' nm (기준 656.3)', true],
+          ['파장 늘어난 비율', '+' + nf(z * 100, 1) + ' %'],
+          ['허블 거리(근사)', dMpc == null ? '먼 우주 — 우주론 계산 필요' : nf(dMpc, 0) + ' Mpc (' + nf(dMpc * 3.26, 0) + '백만 광년)'],
+          ['보이는 색', z < 0.02 ? '거의 그대로' : z < 0.2 ? '살짝 붉게' : z < 1 ? '뚜렷이 붉게' : '적외선으로 밀려남']
+        ];
+      }
+    });
+  }
+
+  /* 파장(nm) → 대략적인 가시광 색 */
+  function wavelengthRGB(nm) {
+    var r = 0, g = 0, b = 0;
+    if (nm >= 380 && nm < 440) { r = -(nm - 440) / 60; b = 1; }
+    else if (nm < 490) { g = (nm - 440) / 50; b = 1; }
+    else if (nm < 510) { g = 1; b = -(nm - 510) / 20; }
+    else if (nm < 580) { r = (nm - 510) / 70; g = 1; }
+    else if (nm < 645) { r = 1; g = -(nm - 645) / 65; }
+    else if (nm <= 780) { r = 1; }
+    else { r = 0.35; g = 0.12; b = 0.06; }   // 적외선 쪽은 어두운 붉은색으로
+    var f = 1;
+    if (nm < 420) f = 0.35 + 0.65 * (nm - 380) / 40;
+    else if (nm > 700) f = 0.35 + 0.65 * (780 - Math.min(nm, 780)) / 80;
+    return [Math.round(255 * clamp(r * f, 0, 1)), Math.round(255 * clamp(g * f, 0, 1)), Math.round(255 * clamp(b * f, 0, 1))];
+  }
+
+  /* --------------------------------------------------------------- 렌더 */
+  function render() {
+    var host = $('#learnLabBody');
+    if (!host || host.dataset.built) return;
+    host.dataset.built = '1';
+    host.innerHTML =
+      '<div class="lsim-intro">' +
+      '  <p>글과 그림으로만 보면 손이 근질거리죠. 아래 세 실험은 <b>슬라이더를 직접 움직이는 순간 결과가 바뀝니다</b> — 별의 질량을 올리면 수명이 줄고 최후가 블랙홀로 바뀌고, 이심률을 키우면 궤도가 길쭉해지며 근일점에서 빨라집니다. 스펙트럼 실험에서는 흡수선이 붉은 쪽으로 밀리는 것을 눈으로 확인할 수 있습니다.</p>' +
+      '</div>' +
+      '<div class="lsim-grid"><div data-lsim="mass" class="lsim-slot"></div>' +
+      '<div data-lsim="kepler" class="lsim-slot"></div>' +
+      '<div data-lsim="redshift" class="lsim-slot"></div></div>' +
+      '<p class="sim-hint lsim-foot">수치는 교과서 근사식으로 계산한 <b>경향</b>입니다(별: L≈M³·⁵, 수명≈10 Gyr·M⁻²·⁵ / 궤도: 케플러 법칙 / 적색편이: 특수상대론 + 허블 법칙). 실제 천체의 정밀 값은 질량·금속함량·회전에 따라 달라집니다.</p>';
+    var slots = host.querySelectorAll('[data-lsim]');
+    if (slots[0]) simMass(slots[0]);
+    if (slots[1]) simKepler(slots[1]);
+    if (slots[2]) simRedshift(slots[2]);
+  }
+
+  function boot() { render(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); });
+  else setTimeout(boot, 0);
+
+  return {
+    render: render,
+    star: function (m) {
+      var L = Math.pow(m, 3.5), R = Math.pow(m, 0.8);
+      return { L: L, R: R, T: T_SUN * Math.pow(L / (R * R), 0.25), life: 10 * Math.pow(m, -2.5),
+        fate: m < 8 ? '백색왜성' : m < 25 ? '중성자별' : '블랙홀' };
+    },
+    kepler: function (e, nuDeg) {
+      var a = 1, r = a * (1 - e * e) / (1 + e * Math.cos(nuDeg * DEG));
+      var GM = 4 * Math.PI * Math.PI;
+      return { r: r, vKm: Math.sqrt(GM * (2 / r - 1)) * 4.74047 };
+    },
+    redshift: function (beta) {
+      var z = Math.sqrt((1 + beta) / (1 - beta)) - 1;
+      return { z: z, vKm: beta * 299792.458, haNm: 656.28 * (1 + z), dMpc: z * 299792.458 / 70 };
+    }
+  };
 })();
 
 </script>
@@ -33995,7 +36386,7 @@ window.Astro = (function () {
    · 화면을 벗어나면 라이브 하늘 캔버스·센서 루프를 멈추고, 돌아오면 재개
    ========================================================================= */
 (function () {
-  var VIEWS = ['live', 'today', 'skymap', 'catalog', 'spacearchive', 'calendar',
+  var VIEWS = ['live', 'today', 'skymap', 'catalog', 'spacearchive', 'mysky', 'calendar',
     'sites', 'lab', 'guide', 'science', 'learn', 'records', 'news', 'plan'];
   var META = {
     live: ['🧭', '라이브 하늘', '지금 이 방향의 하늘'],
@@ -34003,6 +36394,7 @@ window.Astro = (function () {
     skymap: ['🗺', '전천 지도', '하늘 전체 한 장'],
     catalog: ['🔭', '도감', '천체 2,571 · 별자리 88'],
     spacearchive: ['🛰', '자료관', '세계 우주기관 사진'],
+    mysky: ['📸', '내가 찍은 하늘', '내 사진으로 채우는 게시판'],
     calendar: ['📅', '관측 일정', '2026~2027 천문 캘린더'],
     sites: ['🏕', '관측 명소', '전국 34곳'],
     lab: ['🧮', '계산기', '노출 · 배율 · 거리'],
@@ -34015,7 +36407,7 @@ window.Astro = (function () {
   };
   var MAP = {
     today: 'today', live: 'live', skymap: 'skymap', catalog: 'catalog',
-    constellations: 'catalog', spacearchive: 'spacearchive', calendar: 'calendar',
+    constellations: 'catalog', spacearchive: 'spacearchive', mysky: 'mysky', calendar: 'calendar',
     sites: 'sites', lab: 'lab', guide: 'guide', glossary: 'guide',
     science: 'science', learn: 'learn', records: 'records', news: 'news', plan: 'plan', plan_: 'plan'
   };
@@ -34163,6 +36555,7 @@ window.Astro = (function () {
     html += '<p class="as-title">바로 열기</p>' +
       '<button type="button" class="as-item as-quick" data-open="cookie"><span class="as-ico" aria-hidden="true">🍪</span><span class="as-txt"><b>우주 쿠키</b><small>오늘의 우주 사실</small></span></button>' +
       '<button type="button" class="as-item as-quick" data-view="spacearchive"><span class="as-ico" aria-hidden="true">🛰</span><span class="as-txt"><b>🛰️ 자료관</b><small>세계 우주기관 사진</small></span></button>' +
+      '<button type="button" class="as-item as-quick" data-view="mysky"><span class="as-ico" aria-hidden="true">📸</span><span class="as-txt"><b>📸 내가 찍은 하늘</b><small>사진 올리고 구경하기</small></span></button>' +
       '<button type="button" class="as-item as-quick" data-open="ai"><span class="as-ico" aria-hidden="true">🤖</span><span class="as-txt"><b>AI 도우미</b><small>이 사이트의 하늘 정보로 답변</small></span></button>';
     side.innerHTML = html;
     var main = document.querySelector('main');

@@ -6,7 +6,7 @@
    · 화면을 벗어나면 라이브 하늘 캔버스·센서 루프를 멈추고, 돌아오면 재개
    ========================================================================= */
 (function () {
-  var VIEWS = ['live', 'today', 'skymap', 'catalog', 'spacearchive', 'calendar',
+  var VIEWS = ['live', 'today', 'skymap', 'catalog', 'spacearchive', 'mysky', 'calendar',
     'sites', 'lab', 'guide', 'science', 'learn', 'records', 'news', 'plan'];
   var META = {
     live: ['🧭', '라이브 하늘', '지금 이 방향의 하늘'],
@@ -14,6 +14,7 @@
     skymap: ['🗺', '전천 지도', '하늘 전체 한 장'],
     catalog: ['🔭', '도감', '천체 2,571 · 별자리 88'],
     spacearchive: ['🛰', '자료관', '세계 우주기관 사진'],
+    mysky: ['📸', '내가 찍은 하늘', '내 사진으로 채우는 게시판'],
     calendar: ['📅', '관측 일정', '2026~2027 천문 캘린더'],
     sites: ['🏕', '관측 명소', '전국 34곳'],
     lab: ['🧮', '계산기', '노출 · 배율 · 거리'],
@@ -26,7 +27,7 @@
   };
   var MAP = {
     today: 'today', live: 'live', skymap: 'skymap', catalog: 'catalog',
-    constellations: 'catalog', spacearchive: 'spacearchive', calendar: 'calendar',
+    constellations: 'catalog', spacearchive: 'spacearchive', mysky: 'mysky', calendar: 'calendar',
     sites: 'sites', lab: 'lab', guide: 'guide', glossary: 'guide',
     science: 'science', learn: 'learn', records: 'records', news: 'news', plan: 'plan', plan_: 'plan'
   };
@@ -174,6 +175,7 @@
     html += '<p class="as-title">바로 열기</p>' +
       '<button type="button" class="as-item as-quick" data-open="cookie"><span class="as-ico" aria-hidden="true">🍪</span><span class="as-txt"><b>우주 쿠키</b><small>오늘의 우주 사실</small></span></button>' +
       '<button type="button" class="as-item as-quick" data-view="spacearchive"><span class="as-ico" aria-hidden="true">🛰</span><span class="as-txt"><b>🛰️ 자료관</b><small>세계 우주기관 사진</small></span></button>' +
+      '<button type="button" class="as-item as-quick" data-view="mysky"><span class="as-ico" aria-hidden="true">📸</span><span class="as-txt"><b>📸 내가 찍은 하늘</b><small>사진 올리고 구경하기</small></span></button>' +
       '<button type="button" class="as-item as-quick" data-open="ai"><span class="as-ico" aria-hidden="true">🤖</span><span class="as-txt"><b>AI 도우미</b><small>이 사이트의 하늘 정보로 답변</small></span></button>';
     side.innerHTML = html;
     var main = document.querySelector('main');

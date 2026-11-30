@@ -5730,6 +5730,16 @@
        은은하게 비치고, 지평선 경계선은 그 위에 또렷하게 그어집니다. */
     drawGround();
 
+    /* 🛰️ 인공위성 궤적 · 🔭 장비 화각 가이드 (v3.8) — 각 모듈이 스스로 켜져 있을 때만
+       그립니다. 위성은 지평선 위에 있을 때만 찍고, 누르면 live.hits 로 잡힙니다. */
+    if (window.SatSky) {
+      window.SatSky.drawLive(ctx, { project: project, cx: cx, cy: cy, W: W, H: H, jd: jd, lat: lat, lon: lon,
+        fov: fovDeg, pal: pal, red: isRed(), live: live, label: drawLabel });
+    }
+    if (window.FovGuide) {
+      window.FovGuide.drawLive(ctx, { project: project, cx: cx, cy: cy, W: W, H: H, fov: fovDeg, pal: pal, red: isRed() });
+    }
+
     /* 선택한 천체 표시 링 */
     if (live.selected) {
       const sel = live.hits.find(function (h) {
@@ -5980,14 +5990,19 @@
      배포할 때 sw.js 의 VERSION(빌드 번호 2026-11-29.01)과 함께 올리고, build.py 가
      「v3.1 (31번째) · 캐시 2026-11-29.01」을 같이 찍어 두 값이 같은 배포인지 확인합니다.
      ☰ 더보기 하단·공유 카드 하단의 [data-app-version] 에 자동으로 채워집니다. */
-  const APP_RELEASE = '37';
+  const APP_RELEASE = '38';
   /* v3.73 — 37번째 작업의 세부 수정판 3.
      전 사이트 전수 점검: 관측지 변경 시 콘솔 오류(정의되지 않은 함수 이름) 수정, 도감 숫자 표기를
      「내장 2,571종 / 확장까지 2만 3천여 종」으로 통일, 천문박명 길이·북두칠성 분류·달 14일 표 기준
      같은 사실 오류·모호한 표현 정리, 센서 권한 'prompt' 대응. */
   /* v3.74 — 세부 수정판 4: 관측 명소 34곳 링크 전수 점검에서 합천 황매산 공식 사이트의
      https 주소가 오류 페이지로 넘어가는 것을 확인해, 실제로 열리는 http 주소로 바꿈. */
-  const APP_PATCH = '4';
+  /* v3.8 — 38번째 작업(큰 묶음). 다섯 가지를 한 번에 넣었습니다.
+       🛰️ 실시간 인공위성 궤적(SGP4) + 맨눈 통과 예보  ·  🔭 장비 화각(FOV) 가이드
+       🌗 천문 이벤트 D-Day 타임머신  ·  🧪 학습관 인터랙티브 실험실 3종
+       📸 「내가 찍은 하늘」 사진 게시판  — 각각 sat.js · fov.js · events.js ·
+       lab-sims.js · mysky.js 로 나누어 담았고, 이 파일에는 연결 훅만 있습니다. */
+  const APP_PATCH = '0';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -6680,6 +6695,9 @@
   function openLiveInfo(hit) {
     const box = $('#liveInfo');
     if (!box) return;
+    /* 🛰️ 인공위성은 하늘 좌표(적경·적위)가 아니라 '지금 이 순간의 위치'라, 도감·행성과
+       다른 카드(sat.js)로 엽니다. */
+    if (hit.kind === 'sat' && window.SatSky) { window.SatSky.openInfo(hit); return; }
     const jd = (state.last || computeNight()).jd;
     const info = hit.kind === 'aim' ? aimCardInfo()
       : hit.kind === 'wide' ? wideInfo(hit.key)
@@ -7205,6 +7223,8 @@
       };
     },
     pause: function () { inertCancel(); if (track.raf) trackStop(); if (live.raf) { cancelAnimationFrame(live.raf); live.raf = null; } liveDirty = true; },
+    /* 새 모듈(위성·화각 가이드)이 한 프레임만 다시 그리게 합니다 — 관성·센서 추적을 끊지 않습니다. */
+    redraw: function () { liveDirty = true; kickLive(); },
     resume: function () { liveResize(); liveDirty = true; kickLive(); },
     /* 창 복귀 정렬을 직접 부릅니다(검증·외부 재개용). 실기기에서는 visibilitychange·pageshow·focus 가 부릅니다. */
     realign: function (reason) { trackRealign(reason || 'manual'); },
