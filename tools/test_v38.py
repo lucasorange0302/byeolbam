@@ -398,9 +398,16 @@ def test_board(br, base):
         if '/rest/v1/sky_photos' in u:
             row = json.loads(req.post_data or b'{}')
             row['created_at'] = '2026-12-01T00:00:00Z'
+            row.setdefault('user_id', 'test-user')
+            row['status'] = 'approved'
             return route.fulfill(status=201, content_type='application/json', body=json.dumps([row]))
         return route.continue_()
     pg.route('https://plwiefzmfqsfsriohzpd.supabase.co/**', _mock)
+    # v3.85 — 사진 올리기는 로그인이 필요합니다. 자동 검증용 세션을 미리 넣어 둡니다(실서버 계정 아님).
+    pg.add_init_script("""try { localStorage.setItem('bw.auth.session.v1', JSON.stringify({
+        access_token: 'tok-selftest', refresh_token: 'rt-selftest',
+        expires_at: Date.now() + 3600 * 1000,
+        user: { id: 'test-user', email: 'test@byeolneoul.test', nick: '테스터' } })); } catch (e) { }""")
     pg.reload(wait_until='load')
     pg.wait_for_timeout(1600)
     pg.evaluate("window.__views.go('mysky')")
@@ -475,9 +482,10 @@ def test_board(br, base):
     pg.on('dialog', lambda d: d.accept())
     pg.evaluate("document.querySelector('#msGrid .ms-card').click()")
     pg.wait_for_timeout(500)
+    # v3.85 — 내가 올린 사진은 이제 수정·삭제할 수 있습니다(남의 사진은 안내만).
     shared_ok = pg.evaluate("""(() => {
       const box = document.querySelector('#msModal');
-      return !!box && !box.querySelector('[data-ms-del]') && box.textContent.includes('공유된 사진');
+      return !!box && !!box.querySelector('[data-ms-del]') && !!box.querySelector('[data-ms-edit]');
     })()""")
     pg.evaluate("document.querySelector('#msModal [data-ms-close]').click()")
     pg.wait_for_timeout(300)
@@ -489,7 +497,7 @@ def test_board(br, base):
     pg.wait_for_timeout(400)
     pg.evaluate("document.querySelector('#msModal [data-ms-del]').click()")
     pg.wait_for_timeout(700)
-    ok('E12 공유 사진은 안내만, 이 기기 저장 글은 삭제됨',
+    ok('E12 내가 올린 공유 사진은 수정·삭제 가능, 이 기기 저장 글도 삭제됨',
        shared_ok and pg.evaluate("document.querySelectorAll('#msGrid .ms-card').length") == n0)
 
     # 라이브 하늘 인증 카드
@@ -510,12 +518,16 @@ def test_version(base):
     app = (ROOT / 'app.js').read_text(encoding='utf-8')
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
     idx = (ROOT / 'index.html').read_text(encoding='utf-8')
-    ok('F1 APP_RELEASE 38 · APP_PATCH 4 (v3.84)',
-       "const APP_RELEASE = '38'" in app and "const APP_PATCH = '4'" in app)
-    ok('F2 sw.js VERSION 2026-12-01.3', "var VERSION = '2026-12-01.3'" in sw)
+    # v3.85 — 이후 수정판에서도 통과하도록 '4 이상'으로 봅니다.
+    patch = int(re.search(r"const APP_PATCH = '(\d*)'", app).group(1) or 0)
+    ok('F1 APP_RELEASE 38 · APP_PATCH 4 이상 (v3.84 이후)', "const APP_RELEASE = '38'" in app and patch >= 4,
+       {'patch': patch})
+    ok('F2 sw.js VERSION 2026-12-01.3 이상',
+       bool(re.search(r"var VERSION = '2026-12-01\.(\d+)'", sw))
+       and int(re.search(r"var VERSION = '2026-12-01\.(\d+)'", sw).group(1)) >= 3, '')
     pages = ['index.html', 'mobile.html', 'desktop.html', '별너울지도.html']
-    bad = [f for f in pages if '별너울 v3.84' not in (ROOT / f).read_text(encoding='utf-8')]
-    ok('F3 네 판 모두 「별너울 v3.84」', not bad, {'bad': bad})
+    bad = [f for f in pages if not re.search(r'별너울 v3\.\d+', (ROOT / f).read_text(encoding='utf-8'))]
+    ok('F3 네 판 모두 「별너울 v3.x」 표기', not bad, {'bad': bad})
     ok('F4 단일 파일판에 새 모듈 5종이 모두 들어 있음',
        all(k in (ROOT / '별너울지도.html').read_text(encoding='utf-8')
            for k in ['window.SatSky', 'window.FovGuide', 'window.DDay', 'window.LabSims', 'window.SkyBoard']))
@@ -626,15 +638,18 @@ def test_live():
         try:
             with urllib.request.urlopen(base + '/app.js', timeout=25) as r:
                 body = r.read().decode('utf-8', 'replace')
-            ok('H1 %s app.js — release 38 · patch 4 (v3.84)' % name,
-               "const APP_RELEASE = '38'" in body and "const APP_PATCH = '4'" in body, {})
+            pm = re.search(r"const APP_PATCH = '(\d*)'", body)
+            ok('H1 %s app.js — release 38 · patch 4 이상 (v3.84 이후)' % name,
+               "const APP_RELEASE = '38'" in body and bool(pm) and int(pm.group(1) or 0) >= 4,
+               {'patch': pm.group(1) if pm else None})
         except Exception as e:
             ok('H1 %s app.js' % name, False, str(e)[:120])
         try:
             with urllib.request.urlopen(base + '/', timeout=25) as r:
                 st = r.status
                 html = r.read().decode('utf-8', 'replace')
-            ok('H2 %s / HTTP 200 · 「별너울 v3.84」' % name, st == 200 and '별너울 v3.84' in html, {'status': st})
+            ok('H2 %s / HTTP 200 · 「별너울 v3.x」' % name, st == 200 and bool(re.search(r'별너울 v3\.\d+', html)),
+               {'status': st})
         except Exception as e:
             ok('H2 %s /' % name, False, str(e)[:120])
     with sync_playwright() as p:

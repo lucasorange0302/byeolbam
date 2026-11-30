@@ -32,6 +32,10 @@ def page(br, base, hash_, w=390, h=844, routes=None):
     ctx = br.new_context(viewport={'width': w, 'height': h}, is_mobile=True, has_touch=True,
                          locale='ko-KR', timezone_id='Asia/Seoul', user_agent=T.UA, service_workers='block')
     ctx.add_init_script("try{localStorage.setItem('bw.welcome.seen','1');}catch(e){}")
+    # v3.85 — 글·댓글·사진 쓰기는 로그인이 필요합니다. 자동 검증용 세션(실서버 계정 아님)을 넣어 둡니다.
+    ctx.add_init_script("""try{localStorage.setItem('bw.auth.session.v1', JSON.stringify({
+        access_token:'tok-selftest', refresh_token:'rt-selftest', expires_at: Date.now()+3600000,
+        user:{id:'test-user', email:'test@byeolneoul.test', nick:'테스터'}}));}catch(e){}""")
     pg = ctx.new_page()
     errs = []
     pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)[:200]))
@@ -153,7 +157,8 @@ def board_routes(cap):
             return route.fulfill(status=200, content_type='application/json', body=json.dumps(FAKE_POSTS))
         if '/rest/v1/board_posts' in u and m == 'POST':
             cap['post'] = json.loads(request.post_data)
-            row = dict(cap['post'], id='dddddddd-4444-4444-8444-444444444444', created_at='2026-12-01T01:00:00Z', likes=0)
+            row = dict(cap['post'], id='dddddddd-4444-4444-8444-444444444444', created_at='2026-12-01T01:00:00Z',
+                       likes=0, user_id='test-user', status='approved')
             return route.fulfill(status=201, content_type='application/json', body=json.dumps([row]))
         if '/rest/v1/board_comments' in u and m == 'POST':
             cap['cmt'] = json.loads(request.post_data)

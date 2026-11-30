@@ -85,6 +85,7 @@
       '      <input id="fbContext" type="text" maxlength="200" placeholder="덧붙이고 싶은 상황이 있으면 적어 주세요"></label>' +
       '    <label class="fb-field" for="fbContact"><span>회신받을 연락처 <em>선택</em></span>' +
       '      <input id="fbContact" type="text" maxlength="120" placeholder="이메일이나 연락처 (답변을 원할 때만)"></label>' +
+      '    <p class="fb-login-note" id="fbContactNote" hidden></p>' +
       '    <p class="fb-privacy">연락처를 적으면 답변을 위해 접수 창구로 함께 전달됩니다. 적지 않아도 괜찮습니다.</p>' +
       '    <div class="fb-actions">' +
       '      <button type="button" class="btn btn-primary" id="fbSend">의견 보내기</button>' +
@@ -298,6 +299,24 @@
     }
   }
 
+  /* 로그인한 상태면 회신 이메일을 미리 채워 둡니다(지우거나 고쳐도 됩니다). */
+  function fillFromLogin() {
+    var a = window.SkyAuth;
+    var note = $('#fbContactNote');
+    var inp = $('#fbContact');
+    if (!a || !inp) return;
+    var u = a.user ? a.user() : null;
+    if (!u || !u.email) {
+      if (note) { note.hidden = true; note.textContent = ''; }
+      return;
+    }
+    if (!String(inp.value || '').trim()) inp.value = u.email;
+    if (note) {
+      note.hidden = false;
+      note.innerHTML = '🔐 <b>' + esc(a.nick ? a.nick() : '회원') + '</b> 님으로 로그인되어 있어, 답변받을 이메일을 채워 두었습니다. 필요 없으면 지워도 됩니다.';
+    }
+  }
+
   function open() {
     var d = $('#feedbackDrawer');
     if (!d) { build(); d = $('#feedbackDrawer'); }
@@ -306,6 +325,7 @@
     var sc = currentScreen();
     var ctx = $('#fbContext');
     if (ctx && !ctx.value) ctx.value = sc.label + ' 화면';
+    fillFromLogin();
     setStatus('', '');
     showSaved();
     updateFoot();

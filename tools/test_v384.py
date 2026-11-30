@@ -168,12 +168,15 @@ def test_slow_manifest(br, base):
 def test_version():
     app = (ROOT / 'app.js').read_text(encoding='utf-8')
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    ok('D1 APP_RELEASE 38 · APP_PATCH 4 (v3.84)',
-       "const APP_RELEASE = '38'" in app and "const APP_PATCH = '4'" in app)
-    ok('D2 sw.js VERSION 2026-12-01.3', "var VERSION = '2026-12-01.3'" in sw)
+    # v3.85 — 이후 수정판에서도 통과하도록 '4 이상'으로 봅니다.
+    pm = re.search(r"const APP_PATCH = '(\d*)'", app)
+    ok('D1 APP_RELEASE 38 · APP_PATCH 4 이상 (v3.84 이후)',
+       "const APP_RELEASE = '38'" in app and bool(pm) and int(pm.group(1) or 0) >= 4, {'patch': pm.group(1) if pm else None})
+    vm = re.search(r"var VERSION = '2026-12-01\.(\d+)'", sw)
+    ok('D2 sw.js VERSION 2026-12-01.3 이상', bool(vm) and int(vm.group(1)) >= 3, {})
     pages = ['index.html', 'mobile.html', 'desktop.html', '별너울지도.html']
-    bad = [f for f in pages if '별너울 v3.84' not in (ROOT / f).read_text(encoding='utf-8')]
-    ok('D3 네 판 모두 「별너울 v3.84」', not bad, {'bad': bad})
+    bad = [f for f in pages if not re.search(r'별너울 v3\.\d+', (ROOT / f).read_text(encoding='utf-8'))]
+    ok('D3 네 판 모두 「별너울 v3.x」 표기', not bad, {'bad': bad})
     ok('D4 README 에 v3.84 기록', 'v3.84' in (ROOT / 'README.md').read_text(encoding='utf-8'))
     src = (ROOT / 'space-ui.js').read_text(encoding='utf-8')
     ok('D5 space-ui.js — 열 때마다 새 쿠키 · 목록 도착 시 다시 뽑기 코드가 있음',

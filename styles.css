@@ -4900,3 +4900,107 @@ body.space-lock .cookie-float, body.ms-open .cookie-float, body.bd-open .cookie-
   .cookie-float { animation: none; }
   .cookie-float-btn { animation: none; }
 }
+
+/* =========================================================================
+   🔐 계정 · 로그인 모달 · 개발자 배지 (v3.85)
+   ========================================================================= */
+.au-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 2px 0 10px; font-size: .74rem; color: var(--faint); min-width: 0;
+}
+.au-who { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+.au-who b { color: var(--text); font-size: .8rem; }
+.au-mail { font-size: .68rem; color: var(--faint); overflow-wrap: anywhere; }
+.au-guest { color: var(--faint); }
+.au-adm {
+  font-size: .68rem; font-weight: 800; letter-spacing: .02em; padding: 2px 8px; border-radius: 999px;
+  color: #ffd479; background: rgba(255, 212, 121, .12); border: 1px solid rgba(255, 212, 121, .38);
+}
+.au-bar .mini-btn { min-height: 34px; white-space: nowrap; }
+.au-admin-flag {
+  margin-left: 10px; font-size: .66rem; font-weight: 800; letter-spacing: .02em;
+  padding: 3px 8px; border-radius: 999px; color: #ffd479;
+  background: rgba(255, 212, 121, .1); border: 1px solid rgba(255, 212, 121, .35);
+  white-space: nowrap;
+}
+
+.au-card { display: grid; gap: 9px; }
+.au-card .field { display: block; margin: 0; }
+.au-card .field .field-label { display: block; margin-bottom: 5px; }
+.au-card .field em { font-style: normal; color: var(--faint); font-weight: 600; }
+.au-card input {
+  width: 100%; box-sizing: border-box; height: 48px; padding: 0 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--panel); color: var(--text);
+  font-size: 16px; font-family: inherit;
+}
+.au-eyebrow { margin: 0; font-size: .68rem; font-weight: 800; letter-spacing: .08em; color: var(--accent); }
+.au-title { margin: 2px 40px 2px 0; font-size: 1.1rem; line-height: 1.4; word-break: keep-all; }
+.au-sub { margin: 0 0 4px; font-size: .78rem; line-height: 1.6; color: var(--muted); word-break: keep-all; }
+.au-tabs { display: flex; gap: 6px; margin: 4px 0 2px; }
+.au-tab {
+  flex: 1 1 0; min-height: 42px; padding: 8px 10px; border-radius: 10px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+  font-size: .82rem; font-weight: 800; font-family: inherit;
+}
+.au-tab.is-active { color: var(--accent); border-color: rgba(255, 212, 121, .45); background: var(--accent-soft); }
+.au-err { margin: 2px 0 0; font-size: .78rem; line-height: 1.55; color: #ff9d8a; }
+.au-foot { margin: 4px 0 0; font-size: .68rem; line-height: 1.55; color: var(--faint); word-break: keep-all; }
+.au-admin-card .au-title { color: var(--accent); }
+body.au-open { overflow: hidden; }
+body.au-open .cookie-float { display: none; }
+
+/* 공유 게시판 — 내 글 표시 · 댓글 수정 */
+.bd-mine {
+  font-size: .62rem; font-weight: 800; vertical-align: middle; margin-left: 4px;
+  padding: 1px 7px; border-radius: 999px; color: var(--accent-2);
+  background: rgba(126, 224, 192, .1); border: 1px solid rgba(126, 224, 192, .36);
+}
+.bd-cmt-acts { float: right; display: inline-flex; gap: 6px; margin-left: 8px; }
+.bd-cmt-acts .mini-btn { min-height: 30px; padding: 3px 8px; font-size: .68rem; }
+.bd-cmt.is-editing { border-color: rgba(255, 212, 121, .4); }
+.bd-cmt-input {
+  width: 100%; box-sizing: border-box; margin-top: 6px; padding: 8px 10px; border-radius: 9px;
+  border: 1px solid var(--border-hi); background: var(--panel); color: var(--text);
+  font-size: 16px; font-family: inherit; line-height: 1.5; resize: vertical; min-height: 68px;
+}
+.bd-cmt.is-editing .bd-cmt-acts { float: none; display: flex; justify-content: flex-end; margin: 6px 0 0; }
+.bd-form-who { margin: 0 0 6px; font-size: .74rem; color: var(--muted); }
+.bd-del { color: #ff9d8a; border-color: rgba(255, 122, 110, .35); }
+.ms-del { color: #ff9d8a; border-color: rgba(255, 122, 110, .35); }
+.ms-form-who { margin: 0 0 10px; font-size: .74rem; color: var(--muted); }
+
+/* 사용자 피드백 — 로그인 이메일 자동 채움 안내 */
+.fb-login-note {
+  margin: 6px 0 0; font-size: .72rem; line-height: 1.55; color: var(--accent-2);
+  background: rgba(126, 224, 192, .07); border: 1px solid rgba(126, 224, 192, .22);
+  border-radius: 9px; padding: 7px 10px;
+}
+
+/* 푸터의 글자 없는 투명 영역 — 2초 안에 15번 누르면 개발자 로그인이 열립니다.
+   아무 글자·아이콘도 없고, 커서도 일반 화살표라 방문자에게는 드러나지 않습니다. */
+.site-footer { position: relative; }
+.au-secret {
+  position: absolute; right: 10px; bottom: 6px; width: 52px; height: 52px;
+  display: block; background: transparent; border: 0; cursor: default;
+  -webkit-tap-highlight-color: transparent; user-select: none;
+}
+
+/* 🍪 우주 쿠키 서랍 바닥 — 「전체 쿠키 모아보기」가 두 줄로 접히지 않게 */
+.sd-foot { flex-wrap: wrap; row-gap: 6px; }
+.sd-foot #ckFoot { flex: 1 1 auto; min-width: 0; }
+.sd-foot .mini-btn { flex: 0 0 auto; white-space: nowrap; }
+
+/* 검토 대기(v3.85) — 올리면 바로 공개되지 않고 개발자 승인 뒤 전체 공개 */
+.bd-pend {
+  font-size: .62rem; font-weight: 800; vertical-align: middle; margin-left: 4px;
+  padding: 1px 7px; border-radius: 999px; color: #ffc46b;
+  background: rgba(255, 178, 80, .12); border: 1px solid rgba(255, 178, 80, .38);
+  white-space: nowrap;
+}
+.bd-pending-note {
+  margin: 0 0 4px; font-size: .74rem; line-height: 1.55; color: #ffc46b;
+  background: rgba(255, 178, 80, .08); border: 1px solid rgba(255, 178, 80, .25);
+  border-radius: 9px; padding: 7px 10px;
+}
+.bd-cmt.is-pending { border-color: rgba(255, 178, 80, .35); background: rgba(255, 178, 80, .05); }
+.ms-badge-pend { background: rgba(255, 178, 80, .9) !important; color: #23160a !important; }
