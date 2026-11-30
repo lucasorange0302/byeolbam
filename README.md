@@ -15,6 +15,7 @@
 - `data.js` — 합천 황매산 `siteUrl` 을 `https://…` → **`http://www.hc.go.kr/hwangmaesan.web`** 로. (합천군이 https 를 고치면 그때 다시 https 로 되돌리면 됩니다.)
 - `tools/test_sites_links_v37.py` — **B6 검사 신설**: 200 으로 응답해도 ①`<meta http-equiv="refresh">` 로 다른 곳으로 넘기거나 ②본문이 200바이트 미만이거나 ③`error.html`·`/error/` 를 가리키면 실패로 잡습니다. 이번 사고를 다음 회차부터 자동으로 잡아냅니다.
 - `app.js` `APP_PATCH` 3 → 4, `sw.js` `VERSION` 2026-11-30.1 → **2026-11-30.2**, `index.html` 의 정적 버전 표기 v3.74.
+- 명소 화면의 **「정보 최종 확인일」 2026-11-29 → 2026-11-30** — 오늘 34곳을 전수 다시 확인했으므로 날짜를 사실대로 올렸습니다.
 
 ### 3) ✅ 검증
 - `tools/test_sites_links_v37.py` — **48/48 통과**(A 데이터 6 · B 접속 6 · C/D/S 렌더·넘침·오류 36). B6 로 새 주소와 옛 주소를 대조: 옛 https = `meta_refresh: true · 88 bytes`, 새 http = `ok · 3,836 bytes`.
