@@ -38,8 +38,10 @@ def make_page(doc, mode):
                       '<meta name="theme-color" content="#070b14">\n<meta name="ob-layout" content="%s">' % mode, 1)
     if mode == 'desktop':
         # 폰에서 데스크톱판을 열면 1280px 설계 폭을 그대로 축소해 보여 줍니다.
-        out = out.replace('<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">',
-                          '<meta name="viewport" content="width=1280, viewport-fit=cover">', 1)
+        # (v3.81 — 핀치·더블탭 확대 금지 속성이 붙은 뒤에도 폭만 바꾸도록 정규식으로 치환)
+        out, _n = re.subn(r'<meta name="viewport" content="width=device-width[^"]*">',
+                          '<meta name="viewport" content="width=1280, viewport-fit=cover">', out, count=1)
+        assert _n == 1, 'desktop viewport 치환 실패'
     out = out.replace('</body>', '<script src="layout.js"></script>\n</body>', 1)
     out = out.replace('<meta name="description" content="',
                       '<meta name="description" content="' + label + ' · ', 1)

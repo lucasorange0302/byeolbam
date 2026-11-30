@@ -6002,7 +6002,11 @@
        🌗 천문 이벤트 D-Day 타임머신  ·  🧪 학습관 인터랙티브 실험실 3종
        📸 「내가 찍은 하늘」 사진 게시판  — 각각 sat.js · fov.js · events.js ·
        lab-sims.js · mysky.js 로 나누어 담았고, 이 파일에는 연결 훅만 있습니다. */
-  const APP_PATCH = '0';
+  /* v3.81 — 세부 수정판 1 (2026-11-30): 아이폰 실사용 제보 「화면 크기가 왔다갔다」·「모든 터치를
+     부드럽고 조작하기 편하게」 대응. 페이지 확대·더블탭 확대 차단(gesturestart + touch-action),
+     모바일 입력칸 16px 이상(포커스 자동 확대 방지), 남은 100vh → 100dvh, 44px 히트 타겟,
+     누를 때 즉시 눌림 피드백, 가로 레일 관성·overscroll 격리, 150~210ms 흐르는 전환. */
+  const APP_PATCH = '1';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -10204,8 +10208,29 @@
     if (location.hash) setTimeout(function () { handleHash(location.hash.slice(1)); }, 80);
   }
 
+  /* ----------------------------------------------------------------------
+     v3.81 — 화면 확대 잠금 (2026-11-30)
+     아이폰 실사용 제보 "화면 크기가 너무 왔다갔다"의 마지막 원인인
+     페이지 자체의 두 손가락 확대·더블탭 확대를 막습니다.
+     · 라이브 하늘·전천 지도 캔버스는 포인터 이벤트로 직접 화각/배율을 다루므로
+       브라우저 제스처가 시작되지 않아도 확대·축소가 그대로 됩니다.
+     · 이미 캔버스 영역은 각자 preventDefault 하지만, 페이지 바깥(카드·여백)에서
+       시작하는 제스처까지 한 곳에서 막아 화면이 통째로 커졌다 작아지지 않게 합니다. */
+  function initViewportLock() {
+    if (window.__vpLocked) return;
+    window.__vpLocked = true;
+    var stop = function (e) { if (e.cancelable) e.preventDefault(); };
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) {
+      document.addEventListener(t, stop, { passive: false });
+    });
+    /* 더블탭 확대는 CSS(touch-action: manipulation)와 viewport 의 maximum-scale 이 막습니다.
+       touchend 를 가로채면 빠르게 두 번 누르는 버튼(확대 +)의 두 번째 클릭까지 삼키므로
+       여기서는 제스처 이벤트만 막습니다. */
+  }
+
   /* ------------------------------------------------------------- 실행 */
   function init() {
+    initViewportLock();
     initSiteSelect();
     initControls();
     buildChips();

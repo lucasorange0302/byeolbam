@@ -210,17 +210,23 @@ def test_fov(br, base):
     ok('B6 「이 화각으로 맞춤」 — 8인치 0.65°×1.35=0.88°', abs(fov - 0.8775) < 0.06, {'fov': fov})
 
     # 캔버스 오버레이 픽셀(청록 프레임)
-    px = pg.evaluate("""(() => {
+    # v3.81 — 프레임 색 rgba(126,224,192,.85) 는 뒤 배경과 합성됩니다. 별·은하수가 밝은 하늘에서는
+    # g>195 로 잡히지만, 어두운 밤하늘에서는 g~191 로 내려가 엄격한 임계값이 흔들립니다.
+    # 그래서 ① 엄격한 청록 픽셀 ② 초록 우세(프레임 색 계열) 픽셀을 함께 세고, ②로 판정합니다.
+    pxo = json.loads(pg.evaluate("""(() => {
       const cv = document.getElementById('liveCanvas');
       const c = cv.getContext('2d');
       const d = c.getImageData(0, 0, cv.width, cv.height).data;
-      let n = 0;
+      let teal = 0, frame = 0;
       for (let i = 0; i < d.length; i += 4) {
-        if (d[i] < 170 && d[i+1] > 195 && d[i+2] > 160 && d[i+2] < 235) n++;
+        const r = d[i], g = d[i+1], b = d[i+2];
+        if (r < 170 && g > 195 && b > 160 && b < 235) teal++;
+        if (g > r + 30 && g > b + 10 && g > 120) frame++;
       }
-      return n;
-    })()""")
-    ok('B7 캔버스에 화각 프레임이 실제로 그려짐(청록 픽셀 40개 이상)', px >= 40, {'tealPx': px})
+      return JSON.stringify({ teal: teal, frame: frame });
+    })()"""))
+    ok('B7 캔버스에 화각 프레임이 실제로 그려짐(프레임 색 40개 이상 · teal·frame)',
+       pxo['frame'] >= 40, pxo)
     pg.screenshot(path=str(OUT / 'v38_B_fov.png'))
 
     # 끄기
@@ -466,21 +472,34 @@ def test_version(base):
     app = (ROOT / 'app.js').read_text(encoding='utf-8')
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
     idx = (ROOT / 'index.html').read_text(encoding='utf-8')
-    ok('F1 APP_RELEASE 38 · APP_PATCH 0',
-       "const APP_RELEASE = '38'" in app and "const APP_PATCH = '0'" in app)
-    ok('F2 sw.js VERSION 2026-11-30.3', "var VERSION = '2026-11-30.3'" in sw)
+    ok('F1 APP_RELEASE 38 · APP_PATCH 1 (v3.81)',
+       "const APP_RELEASE = '38'" in app and "const APP_PATCH = '1'" in app)
+    ok('F2 sw.js VERSION 2026-11-30.4', "var VERSION = '2026-11-30.4'" in sw)
     pages = ['index.html', 'mobile.html', 'desktop.html', '별너울지도.html']
-    bad = [f for f in pages if '별너울 v3.8' not in (ROOT / f).read_text(encoding='utf-8')]
-    ok('F3 네 판 모두 「별너울 v3.8」', not bad, {'bad': bad})
+    bad = [f for f in pages if '별너울 v3.81' not in (ROOT / f).read_text(encoding='utf-8')]
+    ok('F3 네 판 모두 「별너울 v3.81」', not bad, {'bad': bad})
     ok('F4 단일 파일판에 새 모듈 5종이 모두 들어 있음',
        all(k in (ROOT / '별너울지도.html').read_text(encoding='utf-8')
            for k in ['window.SatSky', 'window.FovGuide', 'window.DDay', 'window.LabSims', 'window.SkyBoard']))
-    ok('F5 README 에 v3.8 기록', 'v3.8' in (ROOT / 'README.md').read_text(encoding='utf-8'))
+    ok('F5 README 에 v3.81 기록', 'v3.81' in (ROOT / 'README.md').read_text(encoding='utf-8'))
     ok('F6 build.py 가 새 JS 6종을 인라인 목록에 넣음',
        all(k in (ROOT / 'build.py').read_text(encoding='utf-8')
            for k in ["'satellite.min.js'", "'data-sat.js'", "'sat.js'", "'fov.js'", "'events.js'", "'lab-sims.js'", "'mysky.js'"]))
     ok('F7 sw.js 코어 목록에 새 파일 포함',
        all("'./" + k + "'" in sw for k in ['sat.js', 'fov.js', 'events.js', 'lab-sims.js', 'mysky.js']))
+    # v3.81 — iOS 화면 고정: viewport · 100vh 제거 · 입력칸 16px
+    want = 'maximum-scale=1.0' in idx and 'user-scalable=no' in idx
+    ok('F8 viewport 에 maximum-scale=1.0 · user-scalable=no', want)
+    ok('F9 모바일판·데스크톱판 viewport 도 확대 금지 속성 유지',
+       all('user-scalable=no' in (ROOT / f).read_text(encoding='utf-8')
+           for f in ['mobile.html', '별너울지도.html']))
+    css = (ROOT / 'styles.css').read_text(encoding='utf-8')
+    left_vh = [ln.strip()[:70] for ln in css.split('\n')
+               if re.search(r'\d(?:\.\d+)?vh\b', ln) and 'dvh' not in ln and 'svh' not in ln]
+    ok('F10 styles.css 에 100vh 잔여 0', not left_vh, {'left': left_vh[:6]})
+    ok('F11 입력칸 16px 규칙·touch-action·overscroll 규칙 존재',
+       'font-size: 16px !important' in css and 'touch-action: pan-x pan-y' in css
+       and 'overscroll-behavior: contain' in css)
 
 
 def test_layout(br, base, w, h, mobile):
@@ -523,6 +542,43 @@ def test_layout(br, base, w, h, mobile):
        all(v['over'] == 0 for v in out.values()), out)
     ok('G2 %dpx — 화면 밖으로 나간 요소 0' % w, all(not v['wide'] for v in out.values()), out)
     ok('G3 %dpx — 콘솔 오류 0' % w, not errs, errs[:5])
+    if mobile:
+        # v3.81 — 아이폰 사파리 자동 확대 방지: 보이는 입력칸 글자가 모두 16px 이상
+        small = json.loads(pg.evaluate("""(() => {
+          const out = [];
+          document.querySelectorAll('input:not([type="hidden"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="file"]), select, textarea').forEach(el => {
+            const r = el.getBoundingClientRect();
+            if (!r.width && !r.height) return;
+            const fs = parseFloat(getComputedStyle(el).fontSize);
+            if (fs < 16) out.push([el.id || el.className || el.tagName, fs]);
+          });
+          return JSON.stringify(out);
+        })()"""))
+        ok('G4 %dpx — 입력칸 글자 16px 미만 0' % w, not small, small[:6])
+
+        # v3.81 — 손끝 감각: 탭 지연 제거 · 회색 하이라이트 제거 · 44px급 히트 타겟
+        feel = json.loads(pg.evaluate("""(() => {
+          const cs = (sel) => { const el = document.querySelector(sel); return el ? getComputedStyle(el) : null; };
+          const btn = cs('#liveZoomIn') || cs('.chip') || cs('button');
+          const html = getComputedStyle(document.documentElement);
+          const small = [];
+          document.querySelectorAll('.icon-btn, .chip, .tab-item, .lq-btn, .live-zbtn, .mini-btn, .sg-arrow, .li-arrow, .sm-nav, .modal-close').forEach(el => {
+            const r = el.getBoundingClientRect();
+            if (r.width && r.height && Math.min(r.width, r.height) < 32) small.push([el.id || el.className, Math.round(r.width), Math.round(r.height)]);
+          });
+          return JSON.stringify({
+            touchAction: html.touchAction,
+            btnTouch: btn ? btn.touchAction : null,
+            tapHi: html.webkitTapHighlightColor,
+            small: small.slice(0, 5),
+            viewport: document.querySelector('meta[name="viewport"]').content
+          });
+        })()"""))
+        ok('G5 %dpx — touch-action·탭 하이라이트·viewport 확대 잠금' % w,
+           feel['touchAction'] == 'pan-x pan-y' and feel['btnTouch'] in ('manipulation', 'pan-x pan-y')
+           and 'rgba(0, 0, 0, 0)' in (feel['tapHi'] or 'rgba(0, 0, 0, 0)')
+           and 'user-scalable=no' in feel['viewport'], feel)
+        ok('G6 %dpx — 짧은 변 32px 미만 누름 요소 0' % w, not feel['small'], feel['small'])
     ctx.close()
 
 
@@ -532,15 +588,15 @@ def test_live():
         try:
             with urllib.request.urlopen(base + '/app.js', timeout=25) as r:
                 body = r.read().decode('utf-8', 'replace')
-            ok('H1 %s app.js — release 38 · patch 0' % name,
-               "const APP_RELEASE = '38'" in body and "const APP_PATCH = '0'" in body, {})
+            ok('H1 %s app.js — release 38 · patch 1 (v3.81)' % name,
+               "const APP_RELEASE = '38'" in body and "const APP_PATCH = '1'" in body, {})
         except Exception as e:
             ok('H1 %s app.js' % name, False, str(e)[:120])
         try:
             with urllib.request.urlopen(base + '/', timeout=25) as r:
                 st = r.status
                 html = r.read().decode('utf-8', 'replace')
-            ok('H2 %s / HTTP 200 · 「별너울 v3.8」' % name, st == 200 and '별너울 v3.8' in html, {'status': st})
+            ok('H2 %s / HTTP 200 · 「별너울 v3.81」' % name, st == 200 and '별너울 v3.81' in html, {'status': st})
         except Exception as e:
             ok('H2 %s /' % name, False, str(e)[:120])
     with sync_playwright() as p:

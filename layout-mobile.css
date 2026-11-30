@@ -216,7 +216,7 @@ html[data-layout="mobile"] .target-item strong { font-size: .88rem; }
 
 /* ------------------------------------------------------- 라이브 하늘 뷰 */
 html[data-layout="mobile"] .live-panel { padding: 10px; }
-html[data-layout="mobile"] .live-stage { aspect-ratio: 3 / 4; max-height: 58vh; border-radius: 14px; }
+html[data-layout="mobile"] .live-stage { aspect-ratio: 3 / 4; max-height: 58vh; max-height: 58dvh; border-radius: 14px; }
 html[data-layout="mobile"] .live-hud-top { top: 8px; left: 8px; right: 8px; gap: 4px; }
 html[data-layout="mobile"] .live-chip { font-size: .66rem; padding: 3px 8px; }
 html[data-layout="mobile"] .live-controls {
