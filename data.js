@@ -142,7 +142,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '영남', name: '합천 황매산', lat: 35.4833, lon: 128.0000, elev: 850, bortle: 3,
-      siteUrl: 'https://www.hc.go.kr/hwangmaesan.web', siteKind: 'site',
+      siteUrl: 'http://www.hc.go.kr/hwangmaesan.web', siteKind: 'site',
       access: '오산에서 3시간 40분. 합천군 가회면 황매산공원길 331, 군립공원 도로로 정상부까지 차량 진입.',
       fromOsan: '219분 / 271km', hours: '군립공원 24시간 개방(야영장은 별도 운영)',
       booking: '불필요 · 공원 무료', fare: '공원 무료(야영장·캠핑장은 유료·추첨제)',

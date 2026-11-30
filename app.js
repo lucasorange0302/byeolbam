@@ -5985,7 +5985,9 @@
      전 사이트 전수 점검: 관측지 변경 시 콘솔 오류(정의되지 않은 함수 이름) 수정, 도감 숫자 표기를
      「내장 2,571종 / 확장까지 2만 3천여 종」으로 통일, 천문박명 길이·북두칠성 분류·달 14일 표 기준
      같은 사실 오류·모호한 표현 정리, 센서 권한 'prompt' 대응. */
-  const APP_PATCH = '3';
+  /* v3.74 — 세부 수정판 4: 관측 명소 34곳 링크 전수 점검에서 합천 황매산 공식 사이트의
+     https 주소가 오류 페이지로 넘어가는 것을 확인해, 실제로 열리는 http 주소로 바꿈. */
+  const APP_PATCH = '4';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;

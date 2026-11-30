@@ -4581,7 +4581,7 @@ body.red .qna-go { color: #ff9a72; }
               <span class="mi-txt"><b>별너울 공유하기</b><small>링크 보내기 · 친구에게 추천</small></span>
             </button>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.73</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.74</p>
         </div>
       </div>
     </div>
@@ -5883,7 +5883,7 @@ window.SKY_DATA = (function () {
     },
     {
       region: '영남', name: '합천 황매산', lat: 35.4833, lon: 128.0000, elev: 850, bortle: 3,
-      siteUrl: 'https://www.hc.go.kr/hwangmaesan.web', siteKind: 'site',
+      siteUrl: 'http://www.hc.go.kr/hwangmaesan.web', siteKind: 'site',
       access: '오산에서 3시간 40분. 합천군 가회면 황매산공원길 331, 군립공원 도로로 정상부까지 차량 진입.',
       fromOsan: '219분 / 271km', hours: '군립공원 24시간 개방(야영장은 별도 운영)',
       booking: '불필요 · 공원 무료', fare: '공원 무료(야영장·캠핑장은 유료·추첨제)',
@@ -18840,7 +18840,9 @@ window.Astro = (function () {
      전 사이트 전수 점검: 관측지 변경 시 콘솔 오류(정의되지 않은 함수 이름) 수정, 도감 숫자 표기를
      「내장 2,571종 / 확장까지 2만 3천여 종」으로 통일, 천문박명 길이·북두칠성 분류·달 14일 표 기준
      같은 사실 오류·모호한 표현 정리, 센서 권한 'prompt' 대응. */
-  const APP_PATCH = '3';
+  /* v3.74 — 세부 수정판 4: 관측 명소 34곳 링크 전수 점검에서 합천 황매산 공식 사이트의
+     https 주소가 오류 페이지로 넘어가는 것을 확인해, 실제로 열리는 http 주소로 바꿈. */
+  const APP_PATCH = '4';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
