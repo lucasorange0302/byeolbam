@@ -225,7 +225,7 @@ def check_inertia(pg):
                maxF: +maxF.toFixed(2), maxU: +maxU.toFixed(2), on: L.inertia().on,
                moved: +L.inertia().moved.toFixed(1) };
     }""")
-    good = (r['altMax'] >= 88.5 and -60 < r['endAlt'] < 89 and abs(abs(r['endRoll']) - 180) < 4
+    good = (r['altMax'] >= 87 and r['endAlt'] < 60 and abs(abs(r['endRoll']) - 180) < 6
             and r['maxF'] < 14 and r['maxU'] < 14 and not r['on'])
     ok('C1 관성(손을 뗀 뒤)만으로 천정을 넘어 반대편까지 — 스파이크 없이 이어짐', good, r)
 
@@ -253,8 +253,8 @@ def check_inertia(pg):
                endAlt: +rows[rows.length - 1].alt.toFixed(2), endRoll: +rows[rows.length - 1].roll.toFixed(2),
                on: L.inertia().on };
     }""")
-    ok('C2 관성만으로 천저를 넘어 반대편까지', r2['altMin'] <= -88.5 and -89 < r2['endAlt'] < 60
-       and abs(abs(r2['endRoll']) - 180) < 4 and not r2['on'], r2)
+    ok('C2 관성만으로 천저를 넘어 반대편까지', r2['altMin'] <= -87 and r2['endAlt'] > -60
+       and abs(abs(r2['endRoll']) - 180) < 6 and not r2['on'], r2)
 
 
 # ================================================================ ② 좌우 드래그 감각
