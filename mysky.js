@@ -5,8 +5,12 @@
      **방문자가 직접 올린다**는 것 — 제목·관측 대상·관측 날짜/시각·촬영지·
      장비/설정·닉네임·한 줄 소감을 적고, 브라우저가 사진을 1280px·JPEG 로
      자동 축소해 저장합니다(원본 그대로 올리지 않아 용량·개인정보 노출이 적습니다).
-   · 저장 위치: 이 기기의 localStorage(오프라인·단일 파일판 포함 어디서나 동작).
-     모두에게 공유되는 게시판으로 넓히려면 Supabase 테이블이 필요합니다 —
+   · 저장 위치(v3.83): 인터넷이 되면 같은 Supabase 프로젝트의 public.sky_photos 표와
+     sky-photos 공개 버킷에 올려 **모두에게 공유**합니다. 올린 사진은 1280px JPEG 로 줄인 뒤
+     버킷에 올리고(image_path = <uuid>.jpg), 주소는 공개 URL 로 만듭니다.
+     인터넷이 없거나 업로드가 실패하면 예전처럼 이 기기의 localStorage 에만 저장하고 그 사실을
+     알려 줍니다(오프라인·단일 파일판에서도 게시판이 비지 않게).
+     예전 설명:
      준비된 SQL 은 README 의 「내가 찍은 하늘 — 공유 게시판으로 넓히기」에 있습니다.
      (지금 연결된 Supabase 프로젝트에는 sky_photos 테이블이 없고, anon 키에는
       테이블을 만들 권한이 없어 코드에서 임의로 만들지 않았습니다.)
@@ -20,7 +24,109 @@ window.SkyBoard = (function () {
   var QUALITY = 0.82;             // JPEG 품질
   var BUDGET = 3.4 * 1024 * 1024; // 이 기기 저장 한도(문자 기준, dataURL 은 약 1.37배 부풀어 저장됩니다)
 
-  var B = { posts: [], filter: 'all', q: '', openId: null };
+  var B = { posts: [], shared: [], filter: 'all', q: '', openId: null, sharedState: 'idle' };
+
+  /* ── Supabase (퀴즈 순위표와 같은 프로젝트) ─────────────────────────────
+     sky_photos: id, created_at, title, target, shot_date, shot_time, place, gear,
+                 nick, memo, image_path, w, h    (bucket: sky-photos, public) */
+  var SB = {
+    url: 'https://plwiefzmfqsfsriohzpd.supabase.co',
+    key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBsd2llZnptZnFzZnNyaW9oenBkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NzIzMDEsImV4cCI6MjExMTQ0ODMwMX0.YAIBoLDJXtyMeLP_m1EaoSkPgBakinksFDrDEL1mIJM',
+    bucket: 'sky-photos',
+    limit: 60,
+    timeout: 9000
+  };
+  function sbOn() {
+    try { return /^https?:/.test(location.protocol) && !!window.fetch; } catch (e) { return false; }
+  }
+  function sbHeaders(extra) {
+    var h = { apikey: SB.key, Authorization: 'Bearer ' + SB.key, Accept: 'application/json' };
+    if (extra) for (var k in extra) h[k] = extra[k];
+    return h;
+  }
+  function sbFetch(url, opts) {
+    opts = opts || {};
+    if (!window.AbortController) return fetch(url, opts);
+    var ctrl = new AbortController();
+    var t = setTimeout(function () { try { ctrl.abort(); } catch (e) { } }, SB.timeout);
+    var o = {};
+    for (var k in opts) o[k] = opts[k];
+    o.signal = ctrl.signal;
+    return fetch(url, o).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  }
+  function sbImg(p) {
+    return SB.url + '/storage/v1/object/public/' + SB.bucket + '/' + encodeURIComponent(p.image_path || '');
+  }
+  function uuid() {
+    try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) { }
+    var s = 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0, v = c === 'x' ? r : (r & 0x3 | 0x8);
+      return v.toString(16);
+    });
+    return s;
+  }
+  /* 서버 사진 → 화면 카드 모양으로 */
+  function fromShared(r) {
+    return {
+      id: 'sb-' + r.id, shared: true, img: sbImg(r),
+      title: r.title || '', target: r.target || '', date: r.shot_date || '', time: r.shot_time || '',
+      place: r.place || '', gear: r.gear || '', nick: r.nick || '익명', memo: r.memo || '',
+      ts: Date.parse(r.created_at || '') || 0, created: r.created_at || ''
+    };
+  }
+  function fetchShared() {
+    if (!sbOn()) { B.sharedState = 'off'; return Promise.resolve([]); }
+    B.sharedState = 'loading';
+    var url = SB.url + '/rest/v1/sky_photos?select=id,created_at,title,target,shot_date,shot_time,place,gear,nick,memo,image_path&order=created_at.desc&limit=' + SB.limit;
+    return sbFetch(url, { headers: sbHeaders() }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (rows) {
+      B.shared = (rows || []).filter(function (r) { return r && r.image_path; }).map(fromShared);
+      B.sharedState = 'ok';
+      render();
+      return B.shared;
+    }).catch(function () {
+      B.sharedState = 'err';
+      render();
+      return [];
+    });
+  }
+  /* 사진 올리기 — 버킷에 올리고 표에 한 줄. 실패하면 null 을 돌려 로컬 저장으로 넘깁니다. */
+  function uploadShared(post, dataUrl) {
+    if (!sbOn()) return Promise.resolve(null);
+    var id = uuid();
+    var path = id + '.jpg';
+    var bin = atob(String(dataUrl).split(',')[1] || '');
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    var row = {
+      id: id, title: post.title, target: post.target, shot_date: post.date || null,
+      shot_time: post.time || null, place: post.place, gear: post.gear || '',
+      nick: post.nick || '익명', memo: post.memo || '', image_path: path,
+      w: post.w || null, h: post.h || null
+    };
+    return sbFetch(SB.url + '/storage/v1/object/' + SB.bucket + '/' + path, {
+      method: 'POST',
+      headers: sbHeaders({ 'Content-Type': 'image/jpeg', 'cache-control': '3600', 'x-upsert': 'false' }),
+      body: arr
+    }).then(function (r) {
+      if (!r.ok) throw new Error('storage ' + r.status);
+      return sbFetch(SB.url + '/rest/v1/sky_photos', {
+        method: 'POST',
+        headers: sbHeaders({ 'Content-Type': 'application/json', Prefer: 'return=representation' }),
+        body: JSON.stringify(row)
+      });
+    }).then(function (r) {
+      if (!r.ok) throw new Error('row ' + r.status);
+      return r.json();
+    }).then(function (rows) {
+      var rec = (rows && rows[0]) || row;
+      B.shared.unshift(fromShared(rec));
+      B.sharedState = 'ok';
+      return rec;
+    });
+  }
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -107,13 +213,14 @@ window.SkyBoard = (function () {
   /* ------------------------------------------------------------- 그리기 */
   function allTargets() {
     var set = {};
-    B.posts.forEach(function (p) { if (p.target) set[p.target] = 1; });
+    B.posts.concat(B.shared).forEach(function (p) { if (p.target) set[p.target] = 1; });
     return Object.keys(set).slice(0, 14);
   }
 
   function visible() {
     var q = B.q.trim().toLowerCase();
-    return B.posts.filter(function (p) {
+    var all = B.posts.concat(B.shared);
+    return all.filter(function (p) {
       if (B.filter !== 'all' && p.target !== B.filter) return false;
       if (!q) return true;
       return [p.title, p.target, p.place, p.gear, p.nick, p.memo].join(' ').toLowerCase().indexOf(q) >= 0;
@@ -126,7 +233,7 @@ window.SkyBoard = (function () {
   function cardHtml(p) {
     return '<button class="ms-card" type="button" data-ms-open="' + esc(p.id) + '" aria-label="' + esc(p.title) + ' 크게 보기">' +
       '<span class="ms-thumb"><img src="' + esc(p.img) + '" alt="' + esc(p.title) + ' — ' + esc(p.target || '') + '" loading="lazy" decoding="async">' +
-      (p.sample ? '<span class="ms-badge">예시</span>' : '') + '</span>' +
+      (p.sample ? '<span class="ms-badge">예시</span>' : (p.shared ? '<span class="ms-badge ms-badge-live">공유</span>' : '')) + '</span>' +
       '<span class="ms-body">' +
       '  <span class="ms-target">' + esc(p.target || '관측 대상 미기록') + '</span>' +
       '  <strong>' + esc(p.title) + '</strong>' +
@@ -143,7 +250,8 @@ window.SkyBoard = (function () {
     grid.innerHTML = vis.length ? vis.map(cardHtml).join('')
       : '<p class="ms-empty">아직 이 조건의 사진이 없습니다. <b>[＋ 사진 올리기]</b>로 첫 사진을 올려 보세요.</p>';
     var cnt = $('#msCount');
-    if (cnt) cnt.textContent = vis.length ? vis.length + '장 · 카드를 누르면 크게 볼 수 있습니다' : '0장';
+    var live = B.sharedState === 'ok' ? ' · 모두에게 공유 중' : (B.sharedState === 'loading' ? ' · 공유 사진 불러오는 중' : '');
+    if (cnt) cnt.textContent = (vis.length ? vis.length + '장 · 카드를 누르면 크게 볼 수 있습니다' : '0장') + live;
     paintChips();
   }
 
@@ -159,7 +267,7 @@ window.SkyBoard = (function () {
 
   /* ------------------------------------------------------------- 모달 */
   function openPost(id) {
-    var p = B.posts.filter(function (x) { return x.id === id; })[0];
+    var p = B.posts.concat(B.shared).filter(function (x) { return x.id === id; })[0];
     var box = $('#msModal');
     if (!p || !box) return;
     B.openId = id;
@@ -177,14 +285,15 @@ window.SkyBoard = (function () {
       '  <button class="ms-modal-x" type="button" data-ms-close aria-label="닫기">×</button>' +
       '  <div class="ms-modal-photo"><img src="' + esc(p.img) + '" alt="' + esc(p.title) + '"></div>' +
       '  <div class="ms-modal-body">' +
-      '    <p class="ms-modal-target">' + esc(p.target || '관측 대상 미기록') + (p.sample ? ' · 예시' : '') + '</p>' +
+      '    <p class="ms-modal-target">' + esc(p.target || '관측 대상 미기록') + (p.sample ? ' · 예시' : (p.shared ? ' · 공유' : '')) + '</p>' +
       '    <h3>' + esc(p.title) + '</h3>' +
       '    <dl class="ms-facts">' + rows.map(function (r) {
         return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>';
       }).join('') + '</dl>' +
       '    <div class="ms-modal-actions">' +
       (p.sample ? '<span class="ms-note">예시 카드입니다 — 실제로 올린 글이 아닙니다.</span>'
-        : '<button class="mini-btn" type="button" data-ms-del="' + esc(p.id) + '">🗑 이 글 삭제</button>') +
+        : (p.shared ? '<span class="ms-note">모두에게 공유된 사진입니다 · 올린 사람만 지울 수 있습니다.</span>'
+        : '<button class="mini-btn" type="button" data-ms-del="' + esc(p.id) + '">🗑 이 글 삭제</button>')) +
       '      <button class="mini-btn" type="button" data-ms-close>닫기</button>' +
       '    </div>' +
       '  </div></div>';
@@ -281,24 +390,46 @@ window.SkyBoard = (function () {
       img: DRAFT.img, title: title.slice(0, 60), target: target.slice(0, 40),
       date: date, time: val('msTime'), place: place.slice(0, 40),
       gear: val('msGear').slice(0, 70), nick: val('msNick').slice(0, 16) || '익명',
-      memo: val('msMemo').slice(0, 80), ts: Date.now()
+      memo: val('msMemo').slice(0, 80), ts: Date.now(), w: DRAFT.w, h: DRAFT.h
     };
-    var before = used();
-    B.posts.push(post);
-    var r = save();
-    if (!r.ok || r.bytes > BUDGET) {
-      /* 저장 한도를 넘으면 방금 것을 되돌리고 안내합니다(예전 글은 건드리지 않습니다). */
-      B.posts.pop();
-      save();
-      fail('이 기기의 저장 공간이 가득 찼습니다(약 ' + Math.round(BUDGET / 1024) + 'KB). 예전 글을 지우거나 더 작은 사진으로 올려 주세요.');
-      return;
+    var btn = $('#msSubmit');
+    if (btn) { btn.disabled = true; btn.textContent = '올리는 중…'; }
+
+    function reset() { if (btn) { btn.disabled = false; btn.textContent = '올리기'; } }
+    function finish(msg) {
+      closePost();
+      B.filter = 'all'; B.q = '';
+      var q = $('#msSearch');
+      if (q) q.value = '';
+      render();
+      reset();
+      toast(msg);
     }
-    closePost();
-    B.filter = 'all'; B.q = '';
-    var q = $('#msSearch');
-    if (q) q.value = '';
-    render();
-    toast('사진을 올렸습니다. (이 기기에 저장 · ' + Math.round(r.bytes / 1024) + 'KB 사용)');
+    /* ① 모두에게 공유 — Supabase 버킷 + sky_photos 표 */
+    function localSave() {
+      var before = used();
+      B.posts.push(post);
+      var r = save();
+      if (!r.ok || r.bytes > BUDGET) {
+        /* 저장 한도를 넘으면 방금 것을 되돌리고 안내합니다(예전 글은 건드리지 않습니다). */
+        B.posts.pop();
+        save();
+        reset();
+        fail('이 기기의 저장 공간이 가득 찼습니다(약 ' + Math.round(BUDGET / 1024) + 'KB). 예전 글을 지우거나 더 작은 사진으로 올려 주세요.');
+        return;
+      }
+      finish('사진을 올렸습니다. (이 기기에만 저장 · ' + Math.round(r.bytes / 1024) + 'KB 사용)');
+    }
+    if (!sbOn()) { localSave(); return; }
+    uploadShared(post, DRAFT.img).then(function (rec) {
+      if (!rec) { localSave(); return; }
+      post.img = sbImg(rec);
+      finish('사진을 올렸습니다. 이제 별너울을 여는 모두가 볼 수 있어요.');
+    }).catch(function () {
+      /* 공유가 안 되면 이 기기 저장으로 넘어가되, 그 사실을 분명히 알립니다. */
+      localSave();
+      setTimeout(function () { toast('지금은 공유 서버에 올리지 못해 이 기기에만 저장했습니다.'); }, 2400);
+    });
   }
 
   /* ------------------------------------------------- 라이브 하늘 인증 카드 */
@@ -419,6 +550,7 @@ window.SkyBoard = (function () {
 
   function boot() {
     load(); wire(); render();
+    fetchShared();
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Escape') return;
       var f = $('#msForm'), m = $('#msModal');

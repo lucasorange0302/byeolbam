@@ -1154,8 +1154,8 @@
     }
     let s = '';
     s += '<defs><radialGradient id="skyG" cx="50%" cy="45%" r="60%">' +
-      '<stop offset="0%" stop-color="' + (red ? RC.sky0 : 'rgba(30,48,90,.55)') + '"/>' +
-      '<stop offset="100%" stop-color="' + (red ? RC.sky1 : 'rgba(6,10,20,.9)') + '"/>' +
+      '<stop offset="0%" stop-color="' + (red ? RC.sky0 : 'rgba(20,29,48,.5)') + '"/>' +
+      '<stop offset="100%" stop-color="' + (red ? RC.sky1 : 'rgba(4,7,14,.94)') + '"/>' +
       '</radialGradient>' +
       /* 🌌 은하수 지도용 그라디언트 — 팽대부·별구름·먼지 띠 + 지평선 원 클립 */
       '<radialGradient id="mwWarm" cx="50%" cy="50%" r="50%">' +
@@ -1234,9 +1234,12 @@
       faintCool: [RC.dotCool, 1.7, 0.8], faintWarm: [RC.dotWarm, 1.7, 0.8],
       dimCool: [RC.dotCool, 1.3, 0.62], dimWarm: [RC.dotWarm, 1.3, 0.62]
     } : {
-      midCool: ['#dbe6ff', 2.2, 0.95], midWarm: ['#fff0d8', 2.2, 0.95],
-      faintCool: ['#cddcff', 1.7, 0.8], faintWarm: ['#ffe9cc', 1.7, 0.8],
-      dimCool: ['#c3d4f5', 1.3, 0.62], dimWarm: ['#ffe0c4', 1.3, 0.62]
+      /* v3.83 — 남현님 「은하수 색차이가 너무 심해 / 파란색 검은색」:
+         은하수 띠를 따라 몰려 있는 4~6등급 잔별을 밤하늘에 스며들 정도로 낮췄습니다.
+         (띠의 '먼지 같은 흰 점' 대부분이 이 잔별이었습니다.) */
+      midCool: ['#dbe6ff', 2.1, 0.88], midWarm: ['#fff0d8', 2.1, 0.88],
+      faintCool: ['#c8d5ee', 1.5, 0.5], faintWarm: ['#f3e2c8', 1.5, 0.5],
+      dimCool: ['#b9c6de', 1.1, 0.3], dimWarm: ['#e8d6bd', 1.1, 0.3]
     };
     Object.keys(dots).forEach(function (key) {
       const stl = DOT_STYLE[key];
@@ -4969,18 +4972,18 @@
              알파 곡선은 smoothstep — 예전의 선형 (lum−4)/12 는 밝은 매듭 가장자리에서
              알파가 계단처럼 튀어 '하얀 얼룩·구름 덩어리'로 보였습니다. 폭을 넓혀(2.5~20)
              은은한 성운결로 낮추고, 픽셀마다 ±1.5 의 디더를 섮어 띠(banding)를 지웁니다. */
-          const t = clamp((lum - 1.2) / 16.5, 0, 1);
+          const t = clamp((lum - 2.4) / 22, 0, 1);
           const sm = t * t * (3 - 2 * t);
           const dith = ((i * 7 + j * 13) % 5) * 0.75 - 1.5;
           /* 지평선 원 가장자리도 부드럽게 — 원을 자르는 순간의 또 다른 딱딱한 선을 없앱니다. */
           const rim = clamp((half - 0.5 - rr) / (half * 0.05 + 2), 0, 1);
           /* 흰색을 더하지 않고 살짝 푸른 기운만 얹습니다(예전 +15 는 띠 전체를 하얗게 뜨게 했습니다). */
-          const addR = o.red ? 7 : 4, addG = o.red ? 5 : 7, addB = o.red ? 3 : 12;
+          const addR = o.red ? 4 : 4, addG = o.red ? 3 : 4, addB = o.red ? 2 : 4;
           const o4 = ((j * side) + i) * 4;
-          dat[o4] = cr * k * 0.94 + addR;
-          dat[o4 + 1] = cg * k * 0.94 + addG;
-          dat[o4 + 2] = Math.min(255, cb * k * 0.96 + addB);
-          dat[o4 + 3] = Math.round(clamp(255 * Math.pow(sm, 1.10) * 0.96 * wing * rim + dith * wing, 0, 255));
+          dat[o4] = cr * k * 0.84 + addR;
+          dat[o4 + 1] = cg * k * 0.86 + addG;
+          dat[o4 + 2] = Math.min(255, cb * k * 0.88 + addB);
+          dat[o4 + 3] = Math.round(clamp(255 * Math.pow(sm, 1.65) * 0.44 * wing * rim + dith * wing * 0.4, 0, 255));
           n++;
         }
       }
@@ -5035,10 +5038,12 @@
       if (chunk.length > 1) halo.push(chunk);
       halo.forEach(function (ch) {
         const d = ch.map(function (p, i) { return (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join(' ');
-        out.push('<path d="' + d + '" fill="none" stroke="' + (red ? 'rgba(255,150,116,.55)' : 'rgba(178,198,238,.55)') +
-          '" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" opacity=".13" filter="url(#mwGlow)"/>');
-        out.push('<path d="' + d + '" fill="none" stroke="' + (red ? 'rgba(255,176,132,.6)' : 'rgba(214,226,255,.6)') +
-          '" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity=".14" filter="url(#mwGlow2)"/>');
+        /* v3.83 — 남현님 「파란색 검은색」: 넓게 번지는 헤일로가 밤하늘보다 밝고 푸르게 떠 보였습니다.
+           색을 푸른 기운 없는 중성 회백색으로, 세기를 절반 아래로 낮춰 배경에 스며들게 합니다. */
+        out.push('<path d="' + d + '" fill="none" stroke="' + (red ? 'rgba(255,150,116,.45)' : 'rgba(196,192,186,.45)') +
+          '" stroke-width="38" stroke-linecap="round" stroke-linejoin="round" opacity=".038" filter="url(#mwGlow)"/>');
+        out.push('<path d="' + d + '" fill="none" stroke="' + (red ? 'rgba(255,176,132,.5)' : 'rgba(222,216,204,.5)') +
+          '" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity=".04" filter="url(#mwGlow2)"/>');
       });
 
       /* 🌌 은하수 — 라이브 뷰와 같은 은하좌표 파노라마 텍스처를 투영에 맞춰 픽셀 샘플링한 한 장.
@@ -5060,8 +5065,8 @@
         d += 'M' + p.x.toFixed(1) + ' ' + p.y.toFixed(1) + 'h.1';
         cnt++;
       }
-      if (d) out.push('<path d="' + d + '" fill="none" stroke="' + (red ? '#ff9d80' : '#d7e3ff') +
-        '" stroke-width="0.8" stroke-linecap="round" opacity="' + (red ? 0.45 : 0.38) + '"/>');
+      if (d) out.push('<path d="' + d + '" fill="none" stroke="' + (red ? '#ff9d80' : '#cdd9f2') +
+        '" stroke-width="0.55" stroke-linecap="round" opacity="' + (red ? 0.26 : 0.1) + '"/>');
       return { svg: '<g clip-path="url(#mwClip)">' + out.join('') + '</g>', stars: cnt };
     }
 
@@ -6193,7 +6198,16 @@
        ② 화면을 빠르게 넘길 때 라이브 뷰가 맨 아래로 내려간 채 열리던 스크롤 문제(views.js).
        ③ 전국민용 서비스에 남아 있던 특정 개인 지역(기본값·출발 기준)을 없애고, 기본 관측지를
           서울로 두었습니다(관측 명소의 출발 기준 행·소요 시간 문구도 제거 — 전국 기준 안내). */
-  const APP_PATCH = '2';
+  /* v3.83 — 세부 수정판 3 (2026-12-01): 남현님 요청 다섯 가지.
+       ① 🛰️ 자료관을 실제 우주기관 사진 10,000장으로 — 100장씩 100묶음 지연 로딩,
+          열 때마다 섞기·🔀 새로 섞기·기관 필터·키워드 검색.
+       ② 🏆 우주 최고 기록관 15 → 28종(부메랑 성운·알키오네우스·IC 1101·헤르쿨레스 장성·
+          가이아 BH1·M87*·마리네리스 협곡·이오·보이저 1호·SGR 1806−20·S4714·타란툴라·토성).
+       ③ 💬 공유 게시판(#board) 신설 — Supabase board_posts·board_comments·공감 RPC.
+       ④ 📸 「내가 찍은 하늘」을 Supabase sky_photos 표·sky-photos 버킷으로 모두에게 공유.
+       ⑤ 🔭 관측 난이도 기준표(ObsGrade)를 하나로 — 도감 41종·하늘 전체 도감 2만 3천 종.
+       + 남현님 제보 반영: 전천 지도 은하수 색·밝기 완화, 🍪 둥둥 떠다니는 우주 쿠키 버튼. */
+  const APP_PATCH = '3';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -6204,6 +6218,98 @@
     const list = document.querySelectorAll('[data-app-version]');
     for (let i = 0; i < list.length; i++) list[i].textContent = txt;
   }
+
+  /* =====================================================================
+     🔭 관측 난이도·장비 기준표 (v3.83)
+     ---------------------------------------------------------------------
+     남현님 제보 「도감의 관측 난이도가 많이 이상한데 손 봐줘」 → 도감 41종과
+     하늘 전체 도감 2만 3천여 종에 **같은 자**로 난이도(★1~★5)와 장비를 매깁니다.
+
+     기준(위에서부터 먼저 맞는 것):
+       0) 한국(북위 37.5°)에서 지평선 위로 뜨지 않는 천체(적위 < −52.5°) → ★5 · 관측 불가
+       1) 외계행성계 → 별을 가리지 않고 직접 볼 수 없음 → ★5 · 관측 불가(사진)
+       2) 태양계 천체는 '겉보기 등급'이 아니라 **찾기 쉬운가·충분히 밝은가**로:
+          달 ★1 · 금성 ★1 · 목성 ★1 · 토성 ★1 · 화성 ★1(충 때)~★2 · 수성 ★3(박명)
+          천왕성 ★3(쌍안경) · 해왕성 ★4(소형 망원경) · 태양 ★1(태양 전용 필터 필수)
+       3) 나머지는 겉보기 등급:
+          ≤ 3.0 → ★1 · 3~5 → ★2 · 5~8 → ★3 · 8~10.5 → ★4 · > 10.5 → ★5
+       4) 은하·성운·행성상성운처럼 빛이 넓게 퍼진 천체는 같은 등급이라도 훨씬 어둡습니다.
+          표면 밝기(SB = 등급 + 2.5·log10(면적 arcsec²)) 가 22.0보다 어두우면 한 단계,
+          23.5보다 어두우면 두 단계 더 어렵게 봅니다(최대 ★5).
+       5) 장비: ★1 맨눈 · ★2 쌍안경 · ★3 소형 망원경(구경 80~150mm) ·
+          ★4 중·대구경(200mm 이상)·암흑 하늘 · ★5 사진·관측 불가
+     ===================================================================== */
+  const ObsGrade = (function () {
+    const EQUIP = ['', '맨눈', '쌍안경', '소형 망원경', '중·대구경', '사진 · 관측 불가'];
+    const LABEL = ['', '아주 쉬움', '쉬움', '보통', '어려움', '매우 어려움'];
+    const GALAXY = { G: 1, GPair: 1, GTrpl: 1, GGroup: 1, '은하': 1, '은하쌍': 1, '은하군': 1, '은하삼중': 1 };
+    const PLANET = { mercury: 3, venus: 1, mars: 1, jupiter: 1, saturn: 1, uranus: 3, neptune: 4, moon: 1, sun: 1 };
+    const LAT_KR = 37.5;
+
+    /* '85′ × 60′' · '1.4′' · '약 25°' 같은 표기 → 각분(arcmin) 숫자 */
+    function sizeOf(o) {
+      if (typeof o.sizeA === 'number') return o.sizeA;
+      if (typeof o.s === 'number') return o.s;
+      const t = String(o.size || '').replace(/,/g, '');
+      const m = t.match(/([\d.]+)\s*([°′'"])/);
+      if (!m) return 0;
+      const v = Number(m[1]) || 0;
+      return m[2] === '°' ? v * 60 : v;
+    }
+    function visibleFromKorea(dec) {
+      if (dec == null || dec === '' || isNaN(dec)) return true;
+      return (90 - Math.abs(LAT_KR - Number(dec))) > 0.5;
+    }
+    function of(o) {
+      o = o || {};
+      const type = String(o.type || o.t || '');
+      const dyn = String(o.dynamic || '').toLowerCase();
+      const mag = (o.mag == null || o.mag === '') ? (o.m == null ? null : Number(o.m)) : Number(o.mag);
+      const dec = (o.decD != null) ? o.decD : (o.dec != null ? o.dec : null);
+      const size = sizeOf(o);
+
+      if (dec != null && !visibleFromKorea(dec)) {
+        return { diff: 5, equip: 5, why: '한국(북위 37.5°)에서는 지평선 위로 거의 뜨지 않습니다.' };
+      }
+      if (type === 'exo' || /외계행성/.test(type)) {
+        return { diff: 5, equip: 5, why: '외계행성은 별 앞을 지나며 밝기가 아주 조금 떨어지는 것을 측정해 찾습니다. 망원경으로 직접 볼 수 없습니다.' };
+      }
+      if (dyn && PLANET[dyn]) {
+        const d = PLANET[dyn];
+        return { diff: d, equip: d === 1 ? 1 : (d === 3 ? 2 : 3), why: planetWhy(dyn) };
+      }
+      if (mag == null || isNaN(mag)) return { diff: 3, equip: 3, why: '밝기 정보가 없어 보통 난이도로 둡니다.' };
+      /* 크고 밝은 천체는 등급 숫자와 별개로 맨눈에 보입니다(오리온 대성운·안드로메다·플레이아데스 등) */
+      if (size >= 30 && mag <= 4.5) return { diff: 1, equip: 1, why: '' };
+      let d = mag <= 3 ? 1 : mag <= 6 ? 2 : mag <= 9 ? 3 : mag <= 11 ? 4 : 5;
+      /* 은하는 빛이 넓게 퍼져 같은 등급이라도 훨씬 어둡습니다 — 표면 밝기로 보정 */
+      if (GALAXY[type] && size > 0) {
+        const area = Math.PI * Math.pow(size * 60 / 2, 2);
+        const sb = mag + 2.5 * Math.log10(area);
+        if (sb >= 24) d = Math.min(5, d + 2);
+        else if (sb >= 23) d = Math.min(5, d + 1);
+      }
+      return { diff: d, equip: d === 5 ? 4 : d, why: '' };
+    }
+    function planetWhy(k) {
+      const key = String(k).toLowerCase();
+      if (key === 'mercury') return '해와 가장 가까워 박명(해 뜨기 전·진 뒤)에 낮은 하늘에서만 잠깐 보입니다.';
+      if (key === 'uranus') return '6등급 안팎이라 맨눈으로는 어렵고, 쌍안경이나 작은 망원경이 필요합니다.';
+      if (key === 'neptune') return '8등급이라 소형 망원경과 별지도로 찾아야 합니다.';
+      if (key === 'sun') return '태양 전용 필터를 쓴 상태에서만 봅니다. 필터 없이 보면 실명합니다.';
+      if (key === 'mars') return '충(가까울 때)에는 아주 밝지만, 멀어지면 2등급 안팎입니다.';
+      if (key === 'moon') return '아주 밝아 맨눈으로 쉽게 볼 수 있습니다.';
+      return '아주 밝아 맨눈으로 쉽게 찾을 수 있습니다.';
+    }
+    return {
+      of: of,
+      sizeOf: sizeOf,
+      equipLabel: function (d) { return EQUIP[d] || ''; },
+      diffLabel: function (d) { return LABEL[d] || ''; },
+      equip: EQUIP, label: LABEL, visibleFromKorea: visibleFromKorea,
+      RULE: '크기 30′ 이상·등급 4.5 이하 → ★1. 그 밖에는 등급 ≤3 ★1 · ≤6 ★2 · ≤9 ★3 · ≤11 ★4 · 그 이상 ★5. 은하는 표면 밝기로 한두 단계 보정. 태양계는 찾기 쉬운가로, 한국에서 안 뜨는 남반구 천체·외계행성은 ★5.'
+    };
+  })();
 
   const DEEP = {
     liveLocalFov: 60, liveGaiaFov: 1.2, livePreloadFov: 3.5, warmGaiaFov: 0,
@@ -10522,6 +10628,7 @@
     aimAt: aimAt,
     aimRaDec: aimRaDec,
     aimObject: aimObject,
+    obsGrade: function (o) { return ObsGrade.of(o); },
     showInspector: showInspector,
     setViewDate: setViewDate,
     applyPreset: applyPreset,

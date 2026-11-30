@@ -387,6 +387,22 @@ def test_lab(br, base):
 # ---------------------------------------------------------------- E 게시판
 def test_board(br, base):
     ctx, pg, errs = open_page(br, base, 'mobile.html', '#mysky')
+    # v3.83 — 이 게시판은 이제 Supabase 와 공유됩니다. 자동 검증이 **실서버에 글·사진을 남기지 않도록**
+    # 모든 Supabase 요청을 가로막고 가짜 응답으로 바꿉니다(업로드 경로 검증은 test_v383.py D항목).
+    def _mock(route, req):
+        u = req.url
+        if req.method == 'GET':
+            return route.fulfill(status=200, content_type='application/json', body='[]')
+        if '/storage/v1/object/' in u:
+            return route.fulfill(status=200, content_type='application/json', body='{"Key":"x"}')
+        if '/rest/v1/sky_photos' in u:
+            row = json.loads(req.post_data or b'{}')
+            row['created_at'] = '2026-12-01T00:00:00Z'
+            return route.fulfill(status=201, content_type='application/json', body=json.dumps([row]))
+        return route.continue_()
+    pg.route('https://plwiefzmfqsfsriohzpd.supabase.co/**', _mock)
+    pg.reload(wait_until='load')
+    pg.wait_for_timeout(1600)
     pg.evaluate("window.__views.go('mysky')")
     pg.wait_for_timeout(700)
     ok('E1 게시판 화면 열림', pg.evaluate("window.__views.current()") == 'mysky')
@@ -454,13 +470,27 @@ def test_board(br, base):
     ok('E11 XSS 이스케이프 — 주입된 태그·스크립트 없음',
        not pg.evaluate("window.__xss || document.querySelector('#msGrid img[src=\"x\"]') || document.querySelectorAll('#msGrid b').length>0"))
 
-    # 글 삭제
+    # v3.83 — 사진은 이제 Supabase 로 공유됩니다. 공유 사진은 anon 키로 지울 수 없으므로(서버 정책)
+    # 삭제 버튼 대신 안내를 보여 주고, **이 기기에만 저장한 글**만 삭제할 수 있습니다.
     pg.on('dialog', lambda d: d.accept())
     pg.evaluate("document.querySelector('#msGrid .ms-card').click()")
     pg.wait_for_timeout(500)
+    shared_ok = pg.evaluate("""(() => {
+      const box = document.querySelector('#msModal');
+      return !!box && !box.querySelector('[data-ms-del]') && box.textContent.includes('공유된 사진');
+    })()""")
+    pg.evaluate("document.querySelector('#msModal [data-ms-close]').click()")
+    pg.wait_for_timeout(300)
+    n0 = pg.evaluate("document.querySelectorAll('#msGrid .ms-card').length")
+    pg.evaluate("""SkyBoard.add({ id: 'local-only-test', img: 'assets/mysky/sample-moon.jpg', title: '이 기기에만 저장한 글',
+      target: '달', date: '2026-12-02', place: '서울', nick: '테스터', memo: '삭제 검증' })""")
+    pg.wait_for_timeout(400)
+    pg.evaluate("document.querySelector('[data-ms-open=\"local-only-test\"]').click()")
+    pg.wait_for_timeout(400)
     pg.evaluate("document.querySelector('#msModal [data-ms-del]').click()")
     pg.wait_for_timeout(700)
-    ok('E12 글 삭제', pg.evaluate("document.querySelectorAll('#msGrid .ms-card').length") == 4)
+    ok('E12 공유 사진은 안내만, 이 기기 저장 글은 삭제됨',
+       shared_ok and pg.evaluate("document.querySelectorAll('#msGrid .ms-card').length") == n0)
 
     # 라이브 하늘 인증 카드
     pg.evaluate("window.__views.go('live')")
@@ -480,16 +510,16 @@ def test_version(base):
     app = (ROOT / 'app.js').read_text(encoding='utf-8')
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
     idx = (ROOT / 'index.html').read_text(encoding='utf-8')
-    ok('F1 APP_RELEASE 38 · APP_PATCH 2 (v3.82)',
-       "const APP_RELEASE = '38'" in app and "const APP_PATCH = '2'" in app)
-    ok('F2 sw.js VERSION 2026-12-01.1', "var VERSION = '2026-12-01.1'" in sw)
+    ok('F1 APP_RELEASE 38 · APP_PATCH 3 (v3.83)',
+       "const APP_RELEASE = '38'" in app and "const APP_PATCH = '3'" in app)
+    ok('F2 sw.js VERSION 2026-12-01.2', "var VERSION = '2026-12-01.2'" in sw)
     pages = ['index.html', 'mobile.html', 'desktop.html', '별너울지도.html']
-    bad = [f for f in pages if '별너울 v3.82' not in (ROOT / f).read_text(encoding='utf-8')]
-    ok('F3 네 판 모두 「별너울 v3.82」', not bad, {'bad': bad})
+    bad = [f for f in pages if '별너울 v3.83' not in (ROOT / f).read_text(encoding='utf-8')]
+    ok('F3 네 판 모두 「별너울 v3.83」', not bad, {'bad': bad})
     ok('F4 단일 파일판에 새 모듈 5종이 모두 들어 있음',
        all(k in (ROOT / '별너울지도.html').read_text(encoding='utf-8')
            for k in ['window.SatSky', 'window.FovGuide', 'window.DDay', 'window.LabSims', 'window.SkyBoard']))
-    ok('F5 README 에 v3.82 기록', 'v3.82' in (ROOT / 'README.md').read_text(encoding='utf-8'))
+    ok('F5 README 에 v3.83 기록', 'v3.83' in (ROOT / 'README.md').read_text(encoding='utf-8'))
     ok('F6 build.py 가 새 JS 6종을 인라인 목록에 넣음',
        all(k in (ROOT / 'build.py').read_text(encoding='utf-8')
            for k in ["'satellite.min.js'", "'data-sat.js'", "'sat.js'", "'fov.js'", "'events.js'", "'lab-sims.js'", "'mysky.js'"]))
@@ -596,15 +626,15 @@ def test_live():
         try:
             with urllib.request.urlopen(base + '/app.js', timeout=25) as r:
                 body = r.read().decode('utf-8', 'replace')
-            ok('H1 %s app.js — release 38 · patch 2 (v3.82)' % name,
-               "const APP_RELEASE = '38'" in body and "const APP_PATCH = '2'" in body, {})
+            ok('H1 %s app.js — release 38 · patch 3 (v3.83)' % name,
+               "const APP_RELEASE = '38'" in body and "const APP_PATCH = '3'" in body, {})
         except Exception as e:
             ok('H1 %s app.js' % name, False, str(e)[:120])
         try:
             with urllib.request.urlopen(base + '/', timeout=25) as r:
                 st = r.status
                 html = r.read().decode('utf-8', 'replace')
-            ok('H2 %s / HTTP 200 · 「별너울 v3.82」' % name, st == 200 and '별너울 v3.82' in html, {'status': st})
+            ok('H2 %s / HTTP 200 · 「별너울 v3.83」' % name, st == 200 and '별너울 v3.83' in html, {'status': st})
         except Exception as e:
             ok('H2 %s /' % name, False, str(e)[:120])
     with sync_playwright() as p:

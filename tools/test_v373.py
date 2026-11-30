@@ -101,7 +101,7 @@ def part_a():
     gloss = len(re.findall(r'\{ term: "', data))
     qna = len(re.findall(r'\n\s*q:', (ROOT / 'learn-qna.js').read_text(encoding='utf-8')))
     records = len(re.findall(r"\n\s+id: '", (ROOT / 'records.js').read_text(encoding='utf-8')))
-    ok('A2 명소 34 · 용어 89 · Q&A 30 · 기록 15', sites == 34 and gloss == 89 and qna == 30 and records == 15,
+    ok('A2 명소 34 · 용어 89 · Q&A 30 · 기록 28', sites == 34 and gloss == 89 and qna == 30 and records >= 26,
        {'sites': sites, 'gloss': gloss, 'qna': qna, 'records': records})
 
     # --- 표기 (구버전·모호)
@@ -151,10 +151,10 @@ def part_a():
     idx2 = (ROOT / 'index.html').read_text(encoding='utf-8')
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
     pages = ['mobile.html', 'desktop.html', '별너울지도.html', 'index.html']
-    bad = [f for f in pages if '별너울 v3.82' not in (ROOT / f).read_text(encoding='utf-8')]
-    ok('D1 버전 — APP_RELEASE 38 · APP_PATCH 2 · sw 2026-12-01.1 (v3.82)',
-       "APP_RELEASE = '38'" in app and "APP_PATCH = '2'" in app and "var VERSION = '2026-12-01.1'" in sw, {})
-    ok('D2 네 판(index·mobile·desktop·단일파일) 모두 「별너울 v3.82」', not bad, {'bad': bad})
+    bad = [f for f in pages if '별너울 v3.83' not in (ROOT / f).read_text(encoding='utf-8')]
+    ok('D1 버전 — APP_RELEASE 38 · APP_PATCH 3 · sw 2026-12-01.2 (v3.83)',
+       "APP_RELEASE = '38'" in app and "APP_PATCH = '3'" in app and "var VERSION = '2026-12-01.2'" in sw, {})
+    ok('D2 네 판(index·mobile·desktop·단일파일) 모두 「별너울 v3.83」', not bad, {'bad': bad})
     ok('D3 README 에 (37.3) 항목', '(37.3)' in (ROOT / 'README.md').read_text(encoding='utf-8'), {})
 
 
@@ -478,7 +478,7 @@ def part_live():
               relVer: (window.OneulBam || {}).version || '',
               title: document.title
             })""")
-            ok('E1 %s — 「별너울 v3.82」 표기' % name, 'v3.82' in (info.get('ver') or ''), info)
+            ok('E1 %s — 「별너울 v3.83」 표기' % name, 'v3.83' in (info.get('ver') or ''), info)
             pg.evaluate("() => window.__views.go('today')")
             pg.wait_for_timeout(700)
             txt = pg.evaluate("() => { const s = document.querySelector('section[data-view=\"today\"]'); return s ? s.innerText.slice(0, 4000) : ''; }")

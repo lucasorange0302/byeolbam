@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>moon phase probe</title>
+<style>body{background:#101018;margin:0;padding:10px}canvas{display:block}</style></head>
+<body><canvas id="c" width="380" height="240"></canvas>
+<script>
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const R = 32;
+function phase(x, y, r, ill, waxing) {
+  const rx = Math.max(0.4, r * Math.abs(1 - 2 * ill));
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(70,70,76,.7)'; ctx.fill();
+  ctx.beginPath();
+  if (waxing) {
+    ctx.arc(x, y, r, -Math.PI / 2, Math.PI / 2, false);
+    ctx.ellipse(x, y, rx, r, 0, Math.PI / 2, -Math.PI / 2, ill < 0.5);
+  } else {
+    ctx.arc(x, y, r, Math.PI / 2, -Math.PI / 2, false);
+    ctx.ellipse(x, y, rx, r, 0, -Math.PI / 2, Math.PI / 2, ill < 0.5);
+  }
+  ctx.closePath();
+  ctx.fillStyle = '#ffeec8'; ctx.fill();
+  ctx.fillStyle = '#99a'; ctx.font = '9px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText((waxing ? 'W ' : 'N ') + Math.round(ill * 100) + '%', x, y + r + 14);
+}
+let i = 0;
+[0.15, 0.35, 0.5, 0.68, 0.9].forEach(function (k) { phase(42 + i * 70, 52, R, k, true); i++; });
+i = 0;
+[0.15, 0.35, 0.5, 0.68, 0.9].forEach(function (k) { phase(42 + i * 70, 152, R, k, false); i++; });
+</script></body></html>

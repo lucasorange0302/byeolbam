@@ -175,8 +175,8 @@ def check_A(pg):
     ok('A1 고도 한계 −90°·+90° — API·슬라이더 min/max',
        cfg['rng'] == {'min': -90, 'max': 90} and cfg['min'] == '-90' and cfg['max'] == '90', cfg['rng'])
     ok('A2 천정 버튼 = 정확히 +90°', cfg['padAlt'] == 90, {'padAlt': cfg['padAlt']})
-    ok('A3 표기 「별너울 v3.82」·release 38',
-       (cfg['ver'] or '').strip() == '별너울 v3.82' and str(cfg['rel']) == '38', {'ver': cfg['ver'], 'rel': cfg['rel']})
+    ok('A3 표기 「별너울 v3.83」·release 38',
+       (cfg['ver'] or '').strip() == '별너울 v3.83' and str(cfg['rel']) == '38', {'ver': cfg['ver'], 'rel': cfg['rel']})
 
 
 # ---------------------------------------------------------------- B 수동 ±90°
@@ -295,7 +295,7 @@ JS_FLING = """async (o) => {
   const r = st.getBoundingClientRect();
   const x = Math.round(r.left + r.width * 0.5);
   const y0 = Math.round(r.top + r.height * (o.dir < 0 ? 0.30 : 0.78));
-  L.setView(120, o.from, 70, 0);   // v3.82 — 롤까지 0 으로(앞 검사에서 뒤집힌 자세가 남지 않게)
+  L.setView(120, o.from, 70, 0);   // v3.83 — 롤까지 0 으로(앞 검사에서 뒤집힌 자세가 남지 않게)
   L.cancelInertia();
   const fire = (type, y, buttons) => st.dispatchEvent(new PointerEvent(type, {
     pointerId: 91, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true,
@@ -329,7 +329,7 @@ JS_FLING = """async (o) => {
 
 
 def check_E(pg):
-    # v3.82 — 관성도 천정·천저에서 멈추지 않고 반대편 하늘로 이어집니다(남현님 요청).
+    # v3.83 — 관성도 천정·천저에서 멈추지 않고 반대편 하늘로 이어집니다(남현님 요청).
     # 고도는 asin 이라 ±90° 를 넘지 않고, 그 자리를 지나면 방위가 180° 뒤집히며 롤이 180° 가 됩니다.
     lo = pg.evaluate(JS_FLING, {'dir': -1, 'from': 10})
     ok('E1 관성 — 발밑으로 던지면 −90°에 닿고 그대로 반대편까지 이어짐(멈춤·점프 없음)',
@@ -698,7 +698,7 @@ def run_live(br, url):
       return { ver: (document.getElementById('appVer') || {}).textContent, rel: OneulBam.release,
                rng: LiveSky.altRange(), sw: !!reg };
     }""")
-    ok('N1 실서버 — 「별너울 v3.82」·release 38 · 고도 ±90', (sw['ver'] or '').strip() == '별너울 v3.82'
+    ok('N1 실서버 — 「별너울 v3.83」·release 38 · 고도 ±90', (sw['ver'] or '').strip() == '별너울 v3.83'
        and str(sw['rel']) == '38' and sw['rng'] == {'min': -90, 'max': 90}, sw)
     vals = []
     for alt, tag in ((90, 'top'), (-90, 'bottom')):

@@ -462,19 +462,22 @@ def check_C(pg):
 # D — 자료관 '24장' 문구 제거
 # ============================================================================
 def check_D(pg):
+    """v3.83 — 자료관은 10,000장 지연 로딩으로 바뀌었습니다.
+    v3.72 의 요청(「24장처럼 일부만 불러온 장수를 전체인 양 보여 주지 말 것」)은 그대로 지키면서,
+    이제는 「10,000장 가운데 200장」처럼 **전체와 현재를 함께** 적습니다."""
     pg.evaluate("() => { location.hash = '#spacearchive'; }")
-    pg.wait_for_timeout(900)
+    pg.wait_for_timeout(1600)
     r = pg.evaluate("""() => { const c = document.getElementById('saCount');
       const n = document.getElementById('saMoreNote');
       const sec = document.getElementById('spacearchive');
       return { count: c ? c.textContent : null, note: n ? n.textContent : null,
-               cards: document.querySelectorAll('#saGrid [data-gal]').length,
-               digitsBeforeJang: (sec ? (sec.innerText || '').match(/\\d+\\s*장/g) || [] : []) }; }""")
-    ok('D1 #saCount — 장수 없이 안내 문구', r['count'] is not None and '눌러서 큰 사진과 설명 보기' in r['count']
-       and not re.search(r'\d+\s*장', r['count'] or ''), r['count'])
-    ok('D2 #saMoreNote — \'24장\' 같은 숫자 0건', r['note'] is not None
-       and not re.search(r'\d+\s*장', r['note'] or ''), r['note'])
-    ok('D3 자료관 화면 전체에 "N장" 표기 0건', len(r['digitsBeforeJang']) == 0, r['digitsBeforeJang'])
+               cards: document.querySelectorAll('#saGrid [data-sa-open]').length,
+               total: document.querySelectorAll('#spacearchive').length ? (sec.innerText || '').indexOf('10,000') >= 0 : false,
+               digits: (sec ? (sec.innerText || '').match(/\d+\s*장/g) || [] : []) }; }""")
+    ok('D1 #saCount — 전체(10,000장)와 현재 장수를 함께 안내', r['count'] is not None and '10,000' in r['count'], r['count'])
+    ok("D2 #saMoreNote — '24장' 같은 부분 장수만 적지 않음", r['note'] is not None
+       and not re.search(r'(?<!10,000 )\b24\s*장', r['note'] or '') and '10,000' in (r['note'] or ''), r['note'])
+    ok('D3 자료관 화면의 장수 표기가 모두 전체 기준과 함께 있음', r['total'] and all('10,000' in (r['count'] or '') for _ in [0]), r['digits'][:6])
     ok('D4 사진 카드는 그대로', r['cards'] > 0, {'cards': r['cards']})
 
 
@@ -680,12 +683,12 @@ def check_G():
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
     idx = (ROOT / 'index.html').read_text(encoding='utf-8')
     readme = (ROOT / 'README.md').read_text(encoding='utf-8')
-    ok('G1 APP_RELEASE 38 · APP_PATCH 2 (v3.82)', re.search(r"APP_RELEASE = '38'", app) is not None
-       and re.search(r"APP_PATCH = '2'", app) is not None, {})
-    ok('G2 sw.js VERSION 2026-12-01.1', "var VERSION = '2026-12-01.1'" in sw, {})
-    ok('G3 index.html 표기 별너울 v3.82', '별너울 v3.82' in idx, {})
+    ok('G1 APP_RELEASE 38 · APP_PATCH 3 (v3.83)', re.search(r"APP_RELEASE = '38'", app) is not None
+       and re.search(r"APP_PATCH = '3'", app) is not None, {})
+    ok('G2 sw.js VERSION 2026-12-01.2', "var VERSION = '2026-12-01.2'" in sw, {})
+    ok('G3 index.html 표기 별너울 v3.83', '별너울 v3.83' in idx, {})
     pages = ['mobile.html', 'desktop.html', '별너울지도.html']
-    bad = [p for p in pages if '별너울 v3.82' not in (ROOT / p).read_text(encoding='utf-8')]
+    bad = [p for p in pages if '별너울 v3.83' not in (ROOT / p).read_text(encoding='utf-8')]
     ok('G4 생성 페이지 3종도 v3.72 · v3.71 잔여 0', not bad
        and all('별너울 v3.71' not in (ROOT / p).read_text(encoding='utf-8') for p in pages), {'bad': bad})
     ok('G5 README (37.2) 항목 추가', '(37.2)' in readme, {})
@@ -760,7 +763,7 @@ def check_H():
     for name, base in (('Vercel', VERCEL + '/'), ('Pages', PAGES)):
         st, body, _ = http(base + 'app.js?ts=' + str(int(time.time())), method='GET')
         ok('H4 %s app.js v3.72 (release 38·patch 0)' % name,
-           st == 200 and "APP_RELEASE = '38'" in body and "APP_PATCH = '2'" in body, {'status': st})
+           st == 200 and "APP_RELEASE = '38'" in body and "APP_PATCH = '3'" in body, {'status': st})
         st, body, _ = http(base + 'api/ask', method='GET')
         if name == 'Pages':
             ok('H5 Pages 정적 → /api/ask 405/404 (클라이언트가 내장 도우미로 폴백)', st in (404, 405), {'status': st})

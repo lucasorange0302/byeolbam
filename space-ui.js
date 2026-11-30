@@ -402,9 +402,21 @@
   /* ======================================================================
      🛰️ NASA·SpaceX 관측 자료관 섹션
      ====================================================================== */
-  var SA = { page: 0, pages: 0, busy: false, filter: '', seen: {} };
+  /* ---------------------------------------------------------------
+     v3.83 — 자료관 1만 장: 100장씩 100묶음 지연 로딩 + 열 때마다 섞기
+     · 묶음 파일(c000.json …)은 처음에 두 묶음(200장)만 받고,
+       화면 아래 sentinel 이 보이거나 [사진 더 보기]를 누르면 다음 묶음을 이어 받습니다.
+     · 열 때마다 묶음 순서를 섞고(seed), [🔀 새로 섞기]로 즉시 다른 묶음으로 갈아탑니다.
+     · 기관 필터·키워드 검색은 1만 장 전체를 훑어야 하므로, 작은 색인(index.json:
+       [id, 제목, 기관, 묶음, 주제, 날짜])을 처음 한 번만 받아 거기서 찾습니다.
+       (사진 원본·설명은 그 묶음을 열 때 받습니다.)
+     --------------------------------------------------------------- */
+  var SA = { man: null, chunks: {}, loaded: {}, order: [], filter: '', q: '',
+             busy: false, idx: null, idxState: null, seed: 0, openId: null, io: null };
   var SA_BASE = 'assets/data/archive/';
-  var INST_LABEL = { nasa: 'NASA', spacex: 'SpaceX', kari: '한국(KARI)', esa: 'ESA·ESO', jaxa: 'JAXA', private: '민간 우주기업' };
+  var INST_LABEL = { nasa: 'NASA', spacex: 'SpaceX', kari: '한국(KARI)', esa: 'ESA·ESO', jaxa: 'JAXA·기타', private: '민간 우주기업' };
+  var SA_INIT = 2;          // 처음 받는 묶음 수 (100장 × 2)
+  var SA_PAGE = 60;         // 검색·필터 결과를 한 번에 보여 주는 수
 
   function instOf(g) {
     if (g.inst) return g.inst;
@@ -419,6 +431,40 @@
     if (f === 'jaxa') return k === 'jaxa' || k === 'private';
     return k === f;
   }
+  /* 묶음 파일 이름 — manifest 의 files 목록을 그대로 씁니다(없으면 c000 형식) */
+  function saFile(n) {
+    var m = SA.man;
+    if (m && m.files && m.files[n]) return m.files[n];
+    var s = String(n);
+    while (s.length < 3) s = '0' + s;
+    return 'c' + s + '.json';
+  }
+  /* NASA 이미지 주소 규칙 — 색인에는 사진 주소가 없으므로 id 로 만듭니다.
+     (규칙과 다른 주소를 쓰는 큐레이션 사진은 색인에 u 를 따로 담아 둡니다.) */
+  function saThumb(id) {
+    var q = encodeURIComponent(id);
+    return 'https://images-assets.nasa.gov/image/' + q + '/' + q + '~thumb.jpg';
+  }
+  function saRand(seed) {
+    var t = (seed || 1) >>> 0;
+    return function () {
+      t += 0x6D2B79F5;
+      var r = Math.imul(t ^ (t >>> 15), 1 | t);
+      r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+      return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function saShuffle(arr, rnd) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(rnd() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function saTitle(e) {
+    if (e.title) return e.title;
+    return (e.obj || '우주') + ' · ' + (e.mission || 'NASA');
+  }
 
   function buildGallerySection() {
     var main = $('main');
@@ -430,17 +476,27 @@
     sec.innerHTML =
       '<div class="wrap">' +
       '  <div class="section-head">' +
-      '    <p class="eyebrow">자료관 · 실제 사진</p>' +
+      '    <p class="eyebrow">자료관 · 실제 사진 10,000장</p>' +
       '    <h2>각국 우주기관이 보낸 <span class="grad">진짜 사진</span>으로 보는 우주</h2>' +
-      '    <p class="section-sub">제임스 웹·허블, 누리호·다누리, 로제타·유클리드, 하야부사 2, 팰컨 9·스타십까지 — 공개된 실제 관측·임무 사진을 모았습니다. 카드를 누르면 큰 사진과 설명이 함께 열립니다.</p>' +
+      '    <p class="section-sub">제임스 웹·허블, 누리호·다누리, 로제타·유클리드, 하야부사 2, 팰컨 9·스타십까지 — NASA 이미지 라이브러리에 공개된 실제 관측·임무 사진 <b>10,000장</b>을 모았습니다. 열 때마다 순서가 바뀌고, 화면을 내리면 다음 묶음이 이어서 불려 옵니다. 카드를 누르면 큰 사진과 설명이 함께 열립니다.</p>' +
+      '  </div>' +
+      '  <div class="sa-tools">' +
+      '    <label class="sa-search"><span aria-hidden="true">🔍</span>' +
+      '      <input type="search" id="saQ" placeholder="성운 · 화성 · Webb · rocket…" aria-label="자료관 사진 검색">' +
+      '    </label>' +
+      '    <button class="mini-btn sa-shuffle" id="saShuffle" type="button" title="다른 사진 묶음으로 다시 섞기">🔀 새로 섞기</button>' +
       '  </div>' +
       '  <div class="chip-row" id="saChips">' + tags.map(function (t) {
         return '<button class="chip' + (t[0] === '' ? ' is-active' : '') + '" data-sa="' + t[0] + '">' + t[1] + '</button>';
       }).join('') + '</div>' +
       '  <p class="result-count" id="saCount">—</p>' +
       '  <div class="sa-grid" id="saGrid"></div>' +
-      '  <div class="sa-more"><button class="mini-btn" id="saMore" type="button">사진 더 보기</button><span class="sa-more-note" id="saMoreNote"></span></div>' +
-      '  <p class="sa-note">사진은 NASA·ESA·ESO·JAXA·KARI와 SpaceX 등이 공개한 실제 촬영본입니다. 저작자와 이용 조건은 각 사진의 원본 링크에 표시되어 있습니다.</p>' +
+      '  <div class="sa-more">' +
+      '    <button class="mini-btn" id="saMore" type="button">사진 더 보기</button>' +
+      '    <span class="sa-more-note" id="saMoreNote"></span>' +
+      '  </div>' +
+      '  <div class="sa-sentinel" id="saSentinel" aria-hidden="true"></div>' +
+      '  <p class="sa-note">사진은 NASA·ESA·ESO·JAXA·KARI와 SpaceX 등이 공개한 실제 촬영본입니다. 제목·설명은 원문(영어) 그대로이며, 저작자와 이용 조건은 각 사진의 원본 링크에 표시되어 있습니다.</p>' +
       '</div>';
     var cal = $('#calendar');
     if (cal && cal.parentNode) cal.parentNode.insertBefore(sec, cal);
@@ -450,120 +506,313 @@
       var chip = e.target.closest('[data-sa]');
       if (chip) {
         $$('#saChips .chip').forEach(function (b) { b.classList.toggle('is-active', b === chip); });
-        renderGallery(chip.getAttribute('data-sa'));
-        saFillTag(chip.getAttribute('data-sa'), 0);
+        saSetFilter(chip.getAttribute('data-sa'));
         return;
       }
-      if (e.target.closest('#saMore')) { saLoadMore(); return; }
-      var card = e.target.closest('[data-gal]');
-      if (card) {
-        var i = +card.getAttribute('data-gal');
-        var vis = STATE.galVis || SD.GALLERY.map(function (g, k) { return k; });
-        STATE.lbList = vis; STATE.lbIndex = Math.max(0, vis.indexOf(i));
-        openLightbox();
+      if (e.target.closest('#saShuffle')) { saShuffleNow(); return; }
+      if (e.target.closest('#saMore')) { saMore(); return; }
+      var card = e.target.closest('[data-sa-open]');
+      if (card) { saOpen(card.getAttribute('data-sa-open')); }
+    });
+    var q = $('#saQ');
+    if (q) {
+      var tm = 0;
+      q.addEventListener('input', function () {
+        clearTimeout(tm);
+        tm = setTimeout(function () { saSetQuery(q.value); }, 260);
+      });
+    }
+    sec.addEventListener('keydown', function (e) {
+      if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('[data-sa-open]')) {
+        e.preventDefault();
+        saOpen(e.target.closest('[data-sa-open]').getAttribute('data-sa-open'));
       }
     });
-    renderGallery('');
+    SA.seed = Math.floor(Math.random() * 1e9) + 1;
     saLoadManifest();
+    saWireSentinel();
   }
 
   function saLoadManifest() {
-    fetchJSON(SA_BASE + 'manifest.json').then(function (m) {
-      SA.pages = m.pages || 0;
-      saPaintMore();
-    }).catch(function () { saPaintMore(); });
+    return fetchJSON(SA_BASE + 'manifest.json').then(function (m) {
+      SA.man = m;
+      SA.chunks = {}; SA.loaded = {}; SA.order = [];
+      SA.seed = Math.floor(Math.random() * 1e9) + 1;
+      return saLoadBunch(SA_INIT);
+    }).catch(function (e) {
+            var cnt = $('#saCount');
+      if (cnt) cnt.textContent = '사진 목록을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.';
+    });
   }
 
-  function saPaintMore() {
-    var btn = $('#saMore'), note = $('#saMoreNote');
-    var left = Math.max(0, SA.pages - SA.page);
-    if (btn) {
-      btn.hidden = left <= 0;
-      btn.disabled = SA.busy;
-      btn.textContent = SA.busy ? '불러오는 중…' : '사진 더 보기';
-    }
-    if (note) {
-      /* v3.72 — '24장 더 있습니다'처럼 부분 묶음 장수만 적어 둔 문구는 지웠습니다(남현님 요청). */
-      note.textContent = left > 0 ? '사진이 더 있습니다 — 사진 더 보기를 눌러 이어서 보기' : '모든 사진을 보았습니다';
-    }
+  /* 묶음 순서 — seed 로 섞은 0..chunks-1 순열을 만들고, 아직 안 받은 앞쪽부터 받습니다. */
+  function saChunkPlan() {
+    var n = SA.man ? SA.man.chunks : 0;
+    var ids = [];
+    for (var i = 0; i < n; i++) ids.push(i);
+    return saShuffle(ids, saRand(SA.seed));
   }
 
-  // 고른 기관의 사진이 아직 안 불러와졌으면, 나올 때까지 다음 묶음을 이어서 받습니다.
-  function saFillTag(tag, tries) {
-    if (!tag || tries >= 8) return;
-    if (SA.busy || !SA.pages || SA.page >= SA.pages) return;
-    if (SD.GALLERY.some(function (g) { return instMatch(g, tag); })) return;
-    saLoadMore().then(function () { saFillTag(tag, tries + 1); }, function () { });
-  }
-
-  function saLoadMore() {
-    if (SA.busy || SA.page >= SA.pages) return;
+  function saLoadBunch(count) {
+    if (!SA.man) return Promise.resolve();
+    if (SA.busy) return Promise.resolve();
     SA.busy = true;
     saPaintMore();
-    var n = SA.page;
-    return fetchJSON(SA_BASE + 'p' + n + '.json').then(function (arr) {
-      (arr || []).forEach(function (e) {
-        var id = e.id || ('p' + n + '-' + SD.GALLERY.length);
-        if (SA.seen[id]) return;
-        SA.seen[id] = 1;
-        SD.GALLERY.push({
-          id: id, file: '', url: e.url, large: e.large || e.url,
-          title: e.title, en: e.en, mission: e.mission || 'NASA',
-          inst: e.inst || 'nasa', date: e.date || '', obj: e.obj || '',
-          d: e.d || '', credit: e.credit || 'NASA', src: e.src || '', nasa: e.nasa || ''
-        });
-      });
-      SA.page = Math.min(SA.pages, n + 1);
+    var plan = saChunkPlan();
+    var left = plan.filter(function (n) { return !SA.loaded[n]; }).slice(0, count || 1);
+    if (!left.length) { SA.busy = false; saPaintMore(); return Promise.resolve(); }
+    var seq = Promise.resolve();
+    left.forEach(function (n) {
+      seq = seq.then(function () { return saLoadChunk(n); });
+    });
+    return seq.then(function () {
       SA.busy = false;
-      renderGallery(SA.filter);
+      saRebuildOrder();
+      saRender();
       saPaintMore();
     }).catch(function () {
       SA.busy = false;
       saPaintMore();
-      if (window.OneulBam && window.OneulBam.toast) window.OneulBam.toast('사진을 더 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+      toastLocal('사진을 더 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
     });
   }
 
-  function galTag(g) {
-    if (/falcon|crew|dragon|spacex/i.test(g.mission + ' ' + g.title)) return 'spacex';
-    if (/SDO|SOHO|태양/.test(g.mission + ' ' + g.obj)) return 'sun';
-    if (/EPIC|지구/.test(g.mission + ' ' + g.obj)) return 'earth';
-    return 'nasa';
+  function saLoadChunk(n) {
+    if (SA.chunks[n]) return Promise.resolve(SA.chunks[n]);
+    if (SA.chunkBusy && SA.chunkBusy[n]) return SA.chunkBusy[n];
+    SA.chunkBusy = SA.chunkBusy || {};
+    SA.chunkBusy[n] = fetchJSON(SA_BASE + saFile(n)).then(function (d) {
+      var items = (d && d.items) || [];
+      SA.chunks[n] = items;
+      SA.loaded[n] = 1;
+      items.forEach(function (e) {
+        if (SA.byId && SA.byId[e.i] != null) return;
+        SA.byId = SA.byId || {};
+        SA.byId[e.i] = SD.GALLERY.length;
+        SD.GALLERY.push({
+          id: e.i, chunk: n, file: '', url: e.u, large: e.l || e.u,
+          title: e.t || '', en: e.e || '', mission: e.m || 'NASA',
+          inst: e.g || 'nasa', date: e.y || '', obj: e.k || '', d: e.d || '',
+          credit: e.c || 'NASA', src: e.s || '', nasa: /^[\w-]+$/.test(e.i) ? e.i : '', cur: !!e.cur
+        });
+      });
+      delete SA.chunkBusy[n];
+      return items;
+    }).catch(function (e) { delete SA.chunkBusy[n]; throw e; });
+    return SA.chunkBusy[n];
   }
 
-  function renderGallery(tag) {
+  /* 지금까지 받은 사진들을 '묶음 순서 → 묶음 안 순서'로 다시 늘어놓습니다. */
+  function saRebuildOrder() {
+    var plan = saChunkPlan();
+    var ids = [];
+    plan.forEach(function (n) {
+      (SA.chunks[n] || []).forEach(function (e) { ids.push(e.i); });
+    });
+    SA.order = ids;
+  }
+
+  function saLoadIndex() {
+    if (SA.idxState) return SA.idxState;
+    var cnt = $('#saCount');
+    if (cnt) cnt.textContent = '1만 장 목록을 준비하는 중…';
+    SA.idxState = fetchJSON(SA_BASE + (SA.man && SA.man.index ? SA.man.index : 'index.json')).then(function (d) {
+      SA.idx = (d && d.items) || [];
+      return SA.idx;
+    }).catch(function () {
+      SA.idxState = null;
+      SA.idx = null;
+      toastLocal('1만 장 목록을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      return null;
+    });
+    return SA.idxState;
+  }
+
+  function saSetFilter(f) {
+    SA.filter = f || '';
+    SA.q = '';
+    var q = $('#saQ');
+    if (q) q.value = '';
+    if (SA.filter) {
+      saLoadIndex().then(function () { saRender(); });
+    } else {
+      saRender();
+    }
+  }
+
+  function saSetQuery(v) {
+    SA.q = String(v || '').trim();
+    if (SA.q) {
+      saLoadIndex().then(function () { saRender(); });
+    } else {
+      saRender();
+    }
+  }
+
+  function saShuffleNow() {
+    /* 새 seed 로 섞었는데도 첫 묶음이 같으면 다시 뽑습니다 — '눌렀는데 그대로'로 보이지 않게. */
+    var oldPlan = SA.man ? saChunkPlan()[0] : -1;
+    for (var t = 0; t < 6; t++) {
+      SA.seed = Math.floor(Math.random() * 1e9) + 1;
+      if (!SA.man || saChunkPlan()[0] !== oldPlan) break;
+    }
+    SA.chunks = {}; SA.loaded = {}; SA.order = [];
+    SA.filter = ''; SA.q = '';
+    var q = $('#saQ');
+    if (q) q.value = '';
+    $$('#saChips .chip').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-sa') === ''); });
+    var grid = $('#saGrid');
+    if (grid) grid.innerHTML = '<p class="cat2-empty">새 사진 묶음을 고르는 중…</p>';
+    saLoadBunch(SA_INIT);
+  }
+
+  function saMore() {
+    if (SA.filter || SA.q) { saRender(true); return; }
+    saLoadBunch(1);
+  }
+
+  function saPaintMore() {
+    var btn = $('#saMore'), note = $('#saMoreNote');
+    var total = SA.man ? SA.man.total : 0;
+    var got = 0;
+    for (var k in SA.loaded) if (SA.loaded[k]) got += (SA.chunks[k] || []).length;
+    var searching = !!(SA.filter || SA.q);
+    if (btn) {
+      btn.hidden = false;
+      btn.disabled = SA.busy;
+      btn.textContent = SA.busy ? '불러오는 중…' : (searching ? '결과 더 보기' : '사진 더 보기');
+    }
+    if (note) {
+      if (searching) note.textContent = '1만 장 전체에서 찾은 결과입니다';
+      else note.textContent = got ? (got.toLocaleString('en-US') + ' / ' + total.toLocaleString('en-US') + '장 불러옴 · 아래로 내리면 이어서') : '사진을 불러오는 중…';
+    }
+  }
+
+  /* 검색·기관 필터 — 색인에서 먼저 찾고, 화면에는 그 결과의 앞부분만 그립니다. */
+  function saFind() {
+    if (!SA.idx) return null;
+    var q = SA.q.toLowerCase().replace(/\s+/g, '');
+    var out = [];
+    for (var i = 0; i < SA.idx.length; i++) {
+      var e = SA.idx[i];
+      var inst = e[2];
+      if (SA.filter) {
+        if (SA.filter === 'jaxa') { if (inst !== 'jaxa' && inst !== 'private') continue; }
+        else if (inst !== SA.filter) continue;
+      }
+      if (q) {
+        var hay = (e[0] + ' ' + (e[1] || '') + ' ' + (e[4] || '') + ' ' + (e[7] || '')).toLowerCase().replace(/\s+/g, '');
+        if (hay.indexOf(q) < 0) continue;
+      }
+      out.push(e);
+    }
+    return out;
+  }
+
+  function saCard(e, loaded, mission, desc) {
+    var inst = INST_LABEL[e[2]] || 'NASA';
+    /* 제목이 사진 번호뿐인 NASA 자료가 많아, 그럴 땐 원문 설명 첫 문장을 제목 자리에 씁니다. */
+    var cap = String(desc || '').replace(/\s+/g, ' ').trim();
+    if (cap.length > 78) cap = cap.slice(0, 76).replace(/[\s,;.\-–—]+$/, '') + '…';
+    var title = e[1] || cap || ((e[4] || '우주') + (mission ? ' · ' + mission : ' · ' + inst));
+    var thumb = e[6] || saThumb(e[0]);
+    return '<button class="sa-card" type="button" data-sa-open="' + esc(e[0]) + '" aria-label="' + esc(title) + ' 크게 보기">' +
+      '<span class="sa-thumb"><img src="' + esc(thumb) + '" alt="' + esc(title) + '" loading="lazy" decoding="async"></span>' +
+      '<span class="sa-body"><span class="sa-tag is-inst">' + esc(inst) + '</span>' +
+      '<strong>' + esc(title) + '</strong>' +
+      '<span class="sa-meta">' + esc(e[4] || '') + (e[5] ? ' · ' + esc(e[5]) : '') + (loaded ? '' : ' · 불러오는 중') + '</span></span></button>';
+  }
+
+  function saRender(more) {
     var grid = $('#saGrid');
     if (!grid) return;
-    SA.filter = tag || '';
-    var vis = [];
-    SD.GALLERY.forEach(function (g, i) { if (instMatch(g, tag)) vis.push(i); });
-    STATE.galVis = vis;
-    grid.innerHTML = vis.map(function (i) {
-      var g = SD.GALLERY[i];
-      var k = instOf(g);
-      return '<button class="sa-card" data-gal="' + i + '" aria-label="' + esc(g.title) + ' 크게 보기">' +
-        '<span class="sa-thumb"><img src="' + esc(galSrc(g)) + '" alt="' + esc(g.title) + '" loading="lazy" decoding="async"></span>' +
-        '<span class="sa-body"><span class="sa-tag is-inst">' + esc(INST_LABEL[k] || 'NASA') + '</span>' +
-        '<strong>' + esc(g.title) + '</strong>' +
-        '<span class="sa-meta">' + esc(g.mission) + (g.date ? ' · ' + esc(g.date) : '') + '</span></span></button>';
-    }).join('') || '<p class="cat2-empty">이 기관의 사진을 아직 불러오지 않았습니다. <b>사진 더 보기</b>를 눌러 주세요.</p>';
-    var cnt = $('#saCount');
-    /* v3.72 — '24장'처럼 일부만 불러온 장수를 장수로 보여 주지 않고 안내 문구로 바꿨습니다. */
-    if (cnt) cnt.textContent = (SA.filter ? '고른 기관의 사진만 보는 중 · ' : '') + '눌러서 큰 사진과 설명 보기';
+    var rows, searching = !!(SA.filter || SA.q);
+    if (searching) {
+      if (!SA.idx) { saPaintMore(); return; }
+      var found = saFind() || [];
+      SA.result = found;
+      SA.resultShown = more ? Math.min(found.length, (SA.resultShown || SA_PAGE) + SA_PAGE) : SA_PAGE;
+      rows = found.slice(0, SA.resultShown);
+      grid.innerHTML = rows.length ? rows.map(function (e) { return saCard(e, true); }).join('')
+        : '<p class="cat2-empty">조건에 맞는 사진이 없습니다. 다른 낱말이나 기관을 골라 보세요.</p>';
+      var cnt = $('#saCount');
+      if (cnt) cnt.textContent = found.length.toLocaleString('en-US') + '장 찾음 · 지금 ' + rows.length + '장 표시';
+      STATE.galVis = [];
+      saBindThumbFallback();
+      saPaintMore();
+      return;
+    }
+    var ids = SA.order;
+    var shown = [];
+    for (var i = 0; i < ids.length; i++) {
+      var idx = SA.byId[ids[i]];
+      if (idx == null) continue;
+      var g = SD.GALLERY[idx];
+      shown.push({ g: g, e: [g.id, g.title, g.inst, g.chunk, g.obj, g.date, g.url] });
+    }
+    STATE.galVis = shown.map(function (x) { return SA.byId[x.g.id]; });
+    grid.innerHTML = shown.map(function (x) { return saCard(x.e, true, x.g.mission, x.g.d); }).join('') ||
+      '<p class="cat2-empty">사진을 불러오는 중…</p>';
+    var c2 = $('#saCount');
+    if (c2) c2.textContent = '10,000장 가운데 ' + shown.length.toLocaleString('en-US') + '장 · 🔀 새로 섞기로 다른 묶음';
+    saBindThumbFallback();
+    saPaintMore();
+  }
+
+  function saBindThumbFallback() {
     $$('#saGrid img').forEach(function (img) {
+      if (img.dataset.fb0) return;
+      img.dataset.fb0 = '1';
       img.addEventListener('error', function () {
-        var g = SD.GALLERY[+img.closest('[data-gal]').getAttribute('data-gal')];
-        if (!g) return;
-        if (g.nasa && !img.dataset.fb) {
-          img.dataset.fb = '1';
-          img.src = 'https://images-assets.nasa.gov/image/' + g.nasa + '/' + g.nasa + '~medium.jpg';
+        var card = img.closest('[data-sa-open]');
+        var g = card ? SD.GALLERY[SA.byId[card.getAttribute('data-sa-open')]] : null;
+        if (g && g.large && !img.dataset.fb) { img.dataset.fb = '1'; img.src = g.large; return; }
+        if (g && g.id && !img.dataset.fb2) {
+          img.dataset.fb2 = '1';
+          img.src = 'https://images-assets.nasa.gov/image/' + encodeURIComponent(g.id) + '/' + encodeURIComponent(g.id) + '~small.jpg';
           return;
         }
-        img.closest('.sa-thumb').classList.add('is-broken');
+        if (card && card.querySelector('.sa-thumb')) card.querySelector('.sa-thumb').classList.add('is-broken');
         img.remove();
       });
     });
-    saPaintMore();
+  }
+
+  /* 카드 누르기 — 아직 묶음을 안 받은 사진이면 그 묶음을 받아 엽니다. */
+  function saOpen(id) {
+    var idx = SA.byId ? SA.byId[id] : null;
+    if (idx != null) {
+      var vis = STATE.galVis && STATE.galVis.length ? STATE.galVis : [idx];
+      STATE.lbList = vis;
+      STATE.lbIndex = Math.max(0, vis.indexOf(idx));
+      openLightbox();
+      return;
+    }
+    var e = null;
+    for (var i = 0; i < (SA.idx || []).length; i++) if (SA.idx[i][0] === id) { e = SA.idx[i]; break; }
+    if (!e) return;
+    toastLocal('사진을 불러오는 중…');
+    saLoadChunk(e[3]).then(function () {
+      var k = SA.byId[id];
+      STATE.lbList = [k]; STATE.lbIndex = 0;
+      openLightbox();
+    }).catch(function () { toastLocal('사진을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); });
+  }
+
+  function saWireSentinel() {
+    var el = $('#saSentinel');
+    if (!el || SA.io) return;
+    if (!('IntersectionObserver' in window)) return;
+    SA.io = new IntersectionObserver(function (ents) {
+      ents.forEach(function (en) {
+        if (en.isIntersecting && !SA.filter && !SA.q && !SA.busy) saLoadBunch(1);
+      });
+    }, { rootMargin: '400px 0px' });
+    SA.io.observe(el);
+  }
+
+  function toastLocal(msg) {
+    if (window.OneulBam && window.OneulBam.toast) window.OneulBam.toast(msg);
   }
 
   /* ======================================================================
@@ -655,7 +904,7 @@
     var isSp = inst === 'spacex';
     $('#smKind').textContent = INST_LABEL[inst] || 'NASA';
     $('#smKind').className = 'sm-kind' + (isSp ? ' spx' : '');
-    $('#smTitle').textContent = g.title;
+    $('#smTitle').textContent = g.title || ((g.obj || '우주') + ' · ' + (g.mission || 'NASA'));
     var rows = [['기관·미션', g.mission], ['촬영·공개일', g.date], ['대상', g.obj], ['거리', g.dist]];
     if (g.en) rows.push(['원제', g.en]);
     $('#smFacts').innerHTML = rows.map(function (r) {
@@ -736,8 +985,10 @@
   }
 
   function indexRow(r, pos, per) {
+    /* v3.83 — 색인의 8번째 값은 적위(도). '한국에서 뜨지 않는 천체'를 목록에서 바로 표시합니다. */
     return { i: r[0], ko: r[0], en: r[6] || '', t: r[1], m: r[2], c: r[3], s: r[4],
-             M: r[5] || '', ch: Math.floor(pos / per), o: null };
+             M: r[5] || '', dec: (r[7] === '' || r[7] == null) ? null : Number(r[7]),
+             ch: Math.floor(pos / per), o: null };
   }
 
   function buildCatalogBlock() {
@@ -999,6 +1250,7 @@
         (o.c ? '<span>' + esc(o.c) + '</span>' : '') +
         '<span class="c2-mag">' + (o.m == null || o.m >= 90 ? '—' : (o.m > 0 ? '+' : '') + Number(o.m).toFixed(1) + '등') + '</span></div>' +
         (o.s ? '<div class="c2-size">겉보기 ' + (o.s >= 60 ? (o.s / 60).toFixed(1) + '°' : o.s.toFixed(0) + '′') + '</div>' : '') +
+        c2GradeHtml(o) +
         (canAim(o) ? '<button class="mini-btn c2-aim" data-c2aim="' + esc(o.i) + '" aria-label="' + esc(o.ko) + ' 조준">🎯</button>' : '') +
         '</article>';
     }).join('') || '<p class="cat2-empty">조건에 맞는 천체가 없습니다. 필터를 바꿔 보세요.</p>';
@@ -1071,6 +1323,12 @@
       ['겉보기 크기', o.s ? (o.s >= 60 ? (o.s / 60).toFixed(2) + '°' : o.s.toFixed(1) + '′') : '—'],
       ['지금 고도', h ? (h.alt > 0 ? nf(h.alt, 0) + '° (' + dirName(h.az) + ')' : '지평선 아래 ' + nf(h.alt, 0) + '°') : '—']
     ];
+    var g2 = c2Grade(o);
+    if (g2) {
+      rows.push(['관측 난이도', '★'.repeat(g2.diff) + '☆'.repeat(Math.max(0, 5 - g2.diff)) + ' ' + (['', '아주 쉬움', '쉬움', '보통', '어려움', '매우 어려움'][g2.diff] || '')]);
+      rows.push(['필요 장비', ['', '맨눈', '쌍안경', '소형 망원경', '중·대구경', '사진 · 관측 불가'][g2.equip] || '—']);
+      if (g2.why) rows.push(['참고', g2.why]);
+    }
     $('#smFacts').innerHTML = rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
     var desc = o.x || '';
     var tdesc = {
@@ -1097,6 +1355,20 @@
     $('#smActions').innerHTML = acts;
     $('#smSrc').textContent = '출처: OpenNGC·HYG·d3-celestial 공개 카탈로그 · 좌표 J2000';
     var cl = $('.sm-close', m); if (cl) cl.focus();
+  }
+
+  /* v3.83 — 관측 난이도(★)와 필요 장비. 기준표는 app.js 의 ObsGrade 한 곳에만 있습니다. */
+  function c2Grade(o) {
+    var G = window.OneulBam && window.OneulBam.obsGrade;
+    if (!G) return null;
+    try { return G({ type: o.t, mag: o.m, size: o.s, dec: o.dec }); } catch (e) { return null; }
+  }
+  function c2GradeHtml(o) {
+    var g = c2Grade(o);
+    if (!g) return '';
+    return '<div class="c2-grade" title="' + esc(g.why || '') + '">' + '★'.repeat(g.diff) +
+      '<span>' + esc((window.ObsGradeLabels || ['', '아주 쉬움', '쉬움', '보통', '어려움', '매우 어려움'])[g.diff] || '') +
+      ' · ' + esc(['', '맨눈', '쌍안경', '소형 망원경', '중·대구경', '사진·관측 불가'][g.equip] || '') + '</span></div>';
   }
 
   function fmtRA(raDeg) {
@@ -1863,6 +2135,7 @@
     if (!SD.COOKIES.length) return;
     buildDock();
     buildCookie();
+    buildCookieFloat();
     buildGallerySection();
     buildLightbox();
     buildCatalogBlock();
@@ -1871,8 +2144,68 @@
     renderCookie();
   }
 
+  /* ======================================================================
+     🍪 둥둥 떠다니는 우주 쿠키 (v3.83 — 남현님 요청)
+     · 화면 가장자리(왼쪽/오른쪽)와 세로 위치를 열 때마다 무작위로 골라
+       천천히 돌면서 둥둥 떠 있습니다. 누르면 오늘의 우주 쿠키 서랍이 열립니다.
+     · 라이브 뷰 상단 HUD·하단 조작 줄·전천 지도·입력칸을 가리지 않도록
+       세로는 화면의 28~62% 사이, 가로는 가장자리 6px 안쪽에만 둡니다.
+     · prefers-reduced-motion 이면 회전·부유를 켜지 않습니다.
+     ====================================================================== */
+  var CF = null;
+  /* 그 자리에 버튼·입력칸·조작 줄이 있으면 쿠키가 그 위를 가리지 않도록 다른 자리로 옮깁니다. */
+  function cfFree(x, y) {
+    if (!CF) return true;
+    var prev = CF.style.visibility;
+    CF.style.visibility = 'hidden';
+    var e = document.elementFromPoint(x, y);
+    CF.style.visibility = prev;
+    if (!e) return true;
+    if (/^(INPUT|SELECT|TEXTAREA|BUTTON|A|LABEL)$/.test(e.tagName)) return false;
+    if (e.closest && e.closest('.chip-row,.sa-tools,.sa-search,.bd-tools,.bd-search,.cat2-controls,.cat2-search,.ms-bar,.ms-search,.live-panel,#liveControls,#liveToolsBtn,#tabbar,.tabbar,.skymap-wrap,#skyMap,.sa-sentinel')) return false;
+    return true;
+  }
+  function cfPlace() {
+    if (!CF) return;
+    var w = window.innerWidth || 360, h = window.innerHeight || 640;
+    var onMap = (location.hash || '').indexOf('skymap') >= 0;
+    var side = 'left', top = Math.round(h * 0.4), ok = false;
+    for (var k = 0; k < 9 && !ok; k++) {
+      side = Math.random() < 0.5 ? 'left' : 'right';
+      top = onMap ? Math.round(h * (0.10 + Math.random() * 0.06))
+                  : Math.round(h * (0.26 + Math.random() * 0.38));
+      var x = side === 'left' ? 6 + 24 : w - 6 - 24;
+      ok = cfFree(x, top + 24);
+    }
+    CF.style.top = top + 'px';
+    CF.style.left = side === 'left' ? '6px' : 'auto';
+    CF.style.right = side === 'right' ? '6px' : 'auto';
+    var btn = CF.querySelector('.cookie-float-btn');
+    if (btn) btn.style.setProperty('--cf-spin-from', (Math.random() < 0.5 ? -1 : 1) * (30 + Math.random() * 40) + 'deg');
+  }
+  function buildCookieFloat() {
+    if (CF || document.getElementById('cookieFloat')) { CF = document.getElementById('cookieFloat'); return; }
+    var el = document.createElement('div');
+    el.className = 'cookie-float';
+    el.id = 'cookieFloat';
+    el.innerHTML = '<button class="cookie-float-btn" type="button" aria-label="오늘의 우주 쿠키 열기" title="오늘의 우주 쿠키">' +
+      '<span aria-hidden="true">🍪</span></button>';
+    document.body.appendChild(el);
+    CF = el;
+    el.addEventListener('click', function (e) {
+      e.stopPropagation();
+      openCookie();
+    });
+    cfPlace();
+    /* 화면(뷰)을 바꾸면 다시 가장자리의 다른 자리로 옮겨 갑니다 — 늘 같은 곳을 가리지 않게. */
+    window.addEventListener('hashchange', function () { setTimeout(cfPlace, 260); });
+    window.addEventListener('resize', function () { clearTimeout(cfPlace._t); cfPlace._t = setTimeout(cfPlace, 240); });
+    setInterval(function () { if (!document.hidden && Math.random() < 0.5) cfPlace(); }, 42000);
+  }
+
   window.SpaceUI = {
     openCookie: openCookie,
+    placeCookieFloat: cfPlace,
     openAI: openAI,
     // 전체 도감(2,571종) 항목의 상세 카드를 id로 엽니다 — 도감 퀴즈 결과 등에서 사용
     openCatalogObject: function (id) {
