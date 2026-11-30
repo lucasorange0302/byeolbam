@@ -786,6 +786,30 @@ def test_moderation(br, base):
     ok('J12 다른 사람에게는 검토 대기 사진이 보이지 않음', '검토 대기 사진' not in pg6.inner_text('#msGrid'), '')
     ctx6.close()
 
+    # 개발자가 사진을 승인하면 전체 공개
+    ctx7, pg7, errs7 = ctx_page(br, base, '#mysky')
+    tap_secret(pg7, 15)
+    pg7.wait_for_selector('#authModal:not([hidden])', timeout=5000)
+    pg7.fill('#auPw', ADMIN_PW)
+    pg7.click('#auSubmit')
+    pg7.wait_for_timeout(1300)
+    ok('J13 개발자에게는 검토 대기 사진이 ⏳ 승인 대기로 보임', '검토 대기 사진' in pg7.inner_text('#msGrid')
+       and '승인 대기' in pg7.inner_text('#msGrid'), pg7.inner_text('#msCount')[:80])
+    pg7.evaluate("""() => { const c = [...document.querySelectorAll('#msGrid .ms-card')]
+        .find(e => e.textContent.indexOf('검토 대기 사진') >= 0); c.click(); }""")
+    pg7.wait_for_timeout(700)
+    ok('J14 사진 상세에 [✅ 승인] 버튼', pg7.is_visible('#msModal [data-ms-approve]'), '')
+    pg7.click('#msModal [data-ms-approve]')
+    pg7.wait_for_timeout(1300)
+    ok('J15 사진 승인 PATCH — status approved 로 바뀜',
+       any(p.get('title') == '검토 대기 사진' and p.get('status') == 'approved' for p in MOCK.photos),
+       [p.get('status') for p in MOCK.photos][:3])
+    ok('J16 개발자 화면에서 승인 배지가 사라짐', '승인 대기' not in pg7.inner_text('#msCount'), pg7.inner_text('#msCount')[:80])
+    ctx7.close()
+    ctx8, pg8, errs8 = ctx_page(br, base, '#mysky')
+    ok('J17 승인 뒤에는 비로그인 방문자에게도 사진이 보임', '검토 대기 사진' in pg8.inner_text('#msGrid'), '')
+    ctx8.close()
+
 
 # ----------------------------------------------------------------------- I
 def test_version():
