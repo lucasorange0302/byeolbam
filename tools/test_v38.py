@@ -510,12 +510,12 @@ def test_version(base):
     app = (ROOT / 'app.js').read_text(encoding='utf-8')
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
     idx = (ROOT / 'index.html').read_text(encoding='utf-8')
-    ok('F1 APP_RELEASE 38 · APP_PATCH 3 (v3.83)',
-       "const APP_RELEASE = '38'" in app and "const APP_PATCH = '3'" in app)
-    ok('F2 sw.js VERSION 2026-12-01.2', "var VERSION = '2026-12-01.2'" in sw)
+    ok('F1 APP_RELEASE 38 · APP_PATCH 4 (v3.84)',
+       "const APP_RELEASE = '38'" in app and "const APP_PATCH = '4'" in app)
+    ok('F2 sw.js VERSION 2026-12-01.3', "var VERSION = '2026-12-01.3'" in sw)
     pages = ['index.html', 'mobile.html', 'desktop.html', '별너울지도.html']
-    bad = [f for f in pages if '별너울 v3.83' not in (ROOT / f).read_text(encoding='utf-8')]
-    ok('F3 네 판 모두 「별너울 v3.83」', not bad, {'bad': bad})
+    bad = [f for f in pages if '별너울 v3.84' not in (ROOT / f).read_text(encoding='utf-8')]
+    ok('F3 네 판 모두 「별너울 v3.84」', not bad, {'bad': bad})
     ok('F4 단일 파일판에 새 모듈 5종이 모두 들어 있음',
        all(k in (ROOT / '별너울지도.html').read_text(encoding='utf-8')
            for k in ['window.SatSky', 'window.FovGuide', 'window.DDay', 'window.LabSims', 'window.SkyBoard']))
@@ -626,15 +626,15 @@ def test_live():
         try:
             with urllib.request.urlopen(base + '/app.js', timeout=25) as r:
                 body = r.read().decode('utf-8', 'replace')
-            ok('H1 %s app.js — release 38 · patch 3 (v3.83)' % name,
-               "const APP_RELEASE = '38'" in body and "const APP_PATCH = '3'" in body, {})
+            ok('H1 %s app.js — release 38 · patch 4 (v3.84)' % name,
+               "const APP_RELEASE = '38'" in body and "const APP_PATCH = '4'" in body, {})
         except Exception as e:
             ok('H1 %s app.js' % name, False, str(e)[:120])
         try:
             with urllib.request.urlopen(base + '/', timeout=25) as r:
                 st = r.status
                 html = r.read().decode('utf-8', 'replace')
-            ok('H2 %s / HTTP 200 · 「별너울 v3.83」' % name, st == 200 and '별너울 v3.83' in html, {'status': st})
+            ok('H2 %s / HTTP 200 · 「별너울 v3.84」' % name, st == 200 and '별너울 v3.84' in html, {'status': st})
         except Exception as e:
             ok('H2 %s /' % name, False, str(e)[:120])
     with sync_playwright() as p:

@@ -88,7 +88,12 @@
      ====================================================================== */
   var CK = {
     view: 'draw', manifest: null, total: 0, per: 200, lazy: false,
-    chunks: {}, loading: {}, state: 'idle', cat: ''
+    chunks: {}, loading: {}, state: 'idle', cat: '',
+    /* v3.84 — 2,000개 목록(manifest)이 아직 안 와 63개 안에서 임시로 뽑았을 때,
+       목록이 도착하면 2,000개 전체에서 다시 뽑습니다. */
+    freshOnReady: false,
+    /* 고른 쿠키의 묶음을 받는 중에 「쿠키 뜯기」를 눌렀을 때, 다 받으면 결과를 엽니다. */
+    pendingCrack: false
   };
 
   function buildCookie() {
@@ -143,7 +148,11 @@
       CK.state = 'ready';
       var foot = $('#ckFoot');
       if (foot) foot.textContent = '출처는 각 쿠키에 표시됩니다 · 우주 쿠키 ' + CK.total.toLocaleString('en-US') + '개';
-      if (CK.view === 'draw') renderCookie();
+      if (CK.view === 'draw') {
+        /* v3.84 — 63개 안에서 임시로 뽑아 둔 쿠키가 있으면 2,000개 전체에서 한 번 다시 뽑습니다. */
+        if (CK.freshOnReady) { STATE.cookie = pickCookie(); CK.freshOnReady = false; }
+        renderCookie();
+      }
     }).catch(function () {
       CK.state = 'error';
       var foot = $('#ckFoot');
@@ -240,12 +249,15 @@
 
   function crackCookie() {
     var shell = $('#ckShell');
-    if (!shell || reduced) { showCookieResult(); return; }
+    /* 고른 쿠키가 든 묶음을 아직 받는 중이면, 다 받고 그려진 뒤에 결과를 엽니다(v3.84). */
+    if (!shell) { CK.pendingCrack = true; return; }
+    if (reduced) { showCookieResult(); return; }
     shell.classList.add('is-cracking');
     setTimeout(showCookieResult, 620);
   }
 
   function showCookieResult() {
+    CK.pendingCrack = false;
     var r = $('#ckResult'), s = $('#ckShell');
     if (s) { s.classList.add('is-open'); s.classList.add('is-done'); }
     if (r) {
@@ -310,6 +322,8 @@
       if (shell) { shell.classList.remove('is-open'); }
     }
     renderRecent(); renderSkyMini();
+    /* 묶음을 받는 동안 누른 「쿠키 뜯기」·「다른 쿠키 뜯기」는 다 받은 지금 이어서 엽니다(v3.84). */
+    if (CK.pendingCrack) { CK.pendingCrack = false; crackCookie(); }
     var foot = $('#ckFoot');
     if (foot) foot.textContent = CK.lazy
       ? '출처는 각 쿠키에 표시됩니다 · 우주 쿠키 ' + n.toLocaleString('en-US') + '개'
@@ -395,8 +409,15 @@
     document.body.classList.add('space-lock');
     var ck = $('.sd-close', d); if (ck) ck.focus();
     if (CK.state === 'idle') loadCookieManifest();
-    if (CK.view === 'draw' && STATE.cookie == null) renderCookie();
-    else renderCookie();
+    /* v3.84 — 남현님 제보 「서랍을 닫았다 다시 열어도 같은 쿠키만 나와요」.
+       예전에는 한 번 뜯은 쿠키(STATE.cookie)를 그대로 두어 다시 열면 같은 쿠키가 또 나왔습니다.
+       이제 열 때마다 뽑기 화면으로 돌아가 새 쿠키를 뽑습니다(『다른 쿠키 뜯기』는 그대로 동작).
+       2,000개 목록을 아직 받는 중이면 63개 안에서 먼저 뽑아 보여 주고,
+       목록이 도착하면 freshOnReady 로 2,000개 전체에서 한 번 더 뽑습니다. */
+    CK.view = 'draw';
+    STATE.cookie = pickCookie();
+    CK.freshOnReady = !(CK.state === 'ready' && CK.lazy);
+    renderCookie();
   }
 
   /* ======================================================================
@@ -2141,6 +2162,7 @@
     buildCatalogBlock();
     buildAI();
     STATE.cookie = pickCookie();
+    CK.freshOnReady = true;   // v3.84 — 2,000개 목록이 도착하면 그 전체에서 다시 뽑습니다.
     renderCookie();
   }
 

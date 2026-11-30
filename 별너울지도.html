@@ -5423,7 +5423,7 @@ body.space-lock .cookie-float, body.ms-open .cookie-float, body.bd-open .cookie-
               <span class="mi-txt"><b>별너울 공유하기</b><small>링크 보내기 · 친구에게 추천</small></span>
             </button>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.83</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.84</p>
         </div>
       </div>
     </div>
@@ -19964,7 +19964,10 @@ window.Astro = (function () {
        ④ 📸 「내가 찍은 하늘」을 Supabase sky_photos 표·sky-photos 버킷으로 모두에게 공유.
        ⑤ 🔭 관측 난이도 기준표(ObsGrade)를 하나로 — 도감 41종·하늘 전체 도감 2만 3천 종.
        + 남현님 제보 반영: 전천 지도 은하수 색·밝기 완화, 🍪 둥둥 떠다니는 우주 쿠키 버튼. */
-  const APP_PATCH = '3';
+  /* v3.84 — 세부 수정판 4 (2026-12-01): 남현님 제보 「🍪 우주 쿠키 서랍을 닫았다 다시 열어도
+     같은 쿠키만 나옵니다」. 열 때마다 새 쿠키를 뽑고, 2,000개 목록(manifest)을 받기 전에
+     63개 안에서 뽑아 둔 첫 쿠키도 목록이 도착하면 2,000개 전체에서 다시 뽑습니다(space-ui.js). */
+  const APP_PATCH = '4';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -25689,7 +25692,10 @@ window.DDay = (function () {
      ====================================================================== */
   var CK = {
     view: 'draw', manifest: null, total: 0, per: 200, lazy: false,
-    chunks: {}, loading: {}, state: 'idle', cat: ''
+    chunks: {}, loading: {}, state: 'idle', cat: '',
+    /* v3.84 — 2,000개 목록(manifest)이 아직 안 와 63개 안에서 임시로 뽑았을 때,
+       목록이 도착하면 2,000개 전체에서 다시 뽑습니다. */
+    freshOnReady: false
   };
 
   function buildCookie() {
@@ -25744,7 +25750,11 @@ window.DDay = (function () {
       CK.state = 'ready';
       var foot = $('#ckFoot');
       if (foot) foot.textContent = '출처는 각 쿠키에 표시됩니다 · 우주 쿠키 ' + CK.total.toLocaleString('en-US') + '개';
-      if (CK.view === 'draw') renderCookie();
+      if (CK.view === 'draw') {
+        /* v3.84 — 63개 안에서 임시로 뽑아 둔 쿠키가 있으면 2,000개 전체에서 한 번 다시 뽑습니다. */
+        if (CK.freshOnReady) { STATE.cookie = pickCookie(); CK.freshOnReady = false; }
+        renderCookie();
+      }
     }).catch(function () {
       CK.state = 'error';
       var foot = $('#ckFoot');
@@ -25996,8 +26006,15 @@ window.DDay = (function () {
     document.body.classList.add('space-lock');
     var ck = $('.sd-close', d); if (ck) ck.focus();
     if (CK.state === 'idle') loadCookieManifest();
-    if (CK.view === 'draw' && STATE.cookie == null) renderCookie();
-    else renderCookie();
+    /* v3.84 — 남현님 제보 「서랍을 닫았다 다시 열어도 같은 쿠키만 나와요」.
+       예전에는 한 번 뜯은 쿠키(STATE.cookie)를 그대로 두어 다시 열면 같은 쿠키가 또 나왔습니다.
+       이제 열 때마다 뽑기 화면으로 돌아가 새 쿠키를 뽑습니다(『다른 쿠키 뜯기』는 그대로 동작).
+       2,000개 목록을 아직 받는 중이면 63개 안에서 먼저 뽑아 보여 주고,
+       목록이 도착하면 freshOnReady 로 2,000개 전체에서 한 번 더 뽑습니다. */
+    CK.view = 'draw';
+    STATE.cookie = pickCookie();
+    CK.freshOnReady = !(CK.state === 'ready' && CK.lazy);
+    renderCookie();
   }
 
   /* ======================================================================
@@ -27742,6 +27759,7 @@ window.DDay = (function () {
     buildCatalogBlock();
     buildAI();
     STATE.cookie = pickCookie();
+    CK.freshOnReady = true;   // v3.84 — 2,000개 목록이 도착하면 그 전체에서 다시 뽑습니다.
     renderCookie();
   }
 

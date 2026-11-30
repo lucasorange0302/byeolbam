@@ -6207,7 +6207,10 @@
        ④ 📸 「내가 찍은 하늘」을 Supabase sky_photos 표·sky-photos 버킷으로 모두에게 공유.
        ⑤ 🔭 관측 난이도 기준표(ObsGrade)를 하나로 — 도감 41종·하늘 전체 도감 2만 3천 종.
        + 남현님 제보 반영: 전천 지도 은하수 색·밝기 완화, 🍪 둥둥 떠다니는 우주 쿠키 버튼. */
-  const APP_PATCH = '3';
+  /* v3.84 — 세부 수정판 4 (2026-12-01): 남현님 제보 「🍪 우주 쿠키 서랍을 닫았다 다시 열어도
+     같은 쿠키만 나옵니다」. 열 때마다 새 쿠키를 뽑고, 2,000개 목록(manifest)을 받기 전에
+     63개 안에서 뽑아 둔 첫 쿠키도 목록이 도착하면 2,000개 전체에서 다시 뽑습니다(space-ui.js). */
+  const APP_PATCH = '4';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;

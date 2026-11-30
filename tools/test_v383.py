@@ -367,12 +367,22 @@ def test_cookie(br, base):
 def test_version():
     app = (ROOT / 'app.js').read_text(encoding='utf-8')
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    ok('H1 APP_RELEASE 38 · APP_PATCH 3 (v3.83)',
-       "const APP_RELEASE = '38'" in app and "const APP_PATCH = '3'" in app)
-    ok('H2 sw.js VERSION 2026-12-01.2', "var VERSION = '2026-12-01.2'" in sw)
+    # v3.83 회귀 검사 — 지금 배포판은 v3.83 이후 세부 수정판이어도 됩니다(버전 자체는 이번 판 test 파일이 봅니다).
+    rel = re.search(r"const APP_RELEASE = '(\d+)'", app)
+    pat = re.search(r"const APP_PATCH = '(\d*)'", app)
+    ok('H1 APP_RELEASE 38 · APP_PATCH 3 이상 (v3.83 이후)',
+       bool(rel) and rel.group(1) == '38' and bool(pat) and int(pat.group(1) or 0) >= 3,
+       {'release': rel.group(1) if rel else None, 'patch': pat.group(1) if pat else None})
+    ver = re.search(r"var VERSION = '(\d{4}-\d{2}-\d{2})\.(\d+)'", sw)
+    ok('H2 sw.js VERSION 2026-12-01.2 이상',
+       bool(ver) and (ver.group(1), int(ver.group(2))) >= ('2026-12-01', 2),
+       {'version': ver.group(0) if ver else None})
     pages = ['index.html', 'mobile.html', 'desktop.html', '별너울지도.html']
-    bad = [f for f in pages if '별너울 v3.83' not in (ROOT / f).read_text(encoding='utf-8')]
-    ok('H3 네 판 모두 「별너울 v3.83」', not bad, {'bad': bad})
+    def _ver(f):
+        m = re.search(r'별너울 v3\.(\d+)', (ROOT / f).read_text(encoding='utf-8'))
+        return int(m.group(1)) if m else 0
+    bad = [f for f in pages if _ver(f) < 83]
+    ok('H3 네 판 모두 「별너울 v3.83」 이상', not bad, {'bad': bad, 'ver': {f: _ver(f) for f in pages}})
     ok('H4 README 에 v3.83 기록', 'v3.83' in (ROOT / 'README.md').read_text(encoding='utf-8'))
     ok('H5 build.py 인라인 목록에 board.js', "'board.js'" in (ROOT / 'build.py').read_text(encoding='utf-8'))
     ok('H6 sw.js 코어 목록에 board.js', "'./board.js'" in sw)
