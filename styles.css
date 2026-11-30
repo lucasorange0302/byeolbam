@@ -4238,7 +4238,7 @@ body.red .dd-badge { color: #1a0805; }
 .ms-modal-body h3 { margin: 0 0 10px; font-size: 1.06rem; line-height: 1.35; overflow-wrap: anywhere; }
 .ms-facts { margin: 0 0 14px; display: flex; flex-direction: column; gap: 7px; }
 .ms-facts > div { display: grid; grid-template-columns: 88px 1fr; gap: 8px; align-items: baseline; }
-.ms-facts dt { font-size: .72rem; color: var(--faint); font-weight: 700; }
+.ms-facts dt { font-size: .72rem; color: var(--faint); font-weight: 700; word-break: keep-all; }
 .ms-facts dd { margin: 0; font-size: .84rem; color: var(--text); overflow-wrap: anywhere; line-height: 1.5; }
 .ms-modal-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .ms-note { font-size: .7rem; color: var(--faint); }
@@ -4263,6 +4263,6 @@ body.ms-open { overflow: hidden; }
   .ms-modal-card { grid-template-columns: 1fr; }
   .ms-modal-photo img { max-height: 46vh; }
   .ms-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 9px; }
-  .ms-facts > div { grid-template-columns: 76px 1fr; }
+  .ms-facts > div { grid-template-columns: 84px 1fr; }
   .ms-field-row { grid-template-columns: 1fr; }
 }
