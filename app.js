@@ -1172,6 +1172,14 @@
         '<stop offset="70%" stop-color="rgba(3,5,12,.55)"/>' +
         '<stop offset="100%" stop-color="rgba(3,5,12,0)"/>' +
       '</radialGradient>' +
+      /* v3.82 — 은하수 헤일로용 번짐 필터. 은하 적도를 따라 그린 넓은 선을 크게 흐려
+         '리본'이 아니라 은은하게 번진 빛으로 만듭니다(지도 은하수 다층화). */
+      /* 필터 영역은 성도 원 전체(userSpaceOnUse) — 기본값(경로 경계 상자 기준 %)은
+         길쭉한 호에서 번짐이 잘려 직선 이음매를 만듭니다. */
+      '<filter id="mwGlow" filterUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + (cy * 2 + 20) + '">' +
+        '<feGaussianBlur stdDeviation="13"/></filter>' +
+      '<filter id="mwGlow2" filterUnits="userSpaceOnUse" x="0" y="0" width="' + W + '" height="' + (cy * 2 + 20) + '">' +
+        '<feGaussianBlur stdDeviation="5"/></filter>' +
       '<clipPath id="mwClip"><circle cx="' + cx + '" cy="' + cy + '" r="' + R + '"/></clipPath>' +
       '</defs>';
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="url(#skyG)" stroke="' + (red ? RC.ring : 'rgba(255,255,255,.18)') + '" stroke-width="1"/>';
@@ -2359,7 +2367,6 @@
     $('#siteGrid').innerHTML = list.length ? list.map(function (s, i) {
       const dk = distanceKm(s);
       const facts = [['교통', esc(s.access)]];
-      if (s.fromOsan) facts.push(['오산에서', '<span class="site-dist">' + esc(s.fromOsan) + '</span>']);
       if (s.hours) facts.push(['운영', esc(s.hours)]);
       if (s.booking) facts.push(['예약', /불필요|없/.test(s.booking) ? '<span class="site-book-no">' + esc(s.booking) + '</span>' : '<span class="site-book-yes">' + esc(s.booking) + '</span>']);
       if (s.fare) facts.push(['요금', esc(s.fare)]);
@@ -2602,6 +2609,7 @@
     state.follow = { kind: kind, key: key };
     live.targetAz = info.az;
     live.targetAlt = clamp(info.alt, ALT_MIN, ALT_MAX);
+    levelView();                 // v3.82 — 뒤집힌 자세(롤 180°)로 날아가지 않게
     liveDirty = true;
     kickLive();
     aimSet({ kind: kind, key: key, name: info.name });   // ✕ 로 끝낼 때까지 유지되는 목표
@@ -2624,6 +2632,9 @@
   const live = {
     az: 180, alt: 32, fov: 65, targetAz: 180, targetAlt: 32,
     roll: 0,                        // 센서 추적 중 폰을 옆으로 기운 만큼의 화면 기울기(도). 수동은 0
+    /* v3.82 — 수동 시선의 3D 자세(쿼터니언)와, 그 값을 만들 때 쓴 오일러(az·alt·roll).
+       셋 중 하나라도 달라지면 manualQ() 가 자세를 다시 만듭니다. */
+    mq: null, mqAz: null, mqAlt: null, mqRoll: null,
     labels: true, deep: true, sensor: false, gotEvent: false,
     grid: true, gridA: 0.55, gridLast: 0.55,   // 격자 표시 · 진하기(0~1) · 끄기 전 값
     w: 0, h: 0, dpr: 1, canvas: null, ctx: null,
@@ -2755,7 +2766,7 @@
        미끄러지다 서서히 잦아듭니다(스텔라리움에서 하늘을 던진 느낌).
      · 손가락 끝의 마지막 정체 프레임(iOS 터치의 합쳐진 이동)은 속도 계산에서 건너뛰고,
        뗄 때 1.3배 살짝 가속해 '밀었다'는 손맛을 살립니다(상한 1000°/s).
-     · 고도는 ALT_MIN~ALT_MAX 를 지키고, 경계에 닿으면 고도 속도만 0으로 둡니다.
+     · 고도 상한 없음 — 천정(+90°)·천저(−90°)를 지나 반대편으로 이어집니다(v3.82).
      · 트래킹 켜짐 · 핀치 · 방위 버튼·슬라이더 · 조준 · 화면 이동 · 새 터치에서 즉시 취소합니다. */
   const INERT = {
     tau: 380,      // 감쇠 시간상수(ms) — 클수록 오래 미끄러집니다
@@ -2816,14 +2827,14 @@
       inertia.t += dt;
       const prevAz = live.az, prevAlt = live.alt;
       const gz = inertAzGain(live.alt);
-      let alt = live.alt + inertia.vAlt * dt;
-      if (alt <= ALT_MIN) { alt = ALT_MIN; inertia.vAlt = 0; }
-      else if (alt >= ALT_MAX) { alt = ALT_MAX; inertia.vAlt = 0; }
-      const az = A.mod(live.az + inertia.vAz * gz * dt, 360);
-      live.az = live.targetAz = az;
-      live.alt = live.targetAlt = alt;
+      /* v3.82 — 관성도 쿼터니언으로 직접 돌립니다. 고도를 ±90° 로 자르지 않으므로
+         손을 뗀 뒤에도 천정·천저를 넘어 반대편 하늘로 이어집니다.
+         (세로 속도는 화면 오른쪽 축, 가로 속도는 세계 수직축 — 드래그와 같은 규칙) */
+      const q0 = manualQ();
+      const sgn = yawSign(manualBasis(q0), live.az);
+      manualSet(manualDrag(q0, inertia.vAz * gz * dt, inertia.vAlt * dt, sgn));
       state.follow = null;
-      inertia.moved += Math.hypot(shortestDelta(prevAz, az), alt - prevAlt);
+      inertia.moved += Math.hypot(shortestDelta(prevAz, live.az), live.alt - prevAlt);
       const k = Math.exp(-dt / INERT.tau);
       inertia.vAz *= k; inertia.vAlt *= k;
       /* 다음 rAF 로 미루지 않고 이 프레임에 바로 그립니다 — kickLive() 를 부르면
@@ -2990,20 +3001,137 @@
     return { fwd: fwd, right: right, up: up };
   }
 
+  /* ── 수동(센서 꺼짐) 시선의 3D 자세 — v3.82 ──────────────────────────────
+     v3.71 은 센서 추적을 기기 자세(q)에서 바로 그려 ±90° 특이점을 없앴지만, 손으로 미는
+     수동 모드는 아직 (방위·고도·롤) 오일러를 고도 ±90° 에서 잘라 썼습니다 — 천정·천저에서
+     벽에 걸려 반대편 하늘로 넘어가지 못했습니다(남현님 제보 「수동으로도 천정·천저를 지나가게」).
+     이제 수동 시선도 쿼터니언(manualQ) 하나가 주인입니다.
+       · 그리기 — manualBasis(manualQ): 오일러를 거치지 않아 극점 특이점이 없습니다.
+       · 드래그 — 가로는 세계 수직축 (0,0,1) 둘레, 세로는 화면 오른쪽 축 둘레로 manualQ 를
+         직접 돌립니다. 두 축 모두 '하늘을 손으로 미는' 감각 그대로이고, 가로 회전은
+         지평선을 기울이지 않습니다.
+       · 보관 — live.az · live.alt · live.roll 은 manualQ 에서 읽어 낸 값(표시·다른 모듈용)이고,
+         그 셋이 다른 경로(슬라이더·버튼·조준·센서 인계)로 바뀌면 manualQ 를 다시 만듭니다.
+     기기 규약은 quatBasis 와 같습니다 — X = 화면 오른쪽(right), Y = 화면 위(up), Z = 뒤(−fwd).
+     그래서 manualQ→오일러→camBasis 왕복이 0°~±90° 사이에서 정확히 같은 기준틀을 냅니다. */
+  function quatFromFrame(fwd, right, up) {
+    // 회전행렬의 열 = 기기 축이 가리키는 세계 방향 (열 0=right, 1=up, 2=−fwd)
+    const m00 = right[0], m01 = up[0], m02 = -fwd[0];
+    const m10 = right[1], m11 = up[1], m12 = -fwd[1];
+    const m20 = right[2], m21 = up[2], m22 = -fwd[2];
+    const tr = m00 + m11 + m22;
+    let w, x, y, z;
+    if (tr > 0) {
+      const s = Math.sqrt(tr + 1) * 2;
+      w = 0.25 * s; x = (m21 - m12) / s; y = (m02 - m20) / s; z = (m10 - m01) / s;
+    } else if (m00 > m11 && m00 > m22) {
+      const s = Math.sqrt(1 + m00 - m11 - m22) * 2;
+      w = (m21 - m12) / s; x = 0.25 * s; y = (m01 + m10) / s; z = (m02 + m20) / s;
+    } else if (m11 > m22) {
+      const s = Math.sqrt(1 + m11 - m00 - m22) * 2;
+      w = (m02 - m20) / s; x = (m01 + m10) / s; y = 0.25 * s; z = (m12 + m21) / s;
+    } else {
+      const s = Math.sqrt(1 + m22 - m00 - m11) * 2;
+      w = (m10 - m01) / s; x = (m02 + m20) / s; y = (m12 + m21) / s; z = 0.25 * s;
+    }
+    return Q.norm([w, x, y, z]);
+  }
+
+  /* manualQ 에서 화면 기준틀을 곧바로 뽑습니다(특이점 없음).
+     기기 Y축은 카메라 축(−Z)과 언제나 수직이라 up 이 0 으로 줄어드는 자리가 없습니다.
+     화면 회전(screenAngleDeg)은 쓰지 않습니다 — 수동 시선의 '위'는 언제나 화면 위입니다. */
+  function manualBasis(q) {
+    const fwd = Q.rot(q, [0, 0, -1]);
+    const su = Q.rot(q, [0, 1, 0]);
+    const w = su[0] * fwd[0] + su[1] * fwd[1] + su[2] * fwd[2];
+    let up = [su[0] - fwd[0] * w, su[1] - fwd[1] * w, su[2] - fwd[2] * w];
+    const n = Math.hypot(up[0], up[1], up[2]);
+    if (n > 1e-9) up = [up[0] / n, up[1] / n, up[2] / n];
+    else up = camBasis(0, 88, 0).up;
+    const right = [
+      fwd[1] * up[2] - fwd[2] * up[1],
+      fwd[2] * up[0] - fwd[0] * up[2],
+      fwd[0] * up[1] - fwd[1] * up[0]
+    ];
+    return { fwd: fwd, right: right, up: up };
+  }
+
+  /* 지금 수동 시선의 자세 — live.az·alt·roll 이 바뀌었으면 그 값에서 다시 만듭니다.
+     (드래그·관성은 manualSet 으로 쿼터니언을 먼저 놓고 az·alt·roll 을 거기서 읽으므로
+      여기서 다시 만들 일이 없고, 슬라이더·버튼·조준·센서 인계처럼 오일러를 직접 쓰는
+      경로는 이 비교 한 번으로 자동으로 따라잡습니다.) */
+  function manualQ() {
+    if (!live.mq || live.mqAz !== live.az || live.mqAlt !== live.alt || live.mqRoll !== live.roll) {
+      const b = camBasis(live.az, live.alt, live.roll);
+      live.mq = quatFromFrame(b.fwd, b.right, b.up);
+      live.mqAz = live.az; live.mqAlt = live.alt; live.mqRoll = live.roll;
+    }
+    return live.mq;
+  }
+
+  /* 수동 시선의 자세(up)가 지평선 기준에서 얼마나 기울었는지 — camBasis(az, alt, 0).up 에서
+     시선(fwd) 둘레로 잰 부호 있는 각(도). camBasis 의 롤과 같은 규약입니다. */
+  function rollOfBasis(b, azDeg, altDeg) {
+    const e0 = camBasis(azDeg, altDeg, 0).up;
+    const d = e0[0] * b.up[0] + e0[1] * b.up[1] + e0[2] * b.up[2];
+    const cx = e0[1] * b.up[2] - e0[2] * b.up[1];
+    const cy = e0[2] * b.up[0] - e0[0] * b.up[2];
+    const cz = e0[0] * b.up[1] - e0[1] * b.up[0];
+    const s = cx * b.fwd[0] + cy * b.fwd[1] + cz * b.fwd[2];
+    return Math.atan2(s, d) / RAD;
+  }
+
+  /* manualQ 를 놓고 az·alt·roll 을 거기서 읽어 옵니다 — 천정·천저를 넘으면 방위는 180°
+     뒤집히고 롤이 180° 가 되지만, 화면 기준틀은 한 프레임도 끊기지 않고 이어집니다. */
+  function manualSet(q) {
+    live.mq = Q.norm(q);
+    const b = manualBasis(live.mq);
+    const d = camDir(live.mq, live.az);
+    live.az = live.targetAz = d.az;
+    live.alt = live.targetAlt = d.alt;
+    live.roll = rollOfBasis(b, live.az, live.alt);
+    live.mqAz = live.az; live.mqAlt = live.alt; live.mqRoll = live.roll;
+    return b;
+  }
+
+  /* 화면 오른쪽이 지금 '방위가 커지는 쪽'인지(+1) 반대쪽인지(−1).
+     천정·천저를 넘어 뒤집힌 자세(롤 180°)에서는 −1 이 되어, 가로로 미는 방향이 손가락을
+     그대로 따라갑니다. 시선이 수직에 아주 가까우면 방위 기준이 흐려지므로 +1 로 둡니다. */
+  function yawSign(b, azDeg) {
+    const z = (isFinite(azDeg) ? azDeg : 0) * RAD;
+    const d = b.right[0] * Math.cos(z) - b.right[1] * Math.sin(z);
+    return d >= 0 ? 1 : -1;
+  }
+
+  /* 드래그 한 번의 결과 — 시작 자세(q0)에서 가로·세로 이동량(도)만큼 돌린 자세.
+     · 가로: 세계 수직축 둘레 (지평선이 기울지 않음)
+     · 세로: 그 결과 화면의 오른쪽 축 둘레 (손가락이 내려간 만큼 시선이 올라감)
+     두 회전 모두 q0 기준 absolute 값이라, 이벤트가 몇 번 오든 결과가 같습니다. */
+  function manualDrag(q0, yawDeg, pitchDeg, sgn) {
+    let q = q0;
+    /* +Z 둘레 회전은 방위를 '줄입니다'(세계 X 동·Y 북·Z 위) — 방위 변화량과 부호가 반대라
+       회전각은 −yawDeg 입니다. (예전 코드 az = drag.az − dx·degPerPx 와 같은 방향) */
+    if (yawDeg) q = Q.norm(Q.mul(Q.axis([0, 0, 1], -yawDeg * sgn), q));
+    if (pitchDeg) q = Q.norm(Q.mul(Q.axis(manualBasis(q).right, pitchDeg), q));
+    return q;
+  }
+
   /* 지금 그릴 화면의 기준틀 — 센서 추적 중이고 기기 자세(q)가 준비됐으면 3D 쿼터니언에서 직접
-     (quatBasis — ±90° 특이점 없음), 그 밖(수동 드래그·센서 꺼짐)은 방위·고도·롤에서 만듭니다.
+     (quatBasis — ±90° 특이점 없음), 그 밖(수동 드래그·센서 꺼짐)은 manualQ 에서 만듭니다
+     (manualBasis — v3.82, 역시 특이점 없음).
      센서를 끄면 그 직전 롤을 그대로 물려받아 easeRollOut 이 0.7초에 걸쳐 수평으로 돌려놓습니다. */
   function liveBasis() {
     if (live.sensor && track.q && track.ready) return quatBasis(track.q);
-    return camBasis(live.az, live.alt, live.roll);
+    return manualBasis(manualQ());
   }
 
   /* 지금 화면 한가운데가 가리키는 하늘 좌표 — 센서 추적 중에는 자세(q)에서 직접 읽습니다.
      그림은 quatBasis(같은 q)로 그리므로, 확장 성도 타일·Gaia 조회도 같은 중심을 써야
-     깊게 확대(fov 1° 아래)했을 때 타일과 별이 어긋나지 않습니다. */
+     깊게 확대(fov 1° 아래)했을 때 타일과 별이 어긋나지 않습니다. 수동도 같은 이유로
+     manualQ 에서 방위·고도를 읽습니다(천정·천저에서도 그림과 타일이 같은 자리). */
   function liveCenterAltAz() {
     if (live.sensor && track.q && track.ready) return camDir(track.q, live.az);
-    return { az: live.az, alt: live.alt };
+    return camDir(manualQ(), live.az);
   }
 
   /* 화면이 지금 어느 쪽을 '위'로 보고 있는가 — screen.orientation.angle 만큼 기기 축을 돌립니다.
@@ -4788,7 +4916,7 @@
       const tex = o.red ? texR : texN;
       const TW = TEX_W, TH = TEX_H;
       const half = side / 2;
-      const k = o.red ? 1.02 : 1.0;           // 텍스처 자체가 옅어 라이브 뷰와 같은 세기로 얹습니다
+      const k = o.red ? 1.08 : 1.12;          // 텍스처 자체가 옅어 라이브 뷰와 같은 세기로 얹습니다(v3.82 1.12)
       let n = 0;
       for (let j = 0; j < side; j++) {
         const dy = (j + 0.5) - half;
@@ -4805,7 +4933,14 @@
           const vy = ex * Ey + ny * Ny + uz * Uy;
           const vz = ex * Ez + ny * Nz + uz * Uz;
           const gz = vx * GZ[0] + vy * GZ[1] + vz * GZ[2];
-          if (gz > 0.64 || gz < -0.64) continue;            // 띠 밖(라이브와 같은 24° 날개보다 조금 넓게)
+          /* v3.82 — 은하 적도에서 멀어질수록 '칼로 자른' 경계 대신 스며들게.
+             예전에는 |b|>24°(0.64)에서 툭 끊겨 지도에 리본 같은 딱딱한 가장자리가 보였습니다.
+             25°까지는 그대로 두고 60° 부근(0.88)에서 0 이 되도록 smoothstep 으로 잦아듭니다. */
+          const gzA = gz < 0 ? -gz : gz;
+          if (gzA > 0.88) continue;
+          const wingU = clamp((gzA - 0.44) / 0.44, 0, 1);
+          const wing = 1 - wingU * wingU * (3 - 2 * wingU);
+          if (wing < 0.004) continue;
           const gx = vx * GX[0] + vy * GX[1] + vz * GX[2];
           const gy = vx * GY[0] + vy * GY[1] + vz * GY[2];
           let l = Math.atan2(gy, gx) * DEG;
@@ -4834,19 +4969,42 @@
              알파 곡선은 smoothstep — 예전의 선형 (lum−4)/12 는 밝은 매듭 가장자리에서
              알파가 계단처럼 튀어 '하얀 얼룩·구름 덩어리'로 보였습니다. 폭을 넓혀(2.5~20)
              은은한 성운결로 낮추고, 픽셀마다 ±1.5 의 디더를 섮어 띠(banding)를 지웁니다. */
-          const t = clamp((lum - 2.5) / 17.5, 0, 1);
+          const t = clamp((lum - 1.2) / 16.5, 0, 1);
           const sm = t * t * (3 - 2 * t);
           const dith = ((i * 7 + j * 13) % 5) * 0.75 - 1.5;
+          /* 지평선 원 가장자리도 부드럽게 — 원을 자르는 순간의 또 다른 딱딱한 선을 없앱니다. */
+          const rim = clamp((half - 0.5 - rr) / (half * 0.05 + 2), 0, 1);
           /* 흰색을 더하지 않고 살짝 푸른 기운만 얹습니다(예전 +15 는 띠 전체를 하얗게 뜨게 했습니다). */
-          const addR = o.red ? 6 : 3, addG = o.red ? 4 : 5, addB = o.red ? 2 : 9;
+          const addR = o.red ? 7 : 4, addG = o.red ? 5 : 7, addB = o.red ? 3 : 12;
           const o4 = ((j * side) + i) * 4;
           dat[o4] = cr * k * 0.94 + addR;
           dat[o4 + 1] = cg * k * 0.94 + addG;
           dat[o4 + 2] = Math.min(255, cb * k * 0.96 + addB);
-          dat[o4 + 3] = Math.round(clamp(255 * Math.pow(sm, 1.15) * 0.92 + dith, 0, 255));
+          dat[o4 + 3] = Math.round(clamp(255 * Math.pow(sm, 1.10) * 0.96 * wing * rim + dith * wing, 0, 255));
           n++;
         }
       }
+      /* 알파만 두 번 부드럽게(가로·세로 3탭 × 2회) — 픽셀 하나짜리 계단과 잔반점을 지워
+         라이브 뷰처럼 은은하게 번진 결로 만듭니다. 색은 그대로라 별빛 색감은 살아 있습니다. */
+      const n2 = side * side;
+      let al0 = new Uint8Array(n2), al1 = new Uint8Array(n2);
+      for (let i = 0; i < n2; i++) al0[i] = dat[i * 4 + 3];
+      for (let pass = 0; pass < 2; pass++) {
+        for (let y = 0; y < side; y++) {
+          const yo = y * side;
+          for (let x = 0; x < side; x++) {
+            const xm = x > 0 ? x - 1 : 0, xp = x < side - 1 ? x + 1 : side - 1;
+            al1[yo + x] = (al0[yo + xm] + al0[yo + x] * 2 + al0[yo + xp]) >> 2;
+          }
+        }
+        for (let y = 0; y < side; y++) {
+          const ym = (y > 0 ? y - 1 : 0) * side, yp = (y < side - 1 ? y + 1 : side - 1) * side, yo = y * side;
+          for (let x = 0; x < side; x++) {
+            al0[yo + x] = (al1[ym + x] + al1[yo + x] * 2 + al1[yp + x]) >> 2;
+          }
+        }
+      }
+      for (let i = 0; i < n2; i++) dat[i * 4 + 3] = al0[i];
       g.putImageData(img, 0, 0);
       const url = mapCv.toDataURL('image/png');
       if (mapCacheN > 8) { mapCache = {}; mapCacheN = 0; }       // 캐시가 커지지 않게
@@ -4859,6 +5017,29 @@
       const proj = mapProjector(o.lat, o.lon, o.jd, o.cx, o.cy, o.R);
       const red = !!o.red;
       const out = [];
+
+      /* 🌌 은하수 헤일로 — 은하 적도를 지도에 투영한 선을 넓고 옅게 번지게 깝니다.
+         (텍스처 이미지는 24° 띠 안쪽만 밝아서, 그것만 얹으면 가장자리가 '칼로 자른 리본'처럼
+          보였습니다. 뒤에 넓은 빛번짐 → 좁은 빛번짐 두 겹을 깔아 라이브 뷰처럼 스며들게 하고,
+          그 위에 디테일 이미지를 얹습니다. — v3.82) */
+      const halo = [];
+      let chunk = [];
+      for (let t = 0; t <= 360; t += 2) {
+        const a = t * Math.PI / 180;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const v = [GX[0] * ca + GY[0] * sa, GX[1] * ca + GY[1] * sa, GX[2] * ca + GY[2] * sa];
+        const p = proj(v);
+        if (p.alt < -2) { if (chunk.length > 1) halo.push(chunk); chunk = []; continue; }
+        chunk.push(p);
+      }
+      if (chunk.length > 1) halo.push(chunk);
+      halo.forEach(function (ch) {
+        const d = ch.map(function (p, i) { return (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1); }).join(' ');
+        out.push('<path d="' + d + '" fill="none" stroke="' + (red ? 'rgba(255,150,116,.55)' : 'rgba(178,198,238,.55)') +
+          '" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" opacity=".13" filter="url(#mwGlow)"/>');
+        out.push('<path d="' + d + '" fill="none" stroke="' + (red ? 'rgba(255,176,132,.6)' : 'rgba(214,226,255,.6)') +
+          '" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" opacity=".14" filter="url(#mwGlow2)"/>');
+      });
 
       /* 🌌 은하수 — 라이브 뷰와 같은 은하좌표 파노라마 텍스처를 투영에 맞춰 픽셀 샘플링한 한 장.
          (예전의 10겹 SVG 다각형 띠·별구름 타원·팽대부 원은 경계선이 인위적으로 보여 걷어냈습니다.) */
@@ -6006,7 +6187,13 @@
      부드럽고 조작하기 편하게」 대응. 페이지 확대·더블탭 확대 차단(gesturestart + touch-action),
      모바일 입력칸 16px 이상(포커스 자동 확대 방지), 남은 100vh → 100dvh, 44px 히트 타겟,
      누를 때 즉시 눌림 피드백, 가로 레일 관성·overscroll 격리, 150~210ms 흐르는 전환. */
-  const APP_PATCH = '1';
+  /* v3.82 — 세부 수정판 2 (2026-12-01): 세 가지 실사용 제보.
+       ① 수동(센서 꺼짐) 드래그·관성이 천정(+90°)·천저(−90°)를 막힘 없이 지나가도록
+          수동 시선도 3D 쿼터니언(manualQ)으로 직접 돌립니다 — 오일러 극점 특이점 제거.
+       ② 화면을 빠르게 넘길 때 라이브 뷰가 맨 아래로 내려간 채 열리던 스크롤 문제(views.js).
+       ③ 전국민용 서비스에 남아 있던 특정 개인 지역(기본값·출발 기준)을 없애고, 기본 관측지를
+          서울로 두었습니다(관측 명소의 출발 기준 행·소요 시간 문구도 제거 — 전국 기준 안내). */
+  const APP_PATCH = '2';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -7216,6 +7403,15 @@
     liveRollRaf = requestAnimationFrame(step);
   }
 
+  /* 시선을 '똑바로 세우기' — v3.82. 천정·천저를 넘으면 롤이 180°가 되는데, 그 상태에서 천체를
+     조준하거나 방위 버튼으로 이동하면 하늘이 뒤집힌 채 날아가 혼란스럽습니다. 그때만 0.7초에
+     걸쳐 롤을 0 으로 돌립니다. (드래그·관성은 건드리지 않습니다 — 손으로 넘긴 자세는
+     손으로 되돌아와야 하고, 그게 천정·천저 통과가 자연스러운 이유입니다) */
+  function levelView() {
+    if (live.sensor) return;
+    if (Math.abs(live.roll) > 0.5) easeRollOut();
+  }
+
   // 화면 구조 개편·테스트에서 쓰는 공개 API
   window.LiveSky = {
     state: function () {
@@ -7261,10 +7457,13 @@
     fovToSlider: fovToSlider,
     sliderToFov: sliderToFov,
     fmtFov: fmtFov,
-    /* 검증용 — 센서 없이 시선을 옮깁니다(드래그와 같은 경로: targetAz/Alt 도 함께). */
-    setView: function (az, alt, fov) {
+    /* 검증용 — 센서 없이 시선을 옮깁니다(드래그와 같은 경로: targetAz/Alt 도 함께).
+       v3.82 — 네 번째 인자 roll(도)을 주면 화면 기울기까지 지정합니다(기본: 지금 값 유지).
+       수동 시선은 manualQ 가 주인이므로, 여기서 바꾼 오일러는 다음 프레임에 자세로 반영됩니다. */
+    setView: function (az, alt, fov, roll) {
       if (az != null) { live.az = live.targetAz = A.mod(az, 360); }
       if (alt != null) { live.alt = live.targetAlt = clamp(alt, ALT_MIN, ALT_MAX); }
+      if (roll != null && isFinite(roll)) live.roll = A.mod(roll + 180, 360) - 180;
       if (fov != null) live.fov = clamp(fov, LIVE_FOV_MIN, LIVE_FOV_MAX);
       liveDirty = true;
       if (live.raf) { cancelAnimationFrame(live.raf); live.raf = null; }
@@ -7346,7 +7545,8 @@
     basis: function () {
       const b = liveBasis();
       return { fwd: b.fwd.slice(), right: b.right.slice(), up: b.up.slice(), roll: live.roll,
-               az: live.az, alt: live.alt, quat: !!(live.sensor && track.q && track.ready) };
+               az: live.az, alt: live.alt, quat: !!(live.sensor && track.q && track.ready),
+               manual: !(live.sensor && track.q && track.ready) };
     },
     /* -- 검증용 — 센서 자세 상태: 준비 여부·자세 쿼터니언·극점 고정이 꺼져 있는지.
        (v3.71 — track.pinned 는 늘 false, 자세를 오일러로 덮어쓰지 않습니다.) */
@@ -7764,9 +7964,10 @@
       if (ptrs.size > 2) return;
       drag = {
         x: ev.clientX, y: ev.clientY, az: live.az, alt: live.alt, moved: false, t: performance.now(),
+        q: manualQ(),            // v3.82 — 드래그 시작 자세(쿼터니언). 모든 이동은 이 자세에서 절대값으로 계산합니다
         vAz: 0, vAlt: 0,
         // 관성용 속도 표본 — 시작 위치도 넣어 두어 아주 짧은 플릭도 속도를 잡습니다
-        samples: [{ t: performance.now(), az: live.az, alt: live.alt }]
+        samples: [{ t: performance.now(), az: 0, alt: 0 }]
       };
       stage.classList.add('is-dragging');
     });
@@ -7790,17 +7991,23 @@
       }
       if (!drag.moved) return;
       const degPerPx = live.fov / Math.max(220, live.h);
-      const az = A.mod(drag.az - dx * degPerPx, 360);
-      const alt = clamp(drag.alt + dy * degPerPx, ALT_MIN, ALT_MAX);
-      live.az = az; live.targetAz = az;
-      live.alt = alt; live.targetAlt = alt;
+      /* v3.82 — 쿼터니언으로 직접 돌립니다(천정·천저를 막힘 없이 통과).
+         · 세로(dy) — 화면 오른쪽 축 둘레: 손가락이 내려간 만큼 시선이 올라갑니다.
+           뒤집힌 자세에서도 '화면 위/아래' 감각 그대로입니다.
+         · 가로(dx) — 세계 수직축 둘레: 지평선이 기울지 않습니다. 뒤집힌 자세(롤 180°)에서는
+           화면 오른쪽이 방위가 줄어드는 쪽이라 yawSign 이 부호를 뒤집어 손가락을 따라갑니다. */
+      const yawDeg = -dx * degPerPx;            // 화면 기준 가로 이동량(도)
+      const pitchDeg = dy * degPerPx;           // 화면 기준 세로 이동량(도)
+      const sgn = yawSign(manualBasis(manualQ()), live.az);
+      manualSet(manualDrag(drag.q, yawDeg, pitchDeg, sgn));
       state.follow = null;
       liveDirty = true;
       kickLive();
       /* 관성용 속도 — 최근 120ms 표본만 남기고 그 변화량으로 속도를 잽니다.
-         손을 멈추면 새 표본이 같은 자리에 쌓여 속도가 자연히 0 으로 줄어듭니다. */
+         표본은 '화면 기준 이동량'(도)이라, 천정·천저를 넘어 방위가 180° 뒤집혀도
+         속도가 튀지 않습니다. 손을 멈추면 새 표본이 같은 자리에 쌓여 0 으로 줄어듭니다. */
       const tnow = performance.now();
-      drag.samples.push({ t: tnow, az: az, alt: alt });
+      drag.samples.push({ t: tnow, az: yawDeg, alt: pitchDeg });
       while (drag.samples.length > 2 && tnow - drag.samples[0].t > INERT.win) drag.samples.shift();
       const v = dragVel(drag);
       drag.vAz += (v.az - drag.vAz) * 0.6;
@@ -7853,6 +8060,7 @@
         state.follow = null;
         live.targetAz = Number(b.getAttribute('data-az'));
         live.targetAlt = Number(b.getAttribute('data-alt'));
+        levelView();             // v3.82 — 방위·천정 버튼은 똑바른 화면으로
         liveDirty = true;
         kickLive();
       });
@@ -7897,6 +8105,7 @@
       disableSensor(true);
       state.follow = null;
       live.targetAz = 180; live.targetAlt = 32; live.fov = 65;
+      levelView();
       liveDirty = true; kickLive();
       toast('시선을 남쪽 32°, 시야 65°로 되돌렸습니다.');
     });
@@ -10290,6 +10499,7 @@
     state.follow = null;
     live.targetAz = A.mod(h.az, 360);
     live.targetAlt = clamp(h.alt, -8, 88);
+    levelView();                 // v3.82 — 뒤집힌 자세로 날아가지 않게
     aimSet({ raH: A.mod(raDeg, 360) / 15, decD: decDeg, name: name || '천체' });
     liveDirty = true;
     kickLive();

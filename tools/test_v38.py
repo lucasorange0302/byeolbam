@@ -480,16 +480,16 @@ def test_version(base):
     app = (ROOT / 'app.js').read_text(encoding='utf-8')
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
     idx = (ROOT / 'index.html').read_text(encoding='utf-8')
-    ok('F1 APP_RELEASE 38 · APP_PATCH 1 (v3.81)',
-       "const APP_RELEASE = '38'" in app and "const APP_PATCH = '1'" in app)
-    ok('F2 sw.js VERSION 2026-11-30.4', "var VERSION = '2026-11-30.4'" in sw)
+    ok('F1 APP_RELEASE 38 · APP_PATCH 2 (v3.82)',
+       "const APP_RELEASE = '38'" in app and "const APP_PATCH = '2'" in app)
+    ok('F2 sw.js VERSION 2026-12-01.1', "var VERSION = '2026-12-01.1'" in sw)
     pages = ['index.html', 'mobile.html', 'desktop.html', '별너울지도.html']
-    bad = [f for f in pages if '별너울 v3.81' not in (ROOT / f).read_text(encoding='utf-8')]
-    ok('F3 네 판 모두 「별너울 v3.81」', not bad, {'bad': bad})
+    bad = [f for f in pages if '별너울 v3.82' not in (ROOT / f).read_text(encoding='utf-8')]
+    ok('F3 네 판 모두 「별너울 v3.82」', not bad, {'bad': bad})
     ok('F4 단일 파일판에 새 모듈 5종이 모두 들어 있음',
        all(k in (ROOT / '별너울지도.html').read_text(encoding='utf-8')
            for k in ['window.SatSky', 'window.FovGuide', 'window.DDay', 'window.LabSims', 'window.SkyBoard']))
-    ok('F5 README 에 v3.81 기록', 'v3.81' in (ROOT / 'README.md').read_text(encoding='utf-8'))
+    ok('F5 README 에 v3.82 기록', 'v3.82' in (ROOT / 'README.md').read_text(encoding='utf-8'))
     ok('F6 build.py 가 새 JS 6종을 인라인 목록에 넣음',
        all(k in (ROOT / 'build.py').read_text(encoding='utf-8')
            for k in ["'satellite.min.js'", "'data-sat.js'", "'sat.js'", "'fov.js'", "'events.js'", "'lab-sims.js'", "'mysky.js'"]))
@@ -596,15 +596,15 @@ def test_live():
         try:
             with urllib.request.urlopen(base + '/app.js', timeout=25) as r:
                 body = r.read().decode('utf-8', 'replace')
-            ok('H1 %s app.js — release 38 · patch 1 (v3.81)' % name,
-               "const APP_RELEASE = '38'" in body and "const APP_PATCH = '1'" in body, {})
+            ok('H1 %s app.js — release 38 · patch 2 (v3.82)' % name,
+               "const APP_RELEASE = '38'" in body and "const APP_PATCH = '2'" in body, {})
         except Exception as e:
             ok('H1 %s app.js' % name, False, str(e)[:120])
         try:
             with urllib.request.urlopen(base + '/', timeout=25) as r:
                 st = r.status
                 html = r.read().decode('utf-8', 'replace')
-            ok('H2 %s / HTTP 200 · 「별너울 v3.81」' % name, st == 200 and '별너울 v3.81' in html, {'status': st})
+            ok('H2 %s / HTTP 200 · 「별너울 v3.82」' % name, st == 200 and '별너울 v3.82' in html, {'status': st})
         except Exception as e:
             ok('H2 %s /' % name, False, str(e)[:120])
     with sync_playwright() as p:

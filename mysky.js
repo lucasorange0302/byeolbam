@@ -61,14 +61,14 @@ window.SkyBoard = (function () {
   /* 처음 연 방문자에게 보여 줄 예시 — 실제로 올린 글이 아니라 '이렇게 쓸 수 있다'는 안내입니다. */
   function seed() {
     var samples = [
-      { id: 'sim-1', img: 'assets/mysky/sample-milkyway.jpg', sample: true, title: '세마동 들판의 은하수', target: '은하수',
-        date: '2026-09-19', time: '23:40', place: '오산 세마동 들판', gear: '아이폰 15 Pro · 야간 모드 30초 × 12장 합성', nick: '별너울 예시',
+      { id: 'sim-1', img: 'assets/mysky/sample-milkyway.jpg', sample: true, title: '영월 들판의 은하수', target: '은하수',
+        date: '2026-09-19', time: '23:40', place: '강원 영월 들판', gear: '아이폰 15 Pro · 야간 모드 30초 × 12장 합성', nick: '별너울 예시',
         memo: '동쪽 하늘로 은하수가 올라오는 밤. 논길 불빛이 지평선에 걸려서 위쪽만 담았습니다.' },
       { id: 'sim-2', img: 'assets/mysky/sample-orion.jpg', sample: true, title: '오리온 대성운 (M42)', target: 'M42',
         date: '2026-11-21', time: '01:20', place: '화성 화악산', gear: '8인치 돕소니언 · 25mm · 10초 × 30장', nick: '별너울 예시',
         memo: '처음으로 성운의 날개가 보였던 밤. 고도가 40° 넘어가니 훨씬 또렷했습니다.' },
       { id: 'sim-3', img: 'assets/mysky/sample-moon.jpg', sample: true, title: '상현달 크레이터', target: '달',
-        date: '2026-11-25', time: '19:05', place: '오산 세마동', gear: '70mm 굴절(700mm) · 10mm 아이피스 · 폰 직초점', nick: '별너울 예시',
+        date: '2026-11-25', time: '19:05', place: '경기 양평', gear: '70mm 굴절(700mm) · 10mm 아이피스 · 폰 직초점', nick: '별너울 예시',
         memo: '명암 경계선(터미네이터)에 코페르니쿠스가 걸린 순간. 상현달이 크레이터 보기엔 제일 좋습니다.' }
     ];
     B.posts = samples;
@@ -221,14 +221,14 @@ window.SkyBoard = (function () {
       '    <div class="ms-preview" id="msPreview">' + (prefillImg ? '<img src="' + esc(prefillImg) + '" alt="올릴 사진 미리보기">' : '<span>사진을 고르면 여기에 미리 보입니다</span>') + '</div>' +
       '  </div>' +
       '  <div class="ms-fields">' +
-      '    <label class="field"><span class="field-label">제목 *</span><input type="text" id="msTitle" maxlength="60" placeholder="예: 세마동 들판의 은하수"></label>' +
+      '    <label class="field"><span class="field-label">제목 *</span><input type="text" id="msTitle" maxlength="60" placeholder="예: 영월 들판의 은하수"></label>' +
       '    <label class="field"><span class="field-label">무엇을 관측했나요? *</span><input type="text" id="msTarget" maxlength="40" list="msTargetList" placeholder="예: M42 오리온대성운 · 은하수 · 달 · 목성"></label>' +
       '    <datalist id="msTargetList"><option value="은하수"></option><option value="M42 오리온대성운"></option><option value="달"></option><option value="목성"></option><option value="토성"></option><option value="화성"></option><option value="금성"></option><option value="플레이아데스"></option><option value="안드로메다은하"></option><option value="유성우"></option><option value="금환일식"></option></datalist>' +
       '    <div class="ms-field-row">' +
       '      <label class="field"><span class="field-label">관측 날짜 *</span><input type="date" id="msDate" value="' + today() + '"></label>' +
       '      <label class="field"><span class="field-label">관측 시각</span><input type="time" id="msTime" step="60" value="22:00"></label>' +
       '    </div>' +
-      '    <label class="field"><span class="field-label">촬영지 *</span><input type="text" id="msPlace" maxlength="40" placeholder="예: 오산 세마동, 화성 화악산"></label>' +
+      '    <label class="field"><span class="field-label">촬영지 *</span><input type="text" id="msPlace" maxlength="40" placeholder="예: 강원 영월, 경기 양평, 서울"></label>' +
       '    <label class="field"><span class="field-label">장비 · 촬영 설정</span><input type="text" id="msGear" maxlength="70" placeholder="예: 아이폰 15 Pro 야간 모드, 10×50 쌍안경, DSLR + 200mm"></label>' +
       '    <div class="ms-field-row">' +
       '      <label class="field"><span class="field-label">닉네임</span><input type="text" id="msNick" maxlength="16" placeholder="익명"></label>' +

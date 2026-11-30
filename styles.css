@@ -234,8 +234,17 @@ body.red .nav-link.is-active { color: #1a0402; }
 /* 키보드로 이동할 때는 테두리만이 아니라 뚜렸한 포커스 링도 보이게 (WCAG 2.4.7) */
 .field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .field-date, .field-time { position: relative; }
-.field-time .mini-btn { position: absolute; right: 4px; top: 21px; }
-.field-time input { padding-right: 46px; }
+/* v3.82 — '지금' 버튼은 시각 입력칸 안쪽에 딱 맞춰 앉습니다.
+   (v3.81 의 40px 히트 타겟이 이 작은 버튼에도 붙어, 입력칸(37~44px)보다 커져 위아래로
+    삐져나오고 오른쪽 테두리를 덮었습니다. 여기서는 높이를 입력칸 안쪽(30~32px)으로 못박고
+    min-height 를 풀어 히트 타겟 규칙이 다시 덮지 않게 합니다 — 입력칸 자체가 44px 이라
+    누르는 면은 충분합니다.) */
+.field-time .mini-btn {
+  position: absolute; right: 4px; bottom: 3px; top: auto; z-index: 1;
+  height: 30px; min-height: 0; padding: 0 9px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.field-time input { padding-right: 52px; }
 .field-sm { flex-direction: row; align-items: center; gap: 6px; }
 .field-sm input { width: 110px; }
 .field-inline { flex-direction: row; align-items: center; gap: 8px; }

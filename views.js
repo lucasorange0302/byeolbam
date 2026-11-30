@@ -47,6 +47,42 @@
   var current = null;
   var historyOK = true;
 
+  /* ── 화면 전환 스크롤 고정 (v3.82) ─────────────────────────────────────────
+     제보: "창을 막 넘길 때 가끔 화면이 아래에 최대한 내려가 있는 상태로 열려(주로 라이브뷰)".
+     화면을 바꾸면 문서 높이가 확 줄거나(라이브 하늘 = 100dvh) 늘어나는데, iOS Safari 는 그
+     리플로우가 끝난 뒤 scrollY 를 새 문서 높이에 맞춰 '다시 물려 버립니다'. 전환 직후 한 번
+     scrollTo(0,0) 만 해 두면, 그 뒤 클램프가 덮어써서 맨 아래에 남습니다.
+     그래서 같은 순간 + 다음 두 프레임 + 140ms 뒤에 한 번 더 0 으로 못박고,
+     손으로 스크롤을 시작하면(touchstart·wheel·keydown) 즉시 포기합니다. */
+  try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) { }
+  var topToken = 0, topTimer = 0;
+  function scrollTopNow() {
+    try { window.scrollTo({ top: 0, left: 0, behavior: 'auto' }); }
+    catch (e) { try { window.scrollTo(0, 0); } catch (e2) { } }
+    try { document.documentElement.scrollTop = 0; } catch (e) { }
+    try { if (document.body) document.body.scrollTop = 0; } catch (e) { }
+  }
+  function userTookOver() {
+    topToken++;
+    if (topTimer) { clearTimeout(topTimer); topTimer = 0; }
+  }
+  ['touchstart', 'wheel', 'keydown'].forEach(function (t) {
+    window.addEventListener(t, userTookOver, { passive: true });
+  });
+  function hardTop() {
+    var token = ++topToken;
+    var apply = function () { if (token === topToken) scrollTopNow(); };
+    apply();
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () {
+        apply();
+        requestAnimationFrame(apply);
+      });
+    }
+    if (topTimer) clearTimeout(topTimer);
+    topTimer = setTimeout(apply, 140);
+  }
+
   function setActive(name) {
     var links = document.querySelectorAll('.main-nav .nav-link');
     Array.prototype.forEach.call(links, function (a) {
@@ -69,16 +105,23 @@
     });
   }
 
-  function scrollToTarget(hashKey) {
-    if (!hashKey || hashKey === current) { window.scrollTo(0, 0); return; }
+  /* 화면 안 앵커(#glossary 같은 한 절)로 내려갈 곳이 있으면 그 요소를 돌려줍니다.
+     화면(section) 자체를 가리키는 해시는 앵커가 아닙니다 — 그건 '그 화면의 맨 위'입니다. */
+  function anchorEl(hashKey) {
+    if (!hashKey) return null;
     var el = document.getElementById(hashKey === 'glossary' ? 'glossaryPanel' : hashKey);
-    if (el && el.getClientRects().length) {
-      var top = el.getBoundingClientRect().top + window.scrollY -
-        (document.getElementById('siteHeader') ? document.getElementById('siteHeader').offsetHeight : 0) - 12;
-      window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
-    } else {
-      window.scrollTo(0, 0);
-    }
+    if (!el || (el.getClientRects && !el.getClientRects().length)) return null;
+    if (el.hasAttribute('data-view')) return null;
+    return el;
+  }
+  function scrollToAnchor(hashKey) {
+    var el = anchorEl(hashKey);
+    if (!el) return false;
+    var head = document.getElementById('siteHeader');
+    var top = el.getBoundingClientRect().top + window.scrollY -
+      (head ? head.offsetHeight : 0) - 12;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+    return true;
   }
 
   function show(name, hashKey, push) {
@@ -95,8 +138,16 @@
     document.documentElement.setAttribute('data-screen', name);
     document.body.setAttribute('data-screen', name);
     setActive(name);
-    if (changed) scrollToTarget(hashKey, true);
-    else if (hashKey) scrollToTarget(hashKey, false);
+    /* 화면이 바뀌면 언제나 맨 위에서 열립니다(내부 앵커 딥링크만 예외).
+       같은 화면을 다시 누른 경우에도 맨 위로 — 탭바의 '지금 화면 다시 누르기' 관례입니다. */
+    var anchored = false;
+    if (changed) {
+      anchored = scrollToAnchor(hashKey);
+      if (!anchored) hardTop();
+    } else if (hashKey) {
+      anchored = scrollToAnchor(hashKey);
+      if (!anchored) hardTop();
+    }
 
     if (window.LiveSky) {
       if (name === 'live') window.LiveSky.resume();
@@ -109,6 +160,10 @@
     }
     // 화면 전환 뒤 도감 탭 등이 자기 크기를 다시 재도록
     window.dispatchEvent(new Event('resize'));
+    /* 높이가 바뀐 뒤(iOS 는 다음 프레임에 문서를 다시 물립니다) 앵커 위치를 한 번 더 맞춥니다. */
+    if (anchored && typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(function () { scrollToAnchor(hashKey); });
+    }
   }
 
   function go(id) {

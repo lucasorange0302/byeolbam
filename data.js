@@ -12,7 +12,7 @@ window.SKY_DATA = (function () {
     name: '별너울',
     tagline: '대한민국 천체관측 가이드',
     version: '1.0',
-    defaultSite: { name: '오산 세마동', lat: 37.1969, lon: 127.0343, bortle: 7 },
+    defaultSite: { name: '서울', lat: 37.5665, lon: 126.9780, bortle: 8 },
     note: '계산값은 근사 천문 공식으로 만든 값입니다. 분 단위 정밀 계획에는 Stellarium Web·KASI 천문우주정보를 함께 확인하세요.'
   };
 
@@ -28,7 +28,6 @@ window.SKY_DATA = (function () {
     { id: 'ulsan',     name: '울산',        lat: 35.5384, lon: 129.3114, bortle: 7 },
     { id: 'sejong',    name: '세종',        lat: 36.4800, lon: 127.2890, bortle: 6 },
     { id: 'suwon',     name: '수원',        lat: 37.2636, lon: 127.0286, bortle: 7 },
-    { id: 'osan',      name: '오산 세마동', lat: 37.1969, lon: 127.0343, bortle: 7 },
     { id: 'hwaseong',  name: '화성',        lat: 37.1995, lon: 126.8314, bortle: 6 },
     { id: 'chuncheon', name: '춘천',        lat: 37.8813, lon: 127.7300, bortle: 5 },
     { id: 'gangneung', name: '강릉',        lat: 37.7519, lon: 128.8761, bortle: 5 },
@@ -53,8 +52,7 @@ window.SKY_DATA = (function () {
     {
       region: '수도권', name: '양평 중미산천문대', lat: 37.5817, lon: 127.4593, elev: 437, bortle: 5,
       siteUrl: 'http://www.astrocafe.co.kr/', siteKind: 'book',
-      access: '오산에서 1시간 30분. 경기 양평군 옥천면 중미산로 1268. 천문대 주차장 무료(휴양림 주차장은 도보 12분).',
-      fromOsan: '88분 / 92km', hours: '18:10~01:30 · 화·수 휴무(요일별 회차는 예약 페이지 확인)',
+      access: '경기 양평군 옥천면 중미산로 1268. 천문대 주차장 무료(휴양림 주차장은 도보 12분).', hours: '18:10~01:30 · 화·수 휴무(요일별 회차는 예약 페이지 확인)',
       booking: '필수(네이버 예약) · 현장 결제 불가', fare: '평일 22,000원 / 주말·공휴일 25,000원',
       facility: '천문 영상교육 30분 + 천체관측 60분, 화장실·매점',
       season: '연중. 여름 은하수철 저녁, 겨울 오리온철 밤이 길어 유리.',
@@ -83,11 +81,11 @@ window.SKY_DATA = (function () {
     {
       region: '수도권', name: '화성 남양만 일대', lat: 37.10, lon: 126.75, elev: 20, bortle: 6,
       siteUrl: 'https://tour.hscity.go.kr/NEW/1tour/nature11.jsp', siteKind: 'site',
-      access: '오산·수원에서 20~30분. 방조제·농로변.',
+      access: '서울에서 1시간 남짓. 방조제·농로변.',
       facility: '편의시설 없음. 차량 대기 가능한 넓은 갓길 선택',
       season: '연중. 겨울 서풍이 강한 날이 많아 방한 필수.',
       tip: '집에서 가장 가까운 "도심 탈출" 지점. 서쪽 하늘이 트여 초저녁 행성·달 관측에 좋습니다. Bortle 6이라도 달·행성·플레이아데스·오리온 성운은 충분히 보입니다.',
-      tags: ['오산·화성 근교', '당일치기']
+      tags: ['수도권 근교', '당일치기']
     },
     {
       region: '강원', name: '강릉 안반데기', lat: 37.66, lon: 128.73, elev: 1100, bortle: 4,
@@ -101,8 +99,7 @@ window.SKY_DATA = (function () {
     {
       region: '강원', name: '화천 조경철천문대 (광덕산)', lat: 38.10, lon: 127.43, elev: 1010, bortle: 4,
       siteUrl: 'http://www.apollostar.kr/main.php', siteKind: 'book',
-      access: '오산에서 2시간 15분. 강원 화천군 사내면 천문대길 431(광덕산). 진입로 일부 비포장·협소.',
-      fromOsan: '134분 / 135km', hours: '화~일 14:00~22:00 · 월요일 휴무',
+      access: '강원 화천군 사내면 천문대길 431(광덕산). 진입로 일부 비포장·협소.', hours: '화~일 14:00~22:00 · 월요일 휴무',
       booking: '일반 관람은 예약 없이 · 심화 관측(22:00~24:00, 30,000원)만 사전예약', fare: '성인 3,000원 / 청소년 2,000원 / 어린이 1,000원',
       facility: '천문대 시설·주차장·화장실, 야간 관측 프로그램 운영',
       season: '연중. 겨울 프로그램 인기.',
@@ -131,8 +128,7 @@ window.SKY_DATA = (function () {
     {
       region: '영남', name: '영양 반딧불이천문대', lat: 36.8304, lon: 129.2694, elev: 500, bortle: 3,
       siteUrl: 'https://www.yyg.go.kr/np/observatory', siteKind: 'book',
-      access: '오산에서 3시간 50분. 경북 영양군 수비면 반딧불이로 129(군 안내문에 227로 적힌 곳도 있어 방문 전 확인).',
-      fromOsan: '234분 / 269km', hours: '주간 13:00~18:00 / 야간 19:30~22:00 · 월요일·공휴일 다음날·1/1·설·추석 휴관',
+      access: '경북 영양군 수비면 반딧불이로 129(군 안내문에 227로 적힌 곳도 있어 방문 전 확인).', hours: '주간 13:00~18:00 / 야간 19:30~22:00 · 월요일·공휴일 다음날·1/1·설·추석 휴관',
       booking: '불필요 · 현장 매표만(프로그램 시작 5분 전까지)', fare: '야간 성인 4,000원 / 어린이·청소년 3,000원',
       facility: '천문대·전시관·주차장·화장실',
       season: '연중. 겨울 대기 투명도 최상.',
@@ -143,8 +139,7 @@ window.SKY_DATA = (function () {
     {
       region: '영남', name: '합천 황매산', lat: 35.4833, lon: 128.0000, elev: 850, bortle: 3,
       siteUrl: 'http://www.hc.go.kr/hwangmaesan.web', siteKind: 'site',
-      access: '오산에서 3시간 40분. 합천군 가회면 황매산공원길 331, 군립공원 도로로 정상부까지 차량 진입.',
-      fromOsan: '219분 / 271km', hours: '군립공원 24시간 개방(야영장은 별도 운영)',
+      access: '합천군 가회면 황매산공원길 331, 군립공원 도로로 정상부까지 차량 진입.', hours: '군립공원 24시간 개방(야영장은 별도 운영)',
       booking: '불필요 · 공원 무료', fare: '공원 무료(야영장·캠핑장은 유료·추첨제)',
       facility: '오토캠핑장·주차장(약 400대)·화장실. 정상부는 조명·안내 인력 없음',
       season: '5월 철쭉, 8월 은하수, 10월 억새. 겨울은 도로 통제 가능.',
@@ -246,8 +241,7 @@ window.SKY_DATA = (function () {
     {
       region: "수도권", name: "국립과천과학관 천문대", lat: 37.4401, lon: 127.005, elev: 60, bortle: 8,
       siteUrl: 'https://www.sciencecenter.go.kr/gnsm/exhibit/observatory', siteKind: 'book',
-      access: "오산에서 39분. 경기 과천시 상하벌로 110(과학관 내). 지하철 4호선 대공원역.",
-      fromOsan: "39분 / 34km",
+      access: "경기 과천시 상하벌로 110(과학관 내). 지하철 4호선 대공원역.",
       hours: "야간 「별바라기」 금·토 19:30~21:00 (2026년 12월까지)",
       booking: "필수 · 참여일 7일 전 09:00부터 선착순(당일 현장 불가)",
       fare: "10,000원 (7세 이상)",
@@ -260,22 +254,20 @@ window.SKY_DATA = (function () {
     {
       region: "수도권", name: "안성맞춤천문과학관", lat: 37.0328, lon: 127.3125, elev: 60, bortle: 6,
       siteUrl: 'https://www.anseong.go.kr/tourPortal/astro/contents.do?mId=0203000000', siteKind: 'book',
-      access: "오산에서 51분. 경기 안성시 보개면 남사당로 198-9. 과학관 부설 주차장.",
-      fromOsan: "51분 / 46km",
+      access: "경기 안성시 보개면 남사당로 198-9. 과학관 부설 주차장.",
       hours: "화~일 14:00~22:00 · 월요일 휴관 (공식 안내 기준 — 일부 후기와 달라 방문 전 031-675-6975 확인)",
       booking: "인터넷 사전예매 필수(전날까지)",
       fare: "어른 4,000원 / 청소년·어린이 2,000원",
       facility: "시립 천문과학관·천체투영실, 주차장·화장실",
       season: "연중. 회차제(1회 14:00 ~ 6회 21:00).",
       warn: "운영 요일 안내가 자료마다 다릅니다(공식: 화~일·월 휴관 / 일부 지도·후기: 수~일). 방문 전 전화 확인이 가장 확실합니다. 박명 시간대(하절기 18:00~19:50 / 동절기 17:00~18:50)는 관측 준비로 비어 있습니다.",
-      tip: "오산에서 1시간 안쪽의 시 운영 시설. 4,000원에 회차제 프로그램과 망원경 관측을 함께 할 수 있어 처음 가기 가장 부담 없는 곳입니다.",
-      tags: ["오산·화성 근교", "초보 추천", "시설"]
+      tip: "4,000원에 회차제 프로그램과 망원경 관측을 함께 할 수 있어 처음 가기 가장 부담 없는 곳입니다.",
+      tags: ["수도권 근교", "초보 추천", "시설"]
     },
     {
       region: "강원", name: "영월 별마로천문대", lat: 37.1985, lon: 128.4871, elev: 800, bortle: 4,
       siteUrl: 'https://www.ywfmc.or.kr/home.do', siteKind: 'book',
-      access: "오산에서 2시간 30분. 강원 영월군 영월읍 천문대길 397(봉래산 정상). 승강장은 하송리 67-3 스포츠파크.",
-      fromOsan: "152분 / 179km",
+      access: "강원 영월군 영월읍 천문대길 397(봉래산 정상). 승강장은 하송리 67-3 스포츠파크.",
       hours: "동절기(10~3월) 14:00~22:00 / 하절기 15:00~23:00 · 월요일·공휴일 다음날 휴관",
       booking: "필수(셔틀) · 관람 전날 18시 마감 · 회차당 41명",
       fare: "일반 7,000원(셔틀 포함)",
@@ -288,8 +280,7 @@ window.SKY_DATA = (function () {
     {
       region: "강원", name: "양구 국토정중앙천문대", lat: 38.0688, lon: 128.0298, elev: null, bortle: 4,
       siteUrl: 'https://www.ygtour.kr/HotPlace/P70000/html', siteKind: 'book',
-      access: "오산에서 2시간 30분. 강원 양구군 국토정중앙면 국토정중앙로 127. 접근 도로가 멀고 험하다는 후기 다수.",
-      fromOsan: "150분 / 177km",
+      access: "강원 양구군 국토정중앙면 국토정중앙로 127. 접근 도로가 멀고 험하다는 후기 다수.",
       hours: "하절기(4~9월) 14:00~23:00 / 동절기 14:00~22:00 · 월요일·1/1 휴관",
       booking: "관측 프로그램은 전화·현장 접수(회당 30명 선착순)",
       fare: "성인 6,000원 / 청소년·어린이 3,000원",
@@ -302,8 +293,7 @@ window.SKY_DATA = (function () {
     {
       region: "충청", name: "대전시민천문대", lat: 36.3816, lon: 127.3539, elev: 100, bortle: 8,
       siteUrl: 'https://djstar.kr/', siteKind: 'site',
-      access: "오산에서 1시간 40분. 대전 유성구 과학로 213-48(대덕연구단지).",
-      fromOsan: "96분 / 122km",
+      access: "대전 유성구 과학로 213-48(대덕연구단지).",
       hours: "14:00~22:00(이용 마감 21:50) · 월요일·공휴일 다음날 휴관",
       booking: "불필요 · 관람 무료",
       fare: "무료",
@@ -316,8 +306,7 @@ window.SKY_DATA = (function () {
     {
       region: "충청", name: "서산 류방택천문기상과학관", lat: 36.7273, lon: 126.4131, elev: 50, bortle: 6,
       siteUrl: 'https://www.seosan.go.kr/public/contents.do?key=840', siteKind: 'site',
-      access: "오산에서 1시간 20분. 충남 서산시 인지면 무학로 1353-4.",
-      fromOsan: "80분 / 96km",
+      access: "충남 서산시 인지면 무학로 1353-4.",
       hours: "동절기(9~4월) 14:00~22:00 / 하절기(5~8월) 15:00~23:00 · 월요일 휴관(공휴일 관람)",
       booking: "단체(20인 이상)만 사전예약",
       fare: "어른 3,000원 / 청소년 2,000원",
@@ -330,8 +319,7 @@ window.SKY_DATA = (function () {
     {
       region: "충청", name: "충주 고구려천문과학관", lat: 37.0402, lon: 127.8484, elev: 100, bortle: 6,
       siteUrl: 'http://www.gogostar.kr/', siteKind: 'book',
-      access: "오산에서 1시간 20분. 충북 충주시 중앙탑면 묘곡내동길 100(남한강 변).",
-      fromOsan: "80분 / 99km",
+      access: "충북 충주시 중앙탑면 묘곡내동길 100(남한강 변).",
       hours: "14:00~22:00(하절기 15:00~23:00) · 월요일·공휴일 다음날·1/1·설·추석 휴관",
       booking: "온라인 사전예약 · 프로그램당 40명",
       fare: "성인 3,000원 / 청소년 2,000원 (투영실 +500원)",
@@ -344,8 +332,7 @@ window.SKY_DATA = (function () {
     {
       region: "호남", name: "무주반디별천문과학관", lat: 36.0122, lon: 127.7615, elev: 400, bortle: 5,
       siteUrl: 'https://tour.muju.go.kr/star/index.do', siteKind: 'site',
-      access: "오산에서 2시간 30분. 전북 무주군 설천면 무설로 1324(반디랜드 안).",
-      fromOsan: "147분 / 190km",
+      access: "전북 무주군 설천면 무설로 1324(반디랜드 안).",
       hours: "하절기(3~10월) 13:00~22:00 / 동절기 13:00~21:00 · 월요일·1/1·설·추석 휴관",
       booking: "관측 프로그램은 오후 1시부터 현장 선착순",
       fare: "성인 3,000원 (+천체관측 2,000원)",
@@ -358,8 +345,7 @@ window.SKY_DATA = (function () {
     {
       region: "호남", name: "정남진천문과학관 (장흥)", lat: 34.6581, lon: 126.9259, elev: 100, bortle: 4.5,
       siteUrl: 'https://jares.jangheung.go.kr/star', siteKind: 'site',
-      access: "오산에서 4시간. 전남 장흥군 장흥읍 평화우산길 180-608.",
-      fromOsan: "246분 / 351km",
+      access: "전남 장흥군 장흥읍 평화우산길 180-608.",
       hours: "계절별 18:30~21:00 (3~5·10~11월 19~21시 / 6~9월 20~21시 / 12~2월 18:30~21시) · 월요일·공휴일 다음날 휴관",
       booking: "불필요 · 현장 접수(단체만 전화예약)",
       fare: "어른 3,000원 / 청소년·군인 2,000원 / 어린이 1,000원",
@@ -372,8 +358,7 @@ window.SKY_DATA = (function () {
     {
       region: "영남", name: "영천 보현산천문과학관", lat: 36.1403, lon: 128.9968, elev: 800, bortle: 4,
       siteUrl: 'https://www.yc.go.kr/toursub/starsm/main.do', siteKind: 'book',
-      access: "오산에서 3시간 30분. 경북 영천시 화북면 별빛로 681-32. 시내에서 산길 40분, 돌아오는 길이 밤입니다.",
-      fromOsan: "211분 / 273km",
+      access: "경북 영천시 화북면 별빛로 681-32. 시내에서 산길 40분, 돌아오는 길이 밤입니다.",
       hours: "14:00~22:00(매표 마감 20:40) · 월요일·공휴일 다음날·1/1·설·추석 휴관",
       booking: "홈페이지 예약 · 관람 전날까지(당일 불가) · 회차당 40명",
       fare: "성인 4,000원 / 어린이·청소년 2,000원",
@@ -386,8 +371,7 @@ window.SKY_DATA = (function () {
     {
       region: "영남", name: "김해천문대", lat: 35.2528, lon: 128.8873, elev: 100, bortle: 7,
       siteUrl: 'https://astro.ghct.or.kr/home/main', siteKind: 'book',
-      access: "오산에서 4시간 20분. 경남 김해시 가야테마길 254. 가야테마파크 주차장에서 도보 15~20분 오르막.",
-      fromOsan: "258분 / 355km",
+      access: "경남 김해시 가야테마길 254. 가야테마파크 주차장에서 도보 15~20분 오르막.",
       hours: "14:00~17:00 / 18:00~21:30 · 월요일·1/1 휴관",
       booking: "온라인 예약(프로그램별)",
       fare: "전시실 무료 / 야간 천체관측 성인 4,000원",
@@ -400,8 +384,7 @@ window.SKY_DATA = (function () {
     {
       region: "영남", name: "부산시민천문대 (금련산)", lat: 35.1554, lon: 129.1006, elev: 200, bortle: 8,
       siteUrl: 'https://www.busan.go.kr/youth/index', siteKind: 'site',
-      access: "오산에서 4시간 40분. 부산 수영구 황령산로 156(금련산청소년수련원 내).",
-      fromOsan: "282분 / 375km",
+      access: "부산 수영구 황령산로 156(금련산청소년수련원 내).",
       hours: "지정 토요일 19:30~22:00 전후 · 매주 화~일 야간 관측회 20:00~21:00",
       booking: "프로그램별 · 행사 없는 날은 이용 불가",
       fare: "무료 또는 프로그램별",
@@ -415,7 +398,6 @@ window.SKY_DATA = (function () {
       region: "제주", name: "제주별빛누리공원", lat: 33.4445, lon: 126.5493, elev: 200, bortle: 6,
       siteUrl: 'https://www.jejusi.go.kr/star/main.do', siteKind: 'site',
       access: "제주공항에서 20분. 제주시 선돌목동길 60. 개인은 현장 발권.",
-      fromOsan: "비행기 (김포→제주 약 1시간)",
       hours: "10~3월 14:00~22:00 / 4~9월 15:00~23:00 · 월요일·1/1·설·추석 휴관",
       booking: "불필요(개인) · 단체만 온라인 접수",
       fare: "통합권 성인 5,000원 / 청소년·어린이 2,000원",
@@ -429,7 +411,6 @@ window.SKY_DATA = (function () {
       region: "제주", name: "서귀포천문과학문화관", lat: 33.2888, lon: 126.4604, elev: 500, bortle: 4.5,
       siteUrl: 'https://eticket.seogwipo.go.kr/contents?bmcode=sky', siteKind: 'book',
       access: "서귀포에서 1100도로 20분. 제주 서귀포시 1100로 506-1(하원동).",
-      fromOsan: "비행기 (제주공항에서 40분)",
       hours: "화~일 14:00~22:00 · 월요일·1/1·설·추석 휴관 · 하루 6회차",
       booking: "필수 · 관람 7일 전 18시~전날까지(당일·변경 불가)",
       fare: "어른 2,000원 / 어린이·청소년 1,000원",
@@ -821,7 +802,7 @@ window.SKY_DATA = (function () {
       months: [1,2,3,4,5,6,7,8,9,10,11,12], equip: 1, diff: 2,
       find: '북두칠성 국자 끝의 두 별(두베·메라크)을 이어 다섯 배쯤 늘리면 만납니다.',
       brief: '하늘의 북쪽 축. 거의 움직이지 않아 북쪽 찾기와 극축 정렬의 기준이 됩니다.',
-      detail: '북극성의 고도는 관측지의 위도와 거의 같습니다(서울 37.5°, 오산 37.2°). 사진 촬영에서 극축을 맞추면 별이 점으로 찍힙니다. 작은 망원경으로 보면 노란 주성 옆에 작은 동반성이 붙어 있습니다.',
+      detail: '북극성의 고도는 관측지의 위도와 거의 같습니다(서울 37.5°, 부산 35.2°). 사진 촬영에서 극축을 맞추면 별이 점으로 찍힙니다. 작은 망원경으로 보면 노란 주성 옆에 작은 동반성이 붙어 있습니다.',
       science: '지구 자전축이 가리키는 방향에 우연히 놓인 밝은 별입니다. 약 2.6만 년에 한 번씩 세차 운동으로 북극성이 바뀌며, 기원전 3000년 무렵에는 튜반이, 1만 2천 년 뒤에는 베가가 북극성이 됩니다.',
       myth: '항해자와 목동에게는 방향의 기준이었습니다. 한국 민요에도 북두칠성과 북극성이 길잡이로 나옵니다.',
       tips: '북쪽 하늘이 트인 곳에서 찾으세요. 북극성 주변 10° 안쪽 별은 궤적이 짧아, 장노출 사진에서 동심원의 중심이 됩니다.'

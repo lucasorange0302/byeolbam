@@ -109,9 +109,10 @@ html[data-layout="mobile"] .field input[type="date"],
 html[data-layout="mobile"] .field input[type="time"] { min-width: 0; }
 html[data-layout="mobile"] #btnGeo { min-height: 44px; padding: 0 11px; font-size: .8rem; gap: 5px; }
 html[data-layout="mobile"] .field-time .mini-btn {
-  top: auto; bottom: 7px; right: 5px; height: 30px; padding: 0 8px; font-size: .68rem;
+  top: auto; bottom: 6px; right: 5px; height: 32px; min-height: 0;
+  padding: 0 9px; font-size: .68rem; line-height: 1;
 }
-html[data-layout="mobile"] .field-time input { padding-right: 48px; }
+html[data-layout="mobile"] .field-time input { padding-right: 54px; }
 html[data-layout="mobile"] .control-row-sub { margin-top: 8px; gap: 6px 10px; }
 html[data-layout="mobile"] .link-btn { font-size: .76rem; min-height: 30px; }
 html[data-layout="mobile"] .coord-note { font-size: .72rem; }
@@ -397,7 +398,7 @@ html[data-layout="mobile"] .field-time input {
   width: 100%; max-width: 100%; min-width: 0;
   height: 44px; padding: 0 10px; font-size: .88rem;
 }
-html[data-layout="mobile"] .field-time input { padding-right: 46px; }
+html[data-layout="mobile"] .field-time input { padding-right: 54px; }
 html[data-layout="mobile"] #btnGeo { min-height: 44px; padding: 0 12px; }
 html[data-layout="mobile"] .tab-ico svg { width: 21px; height: 21px; display: block; }
 html[data-layout="mobile"] .tab-txt { white-space: nowrap; font-size: .62rem; letter-spacing: -0.01em; }
