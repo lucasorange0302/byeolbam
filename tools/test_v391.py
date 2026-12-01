@@ -371,7 +371,7 @@ def part_e():
 
 # ===================================================================== F 화면·스크린샷
 def part_f(br, base):
-    for w, h, tag in ((390, 844, '390'), (1280, 800, '1280')):
+    for w, h, tag in ((320, 720, '320'), (390, 844, '390'), (1280, 800, '1280')):
         mobile = w < 800
         ctx, pg, errs = T.open_page(br, base, 'mobile.html' if mobile else 'desktop.html', '#live',
                                     viewport=(w, h), mobile=mobile)

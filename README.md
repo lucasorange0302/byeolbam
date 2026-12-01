@@ -30,11 +30,14 @@
 - **B** 추적 중 드래그 — 오른쪽 100px → 방위가 `dx × fov/화면높이` 만큼 1:1 감소 · `calAz` 동시 이동 · 센서 유지 · `manualCal` · 안내 토스트 · 세로 드래그 무시 · 되밀기 · 고도 −30°·+80° 자세
 - **C** 나침반 고정 — 켜짐이면 15° 따라감 / 잡은 뒤 15°·180° 흔들림에 끌려감 0 / 꺼짐이면 초기 1회만 / 다시 켜면 복귀 / 🎯 로 고정 해제
 - **D** 원시값 줄 — 방위·정확도(6°·15°)·αβγ(부호 유지)·자이로 연결·미보정 표시·센서 꺼짐
-- **E/F/G** 버전(APP_RELEASE 39 · APP_PATCH 1 · 네 판 v3.91 · sw `2026-12-02.2` · README 39.1) · 390/1280 넘침·콘솔 오류 0 · 시트를 닫고 드래그 → 다시 열면 「방위 고정됨」 · 실서버(Vercel·Pages) 서빙
+- **E/F/G** 버전(APP_RELEASE 39 · APP_PATCH 1 · 네 판 v3.91 · sw `2026-12-02.2` · README 39.1) · 320/390/1280 넘침·콘솔 오류 0 · 시트를 닫고 드래그 → 다시 열면 「방위 고정됨」 · 실서버(Vercel·Pages) 서빙
 
-**결과: `tools/test_v391.py` 53/53 — 로컬 53/53** (실서버는 배포 뒤 아래에 기록)
+**결과: `tools/test_v391.py` 로컬 57/57 · Vercel·GitHub Pages 63/63**(배포 뒤 실서버 확인 6항목 포함)
 회귀: `test_v390` · `test_v389` · `test_v388` · `test_v387` · `test_v386` · `test_v385` — 버전 문자열만 v3.91/`2026-12-02.2` 로 맞춰 다시 통과시켰습니다.
-스크린샷: `screenshots/v391/live-optcard-390.png` · `live-optcard-pinned-390.png` · `live-optcard-1280.png` · `live-optcard-pinned-1280.png`
+- `test_v389` 53/53 · `test_v388` 71/71 · `test_v387` 90/90 · `test_v386` 18/18 · `test_v385` 90/90 · `test_v390` 30/30(실서버 포함 29/30 — 아래 A1)
+- 합성 센서: `test_orientation.py` 8/8 · `test_alt90_v363.py` 31/31 · `test_quat_zenith_v371.py` 11/11 · `test_live_motion.py` A~H 통과 — **I(천정 왕복)는 v3.88 부터의 기존 실패**입니다.
+- **정직한 기록** ① 물리 아이폰에서는 이 환경으로 직접 돌려 볼 수 없습니다(합성 센서로만 확인) — 실기기 확인은 남현님 몫입니다. ② `test_v390` 의 A1 은 이 환경에서 **v3.90 코드로도 똑같이 실패**합니다(합성 `devicemotion` 표본이 들어와 `motionSeen` 이 켜지면 오일러 추종 대신 느린 나침반 당김만 남아, 0.64초 표본으로는 20° 차이를 다 못 따라감) — 이번 변경과 무관합니다. ③ `test_v385` 의 `test_moderation` 은 두 번에 한 번 정도 시간 초과로 실패합니다(다시 돌리면 90/90, 기존 목 모의 인증 타이밍 문제). ④ 나침반 고정 상태에서 앱을 백그라운드에 다녀오면 창 복귀 재정렬은 `나침반+calAz` 로 자세를 다시 세웁니다 — 방위 오프셋은 유지되지만, 그 사이 나침반 값 자체가 달라졌다면 그만큼은 반영됩니다.
+스크린샷: `screenshots/v391/live-optcard-320.png` · `live-optcard-390.png` · `live-optcard-pinned-390.png` · `live-optcard-1280.png` · `live-optcard-pinned-1280.png` (실서버 390·1280 에서 촬영)
 
 ### 바뀐 파일
 - `app.js`(`compassPullOn` · `trackCalDrag` · `track.autoComp/manualCal/raw` · `trackCorrect` 가드 · `onOrientation` 가드·원시값 · `calibrateLive` 고정 해제 · `setCompassAuto`·`paintCompassAuto`·`paintSensorRaw` · 추적 중 드래그 분기 · `LiveSky.state/autoCompass/paintRaw`) · `index.html`(`#liveOptCard`·`#liveCompAuto`·`#liveRawRow`·v3.91) · `styles.css`(`.live-opt-card`·`.lo-switch`·`.lo-raw`) · `sw.js`(`2026-12-02.2`) · `mobile.html`/`desktop.html`/`별너울지도.html`(재생성) · `tools/test_v391.py`(신규) · `tools/test_v385~v390.py`(버전 문자열) · `README.md`

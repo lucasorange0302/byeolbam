@@ -1493,7 +1493,7 @@ body.red .lguide-pill { background: rgba(12, 2, 1, .86); border-color: rgba(255,
 }
 .lo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .lo-switch {
-  display: inline-flex; align-items: center; gap: 9px; min-height: 36px; padding: 0;
+  display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 2px 0 0;
   border: none; background: none; color: var(--text); font: inherit; font-size: .8rem; font-weight: 700;
   cursor: pointer; text-align: left;
 }
