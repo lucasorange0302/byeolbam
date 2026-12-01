@@ -8,7 +8,7 @@
   ② ⚙ 조작의 **🧭 나침반 자동 보정** 스위치(#liveOptCard) — 끄면 초기 1회만 나침반으로 잡고
      그 뒤로는 자이로+중력만. 나침반이 15°·180° 틀려도 화면이 끌려가지 않는지(켜짐일 때는 당겨짐).
   ③ 센서 원시값 진단 줄 — 나침반 방위·정확도(미보정 포함)·αβγ·자이로 연결을 실제 표본대로.
-  ④ 버전 — APP_RELEASE 39 / APP_PATCH 1 · 네 판 v3.92 · sw 2026-12-02.3 · README 39.1
+  ④ 버전 — APP_RELEASE 39 / APP_PATCH 1 · 네 판 v3.92 · sw 2026-12-02.4 · README 39.1
 
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
         python3 tools/test_v391.py
@@ -374,16 +374,16 @@ def part_e():
        "COMP_AUTO_KEY = 'bw.compassAuto'" in app and 'function setCompassAuto(' in app
        and 'function paintCompassAuto(' in app and 'function paintSensorRaw(' in app, '')
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('E4 APP_RELEASE 39 · APP_PATCH 2 (v3.92)', "const APP_RELEASE = '39'" in app
-       and bool(pm) and pm.group(1) == '2', {'patch': pm.group(1) if pm else None})
-    ok('E5 화면 표기 — 「별너울 v3.92」', '별너울 v3.92' in html and '별너울 v3.90' not in html, '')
-    ok('E6 sw.js 캐시 2026-12-02.3', "var VERSION = '2026-12-02.3'" in sw, '')
+    ok('E4 APP_RELEASE 39 · APP_PATCH 3 (v3.93)', "const APP_RELEASE = '39'" in app
+       and bool(pm) and pm.group(1) == '3', {'patch': pm.group(1) if pm else None})
+    ok('E5 화면 표기 — 「별너울 v3.92」', '별너울 v3.93' in html and '별너울 v3.90' not in html, '')
+    ok('E6 sw.js 캐시 2026-12-02.4', "var VERSION = '2026-12-02.4'" in sw, '')
     ok('E7 README 39.1 절', '## 2026-12-02 업데이트 (39.1)' in rd, '')
     for name, label in (('mobile.html', '모바일판'), ('desktop.html', '데스크톱판'),
                         ('별너울지도.html', '단일 파일판')):
         doc = (ROOT / name).read_text(encoding='utf-8')
-        ok('E8 %s — v3.92 · liveOptCard' % label,
-           '별너울 v3.92' in doc and 'liveOptCard' in doc, '')
+        ok('E8 %s — v3.93 · liveOptCard' % label,
+           '별너울 v3.93' in doc and 'liveOptCard' in doc, '')
 
 
 # ===================================================================== F 화면·스크린샷
@@ -431,8 +431,8 @@ def part_g(base):
             except Exception as e:
                 ok('G %s %s 응답' % (label, path), False, str(e)[:120])
                 continue
-            ok('G %s %s — v3.92 · liveOptCard 서빙' % (label, path),
-               '별너울 v3.92' in body and 'liveOptCard' in body, host + path)
+            ok('G %s %s — v3.93 · liveOptCard 서빙' % (label, path),
+               '별너울 v3.93' in body and 'liveOptCard' in body, host + path)
         try:
             js = urllib.request.urlopen(host + '/app.js', timeout=30).read().decode('utf-8', 'ignore')
             ok('G %s app.js — 39/1 · compassPullOn·trackCalDrag' % label,

@@ -12,6 +12,11 @@
   · d3-celestial  data/constellations.bounds.json — 별자리 경계(면적 계산용)
   · Stellarium     skycultures/modern/index.json  — 별자리 연결선(HIP 번호 목록)
 
+  v3.93 — 별자리 연결선을 Stellarium 의 **기본 서양식(modern)** 에서 가져옵니다.
+  예전에는 신규 IAU 스틱 피겨(modern_iau)를 썼는데, 스텔라리움 앱·웹의 기본 화면과
+  선 모양이 달랐습니다(예: 큰부리새자리 Tuc 가 modern 은 「110130–114996–1599」 두 줄,
+  modern_iau 는 여섯 별의 고리). 남현님이 스텔라리움과 나란히 놓고 비교해 제보했습니다.
+
 사용:  python3 astronomy-site/tools/gen_sky_data.py
 """
 import json, math, os, re, sys, urllib.request
@@ -27,7 +32,7 @@ URLS = {
     'starnames.json': 'https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/starnames.json',
     'constellations.json': 'https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.json',
     'constellations.bounds.json': 'https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.bounds.json',
-    'stellarium-modern.json': 'https://raw.githubusercontent.com/Stellarium/stellarium/master/skycultures/modern_iau/index.json',
+    'stellarium-modern.json': 'https://raw.githubusercontent.com/Stellarium/stellarium/master/skycultures/modern/index.json',
 }
 
 MAG_LIMIT = 5.0          # 맨눈 한계 너머 5등급까지 (약 1,600개)
@@ -214,13 +219,19 @@ def build():
         sys.exit('좌표를 찾지 못한 HIP: %s' % missing[:10])
 
     # 기존 data.js 의 한국어 고유명을 좌표로 이어받는다(이름 호환 유지)
+    # v3.93 — 예전 정규식은 줄 끝을 `]` 로 끝내야 했는데, 지금 저장 형식은 등급·B−V 가
+    # 더 붙은 5칸(`['이름',ra,dec,mag,bv]` / bv 가 null)이라 **한 줄도 잡지 못했습니다**.
+    # 그래서 재생성하면 「아르크투루스 → 아크투루스」처럼 d3-celestial 표기로 38개 이름이
+    # 바뀌고, app.js 가 이름으로 찾는 밝은 별(아르크투루스 등)을 못 찾아 초기 화면 고르기에서
+    # 오류가 났습니다. 이름·좌표·등급 앞 세 값만 읽도록 고쳐 기존 이름을 그대로 이어받습니다.
     existing = []
     if os.path.exists(DATA_JS):
         src = open(DATA_JS, encoding='utf-8').read()
         m = re.search(r'const stars = \[(.*?)\n  \];', src, re.S)
         if m:
-            for row in re.findall(r"\['([^']+)',\s*([-\d.]+),\s*([-\d.]+),\s*([-\d.]+)\]", m.group(1)):
+            for row in re.findall(r"\['((?:[^'\\]|\\.)+)',\s*([-\d.]+),\s*([-\d.]+)", m.group(1)):
                 existing.append((row[0], float(row[1]), float(row[2])))
+            print('  기존 이름 %d개 이어받기' % len(existing))
     legacy = {}
     for nm, raH, dec in existing:
         ra = raH * 15.0
@@ -238,10 +249,17 @@ def build():
     ordered = sorted(keep)
     used = {}
     rows = []
+    # v3.93 — 기존 이름(legacy)이 있는 별의 이름을, 새로 들어온 별의 d3 표기가 먼저
+    #    가져가지 않도록 막습니다. (예: modern_iau 때만 연결선에 쓰였던 별이 빠지면서
+    #    그 d3 표기가 있던 5.1등 별이 「알 샤라시프」를 가져가 4.5등 별이 「알 샤라시프 ²」가 됨)
+    #    그런 별은 바이어·플램스티드 표기로 이름을 짓습니다.
+    legacy_names = set(legacy.values())
     for h in ordered:
         s = hip[h]
         info = names.get(str(h), {})
         ko = clean(info.get('ko'))
+        if ko and ko in legacy_names and legacy.get(h) != ko:
+            ko = ''
         if h in legacy:
             nm = legacy[h]
         elif ko:
@@ -421,7 +439,7 @@ def build():
     new_block = '\n'.join(L)
 
     src = open(DATA_JS, encoding='utf-8').read()
-    start = src.index('  /* ------------------------------------------------- 전천 지도용 밝은 별 목록 */')
+    start = src.index('  /* ------------------------------------------------- 전천 지도용 별 목록 */')
     end = src.index('  /* --------------------------------------------------------- 2026~2027 천문 캘린더 */')
     src = src[:start] + new_block + '\n\n' + src[end:]
     open(DATA_JS, 'w', encoding='utf-8').write(src)

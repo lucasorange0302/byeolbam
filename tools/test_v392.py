@@ -8,7 +8,7 @@
   ③ ⚙ 조작의 **🌐 자북 편각 자동 보정** 스위치(#liveMagDecl) — 현재 위치 편각 표시·저장
   ④ 🧭 나침반 정확도 낮음(2.5초 지속) → 「8자로 천천히 흔들어 주세요」 상단 배너
      · 정확도 0~20° 회복 시 자동 소멸 · 닫기를 누르면 그 세션에서는 다시 뜨지 않음
-  ⑤ 버전 — APP_RELEASE 39 / APP_PATCH 2 · 네 판 v3.92 · sw 2026-12-02.3 · README 39.2
+  ⑤ 버전 — APP_RELEASE 39 / APP_PATCH 2 · 네 판 v3.92 · sw 2026-12-02.4 · README 39.2
 
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
         python3 tools/test_v392.py
@@ -331,16 +331,16 @@ def part_e():
        and '.live-comp-hint' in css and 'transition: opacity' in css, '')
 
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('E7 APP_RELEASE 39 · APP_PATCH 2 (v3.92)', "const APP_RELEASE = '39'" in app
-       and bool(pm) and pm.group(1) == '2', {'patch': pm.group(1) if pm else None})
-    ok('E8 화면 표기 — 「별너울 v3.92」', '별너울 v3.92' in html and '별너울 v3.91' not in html, '')
-    ok('E9 sw.js 캐시 2026-12-02.3', "var VERSION = '2026-12-02.3'" in sw, '')
+    ok('E7 APP_RELEASE 39 · APP_PATCH 3 (v3.93)', "const APP_RELEASE = '39'" in app
+       and bool(pm) and pm.group(1) == '3', {'patch': pm.group(1) if pm else None})
+    ok('E8 화면 표기 — 「별너울 v3.92」', '별너울 v3.93' in html and '별너울 v3.91' not in html, '')
+    ok('E9 sw.js 캐시 2026-12-02.4', "var VERSION = '2026-12-02.4'" in sw, '')
     ok('E10 README 39.2 절', '## 2026-12-02 업데이트 (39.2)' in rd, '')
     for name, label in (('mobile.html', '모바일판'), ('desktop.html', '데스크톱판'),
                         ('별너울지도.html', '단일 파일판')):
         doc = (ROOT / name).read_text(encoding='utf-8')
-        ok('E11 %s — v3.92 · liveMagDecl · liveCompHint' % label,
-           '별너울 v3.92' in doc and 'liveMagDecl' in doc and 'liveCompHint' in doc, '')
+        ok('E11 %s — v3.93 · liveMagDecl · liveCompHint' % label,
+           '별너울 v3.93' in doc and 'liveMagDecl' in doc and 'liveCompHint' in doc, '')
 
 
 # ===================================================================== F 화면·스크린샷
@@ -409,18 +409,18 @@ def part_g(base):
             except Exception as e:
                 ok('G %s %s 응답' % (label, path), False, str(e)[:120])
                 continue
-            ok('G %s %s — v3.92 · liveMagDecl · liveCompHint 서빙' % (label, path),
-               '별너울 v3.92' in body and 'liveMagDecl' in body and 'liveCompHint' in body, host + path)
+            ok('G %s %s — v3.93 · liveMagDecl · liveCompHint 서빙' % (label, path),
+               '별너울 v3.93' in body and 'liveMagDecl' in body and 'liveCompHint' in body, host + path)
         try:
             js = urllib.request.urlopen(host + '/app.js', timeout=30).read().decode('utf-8', 'ignore')
             ok('G %s app.js — 39/2 · magDeclination·accWatchSample' % label,
-               "const APP_RELEASE = '39'" in js and "const APP_PATCH = '2'" in js
+               "const APP_RELEASE = '39'" in js and "const APP_PATCH = '3'" in js
                and 'function magDeclination(lat, lon)' in js and 'function accWatchSample(' in js, host)
         except Exception as e:
             ok('G %s app.js 응답' % label, False, str(e)[:120])
         try:
             swb = urllib.request.urlopen(host + '/sw.js', timeout=30).read().decode('utf-8', 'ignore')
-            ok('G %s sw.js — 2026-12-02.3' % label, "var VERSION = '2026-12-02.3'" in swb, host)
+            ok('G %s sw.js — 2026-12-02.4' % label, "var VERSION = '2026-12-02.4'" in swb, host)
         except Exception as e:
             ok('G %s sw.js 응답' % label, False, str(e)[:120])
 

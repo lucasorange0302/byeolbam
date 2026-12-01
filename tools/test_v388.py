@@ -457,12 +457,12 @@ def part_d(base):
     hist = (ROOT / 'hist.js').read_text(encoding='utf-8') if (ROOT / 'hist.js').exists() else ''
     lf = (ROOT / 'live-fav.js').read_text(encoding='utf-8') if (ROOT / 'live-fav.js').exists() else ''
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('D1 app.js APP_RELEASE 39 · APP_PATCH 2 (v3.92)',
-       "const APP_RELEASE = '39'" in app and bool(pm) and pm.group(1) == '2',
+    ok('D1 app.js APP_RELEASE 39 · APP_PATCH 3 (v3.93)',
+       "const APP_RELEASE = '39'" in app and bool(pm) and pm.group(1) == '3',
        {'patch': pm.group(1) if pm else None})
-    ok('D2 sw.js 캐시 2026-12-02.3', "var VERSION = '2026-12-02.3'" in sw, '')
+    ok('D2 sw.js 캐시 2026-12-02.4', "var VERSION = '2026-12-02.4'" in sw, '')
     ok('D3 index.html 정적 표기 v3.92 (v3.89 없음)',
-       '별너울 v3.92' in html and '별너울 v3.89' not in html, '')
+       '별너울 v3.93' in html and '별너울 v3.89' not in html, '')
     ok('D4 README 에 39.0 절', '## 2026-12-02 업데이트 (39.0)' in rd, '')
     ok('D5 hist.js — SkyHist open/dismiss/onPop + views.js 가 화면 전환보다 먼저 호출',
        'SkyHist' in hist and 'function onPop' in hist and 'SkyHist.onPop' in
@@ -482,7 +482,7 @@ def part_d(base):
                         ('별너울지도.html', '단일 파일판')):
         doc = (ROOT / name).read_text(encoding='utf-8')
         ok('D8 %s — v3.89 · ⭐ 버튼/카드 · SkyHist 포함' % label,
-           '별너울 v3.92' in doc and 'id="liveFavBtn"' in doc and 'id="liveFavCard"' in doc
+           '별너울 v3.93' in doc and 'id="liveFavBtn"' in doc and 'id="liveFavCard"' in doc
            and ('window.SkyHist' in doc or 'hist.js' in doc), '')
     for host, label in ((T.VERCEL, 'Vercel'), (T.PAGES, 'GitHub Pages')):
         try:
@@ -491,7 +491,7 @@ def part_d(base):
             ok('D9 %s 실서버 응답' % label, False, str(e)[:120])
             continue
         ok('D9 %s 실서버가 v3.89 · ⭐ 카드 서빙' % label,
-           '별너울 v3.92' in body and 'id="liveFavBtn"' in body, host)
+           '별너울 v3.93' in body and 'id="liveFavBtn"' in body, host)
 
 
 # ===================================================================== E

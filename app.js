@@ -1310,11 +1310,14 @@
     });
 
     conCand.sort(function (a, b) { return a.con.rank - b.con.rank || b.frac - a.frac || b.alt - a.alt; });
+    /* v3.93 — rank 3(88종의 절반)이 10개에서 끊겨 작은 별자리 이름이 거의 안 보였습니다.
+       겹침은 putLabel 이 직접 거르므로 개수 상한을 넉넉히 두고, 화면에 걸친 선분이
+       조금이라도 있으면(frac ≥ 0.15) 이름 후보로 남깁니다. */
     let drawn = 0;
     conCand.forEach(function (it) {
-      if (drawn >= 24) return;
-      if (it.frac < 0.34) return;
-      if (it.con.rank === 3 && drawn >= 10) return;
+      if (drawn >= 36) return;
+      if (it.frac < 0.15) return;
+      if (it.con.rank === 3 && drawn >= 24) return;
       const size = it.con.rank === 1 ? 10.5 : it.con.rank === 2 ? 9.2 : 8.2;
       const op = it.con.rank === 1 ? 0.9 : it.con.rank === 2 ? 0.74 : 0.6;
       if (putLabel(it.con.name, it.x, it.y, size, red ? 'rgba(255,170,140,' + op + ')' : 'rgba(190,212,255,' + op + ')', 'sky-con-name')) drawn++;
@@ -5232,6 +5235,10 @@
     return w;
   }
 
+  /* v3.93 — 별자리 이름이 다른 글자(고도 링 이름 등)와 겹칠 때 비켜 놓아 볼 자리들.
+     프레임마다 배열을 새로 만들지 않도록 모듈에 한 번만 둡니다. */
+  const CON_LABEL_NUDGE = [[0, 0], [0, 16], [0, -16], [0, 30], [0, -30], [28, 0], [-28, 0], [28, 18], [-28, 18]];
+
   function liveDraw() {
     const ctx = live.ctx;
     if (!ctx || !live.w || !live.h) return;
@@ -5589,7 +5596,7 @@
       const hit = live.starHitPool[i] || (live.starHitPool[i] = { kind: 'star', x: 0, y: 0, key: '', name: '', mag: 0 });
       hit.x = p.x; hit.y = p.y; hit.key = st[0]; hit.name = st[0]; hit.mag = st[3];
       live.hits.push(hit);
-      /* 중앙 원(반지름 20px) 주변의 별만 후보로 — 매 프레임 1,643개를 모두 담지 않습니다. */
+      /* 중앙 원(반지름 20px) 주변의 별만 후보로 — 매 프레임 1,665개를 모두 담지 않습니다. */
       const sdc = Math.hypot(p.x - cx, p.y - cy);
       if (sdc <= 60) {
         let az = Math.atan2(en, nn) / RAD;
@@ -5676,10 +5683,16 @@
       for (let q = 0; q < m.length; q++) { if (m[q]) { if (!firstP) firstP = m[q]; lastP = m[q]; } }
       return firstP ? [firstP, lastP] : null;
     };
+    live.conLabels = [];                 // 검증용 — 이번 프레임에 캔버스에 실제로 쓴 별자리 이름
     ctx.save();
     D.constellations.forEach(function (con) {
-      const pts = [];
       let total = 0, shown = 0, sx = 0, sy = 0, n = 0;
+      /* 이름 자리 폴백용 — 화면 **안**에 있는 선분 끝점만 모읍니다.
+         화면 밖으로 잘린 끝(클립)은 가장자리 밖 먼 곳일 수 있어 평균을 끌고 갑니다. */
+      const acc = function (px, py) {
+        if (px < 0 || px > W || py < 0 || py > H) return;
+        sx += px; sy += py; n++;
+      };
       ctx.beginPath();
       con.lines.forEach(function (pair) {
         total++;
@@ -5687,8 +5700,7 @@
         if (a && b) {
           if (Math.hypot(a.x - b.x, a.y - b.y) > Math.max(W, H) * 1.4) return;
           shown++;
-          pts.push(a, b);
-          sx += a.x + b.x; sy += a.y + b.y; n += 2;
+          acc(a.x, a.y); acc(b.x, b.y);
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
           return;
@@ -5698,11 +5710,9 @@
         if (!sa || !sb) return;
         const vis = clipLine(camOfStar(pair[0]), camOfStar(pair[1]));
         if (!vis) return;
+        const v0 = vis[0], v1 = vis[vis.length - 1];
         shown++;
-        pts.push(vis[0], vis[vis.length - 1]);
-        sx += vis[0].x + vis[vis.length - 1].x;
-        sy += vis[0].y + vis[vis.length - 1].y;
-        n += 2;
+        acc(v0.x, v0.y); acc(v1.x, v1.y);
       });
       if (!shown) return;
       const frac = shown / total;
@@ -5710,31 +5720,58 @@
       ctx.lineWidth = con.rank === 1 ? 1.7 : 1.3;
       ctx.stroke();
       const mx = n ? sx / n : cx, my = n ? sy / n : cy;
+      /* 이름 자리 — 별자리 중심(raH·decD)을 화면에 투영한 곳.
+         v3.93 — 예전에는 「지평선 위(lh.u > 0)」일 때만 그 자리를 썼습니다. 그래서
+         발밑(지평선 아래) 하늘을 내려다볼 때 큰부리새자리·센타우루스처럼 늘 지평선
+         아래에 있는 별자리는 선만 보이고 이름은 보이지 않는 선분 중심(mx, my)으로 밀렸고,
+         그 중심이 화면 밖이면 이름이 아예 사라졌습니다. 이제 지평선 아래라도
+         카메라 앞이면 그대로 투영하고(projectVec 은 시선 뒤면 null), 화면 밖일 때만
+         화면 안 선분 중심으로 물러납니다. */
       const lh = horOfRaDec(con.raH * 15, con.decD, HF);
-      const lp = lh.u > 0 ? projectVec(lh.e, lh.n, lh.u, 0) : null;
+      const lp = projectVec(lh.e, lh.n, lh.u, 0);
+      /* 화면에 아무것도 없는 별자리(이름 자리도 화면 밖, 보이는 선분도 없음)는 후보에서 뺀다.
+         예전에는 이들도 화면 가운데(cx,cy)로 들어가 이름 개수와 겹침 판정을 잡아먹었습니다. */
+      if (!lp && !n) return;
       const hx = lp ? lp.x : mx, hy = lp ? lp.y : my;
       live.hits.push({ x: hx, y: hy, kind: 'con', key: con.abbr, name: con.name });
       conCand.push({ con: con, x: hx, y: hy, frac: frac });
     });
     ctx.restore();
 
-    /* 별자리 이름 — 중요도 → 화면 중앙에 가까운 순. 좁은 시야(FOV)에서는 더 많이 */
-    if (live.labels && fovDeg <= 110) {
-      const maxLabels = fovDeg <= 45 ? 26 : fovDeg <= 70 ? 20 : 12;
+    /* 별자리 이름 — 중요도 → 보이는 비율 → 화면 중앙에 가까운 순.
+       v3.93 — 남현님 제보 「별자리 이름이 안 보여」.
+         · rank 3(88종의 절반, 42종)은 FOV 70° 를 넘기면 통째로 숨겨졌습니다 → 제한 삭제.
+         · 화면 일부만 걸친 별자리(frac < 0.34)도 이름이 사라졌습니다 → 제한 삭제.
+         · 화면 밖 이름 자리도 그리기를 시도해 개수(drawn)를 잡아먹었습니다 →
+           실제 뷰포트 안(여백 16·24px)일 때만 부르고 그때만 셉니다.
+         · 이름 개수도 넓은 시야에서 늘렸습니다(겹침은 drawLabel 이 스스로 거릅니다). */
+    if (live.labels && fovDeg <= 125) {
+      const maxLabels = fovDeg <= 45 ? 45 : fovDeg <= 80 ? 32 : 22;
       const ranked = conCand.slice().sort(function (a, b) {
         return a.con.rank - b.con.rank || b.frac - a.frac ||
           Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy);
       });
       let drawn = 0;
+      /* 겹침이 있을 때 한 번에 포기하지 않고 조금 비켜 놓아 봅니다.
+         화면 가운데를 정확히 보고 있을 때 고도 링 이름(「−60°」)이 이름 자리를 차지해
+         별자리 이름만 사라지는 일을 막습니다. */
+      const NUDGE = CON_LABEL_NUDGE;
       ctx.textAlign = 'center';
       for (let i = 0; i < ranked.length && drawn < maxLabels; i++) {
         const it = ranked[i];
-        if (it.frac < 0.34) continue;
-        if (it.con.rank === 3 && fovDeg > 70) continue;
         const size = it.con.rank === 1 ? 12 : it.con.rank === 2 ? 10.5 : 9.5;
         ctx.font = (it.con.rank === 1 ? '700 ' : '600 ') + size + 'px system-ui, sans-serif';
         ctx.globalAlpha = it.con.rank === 1 ? 1 : it.con.rank === 2 ? 0.9 : 0.78;
-        if (drawLabel(it.con.name, it.x, it.y, pal.label, ctx.font, 'center')) drawn++;
+        for (let k = 0; k < NUDGE.length; k++) {
+          const lx = it.x + NUDGE[k][0], ly = it.y + NUDGE[k][1];
+          /* 실제 뷰포트 안(여백 16·24px)일 때만 그립니다 — 화면 밖 시도가 개수를 잡아먹지 않게. */
+          if (!(lx >= 16 && lx <= W - 16 && ly >= 24 && ly <= H - 24)) continue;
+          if (drawLabel(it.con.name, lx, ly, pal.label, ctx.font, 'center')) {
+            drawn++;
+            live.conLabels.push({ abbr: it.con.abbr, name: it.con.name, x: lx, y: ly, rank: it.con.rank });
+            break;
+          }
+        }
         ctx.globalAlpha = 1;
       }
       ctx.textAlign = 'left';
@@ -6362,7 +6399,16 @@
           이어 붙이거나 스위치를 다시 켜면 자동 보정으로 돌아갑니다.
        ③ **센서 원시값** 진단 줄 — iOS 가 실제로 넘기는 나침반 방위·정확도(미보정 포함)·αβγ·자이로
           연결 여부를 4Hz 로 보여 줍니다(실기기에서 스텔라리움과 비교용). */
-  const APP_PATCH = '2';
+  /* v3.93 — 세부 수정판 3 (2026-12-02): 남현님 제보 두 가지 — "스텔라리움과 별자리 모양이 달라"(큰부리새자리),
+       "이름이 안 보여".
+       ① 별자리 연결선을 스텔라리움 **기본 서양식(modern)** 에서 다시 뽑았습니다(예전엔 신규 IAU 스틱 피겨
+          modern_iau). 큰부리새자리가 여섯 별의 고리 → 스텔라리움과 같은 두 줄이 되고, 88종 전체가 바뀝니다.
+          데이터는 tools/gen_sky_data.py 재실행으로 생성(별 1,643 → 1,665개).
+       ② 라이브 하늘의 별자리 이름 — rank 3 은 FOV 70° 초과에서 전부 숨기고, 화면 일부만 걸친 별자리는
+          frac 0.34 미만이면 빼고, 화면 밖 이름 자리까지 개수를 잡아먹던 것을 고쳤습니다. 지평선 아래
+          하늘을 내려다볼 때도 이름이 뜨고, 개수도 45/32/22 로 늘렸습니다. 전천 지도의 이름 상한도
+          (24 → 36, rank 3 10 → 24) 넓혔습니다. */
+  const APP_PATCH = '3';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -8330,6 +8376,9 @@
     /* -- 검증용 — 시야 밖/뒤로 넘어간 별자리 선을 잘라 그린 횟수(별자리 선 코너 케이스). */
     conClipped: function () { return live.conClipped || 0; },
     conClippedReset: function () { live.conClipped = 0; },
+    /* -- 검증용 — v3.93: 이번 프레임에 캔버스에 **실제로 쓴** 별자리 이름(약자·이름·좌표·rank).
+       화면 밖·겹침으로 건너뛴 이름은 들어가지 않습니다. */
+    conLabels: function () { return (live.conLabels || []).map(function (o) { return { abbr: o.abbr, name: o.name, x: o.x, y: o.y, rank: o.rank }; }); },
     /* -- 검증용 — 조준 목표가 기본 캔버스에 없어 마커로 그렸는지. */
     aimMarker: function () { return { on: aim.on, kind: aim.kind, key: aim.key, name: aim.name, marker: aim.on && aim.raH != null && !aimTargetOnCanvas() }; },
     grid: function () { return { on: live.grid, a: live.gridA, last: live.gridLast }; },

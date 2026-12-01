@@ -9,7 +9,7 @@
   ② 🧭 iOS 나침반 미보정(webkitCompassAccuracy < 0) — 170°/180° 틀린 값이 화면을 돌리지 않는지,
      보정된(accuracy 10) 같은 편차는 실제 회전으로 받아들이는지
   ③ 🔖 코드·버전 — compassToCamAz·compK 삭제 · 나침반 값 그대로 · APP_RELEASE 39/APP_PATCH 0
-     · 화면 표기 v3.92 · sw 캐시 2026-12-02.3 · README 39.0
+     · 화면 표기 v3.92 · sw 캐시 2026-12-02.4 · README 39.0
 
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
         python3 tools/test_v390.py
@@ -276,17 +276,17 @@ def part_c():
        'webkitCompassAccuracy' in app and 'iosAcc >= 0' in app
        and 'track.compGood = true' in app and '!track.compGood' in app and 'iosOk' in app, '')
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('C4 APP_RELEASE 39 · APP_PATCH 2 (v3.92)', "const APP_RELEASE = '39'" in app
-       and bool(pm) and pm.group(1) == '2', {'patch': pm.group(1) if pm else None})
+    ok('C4 APP_RELEASE 39 · APP_PATCH 3 (v3.93)', "const APP_RELEASE = '39'" in app
+       and bool(pm) and pm.group(1) == '3', {'patch': pm.group(1) if pm else None})
     ok('C5 화면 표기 — 「별너울 v3.92」 (세부 0 도 두 자리)',
-       "'0');" in app and '별너울 v3.92' in html and '별너울 v3.89' not in html, '')
-    ok('C6 sw.js 캐시 2026-12-02.3', "var VERSION = '2026-12-02.3'" in sw, '')
+       "'0');" in app and '별너울 v3.93' in html and '별너울 v3.89' not in html, '')
+    ok('C6 sw.js 캐시 2026-12-02.4', "var VERSION = '2026-12-02.4'" in sw, '')
     ok('C7 README 에 39.0 절', '## 2026-12-02 업데이트 (39.0)' in rd, '')
     for name, label in (('mobile.html', '모바일판'), ('desktop.html', '데스크톱판'),
                         ('별너울지도.html', '단일 파일판')):
         doc = (ROOT / name).read_text(encoding='utf-8')
-        ok('C8 %s — v3.92 · compassToCamAz 없음' % label,
-           '별너울 v3.92' in doc and 'function compassToCamAz' not in doc, '')
+        ok('C8 %s — v3.93 · compassToCamAz 없음' % label,
+           '별너울 v3.93' in doc and 'function compassToCamAz' not in doc, '')
 
 
 # ===================================================================== D 실서버
@@ -298,8 +298,8 @@ def part_d(base):
             except Exception as e:
                 ok('D %s %s 응답' % (label, path), False, str(e)[:120])
                 continue
-            ok('D %s %s — v3.92 서빙' % (label, path),
-               '별너울 v3.92' in body and 'data-app-version' in body, host + path)
+            ok('D %s %s — v3.93 서빙' % (label, path),
+               '별너울 v3.93' in body and 'data-app-version' in body, host + path)
         try:
             js = urllib.request.urlopen(host + '/app.js', timeout=30).read().decode('utf-8', 'ignore')
             ok('D %s app.js — 39/0 · compassToCamAz 없음' % label,
@@ -326,7 +326,7 @@ def main():
     if srv:
         srv.shutdown()
     passed = sum(1 for r in T.RES if r['ok'])
-    print('\n== v3.90(현재 v3.92) %s/%s 통과 ==' % (passed, len(T.RES)))
+    print('\n== v3.90(현재 v3.93) %s/%s 통과 ==' % (passed, len(T.RES)))
     for r in T.RES:
         if not r['ok']:
             print('FAILED:', r['name'], '::', json.dumps(r['detail'], ensure_ascii=False)[:500])
