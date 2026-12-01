@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""🧭 별너울 v3.90 — 나침반 180° 반전 긴급 복구 (v3.89 보정 되돌림) · iOS 미보정 값 차단
+"""🧭 별너울 v3.91 — 나침반 180° 반전 긴급 복구 (v3.89 보정 되돌림) · iOS 미보정 값 차단
 
 이번 회차
   ① 🧭 실기기 재현 — 아이폰(IMG_2638) 고도 17° · β≈107° 에서 실제 80°(동)를 보는데 화면이
@@ -9,7 +9,7 @@
   ② 🧭 iOS 나침반 미보정(webkitCompassAccuracy < 0) — 170°/180° 틀린 값이 화면을 돌리지 않는지,
      보정된(accuracy 10) 같은 편차는 실제 회전으로 받아들이는지
   ③ 🔖 코드·버전 — compassToCamAz·compK 삭제 · 나침반 값 그대로 · APP_RELEASE 39/APP_PATCH 0
-     · 화면 표기 v3.90 · sw 캐시 2026-12-02.1 · README 39.0
+     · 화면 표기 v3.91 · sw 캐시 2026-12-02.2 · README 39.0
 
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
         python3 tools/test_v390.py
@@ -260,17 +260,17 @@ def part_c():
        'webkitCompassAccuracy' in app and 'iosAcc >= 0' in app
        and 'track.compGood = true' in app and '!track.compGood' in app and 'iosOk' in app, '')
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('C4 APP_RELEASE 39 · APP_PATCH 0 (v3.90)', "const APP_RELEASE = '39'" in app
-       and bool(pm) and pm.group(1) == '0', {'patch': pm.group(1) if pm else None})
-    ok('C5 화면 표기 — 「별너울 v3.90」 (세부 0 도 두 자리)',
-       "'0');" in app and '별너울 v3.90' in html and '별너울 v3.89' not in html, '')
-    ok('C6 sw.js 캐시 2026-12-02.1', "var VERSION = '2026-12-02.1'" in sw, '')
+    ok('C4 APP_RELEASE 39 · APP_PATCH 1 (v3.91)', "const APP_RELEASE = '39'" in app
+       and bool(pm) and pm.group(1) == '1', {'patch': pm.group(1) if pm else None})
+    ok('C5 화면 표기 — 「별너울 v3.91」 (세부 0 도 두 자리)',
+       "'0');" in app and '별너울 v3.91' in html and '별너울 v3.89' not in html, '')
+    ok('C6 sw.js 캐시 2026-12-02.2', "var VERSION = '2026-12-02.2'" in sw, '')
     ok('C7 README 에 39.0 절', '## 2026-12-02 업데이트 (39.0)' in rd, '')
     for name, label in (('mobile.html', '모바일판'), ('desktop.html', '데스크톱판'),
                         ('별너울지도.html', '단일 파일판')):
         doc = (ROOT / name).read_text(encoding='utf-8')
-        ok('C8 %s — v3.90 · compassToCamAz 없음' % label,
-           '별너울 v3.90' in doc and 'function compassToCamAz' not in doc, '')
+        ok('C8 %s — v3.91 · compassToCamAz 없음' % label,
+           '별너울 v3.91' in doc and 'function compassToCamAz' not in doc, '')
 
 
 # ===================================================================== D 실서버
@@ -282,8 +282,8 @@ def part_d(base):
             except Exception as e:
                 ok('D %s %s 응답' % (label, path), False, str(e)[:120])
                 continue
-            ok('D %s %s — v3.90 서빙' % (label, path),
-               '별너울 v3.90' in body and 'data-app-version' in body, host + path)
+            ok('D %s %s — v3.91 서빙' % (label, path),
+               '별너울 v3.91' in body and 'data-app-version' in body, host + path)
         try:
             js = urllib.request.urlopen(host + '/app.js', timeout=30).read().decode('utf-8', 'ignore')
             ok('D %s app.js — 39/0 · compassToCamAz 없음' % label,
@@ -310,7 +310,7 @@ def main():
     if srv:
         srv.shutdown()
     passed = sum(1 for r in T.RES if r['ok'])
-    print('\n== v3.90 %s/%s 통과 ==' % (passed, len(T.RES)))
+    print('\n== v3.90(현재 v3.91) %s/%s 통과 ==' % (passed, len(T.RES)))
     for r in T.RES:
         if not r['ok']:
             print('FAILED:', r['name'], '::', json.dumps(r['detail'], ensure_ascii=False)[:500])

@@ -286,7 +286,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.90</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.91</p>
         </div>
       </div>
     </div>
@@ -680,6 +680,22 @@
     </div>
 
       <div class="live-controls" id="liveControls">
+        <!-- v3.91 — 🧭 자이로 우선(나침반 고정) · 추적 중 좌우 드래그 방위 맞추기 · 센서 원시값 -->
+        <div class="live-opt-card" id="liveOptCard">
+          <div class="lo-head">
+            <button class="lo-switch" id="liveCompAuto" type="button" role="switch" aria-checked="true" aria-pressed="true" aria-labelledby="liveCompAutoLbl">
+              <span class="lo-switch-track" aria-hidden="true"><span class="lo-switch-knob"></span></span>
+              <span class="lo-switch-lbl" id="liveCompAutoLbl">🧭 나침반 자동 보정</span>
+            </button>
+            <span class="lo-state" id="liveCompState">켜짐</span>
+          </div>
+          <p class="lo-note" id="liveCompNote">실내에서 방위가 틀어지면 <b>추적 중 좌우로 드래그</b>해 방위를 직접 맞추세요. 한 번 맞추면 나침반이 흔들려도 자이로가 그 방향을 지킵니다.</p>
+          <div class="lo-raw" id="liveRawRow">
+            <span class="lo-raw-tag">센서 원시값</span>
+            <span class="lo-raw-line" id="liveRawLine">나침반 — · α — β — γ — · 자이로 꺼짐</span>
+          </div>
+        </div>
+
         <div class="live-pad" role="group" aria-label="방향 회전">
           <button class="pad-btn pad-n" data-az="0" data-alt="30" type="button">북</button>
           <button class="pad-btn pad-w" data-az="270" data-alt="30" type="button">서</button>

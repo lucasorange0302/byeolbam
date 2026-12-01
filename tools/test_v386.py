@@ -213,13 +213,13 @@ def main():
         sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
         rd = (ROOT / 'README.md').read_text(encoding='utf-8')
         pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-        ok('F1 app.js APP_RELEASE 39 · APP_PATCH 0 (v3.90)',
-           "const APP_RELEASE = '39'" in app and bool(pm) and pm.group(1) == '0',
+        ok('F1 app.js APP_RELEASE 39 · APP_PATCH 1 (v3.91)',
+           "const APP_RELEASE = '39'" in app and bool(pm) and pm.group(1) == '1',
            {'patch': pm.group(1) if pm else None})
-        ok('F2 sw.js 캐시 2026-12-02.1', "var VERSION = '2026-12-02.1'" in sw, '')
+        ok('F2 sw.js 캐시 2026-12-02.2', "var VERSION = '2026-12-02.2'" in sw, '')
         ok('F3 README 에 39.0 절', '## 2026-12-02 업데이트 (39.0)' in rd, '')
         html = (ROOT / 'index.html').read_text(encoding='utf-8')
-        ok('F4 index.html 정적 표기 v3.90', '별너울 v3.90' in html and '별너울 v3.89' not in html, '')
+        ok('F4 index.html 정적 표기 v3.91', '별너울 v3.91' in html and '별너울 v3.89' not in html, '')
         auth = (ROOT / 'auth.js').read_text(encoding='utf-8')
         ok('F5 auth.js — touchend 에서 바로 세고 click 은 400ms 안에서 무시',
            'lastTouch' in auth and 'hit(true)' in auth and 'hit(false)' in auth, '')

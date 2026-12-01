@@ -12,7 +12,7 @@
      β 20~170° × gamma 0/±30/변화 · β 84↔96° 왕복 · alpha 회전 · 일시적 180° 튐
   ③ 🍪 떠다니는 쿠키 — 흐려진(is-over) 동안 클릭 통과 · transform 전환 제거 · 소수 좌표 ·
      좌표 박스 + 해제 여유 마진/350ms 유지로 경계에서 깜빡이지 않음
-  ④ 🔖 버전(APP_RELEASE 39 · APP_PATCH 0 · sw 2026-12-02.1 · 네 판 v3.90 · README 39.0) · 넘침/오류 0
+  ④ 🔖 버전(APP_RELEASE 39 · APP_PATCH 0 · sw 2026-12-02.2 · 네 판 v3.91 · README 39.0) · 넘침/오류 0
 
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
         python3 tools/test_v389.py
@@ -521,10 +521,10 @@ def part_e(base):
     css = (ROOT / 'styles.css').read_text(encoding='utf-8')
     ui = (ROOT / 'space-ui.js').read_text(encoding='utf-8')
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('E1 app.js APP_RELEASE 39 · APP_PATCH 0 (v3.90)', "const APP_RELEASE = '39'" in app
-       and bool(pm) and pm.group(1) == '0', {'patch': pm.group(1) if pm else None})
-    ok('E2 sw.js 캐시 2026-12-02.1', "var VERSION = '2026-12-02.1'" in sw, '')
-    ok('E3 index.html 정적 표기 별너울 v3.90', '별너울 v3.90' in html and '별너울 v3.89' not in html, '')
+    ok('E1 app.js APP_RELEASE 39 · APP_PATCH 1 (v3.91)', "const APP_RELEASE = '39'" in app
+       and bool(pm) and pm.group(1) == '1', {'patch': pm.group(1) if pm else None})
+    ok('E2 sw.js 캐시 2026-12-02.2', "var VERSION = '2026-12-02.2'" in sw, '')
+    ok('E3 index.html 정적 표기 별너울 v3.91', '별너울 v3.91' in html and '별너울 v3.89' not in html, '')
     ok('E4 README 에 39.0 절', '## 2026-12-02 업데이트 (39.0)' in rd, '')
     ok('E5 app.js — 방향 상태(tmDir)·setTmDir·tmSignedSpeed · 나침반 보정 코드 제거(v3.90)',
        'tmDir: 1' in app and 'function setTmDir' in app and 'function tmSignedSpeed' in app
@@ -539,8 +539,8 @@ def part_e(base):
     for name, label in (('mobile.html', '모바일판'), ('desktop.html', '데스크톱판'),
                         ('별너울지도.html', '단일 파일판')):
         doc = (ROOT / name).read_text(encoding='utf-8')
-        ok('E8 %s — v3.90 · 방향 토글(#ltcDir·data-tm-dir)' % label,
-           '별너울 v3.90' in doc and 'id="ltcDir"' in doc and 'data-tm-dir' in doc, '')
+        ok('E8 %s — v3.91 · 방향 토글(#ltcDir·data-tm-dir)' % label,
+           '별너울 v3.91' in doc and 'id="ltcDir"' in doc and 'data-tm-dir' in doc, '')
 
 
 # ===================================================================== F
@@ -598,8 +598,8 @@ def part_g(base):
             except Exception as e:
                 ok('G %s %s 응답' % (label, path), False, str(e)[:120])
                 continue
-            ok('G %s %s — v3.90 · 방향 토글 서빙' % (label, path),
-               '별너울 v3.90' in body and 'id="ltcDir"' in body and 'data-tm-dir' in body, host + path)
+            ok('G %s %s — v3.91 · 방향 토글 서빙' % (label, path),
+               '별너울 v3.91' in body and 'id="ltcDir"' in body and 'data-tm-dir' in body, host + path)
 
 
 def main():

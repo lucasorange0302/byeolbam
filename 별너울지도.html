@@ -1556,6 +1556,46 @@ body.red .lguide-pill { background: rgba(12, 2, 1, .86); border-color: rgba(255,
 .live-grid-range b { color: var(--text); font-variant-numeric: tabular-nums; }
 .live-grid-range input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent-2); }
 .live-grid-ctl.is-off .live-grid-range b { color: var(--faint); }
+/* v3.91 — 🧭 나침반 자동 보정(자이로 우선) 토글 · 추적 중 좌우 드래그 보정 · 센서 원시값 */
+.live-opt-card {
+  grid-column: 1 / -1;
+  display: grid; gap: 7px; padding: 9px 10px 10px;
+  border: 1px solid var(--border); border-radius: 12px; background: rgba(255, 255, 255, .03);
+}
+.lo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lo-switch {
+  display: inline-flex; align-items: center; gap: 9px; min-height: 36px; padding: 0;
+  border: none; background: none; color: var(--text); font: inherit; font-size: .8rem; font-weight: 700;
+  cursor: pointer; text-align: left;
+}
+.lo-switch-track {
+  position: relative; flex: none; width: 38px; height: 22px; border-radius: 99px;
+  background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px var(--border);
+  transition: background .18s;
+}
+.lo-switch-knob {
+  position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+  background: #ccd6e6; transition: transform .18s, background .18s;
+}
+.lo-switch[aria-checked="true"] .lo-switch-track {
+  background: rgba(126, 224, 192, .34); box-shadow: inset 0 0 0 1px rgba(126, 224, 192, .55);
+}
+.lo-switch[aria-checked="true"] .lo-switch-knob { transform: translateX(16px); background: var(--accent-2); }
+.lo-switch:active .lo-switch-track { transform: scale(.96); }
+.lo-state { font-size: .7rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+.lo-state.is-on { color: var(--accent-2); }
+.lo-note { margin: 0; font-size: .69rem; line-height: 1.5; color: var(--faint); }
+.lo-note b { color: var(--accent); }
+.lo-raw { display: grid; gap: 2px; padding-top: 6px; border-top: 1px dashed var(--border); }
+.lo-raw-tag { font-size: .62rem; letter-spacing: .04em; color: var(--faint); }
+.lo-raw-line {
+  font-family: var(--mono); font-size: .68rem; line-height: 1.55; color: var(--muted);
+  font-variant-numeric: tabular-nums; word-break: keep-all;
+}
+body.red .lo-switch[aria-checked="true"] .lo-switch-track {
+  background: rgba(255, 138, 92, .32); box-shadow: inset 0 0 0 1px rgba(255, 138, 92, .5);
+}
+body.red .lo-switch[aria-checked="true"] .lo-switch-knob { background: #ffb08a; }
 body.red .live-grid-range input[type="range"] { accent-color: #ff8a5c; }
 .live-foot { display: grid; gap: 8px; margin-top: 10px; }
 .live-inview { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -5678,7 +5718,7 @@ body.au-open .cookie-float { display: none; }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.90</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.91</p>
         </div>
       </div>
     </div>
@@ -6072,6 +6112,22 @@ body.au-open .cookie-float { display: none; }
     </div>
 
       <div class="live-controls" id="liveControls">
+        <!-- v3.91 — 🧭 자이로 우선(나침반 고정) · 추적 중 좌우 드래그 방위 맞추기 · 센서 원시값 -->
+        <div class="live-opt-card" id="liveOptCard">
+          <div class="lo-head">
+            <button class="lo-switch" id="liveCompAuto" type="button" role="switch" aria-checked="true" aria-pressed="true" aria-labelledby="liveCompAutoLbl">
+              <span class="lo-switch-track" aria-hidden="true"><span class="lo-switch-knob"></span></span>
+              <span class="lo-switch-lbl" id="liveCompAutoLbl">🧭 나침반 자동 보정</span>
+            </button>
+            <span class="lo-state" id="liveCompState">켜짐</span>
+          </div>
+          <p class="lo-note" id="liveCompNote">실내에서 방위가 틀어지면 <b>추적 중 좌우로 드래그</b>해 방위를 직접 맞추세요. 한 번 맞추면 나침반이 흔들려도 자이로가 그 방향을 지킵니다.</p>
+          <div class="lo-raw" id="liveRawRow">
+            <span class="lo-raw-tag">센서 원시값</span>
+            <span class="lo-raw-line" id="liveRawLine">나침반 — · α — β — γ — · 자이로 꺼짐</span>
+          </div>
+        </div>
+
         <div class="live-pad" role="group" aria-label="방향 회전">
           <button class="pad-btn pad-n" data-az="0" data-alt="30" type="button">북</button>
           <button class="pad-btn pad-w" data-az="270" data-alt="30" type="button">서</button>
@@ -17489,12 +17545,23 @@ window.SkyHist = (function () {
     gate: 0,                       // 보정 이득 게이트(0 = 멈춤 ↔ 1 = 정지·수렴 중)
     resync: false,                 // 자이로 표본이 크게 끊긴 뒤 한 번 다시 맞출 표시
     screenAngle: 0,                // 마지막으로 본 화면 회전(0/90/180/270) — 바뀌면 롤을 즉시 재정렬
+    /* v3.91 — 스텔라리움식 방위 맞추기
+       · autoComp  : 🧭 나침반 자동 보정 (설정, localStorage 에 유지). 끄면 초기 1회만 나침반으로
+                     방위를 잡고 그 뒤로는 자이로+중력만으로 추적합니다(실내 자기 간섭 대응).
+       · manualCal : 추적 중 좌우 드래그(또는 방향 맞추기)로 사용자가 방위를 직접 잡은 상태.
+                     켜져 있는 동안은 autoComp 와 무관하게 나침반이 화면을 당기지 않습니다.
+                     🎯 방향 맞추기 또는 토글을 다시 켜면 풀립니다. */
+    autoComp: true, manualCal: false,
+    /* 센서 원시값(진단 줄) — iOS 가 실제로 넘기는 webkitCompassHeading·accuracy·αβγ 를 그대로 보관 */
+    raw: { h: null, acc: null, a: null, b: null, g: null, hT: 0, ok: null, motT: 0 },
+    rawAt: 0,                      // 진단 줄 갱신 시각
     calAz: 0,                      // '방향 맞추기'로 잡은 나침반 오차
     altTarget: null,               // 경계에 맞춰 자른 고도 목표(보정용)
     rawAlt: null,                  // beta·gamma 로 계산한 '실제' 기기 고도(자르기 전)
     eulerQ: null, eulerT: 0,      // 마지막 오일러 자세 — 경계에서 돌아올 때 롤·고도를 다시 맞춤
     pinned: false,                 // 기기가 고도 경계 밖이라 자세를 경계에 붙들어 둔 상태
     realign: false, realignUntil: 0,  // 창 복귀·센서 재개 — 다음 표본에서 실제 기기 자세로 한 번에 맞춤
+    sess: 0,                       // 센서 세션 번호 — 이전 세션의 감시 타이머가 새 세션을 끄지 않게
     realignT: 0,                   // 그 정렬 직후 이 시각까지는 오일러 자세를 그대로 따라감
     compReset: false,              // 다음 나침반을 이상치 차단 없이 새 기준으로 받을 표시
     az: 180, alt: 30,
@@ -17512,6 +17579,7 @@ window.SkyHist = (function () {
     track.comp = null; track.compBuf = []; track.spike = 0; track.compT = 0;
     track.compGood = false;
     track.acc = null; track.altTarget = null; track.rawAlt = null; track.calAz = 0;
+    track.manualCal = false;        // 새 센서 세션은 나침반 기준으로 시작합니다(autoComp 설정은 유지)
     track.eulerQ = null; track.eulerT = 0; track.pinned = false;
     track.realign = false; track.realignUntil = 0; track.realignT = 0; track.compReset = false;
     track.lastBeta = null;
@@ -17520,6 +17588,7 @@ window.SkyHist = (function () {
     track.screenAngle = screenAngleDeg();
     track.az = live.az; track.alt = live.alt;
     track.motionSeen = false; track.lastMotEv = 0; track.lastTs = 0; track.suspendUntil = 0;
+    track.rawAt = 0;
   }
 
   /* 창을 내렸다 돌아오거나(백그라운드 → 복귀) 센서 표본이 오래 끊겼을 때 —
@@ -17548,6 +17617,36 @@ window.SkyHist = (function () {
   /* 센서 표본이 이만큼 끊겼는지 — 창 복귀·focus 에서 재정렬이 필요한지 판단합니다. */
   function sensorStale(ms) {
     return !track.ready || !track.lastOriEv || (sNow() - track.lastOriEv) > (ms || 500);
+  }
+
+  /* v3.91 — 나침반이 지금 화면의 방위를 당겨도 되는가.
+     스텔라리움과 웹의 차이가 여기서 갈립니다. 스텔라리움(iOS 네이티브)은 3축 자기장 벡터를 받아
+     중력·자이로와 함께 퓨전하지만, 웹은 webkitCompassHeading(단일 각도)만 받습니다. 그 값이 실내
+     자기 간섭이나 기울기 때문에 150~180° 틀어지면, 자이로가 아무리 정확해도 정지할 때마다 화면을
+     잘못된 방향으로 되돌립니다. 그래서 사용자가 방위를 직접 잡았거나(manualCal) 자동 보정을
+     스스로 껐으면(autoComp=false) 나침반은 **기준을 잡는 데만** 쓰고, 화면은 자이로+중력이 지킵니다. */
+  function compassPullOn() {
+    return !!track.autoComp && !track.manualCal;
+  }
+
+  /* 추적 중 좌우 드래그 — 화면 방위를 손가락에 1:1로 붙입니다(고도·롤은 중력·자이로 그대로).
+     · 세계 수직축 둘레로 시선의 자세(track.q)를 조금씩 돌리고, 같은 만큼 calAz 를 옮깁니다.
+       둘을 같이 움직여야 나침반 보정(trackCorrect)이 방금 맞춘 방위를 도로 끌어당기지 않습니다.
+     · q 를 '드래그 시작 자세'에서 절대값으로 다시 만드는 대신 **증분**으로 돌립니다 —
+       드래그 중에도 중력·자이로가 반영한 고도·롤 변화를 덮어쓰지 않습니다.
+     · dAz(도)는 화면 기준 방위 변화량 — 부호는 수동 드래그와 같습니다(손가락이 따라옴). */
+  function trackCalDrag(dAz) {
+    if (!track.q) return;
+    const wasPinned = track.manualCal;
+    track.q = Q.norm(Q.mul(Q.axis([0, 0, 1], -dAz), track.q));
+    track.calAz = A.mod(track.calAz + dAz, 360);
+    track.manualCal = true;               // 이제부터 나침반은 화면을 당기지 않습니다
+    track.compT = 0;                      // 낡은 나침반 표본으로 바로 되돌아가지 않게
+    const d = camDir(track.q, track.az);
+    if (!d.pole) { track.az = live.az = A.mod(d.az, 360); }
+    if (!wasPinned) paintCompassAuto();   // 상태 문구는 처음 고정될 때만
+    liveDirty = true;
+    kickLive();
   }
 
   /* 드리프트 보정 — '폰이 멈춰 있을 때만' 아주 완만하게 잡습니다.
@@ -17614,7 +17713,8 @@ window.SkyHist = (function () {
 
     // 1) 나침반 → 방위. 움직이는 동안(track.gate 0)은 손대지 않습니다.
     //    (자이로가 주축이므로 나침반은 멈춰 있을 때 분당 몇 도의 드리프트만 잡으면 됩니다)
-    if (track.comp != null && now - track.compT < 1600 && track.gate > 0) {
+    //    v3.91 — 사용자가 방위를 직접 잡았거나 자동 보정을 껐으면(compassPullOn false) 아예 당기지 않습니다.
+    if (compassPullOn() && track.comp != null && now - track.compT < 1600 && track.gate > 0) {
       const bad = track.acc != null && (track.acc < 0 || track.acc > 25);
       if (!bad) {
         const err = shortestDelta(d.az, track.comp + track.calAz);
@@ -17725,7 +17825,12 @@ window.SkyHist = (function () {
        지평선이 서서히 기웁니다. 멈춰 있을 때(gate 1)는 중력에서 곧바로 얻은 오일러 자세의
        롤을 기준으로 삼아 같은 저역통과·데드존으로 따라가게 합니다(움직이는 중에는 자이로만). */
     if (track.eulerQ && (now - track.eulerT) < 400 && track.gate > 0.5) {
-      const rE = rollFromQuat(track.eulerQ, track.az + sAz, track.alt + sAlt);
+      /* v3.91 — 기준점은 **그 오일러 자세 자신의 방위·고도**로 잡습니다. 예전에는 화면 값(track.az+sAz)을
+         기준으로 썼는데, 나침반을 고정(자이로 우선)해 둔 상태에서 나침반이 틀어지면 그 방위 차이만큼
+         롤이 잘못 계산돼 지평선이 기울었습니다(나침반 15° 차이 → 롤 4°). 오일러 자세에서 직접 읽으면
+         방위와 무관하게 그 자세의 진짜 롤이 나옵니다. */
+      const eD = camDir(track.eulerQ);
+      const rE = rollFromQuat(track.eulerQ, eD.az, eD.alt);
       if (isFinite(rE)) rTarget = rE;
     }
     const rollGain = polarGain(track.alt + sAlt);
@@ -17762,6 +17867,10 @@ window.SkyHist = (function () {
       syncLiveInputs();
       liveDirty = false;
       track.drawAt = now;
+    }
+    if (now - track.rawAt > 250) {      // v3.91 — 센서 원시값 진단 줄(4Hz)
+      track.rawAt = now;
+      paintSensorRaw();
     }
     track.raf = requestAnimationFrame(trackLoop);
   }
@@ -20512,11 +20621,20 @@ window.SkyHist = (function () {
          정반대로 뒤집었습니다(실제 80° 동 → 화면 260° 서). 나침반 값을 자세로 옮기지 않고
          그대로 쓰는 쪽으로 되돌리고, iOS 나침반 미보정(webkitCompassAccuracy < 0) 값이
          화면을 돌리지 않게 막았습니다. */
-  const APP_PATCH = '0';
+  /* v3.91 — 세부 수정판 11 (2026-12-02): 스텔라리움식 자이로 추적·드래그 보정.
+       ① 추적 중 **좌우 드래그로 방위 맞추기** — 한 손가락 가로 이동(dx)만큼 track.q 를 세계 수직축
+          둘레로 돌리고 같은 만큼 calAz 를 옮깁니다(고도·롤은 중력·자이로 그대로). 처음 움직이면
+          나침반 끌려감이 멈추고(manualCal) "방위를 맞췄어요 · 자이로가 이 방향을 유지합니다" 안내.
+       ② ⚙ 조작 카드(#liveOptCard)에 **🧭 나침반 자동 보정** 스위치 — 끄면 초기 1회만 나침반으로
+          방위를 잡고 그 뒤로는 자이로+중력만으로 추적합니다(localStorage 유지). 방향 맞추기로
+          이어 붙이거나 스위치를 다시 켜면 자동 보정으로 돌아갑니다.
+       ③ **센서 원시값** 진단 줄 — iOS 가 실제로 넘기는 나침반 방위·정확도(미보정 포함)·αβγ·자이로
+          연결 여부를 4Hz 로 보여 줍니다(실기기에서 스텔라리움과 비교용). */
+  const APP_PATCH = '1';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
-    /* 39+0 → v3.90 · 36+2 → v3.62 · 38+9 → v3.89
+    /* 39+0 → v3.90 · 39+1 → v3.91 · 36+2 → v3.62 · 38+9 → v3.89
        (세부 번호가 0 인 큰 묶음도 「v3.90」처럼 두 자리로 찍습니다) */
     return '별너울 v' + Math.floor(n / 10) + '.' + (n % 10) + (p ? String(p) : '0');
   }
@@ -21508,6 +21626,74 @@ window.SkyHist = (function () {
     });
   }
 
+  /* ========================================================================
+     v3.91 — 🧭 나침반 자동 보정 토글 · 센서 원시값 진단 줄 (⚙ 조작 카드 안 #liveOptCard)
+     ======================================================================== */
+  const COMP_AUTO_KEY = 'bw.compassAuto';
+
+  /* 설정 복원 — 저장된 값이 없으면 켜짐(지금까지의 동작 그대로). */
+  function loadCompassAuto() {
+    let v = null;
+    try { v = localStorage.getItem(COMP_AUTO_KEY); } catch (e) { }
+    track.autoComp = v !== '0';
+  }
+
+  function paintCompassAuto() {
+    const sw = $('#liveCompAuto'), st = $('#liveCompState'), note = $('#liveCompNote');
+    if (!sw) return;
+    const on = !!track.autoComp;
+    sw.setAttribute('aria-checked', on ? 'true' : 'false');
+    sw.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (st) {
+      st.textContent = track.manualCal ? '방위 고정됨 · 자이로 유지' : (on ? '켜짐' : '꺼짐 · 자이로 우선');
+      st.classList.toggle('is-on', track.manualCal || on);
+    }
+    if (note) {
+      note.innerHTML = track.manualCal
+        ? '좌우 드래그로 맞춘 방위를 <b>자이로가 지키는 중</b>입니다. 나침반이 흔들려도 끌려가지 않아요. 다시 맞추려면 좌우로 드래그, 나침반에 맡기려면 🎯 방향 맞추기나 이 스위치를 켜세요.'
+        : (on
+          ? '실내에서 방위가 틀어지면 <b>추적 중 좌우로 드래그</b>해 방위를 직접 맞추세요. 한 번 맞추면 나침반이 흔들려도 자이로가 그 방향을 지킵니다.'
+          : '처음 한 번만 나침반으로 방위를 잡고, 그 뒤로는 <b>자이로+중력</b>으로만 추적합니다. 실내에서 나침반이 180° 틀어질 때 가장 안정적입니다.');
+    }
+  }
+
+  function setCompassAuto(on, opts) {
+    track.autoComp = !!on;
+    if (on) track.manualCal = false;      // 다시 나침반에 맡길 때는 고정을 풉니다
+    try { localStorage.setItem(COMP_AUTO_KEY, on ? '1' : '0'); } catch (e) { }
+    paintCompassAuto();
+    liveDirty = true;
+    if (!opts || !opts.silent) {
+      toast(on ? '나침반 자동 보정 켜짐 — 멈출 때마다 나침반에 방위를 맞춥니다.'
+        : '나침반 자동 보정 꺼짐 — 이제 자이로+중력만으로 따라갑니다.');
+    }
+  }
+
+  /* 센서 원시값 — iOS 가 실제로 넘기는 webkitCompassHeading·정확도·αβγ 를 가공 없이(반올림만)
+     보여 줍니다. 실기기에서 스텔라리움과 비교할 때 숫자를 바로 확인하는 진단용 줄입니다. */
+  function paintSensorRaw() {
+    const el = $('#liveRawLine');
+    if (!el) return;
+    const R = track.raw;
+    const deg = function (v, signed) {
+      if (v == null || !isFinite(v)) return '—';
+      return String(Math.round(signed ? A.mod(v + 180, 360) - 180 : A.mod(v, 360))) + '°';
+    };
+    let cmp;
+    if (!live.sensor) cmp = '나침반 — <b>센서 꺼짐</b>';
+    else if (R.h == null) cmp = '나침반 <b>기다리는 중</b>';
+    else {
+      const accTxt = R.acc == null ? '정확도 —'
+        : (R.acc < 0 ? '정확도 미보정 ' + Math.round(R.acc) + '° · 안 씀' : '정확도 ' + Math.round(R.acc) + '°');
+      cmp = '나침반 <b>' + deg(R.h) + '</b> (' + accTxt + ')';
+    }
+    const eul = (R.a == null && R.b == null) ? 'α — β — γ —'
+      : 'α ' + deg(R.a) + ' β ' + deg(R.b, true) + ' γ ' + deg(R.g, true);
+    const gyroOn = live.sensor && track.motionSeen && (sNow() - R.motT) < 1500;
+    const gyro = !live.sensor ? '자이로 꺼짐' : (gyroOn ? '<b>자이로 연결</b>' : '자이로 없음 (나침반 모드)');
+    el.innerHTML = cmp + ' · ' + eul + ' · ' + gyro;
+  }
+
   function setSensorUi(on, cls, txt) {
     const chip = $('#liveSensorChip');
     if (chip) {
@@ -21530,6 +21716,7 @@ window.SkyHist = (function () {
       q.setAttribute('aria-label', on ? '실시간 트래킹 끄기' : '실시간 트래킹 켜기');
       q.title = on ? '실시간 트래킹을 끕니다' : '실시간 트래킹(센서)을 켭니다';
     }
+    paintSensorRaw();      // v3.91 — 센서 상태가 바뀌면 진단 줄도 바로
   }
 
   function sensorFail(msg) {
@@ -21591,6 +21778,13 @@ window.SkyHist = (function () {
     live.gotEvent = true;
     const absolute = ev.type === 'deviceorientationabsolute' || ev.absolute === true;
     track.acc = (typeof ev.webkitCompassAccuracy === 'number') ? ev.webkitCompassAccuracy : null;
+    /* v3.91 — 진단 줄용 원시값. 가공하기 전, iOS 가 넘긴 그대로를 남깁니다
+       (실기기에서 스텔라리움과 비교할 때 손이 닿는 값). */
+    const R = track.raw;
+    R.a = ev.alpha == null ? null : A.mod(ev.alpha, 360);
+    R.b = ev.beta == null ? null : ev.beta;
+    R.g = ev.gamma == null ? null : ev.gamma;
+    R.hT = now;
 
     /* v3.90 — 이 표본의 오일러 자세. 아래 자세 정렬(qAlignNorth)이 쓰므로 한 번만 만들어 둡니다.
        (v3.89 처럼 나침반 값을 자세로 옮기는 데는 쓰지 않습니다.) */
@@ -21607,6 +21801,7 @@ window.SkyHist = (function () {
        (그 뒤 보정된 값이 오면 그쪽을 새 기준으로 삼습니다). */
     if (iosAcc != null && iosAcc >= 0) track.compGood = true;
     const iosOk = iosHead != null && (iosAcc == null || iosAcc >= 0 || !track.compGood);
+    R.h = iosHead; R.acc = iosAcc; R.ok = iosOk;      // 진단 줄 — 들어온 값·정확도·받아들였는지
     if (iosOk) {
       heading = iosHead;
     } else if (iosHead == null && absolute && ev.alpha != null) {
@@ -21615,6 +21810,9 @@ window.SkyHist = (function () {
       heading = 360 - ev.alpha;                  // 자이로가 없을 때만 상대 alpha 사용
     }
     if (heading != null) pushCompass(A.mod(heading, 360), now);
+    /* 진단 줄 — iOS 가 아니어서(또는 webkitCompassHeading 이 없어) alpha 로 방위를 쓰는 경우에도
+       '나침반 기다리는 중'에 머물지 않게, 실제로 쓴 방위를 보여 줍니다(정확도는 모름). */
+    if (iosHead == null && heading != null) { R.h = A.mod(heading, 360); R.acc = null; R.ok = true; }
 
     const usingGyro = track.motionSeen && (now - track.lastMotEv < 1500);
 
@@ -21700,7 +21898,14 @@ window.SkyHist = (function () {
 
     // 자이로가 없거나 끊긴 경우: 오일러 자세를 목표로 부드럽게 따라갑니다(방위·고도 같은 비율)
     if (!usingGyro && eulerQ) {
-      if (polarGain(camDir(eulerQ).alt) <= 0.001) {
+      if (!compassPullOn()) {
+        /* v3.91 — 나침반 고정(자이로 우선) 모드. 이 오일러 자세는 나침반(comp+calAz)으로 방위를
+           맞춰 둔 값이라 그대로 섞으면 틀린 나침반만큼 화면이 끌려갑니다. 고도만 중력에서
+           가져오고 방위·롤은 지금 자세를 지킵니다(자이로가 없으면 어차피 방위를 잃지만,
+           사용자가 맞춰 둔 방향을 나침반이 도로 돌려 놓지는 않습니다). */
+        const eAlt = clamp(camDir(eulerQ).alt, ALT_MIN, ALT_MAX);
+        track.q = setCamAlt(track.q, eAlt);
+      } else if (polarGain(camDir(eulerQ).alt) <= 0.001) {
         /* 천정·천저 근처는 오일러가 특이점(β≈0·180)이라 방위·롤이 믿을 수 없습니다.
            방위는 지금 보는 값을 지키고 고도만 따라갑니다. */
         track.q = setCamAlt(track.q, clamp(camDir(eulerQ).alt, ALT_MIN, ALT_MAX));
@@ -21721,6 +21926,7 @@ window.SkyHist = (function () {
     const now = sNow();
     if (!rr) return;
     const gap = track.lastMotEv ? (now - track.lastMotEv) / 1000 : 0.016;
+    track.raw.motT = now;                         // 진단 줄 — '자이로 연결' 판정
     if (gap > 0.25) {
       track.lastMotEv = now;
       if (gap > 0.6) trackRealign('gyro-gap');   // 그 사이 회전은 사라졌습니다 — 실제 자세로 다시 맞춤
@@ -21755,7 +21961,14 @@ window.SkyHist = (function () {
     if (!live.sensor) { toast('먼저 🧭 센서로 하늘 비추기를 켜 주세요.'); return; }
     if (track.comp == null) { toast('나침반 값을 기다리는 중입니다. 1~2초 뒤 다시 눌러 주세요.'); return; }
     track.calAz = A.mod(track.az - track.comp, 360);
-    toast('지금 보는 방향(' + Math.round(track.az) + '°)을 기준으로 맞췄습니다.');
+    /* v3.91 — 지금 보는 방위로 나침반을 다시 맞췄으니, 나침반 고정을 풀고 자동 보정으로 돌아갑니다
+       (자동 보정을 스스로 꺼 두었다면 그 설정은 그대로 — 수동 조절만 해제).
+       추적 중 좌우 드래그로 잡아 둔 방위도 이 버튼으로 다시 나침반과 이어집니다. */
+    const wasPinned = track.manualCal;
+    track.manualCal = false;
+    paintCompassAuto();
+    toast('지금 보는 방향(' + Math.round(track.az) + '°)을 기준으로 맞췄습니다.'
+      + (track.autoComp ? (wasPinned ? ' · 나침반 자동 보정을 다시 켰습니다.' : '') : ' · 나침반 자동 보정은 꺼져 있습니다.'));
   }
 
   function enableSensor() {
@@ -21771,9 +21984,14 @@ window.SkyHist = (function () {
       jobs.push(Promise.resolve().then(function () { return DME.requestPermission(); }).catch(function () { return 'granted'; }));
     }
     const proceed = function () {
+      const sess = ++track.sess;          // v3.91 — 이 세션 전용 감시 타이머(이전 세션이 새 세션을 끄지 않게)
       live.sensor = true;
       live.gotEvent = false;
       trackReset();
+      /* v3.91 — 새 세션은 깨끗한 원시값에서 시작합니다(지난 세션 숫자가 진단 줄에 남지 않게). */
+      track.raw = { h: null, acc: null, a: null, b: null, g: null, hT: 0, ok: null, motT: 0 };
+      paintCompassAuto();
+      paintSensorRaw();
       track.az = live.az;
       track.alt = live.alt;
       window.addEventListener('deviceorientation', onOrientation, true);
@@ -21783,6 +22001,7 @@ window.SkyHist = (function () {
       if (live.raf) { cancelAnimationFrame(live.raf); live.raf = null; }
       trackStart();
       setTimeout(function () {
+        if (track.sess !== sess) return;        // 이미 새 세션으로 바뀜 — 낡은 감시는 무효
         if (!live.sensor) return;
         if (!live.gotEvent) { sensorFail('센서 값을 받지 못했습니다. 보안 연결과 권한을 확인해 주세요'); return; }
         if (!track.motionSeen) setSensorUi(true, 'on', '나침반 모드');
@@ -21875,6 +22094,10 @@ window.SkyHist = (function () {
         az: live.az, alt: live.alt, fov: live.fov, sensor: live.sensor, gyro: track.motionSeen,
         roll: live.roll,
         compass: track.comp, cal: track.calAz,
+        /* v3.91 — 나침반 자동 보정 상태와 '방위 고정(자이로 우선)' 여부, 센서 원시값 */
+        autoComp: !!track.autoComp, manualCal: !!track.manualCal, pull: compassPullOn(),
+        raw: { heading: track.raw.h, acc: track.raw.acc, alpha: track.raw.a,
+               beta: track.raw.b, gamma: track.raw.g, used: track.raw.ok },
         moving: sNow() < track.movingUntil, gate: track.gate, angVel: track.angVel
       };
     },
@@ -22039,6 +22262,10 @@ window.SkyHist = (function () {
     },
     enableSensor: enableSensor,
     disableSensor: disableSensor,
+    /* -- 검증용 — 나침반 자동 보정 설정을 직접 바꿉니다(실기기에서는 ⚙ 조작의 스위치). */
+    autoCompass: function (on) { setCompassAuto(on, { silent: true }); return !!track.autoComp; },
+    /* -- 검증용 — 센서를 켜지 않고 진단 매핑만 확인할 때 쓰는 원시값 페인터. */
+    paintRaw: function () { paintSensorRaw(); },
     /* -- 검증용 — 합성 센서 표본을 '실제' 처리 경로(onOrientation·onMotion)에 넣고
        그 자리에서 한 프레임(dt초)을 진행합니다. 도구 검사가 이 훅으로 리얼 타이머 없이
        '지평선 아래로 내렸다 올리기'·'움직이는 중 나침반 잡음' 시퀀스를 같은 순서로 재현합니다.
@@ -22066,6 +22293,8 @@ window.SkyHist = (function () {
         }
         trackCorrect(step);
         if (trackApply(step)) liveDraw();
+        /* v3.91 — 합성 표본으로도 진단 줄이 즉시 갱신되게(실기기에서는 trackLoop 이 4Hz 로 그림) */
+        paintSensorRaw();
         const cam = track.q ? camDir(track.q) : null;
         return {
           alt: track.alt, az: track.az, cam: cam ? { az: cam.az, alt: cam.alt } : null,
@@ -22447,9 +22676,17 @@ window.SkyHist = (function () {
         return;
       }
       if (ptrs.size > 2) return;
+      /* v3.91 — 실시간 추적 중이면 드래그를 '센서 끄기'가 아니라 **방위 맞추기**로 씁니다.
+         한 손가락으로 좌우로 밀면 방위 오프셋(calAz)만 돌아가고, 고도·롤은 중력·자이로가 지킵니다
+         (스텔라리움에서 하늘을 끌어 방위를 맞추는 것과 같습니다). */
+      const calMode = !!(live.sensor && track.q && track.ready);
       drag = {
         x: ev.clientX, y: ev.clientY, az: live.az, alt: live.alt, moved: false, t: performance.now(),
         q: manualQ(),            // v3.82 — 드래그 시작 자세(쿼터니언). 모든 이동은 이 자세에서 절대값으로 계산합니다
+        cal: calMode,            // v3.91 — 센서 추적 중 방위 보정 드래그
+        calDx: 0,                // 이번 드래그에서 지금까지 적용한 방위 변화(도)
+        sgn: calMode ? yawSign(quatBasis(track.q), track.az) : 1,
+        wasPinned: !!track.manualCal,
         vAz: 0, vAlt: 0,
         // 관성용 속도 표본 — 시작 위치도 넣어 두어 아주 짧은 플릭도 속도를 잡습니다
         samples: [{ t: performance.now(), az: 0, alt: 0 }]
@@ -22472,10 +22709,24 @@ window.SkyHist = (function () {
       const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
       if (!drag.moved && Math.abs(dx) + Math.abs(dy) > 8) {
         drag.moved = true;
-        if (live.sensor) { disableSensor(true); toast('터치로 둘러보는 중 — 🧭 센서를 다시 켜면 하늘을 따라갑니다.'); }
+        /* v3.91 — 추적 중 방위 보정 드래그(drag.cal)는 센서를 끄지 않습니다. */
+        if (live.sensor && !drag.cal) { disableSensor(true); toast('터치로 둘러보는 중 — 🧭 센서를 다시 켜면 하늘을 따라갑니다.'); }
       }
       if (!drag.moved) return;
       const degPerPx = live.fov / Math.max(220, live.h);
+      /* v3.91 — 센서 추적 중 좌우 드래그: 방위 오프셋만 손가락에 1:1로 붙입니다.
+         · 부호는 수동 드래그와 같습니다(yawSign — 뒤집힌 자세에서도 손가락을 따라감).
+         · 세로 이동(dy)은 쓰지 않습니다 — 고도·롤은 중력·자이로가 그대로 지킵니다.
+         · 처음 움직이는 순간 나침반 끌려감이 멈추고(trackCalDrag 가 manualCal 을 켬),
+           손을 뗀 뒤 안내 토스트로 알려 줍니다. */
+      if (drag.cal) {
+        if (!live.sensor) return;
+        const want = -dx * degPerPx * drag.sgn;         // 이번 드래그의 누적 방위 변화(도)
+        const dAz = want - drag.calDx;
+        drag.calDx = want;
+        if (Math.abs(dAz) > 1e-4) trackCalDrag(dAz);
+        return;
+      }
       /* v3.82 — 쿼터니언으로 직접 돌립니다(천정·천저를 막힘 없이 통과).
          · 세로(dy) — 화면 오른쪽 축 둘레: 손가락이 내려간 만큼 시선이 올라갑니다.
            뒤집힌 자세에서도 '화면 위/아래' 감각 그대로입니다.
@@ -22509,6 +22760,7 @@ window.SkyHist = (function () {
       }
       if (!drag) return;
       const moved = drag.moved;
+      const wasCal = drag.cal, calPinned = drag.cal && !drag.wasPinned;
       /* 손을 뗀 순간의 속도 — 방금 표본(0.7)과 이동 평균(0.3)을 섞어 손떨림을 덜어냅니다.
          멈춘 채 뗐거나 단순 탭이면 dragVel 이 0 을 주어 관성이 생기지 않습니다. */
       let vAz = 0, vAlt = 0, vT = 0;
@@ -22523,6 +22775,12 @@ window.SkyHist = (function () {
       drag = null;
       stage.classList.remove('is-dragging');
       if (!moved) { liveHandleClick(ev); return; }
+      /* v3.91 — 추적 중 방위 보정 드래그: 관성은 주지 않습니다(방위는 손을 뗄 자리에 그대로).
+         처음 잡은 것이면 무슨 일이 일어났는지 한 줄로 알려 줍니다. */
+      if (wasCal) {
+        if (calPinned) toast('방위를 맞췄어요 · 자이로가 이 방향을 유지합니다');
+        return;
+      }
       inertStart(vAz, vAlt, vT);
     };
     stage.addEventListener('pointerup', end);
@@ -22596,6 +22854,15 @@ window.SkyHist = (function () {
     });
     const calBtn = $('#liveCalBtn');
     if (calBtn) calBtn.addEventListener('click', calibrateLive);
+    /* v3.91 — 🧭 나침반 자동 보정 스위치. 지금 '자이로가 방위를 지키는 중'이면 누르는 순간
+       자동 보정을 다시 켜고(고정 해제), 켜져 있으면 끕니다. */
+    const compAuto = $('#liveCompAuto');
+    if (compAuto) compAuto.addEventListener('click', function () {
+      setCompassAuto(!compassPullOn());
+    });
+    loadCompassAuto();
+    paintCompassAuto();
+    paintSensorRaw();
     $$('.sens-btn').forEach(function (b) {
       b.addEventListener('click', function () {
         track.sens = Number(b.getAttribute('data-sens')) || 1;
