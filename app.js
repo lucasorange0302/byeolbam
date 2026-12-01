@@ -1830,6 +1830,11 @@
       )) +
       '</div>' +
       '<div class="md-now">' + nowLine + '</div>' +
+      /* v3.87 — 로그인하면 계정에 담아 두는 천체 즐겨찾기 */
+      (window.SkyFav ? '<div class="md-actions md-fav-row">' + SkyFav.button({
+        id: 'cat:' + o.id, name: o.name, sub: (o.sub || '') + (o.type ? ' · ' + o.type : ''),
+        kind: 'cat', ra: pos.raH * 15, dec: pos.decD
+      }) + '<span class="md-fav-note">로그인하면 계정에 저장되어 다른 기기에서도 보입니다</span></div>' : '') +
       (o.find ? '<div class="md-section md-find"><h3>찾는 방법 (별자리 길잡이)</h3><p>' + esc(o.find) + '</p></div>' : '') +
       '<div class="md-section"><h3>관측 포인트</h3><p>' + esc(o.detail) + '</p></div>' +
       (o.views ? '<div class="md-section"><h3>장비별로 실제 어떻게 보이나</h3>' + viewsTable(o) + '</div>' : '') +
@@ -1889,6 +1894,11 @@
       (info.note ? '<div class="md-section"><h3>참고</h3><p>' + esc(info.note) + '</p></div>' : '') +
       '<div class="con-actions">' +
       '<button class="btn btn-primary btn-sm" type="button" data-card-aim="' + info.raH + ',' + info.decD + '">🎯 라이브 뷰로 조준</button>' +
+      (window.SkyFav ? SkyFav.button({
+        id: wide ? 'wide:' + wide.i : (info.objId ? 'cat:' + info.objId : 'star:' + info.name),
+        name: info.name, sub: info.sub || '하늘의 별',
+        kind: wide ? 'wide' : (info.objId ? 'cat' : 'star'), ra: info.raH * 15, dec: info.decD
+      }) : '') +
       (wide ? '<button class="mini-btn" type="button" data-card-wide="' + esc(wide.i) + '">전체 도감에서 보기</button>' : '') +
       '<button class="mini-btn" type="button" data-close="1">닫기</button></div>';
     const modal = $('#modal');
@@ -2577,6 +2587,13 @@
       (info.note ? '<p class="si-note">' + esc(info.note) + '</p>' : '') +
       '<div class="si-actions">' +
       '<button class="aim-btn" type="button" data-si-aim="1">🎯 라이브 뷰로 조준</button>' +
+      (window.SkyFav ? SkyFav.button({
+        id: info.wideId ? 'wide:' + info.wideId : (info.objId ? 'cat:' + info.objId :
+          (info.kind === 'star' ? 'star:' : info.kind + ':') + (info.kind === 'star' ? info.name : info.key)),
+        name: info.name, sub: info.sub,
+        kind: info.wideId ? 'wide' : (info.objId ? 'cat' : info.kind),
+        ra: info.raH * 15, dec: info.decD
+      }, 'si-fav') : '') +
       (info.objId ? '<button class="mini-btn" type="button" data-si-obj="' + esc(info.objId) + '">도감 상세 보기</button>' : '') +
       (info.wideId ? '<button class="mini-btn" type="button" data-si-wide="' + esc(info.wideId) + '">도감 상세 보기</button>' : '') +
       (info.conAbbr ? '<button class="mini-btn" type="button" data-si-con="' + esc(info.conAbbr) + '">📷 사진 · 상세</button>' : '') +
@@ -6223,7 +6240,16 @@
      터치+클릭 중복을 막던 150ms 규칙이 초당 7~8번 두드리는 손가락까지 걸러 냈습니다
      (120ms 간격 15번 → 안 열림 · 160ms 간격 → 열림). 이제 탭은 touchend 에서 바로 세고,
      그 탭에 따라오는 click 만 400ms 안에서 무시합니다. */
-  const APP_PATCH = '6';
+  /* v3.87 — 세부 수정판 7 (2026-12-01): 남현님 요청 세 가지.
+     ① 🛡️ 개발자 입구를 푸터 오른쪽 아래 → ☰ 더보기 맨 아래 「별너울 v3.8x」 버전 글자
+        (2초 안에 15번)로 옴김. 일반 방문자에게는 그냥 버전 표시입니다.
+     ② ☰ 더보기에 「👤 내 계정」(로그인/회원가입 ↔ 닉네임·이메일·🛡️ 개발자·로그아웃)과
+        「👤 마이페이지」 화면(#mypage) — 계정 관리 · 닉네임 변경(PUT /auth/v1/user) ·
+        ⭐ 즐겨찾기 · 내 글·사진·댓글(검토 대기 포함) · 이 기기 활동 요약.
+     ③ ⭐ 천체 즐겨찾기 — 로그인한 사람의 계정 metadata(user_metadata.favorites)에 저장.
+        도감 상세 · 라이브 하늘 정보 카드 · 전천 지도 인스펙터에서 ☆ 토글, 비로그인이면
+        안내 토스트 + 로그인 모달(로그인 뒤 그 천체를 이어서 담음). */
+  const APP_PATCH = '7';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -6484,20 +6510,47 @@
     return cv;
   }
 
+  /* v3.87 — 남현님 제보 「라이브 뷰에서 확장 성도의 밝기가 종종 대표 별들보다 밝아」.
+     원인: 예전에는 mag ≤ 7.5 이면 dm 과 무관하게 r 1.55~2.6px · a 0.92~1.0 · 후광 3.2~5.8px 을
+     주었습니다. 대표 별(주별)은 4.2~6.5등이 r 1.05px · a 0.70 이므로 5.5~7.5등 확장 성도 별이
+     오히려 더 크고 밝게 보였습니다.
+     이제 위계를 **등급만으로** 정합니다 — 확장 성도는 언제나 대표 별보다 어둡고 작습니다.
+         5등  0.98px · 0.60 (후광 2.0px)
+         6등  0.90px · 0.52 (후광 1.75px)
+         8등  0.78px · 0.42 (후광 없음)
+        10등  0.60px · 0.30
+        12등  0.42px · 0.20
+     · 등급이 어두워질수록 반지름·알파가 **단조 감소**합니다(위 앙카 사이 선형 보간).
+     · dm(시야 한계 등급 − 등급)은 그 안에서 78~100%(반지름) · 72~100%(알파)만큼만 키웁니다.
+     · 후광은 6등보다 밝은 확장 성도 별에만, 대표 별 광휘(2.2~2.8px·α 0.2)보다 작게. */
+  const DEEP_ANCHORS = [[5, 0.98, 0.60], [6, 0.90, 0.52], [8, 0.78, 0.42], [10, 0.60, 0.30], [12, 0.42, 0.20]];
   function deepStarShape(dm, mag) {
-    if (dm >= 3.5 || mag <= 7.5) {
-      const t = clamp((dm - 3.5) / 3.5, 0, 1);
-      return { r: 1.55 + 1.05 * t, a: 0.92 + 0.08 * t, halo: 3.2 + 2.6 * t };
+    const m = isFinite(Number(mag)) ? Number(mag) : 12;
+    let r, a;
+    if (m <= DEEP_ANCHORS[0][0]) { r = DEEP_ANCHORS[0][1]; a = DEEP_ANCHORS[0][2]; }
+    else if (m >= DEEP_ANCHORS[DEEP_ANCHORS.length - 1][0]) {
+      const last = DEEP_ANCHORS[DEEP_ANCHORS.length - 1];
+      r = last[1]; a = last[2];
+    } else {
+      for (let i = 1; i < DEEP_ANCHORS.length; i++) {
+        const p = DEEP_ANCHORS[i - 1], q = DEEP_ANCHORS[i];
+        if (m <= q[0]) {
+          const t = (m - p[0]) / (q[0] - p[0]);
+          r = p[1] + (q[1] - p[1]) * t;
+          a = p[2] + (q[2] - p[2]) * t;
+          break;
+        }
+      }
     }
-    if (dm >= 1.5) {
-      const t = clamp((dm - 1.5) / 2, 0, 1);
-      return { r: 0.85 + 0.45 * t, a: 0.58 + 0.34 * t, halo: 0 };
-    }
-    const t = clamp(dm / 1.5, 0, 1);
-    return { r: 0.45 + 0.3 * t, a: 0.26 + 0.34 * t, halo: 0 };
+    if (!isFinite(r)) { r = 0.42; a = 0.20; }
+    /* 한계 등급에 막 들어온 별(dm≈0)은 더 작고 어둡게 — 경계에서 갑자기 밝아지지 않게. */
+    const near = clamp((Number(dm) || 0) / 3, 0, 1);
+    const k = 0.78 + 0.22 * near, ka = 0.72 + 0.28 * near;
+    const halo = m <= 5 ? 2.0 : m < 6 ? 2.0 - (m - 5) * 0.25 : 0;
+    return { r: r * k, a: a * ka, halo: halo * k };
   }
-  /* 로컬 확장 성도(5~12등)가 1° 이하 초고배율에서 주별만 해지지 않도록 —
-     1~4등 주별(1.05~3.0px)보다 작은 2.4px에서 멈춥니다. */
+  /* 로컬 확장 성도(5~12등)의 반지름 상한 — v3.87 부터 등급표가 최대 0.98px 이라 여유로 남겨 둡니다.
+     (예전에는 2.4px 까지 자라 대표 1~4등 별과 뒤섞였습니다.) */
   const DEEP_LOCAL_R_MAX = 2.4;
 
   /* 🌌 Gaia DR3 별(11.5~20.8등)은 로컬 확장 성도(≤12등)보다도 훨씬 어두운 심우주 별입니다.
@@ -10463,6 +10516,8 @@
       menu.addEventListener('click', function (e) {
         const item = e.target.closest('a,button');
         if (!item) return;
+        /* v3.87 — 「떠다니는 우주 쿠키」 켜기/끄기는 메뉴를 열어 둔 채 상태만 바꿉니다. */
+        if (item.id === 'cookieFloatToggle') return;
         const act = item.getAttribute('data-open');
         if (act) {
           e.preventDefault();
@@ -10648,6 +10703,8 @@
     aimRaDec: aimRaDec,
     aimObject: aimObject,
     obsGrade: function (o) { return ObsGrade.of(o); },
+    /* v3.87 — 마이페이지의 ⭐ 즐겨찾기에서 이름만 있는 하늘의 점도 같은 카드로 엽니다. */
+    skyCard: function (info) { openSkyCard(info || {}); },
     showInspector: showInspector,
     setViewDate: setViewDate,
     applyPreset: applyPreset,

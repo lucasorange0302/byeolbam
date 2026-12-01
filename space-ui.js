@@ -113,6 +113,7 @@
       '  </header>' +
       '  <div class="ck-body" id="ckBody"></div>' +
       '  <footer class="sd-foot"><span id="ckFoot">출처는 각 쿠키에 표시됩니다 · 수집 2026-11-26</span>' +
+      '    <button class="mini-btn" data-ck="float-off">🍪 떠다니는 쿠키 숨기기</button>' +
       '    <button class="mini-btn" data-ck="all">전체 쿠키 모아보기</button></footer>' +
       '</div>';
     document.body.appendChild(d);
@@ -147,7 +148,7 @@
       CK.lazy = CK.total > SD.COOKIES.length;
       CK.state = 'ready';
       var foot = $('#ckFoot');
-      if (foot) foot.textContent = '출처는 각 쿠키에 표시됩니다 · 우주 쿠키 ' + CK.total.toLocaleString('en-US') + '개';
+      if (foot) foot.textContent = '출처는 각 쿠키에 표시됩니다';
       if (CK.view === 'draw') {
         /* v3.84 — 63개 안에서 임시로 뽑아 둔 쿠키가 있으면 2,000개 전체에서 한 번 다시 뽑습니다. */
         if (CK.freshOnReady) { STATE.cookie = pickCookie(); CK.freshOnReady = false; }
@@ -156,7 +157,7 @@
     }).catch(function () {
       CK.state = 'error';
       var foot = $('#ckFoot');
-      if (foot) foot.textContent = '지금은 준비된 쿠키 ' + SD.COOKIES.length + '개로 뜯습니다';
+      if (foot) foot.textContent = '지금은 준비된 쿠키로 뜯습니다';
     });
   }
 
@@ -217,7 +218,7 @@
           if (CK.chunks[n]) return null;
           var body = $('#ckBody');
           var note = body && $('#ckLoadNote');
-          if (note) note.textContent = '쿠키를 모으는 중… ' + loadedCookieCount().toLocaleString('en-US') + ' / ' + CK.total.toLocaleString('en-US');
+          if (note) note.textContent = '쿠키를 모으는 중…';
           return loadCookieChunk(n).then(function () { if (CK.view === 'list') renderCookie(); }).catch(function () { });
         });
       })(i);
@@ -299,12 +300,11 @@
       '    <span class="ck-emoji" aria-hidden="true">🍪</span>' +
       '    <span class="ck-btn-txt">쿠키 뜯기</span>' +
       '  </button>' +
-      '  <p class="ck-hint">누르면 오늘의 우주 사실이 하나 나옵니다 — ' + n.toLocaleString('en-US') + '개 중 하나</p>' +
+      '  <p class="ck-hint">누르면 오늘의 우주 사실이 하나 나옵니다</p>' +
       '</div>' +
       '' +
       '<article class="ck-result" id="ckResult" hidden>' +
-      '  <div class="ck-meta"><span class="ck-cat" data-c="' + esc(c.c) + '">' + cat.icon + ' ' + esc(cat.label) + '</span>' +
-      '    <span class="ck-idx">#' + (STATE.cookie + 1) + ' / ' + n.toLocaleString('en-US') + '</span></div>' +
+      '  <div class="ck-meta"><span class="ck-cat" data-c="' + esc(c.c) + '">' + cat.icon + ' ' + esc(cat.label) + '</span></div>' +
       '  <h4 class="ck-title">' + esc(c.t) + '</h4>' +
       '  <div class="ck-stat">' + esc(c.s) + '</div>' +
       '  <p class="ck-desc">' + esc(c.d) + '</p>' +
@@ -325,9 +325,7 @@
     /* 묶음을 받는 동안 누른 「쿠키 뜯기」·「다른 쿠키 뜯기」는 다 받은 지금 이어서 엽니다(v3.84). */
     if (CK.pendingCrack) { CK.pendingCrack = false; crackCookie(); }
     var foot = $('#ckFoot');
-    if (foot) foot.textContent = CK.lazy
-      ? '출처는 각 쿠키에 표시됩니다 · 우주 쿠키 ' + n.toLocaleString('en-US') + '개'
-      : '출처는 각 쿠키에 표시됩니다 · 수집 2026-11-26';
+    if (foot) foot.textContent = '출처는 각 쿠키에 표시됩니다';
   }
 
   function renderRecent() {
@@ -378,14 +376,10 @@
     }
     var loaded = CK.lazy ? loadedCookieCount() : SD.COOKIES.length;
     body.innerHTML =
-      '<div class="ck-list-head"><button class="mini-btn" data-ck="back">← 뽑기로</button>' +
-      '<span class="ck-list-count">' + rows.length.toLocaleString('en-US') + '개</span></div>' +
+      '<div class="ck-list-head"><button class="mini-btn" data-ck="back">← 뽑기로</button></div>' +
       '<div class="chip-row ck-chips">' + cats.map(function (p) {
         return '<button class="chip' + (cur === p[0] ? ' is-active' : '') + '" data-ck="cat" data-cat="' + esc(p[0]) + '">' + esc(p[1]) + '</button>';
       }).join('') + '</div>' +
-      (CK.lazy
-        ? '<p class="ck-total" id="ckLoadNote">보고 있는 쿠키 ' + loaded.toLocaleString('en-US') + ' / ' + max.toLocaleString('en-US') + '</p>'
-        : '') +
       '<div class="ck-list">' + rows.map(function (x) {
         var cat = SD.CAT[x.c.c] || { label: x.c.c, icon: '🍪' };
         return '<button class="ck-item" data-ck="item" data-i="' + x.i + '">' +
@@ -394,11 +388,11 @@
           '<span class="ck-item-stat">' + esc(x.c.s) + '</span></button>';
       }).join('') + '</div>' +
       (CK.lazy && loaded < max
-        ? '<div class="ck-list-more"><button class="mini-btn" data-ck="more">다음 200개 보기</button>' +
-          '<button class="mini-btn" data-ck="allchunks">2,000개 모두 보기</button></div>'
+        ? '<div class="ck-list-more"><button class="mini-btn" data-ck="more">다음 묶음 보기</button>' +
+          '<button class="mini-btn" data-ck="allchunks">쿠키 모두 보기</button></div>'
         : '');
     var foot = $('#ckFoot');
-    if (foot && CK.lazy) foot.textContent = '출처는 각 쿠키에 표시됩니다 · 우주 쿠키 ' + max.toLocaleString('en-US') + '개';
+    if (foot) foot.textContent = '출처는 각 쿠키에 표시됩니다';
   }
 
   function openCookie() {
@@ -1372,6 +1366,13 @@
     if (o.ra != null && o.dec != null && o.t !== 'sun') {
       acts += '<button class="btn btn-primary btn-sm" data-lb-aim=\'' + esc(JSON.stringify({ ra: o.ra, dec: o.dec, name: o.ko })) + '\'>🎯 하늘에서 조준</button>';
     }
+    /* v3.87 — 전체 하늘 도감에서도 같은 ⭐ 즐겨찾기 (계정에 저장) */
+    if (window.SkyFav) {
+      acts += SkyFav.button({
+        id: 'wide:' + o.i, name: o.ko, sub: (TYPE_LABEL[o.t] || o.t || '') + (o.c ? ' · ' + o.c : ''),
+        kind: 'wide', ra: o.ra, dec: o.dec
+      });
+    }
     if (o.M) acts += '<a class="btn btn-ghost btn-sm" href="https://images.nasa.gov/search?q=' + encodeURIComponent(o.i) + '" target="_blank" rel="noopener noreferrer">NASA 사진 찾기 ↗</a>';
     $('#smActions').innerHTML = acts;
     $('#smSrc').textContent = '출처: OpenNGC·HYG·d3-celestial 공개 카탈로그 · 좌표 J2000';
@@ -2167,84 +2168,298 @@
   }
 
   /* ======================================================================
-     🍪 둥둥 떠다니는 우주 쿠키 (v3.83 — 남현님 요청)
-     · 화면 가장자리(왼쪽/오른쪽)와 세로 위치를 열 때마다 무작위로 골라
-       천천히 돌면서 둥둥 떠 있습니다. 누르면 오늘의 우주 쿠키 서랍이 열립니다.
-     · 라이브 뷰 상단 HUD·하단 조작 줄·전천 지도·입력칸을 가리지 않도록
-       세로는 화면의 28~62% 사이, 가로는 가장자리 6px 안쪽에만 둡니다.
-     · prefers-reduced-motion 이면 회전·부유를 켜지 않습니다.
+     🍪 둥둥 떠다니는 우주 쿠키 (v3.83 → v3.87)
+     · 화면 가장자리에 반쯤 걸친 40px 쿠키가 **무중력 우주를 떠다니듯** 초당 14~20px 로
+       천천히 흐르고, 천천히 돌면서 살짝 오르내립니다.
+     · 상단 헤더 아래 ~ 하단 탭바 위, 좌우 화면 끝에 부딪히면 속도 벡터를 반전해
+       자연스럽게 튕겨 나옵니다(튕길 때 각도·회전 방향도 조금씩 달라집니다).
+     · 버튼·입력칸 위를 지나갈 때는 살짝 더 투명해져 조작을 방해하지 않습니다.
+     · localStorage('bw.cookie.hidden.v1') 로 「숨기기」 상태를 기억하고,
+       쿠키 서랍과 ☰ 더보기에서 언제든 다시 켜고 끌 수 있습니다.
+     · prefers-reduced-motion 이면 움직이지 않고, 버튼과 겹치지 않는 자리에 서 있습니다.
      ====================================================================== */
   var CF = null;
-  /* 그 자리에 버튼·입력칸·조작 줄이 있으면 쿠키가 그 위를 가리지 않도록 다른 자리로 옮깁니다. */
-  function cfFree(x, y) {
-    if (!CF) return true;
-    var prev = CF.style.visibility;
-    CF.style.visibility = 'hidden';
-    var e = document.elementFromPoint(x, y);
-    CF.style.visibility = prev;
-    if (!e) return true;
-    if (/^(INPUT|SELECT|TEXTAREA|BUTTON|A|LABEL)$/.test(e.tagName)) return false;
-    if (e.closest && e.closest('.chip-row,.sa-tools,.sa-search,.bd-tools,.bd-search,.cat2-controls,.cat2-search,.ms-bar,.ms-search,.live-panel,#liveControls,#liveToolsBtn,#tabbar,.tabbar,.skymap-wrap,#skyMap,.sa-sentinel')) return false;
+  var CFM = { x: 0, y: 0, vx: 16, vy: -9, rot: 0, spin: 7, raf: 0, last: 0, chk: 0, inited: false, over: false };
+  var CF_KEY = 'bw.cookie.hidden.v1';
+  var CF_SEL = 'button, a, input, select, textarea, [role="button"]';
+
+  function cfHidden() { try { return localStorage.getItem(CF_KEY) === '1'; } catch (e) { return false; } }
+  function cfSetHidden(hide, quiet) {
+    try { localStorage.setItem(CF_KEY, hide ? '1' : '0'); } catch (e) { }
+    cfApplyHidden();
+    if (!quiet) toastLocal(hide
+      ? '🍪 떠다니는 쿠키를 숨겼습니다. ☰ 더보기 → 「떠다니는 우주 쿠키」에서 다시 켤 수 있어요.'
+      : '🍪 떠다니는 우주 쿠키를 다시 켰습니다.');
+  }
+  function cfPaintToggle() {
+    var st = document.getElementById('cookieFloatState');
+    var btn = document.getElementById('cookieFloatToggle');
+    var on = !cfHidden();
+    if (st) st.textContent = on ? '켜짐' : '꺼짐';
+    if (btn) {
+      btn.setAttribute('aria-checked', on ? 'true' : 'false');
+      btn.classList.toggle('is-off', !on);
+    }
+    var off = document.querySelector('[data-ck="float-off"]');
+    if (off) off.textContent = on ? '🍪 떠다니는 쿠키 숨기기' : '🍪 떠다니는 쿠키 다시 켜기';
+  }
+  function cfApplyHidden() {
+    cfPaintToggle();
+    if (!CF) return;
+    if (cfHidden()) {
+      CF.classList.add('is-hidden');
+      cfStop();
+    } else {
+      CF.classList.remove('is-hidden');
+      if (!CFM.inited) cfStart();
+      else cfKick();
+    }
+  }
+
+  function cfReduced() {
+    try { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+  }
+  function cfSize() {
+    var w = (CF && CF.offsetWidth) || 40, h = (CF && CF.offsetHeight) || 40;
+    return { w: w, h: h };
+  }
+  /* 움직일 수 있는 울타리 — 헤더(고정/sticky) 아래 ~ 하단 탭바 위, 화면 좌우 끝. */
+  function cfBounds() {
+    var W = window.innerWidth || 360, H = window.innerHeight || 640;
+    var sz = cfSize();
+    var top = 8, bottom = H - sz.h - 8;
+    var head = document.getElementById('siteHeader');
+    if (head) {
+      var hr = head.getBoundingClientRect();
+      if (hr.height && hr.top <= 2) top = Math.round(hr.height) + 8;
+    }
+    var tab = document.getElementById('tabBar');
+    if (tab) {
+      var tr = tab.getBoundingClientRect();
+      if (tr.height > 10 && tr.bottom >= H - 4) bottom = Math.round(tr.top) - sz.h - 8;
+    }
+    if (bottom < top + 10) bottom = Math.max(top + 10, H - sz.h - 8);
+    return { left: 0, right: Math.max(0, W - sz.w), top: top, bottom: bottom, w: sz.w, h: sz.h };
+  }
+  /* 지금 화면의 버튼·입력칸·조작 요소들 */
+  function cfBlocks() {
+    var out = [], els = document.querySelectorAll(CF_SEL);
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (!e || e === CF || (CF && CF.contains(e)) || e.disabled) continue;
+      if (e.closest && e.closest('#cookieFloat')) continue;
+      var cs;
+      try { cs = getComputedStyle(e); } catch (err) { continue; }
+      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
+      var r = e.getBoundingClientRect();
+      if (r.width < 3 || r.height < 3) continue;
+      if (r.right <= 0 || r.left >= (window.innerWidth || 0) || r.bottom <= 0 || r.top >= (window.innerHeight || 0)) continue;
+      out.push(r);
+    }
+    return out;
+  }
+  function cfHit(a, b, m) {
+    return !(a.right + m <= b.left || a.left - m >= b.right || a.bottom + m <= b.top || a.top - m >= b.bottom);
+  }
+  function cfFits(x, y, w, h, blocks, m) {
+    var box = { left: x, top: y, right: x + w, bottom: y + h };
+    for (var i = 0; i < blocks.length; i++) if (cfHit(box, blocks[i], m == null ? 8 : m)) return false;
     return true;
+  }
+  /* 처음 자리 — 버튼과 겹치지 않는 가장자리 높이를 고릅니다(움직이지 않는 설정·시작점). */
+  function cfFindFree() {
+    var b = cfBounds(), blocks = cfBlocks();
+    var sides = Math.random() < 0.5 ? ['left', 'right'] : ['right', 'left'];
+    var ys = [];
+    var prefA = Math.round(b.top + (b.bottom - b.top) * 0.25);
+    var prefB = Math.round(b.top + (b.bottom - b.top) * 0.65);
+    for (var y = prefA; y <= prefB; y += 6) ys.push(y);
+    for (var y2 = b.top; y2 <= b.bottom; y2 += 6) ys.push(y2);
+    for (var s = 0; s < sides.length; s++) {
+      var side = sides[s];
+      var x = side === 'left' ? 0 : b.right;
+      for (var i = 0; i < ys.length; i++) {
+        if (cfFits(x, ys[i], b.w, b.h, blocks, 8)) return { x: x, y: ys[i], side: side };
+      }
+    }
+    return null;
+  }
+  function cfApplyPos() {
+    if (!CF) return;
+    CF.style.transform = 'translate3d(' + Math.round(CFM.x) + 'px,' + Math.round(CFM.y) + 'px,0)';
+    var btn = CF.querySelector('.cookie-float-btn');
+    if (btn) btn.style.transform = 'rotate(' + Math.round(CFM.rot % 360) + 'deg)';
+  }
+  /* 쿠키 밑에 있는 것이 버튼·입력칸이면 살짝 투명하게(누르기는 그대로 됩니다). */
+  function cfCheckOver() {
+    if (!CF) return;
+    var r = CF.getBoundingClientRect();
+    var pts = [[r.left + r.width * 0.55, r.top + r.height * 0.5], [r.left + r.width * 0.75, r.top + r.height * 0.35]];
+    var over = false;
+    for (var i = 0; i < pts.length && !over; i++) {
+      if (pts[i][0] < 1 || pts[i][1] < 1) continue;
+      var list = document.elementsFromPoint ? document.elementsFromPoint(pts[i][0], pts[i][1]) : [];
+      for (var k = 0; k < list.length; k++) {
+        var e = list[k];
+        if (e === CF || (CF.contains && CF.contains(e))) continue;
+        if (e.closest && e.closest(CF_SEL)) over = true;
+        break;                                   /* 쿠키 바로 밑의 첫 요소만 봅니다 */
+      }
+    }
+    if (over !== CFM.over) {
+      CFM.over = over;
+      CF.classList.toggle('is-over', over);
+    }
+  }
+  function cfNudge() {
+    /* 벽에 부딪힐 때마다 조금씩 각도·회전을 바꿔 같은 길을 되풀이하지 않게 합니다. */
+    CFM.spin = (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 6);
+    var sp = Math.hypot(CFM.vx, CFM.vy) || 16;
+    var ang = Math.atan2(CFM.vy, CFM.vx) + (Math.random() - 0.5) * 0.5;
+    CFM.vx = Math.cos(ang) * sp;
+    CFM.vy = Math.sin(ang) * sp;
+  }
+  function cfTick(now) {
+    CFM.raf = 0;
+    if (!CF) return;
+    if (document.hidden) return;                 /* 화면이 가려지면 멈추고, 보이면 다시 켭니다 */
+    if (CF.classList.contains('is-hidden') || !CF.getClientRects().length) { CFM.last = 0; cfKick(); return; }
+    var dt = CFM.last ? Math.min(0.06, (now - CFM.last) / 1000) : 0.016;
+    CFM.last = now;
+    var b = cfBounds();
+    CFM.x += CFM.vx * dt;
+    CFM.y += CFM.vy * dt;
+    if (CFM.x <= b.left) { CFM.x = b.left; CFM.vx = Math.abs(CFM.vx); cfNudge(); }
+    else if (CFM.x >= b.right) { CFM.x = b.right; CFM.vx = -Math.abs(CFM.vx); cfNudge(); }
+    if (CFM.y <= b.top) { CFM.y = b.top; CFM.vy = Math.abs(CFM.vy); cfNudge(); }
+    else if (CFM.y >= b.bottom) { CFM.y = b.bottom; CFM.vy = -Math.abs(CFM.vy); cfNudge(); }
+    CFM.rot += CFM.spin * dt;
+    cfApplyPos();
+    if (now - CFM.chk > 180) { CFM.chk = now; cfCheckOver(); }
+    cfKick();
+  }
+  function cfKick() {
+    if (CFM.raf) return;
+    if (!CF || cfHidden() || cfReduced()) return;
+    CFM.raf = requestAnimationFrame(cfTick);
+  }
+  function cfStop() {
+    if (CFM.raf) { try { cancelAnimationFrame(CFM.raf); } catch (e) { } }
+    CFM.raf = 0;
+    CFM.last = 0;
+  }
+  function cfStart(rebirth) {
+    if (!CF) return;
+    CFM.inited = true;
+    CFM.x = 0; CFM.y = 0;
+    CF.style.left = '0px';
+    CF.style.top = '0px';
+    CF.style.right = 'auto';
+    CF.style.bottom = 'auto';
+    var b = cfBounds();
+    if (rebirth || !CFM.x) {
+      var free = cfFindFree();
+      CFM.x = free ? free.x : (Math.random() < 0.5 ? 0 : b.right);
+      CFM.y = free ? free.y : Math.round(b.top + (b.bottom - b.top) * (0.3 + Math.random() * 0.3));
+    }
+    var sp = 14 + Math.random() * 6;              /* 초당 14~20px — 아주 천천히 */
+    var ang = (Math.random() < 0.5 ? 0 : Math.PI) + (Math.random() - 0.5) * 1.1;
+    CFM.vx = Math.cos(ang) * sp;
+    CFM.vy = Math.sin(ang) * sp * 0.75;
+    CFM.rot = Math.random() * 360;
+    CFM.spin = (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 6);
+    CF.classList.remove('is-over');
+    cfApplyPos();
+    if (cfReduced()) {                            /* 움직임 최소화 — 제자리에 둡니다 */
+      cfCheckOver();
+      return;
+    }
+    cfKick();
+  }
+  function buildCookieFloat() {
+    if (CF || document.getElementById('cookieFloat')) { CF = document.getElementById('cookieFloat'); }
+    if (!CF) {
+      var el = document.createElement('div');
+      el.className = 'cookie-float';
+      el.id = 'cookieFloat';
+      el.innerHTML = '<button class="cookie-float-btn" type="button" aria-label="오늘의 우주 쿠키 열기" title="오늘의 우주 쿠키">' +
+        '<span aria-hidden="true">🍪</span></button>';
+      document.body.appendChild(el);
+      CF = el;
+      el.addEventListener('click', function (e) {
+        e.stopPropagation();
+        openCookie();
+      });
+    }
+    cfStart(true);
+    cfApplyHidden();
+    /* 화면(탭)을 바꾸거나 창 크기가 바뀌면 울타리·자리를 다시 잡습니다. */
+    window.addEventListener('hashchange', function () { setTimeout(function () { cfReclip(); }, 280); });
+    window.addEventListener('resize', function () {
+      clearTimeout(cfPlace._t);
+      cfPlace._t = setTimeout(cfReclip, 240);
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) cfKick(); else cfStop();
+    });
+    try {
+      if (window.matchMedia) {
+        var mq = matchMedia('(prefers-reduced-motion: reduce)');
+        if (mq.addEventListener) mq.addEventListener('change', function () { cfStart(true); });
+      }
+    } catch (e) { }
+    /* 서랍·모달이 열려 화면을 덮으면 CSS 가 숨기고, 닫히면 다시 뜨게 합니다. */
+    if (window.MutationObserver) {
+      var mo = new MutationObserver(function () { cfApplyHidden(); });
+      ['cookieDrawer', 'aiDrawer', 'spaceModal'].forEach(function (id) {
+        var d = document.getElementById(id);
+        if (d) mo.observe(d, { attributes: true, attributeFilter: ['hidden'] });
+      });
+    }
+  }
+  function cfReclip() {
+    var b = cfBounds();
+    var nx = Math.min(Math.max(b.left, CFM.x), Math.max(b.left, b.right));
+    var ny = Math.min(Math.max(b.top, CFM.y), Math.max(b.top, b.bottom));
+    if (nx !== CFM.x || ny !== CFM.y) { CFM.x = nx; CFM.y = ny; cfApplyPos(); }
   }
   function cfPlace() {
     if (!CF) return;
-    var w = window.innerWidth || 360, h = window.innerHeight || 640;
-    var onMap = (location.hash || '').indexOf('skymap') >= 0;
-    var side = 'left', top = Math.round(h * 0.4), ok = false;
-    for (var k = 0; k < 9 && !ok; k++) {
-      side = Math.random() < 0.5 ? 'left' : 'right';
-      top = onMap ? Math.round(h * (0.10 + Math.random() * 0.06))
-                  : Math.round(h * (0.26 + Math.random() * 0.38));
-      var x = side === 'left' ? 6 + 24 : w - 6 - 24;
-      ok = cfFree(x, top + 24);
+    cfStart(true);
+    cfApplyHidden();
+  }
+
+  /* 서랍·더보기의 「떠다니는 쿠키」 켜기/끄기 — 어디서든 같은 처리 */
+  document.addEventListener('click', function (e) {
+    if (!e.target || !e.target.closest) return;
+    if (e.target.closest('[data-ck="float-off"]')) {
+      cfSetHidden(!cfHidden());
+      return;
     }
-    CF.style.top = top + 'px';
-    CF.style.left = side === 'left' ? '6px' : 'auto';
-    CF.style.right = side === 'right' ? '6px' : 'auto';
-    var btn = CF.querySelector('.cookie-float-btn');
-    if (btn) btn.style.setProperty('--cf-spin-from', (Math.random() < 0.5 ? -1 : 1) * (30 + Math.random() * 40) + 'deg');
-  }
-  /* v3.86 — 스크롤하면 쿠키 밑으로 버튼·입력칸이 들어옵니다(자리는 화면 기준이라 내용이
-     그 밑으로 흘러갑니다). 다시 겹치면 한 번만 다른 빈 자리로 옮깁니다.
-     너무 자주 움직이지 않도록 1.5초에 한 번만, 스크롤 이벤트는 260ms 로 묶습니다. */
-  var cfScrollT = 0, cfMoved = 0;
-  function cfKeepClear() {
-    if (!CF || !CF.getBoundingClientRect().width) return;
-    var t = Date.now();
-    if (t - cfMoved < 1500) return;
-    var r = CF.getBoundingClientRect();
-    if (cfFree(r.left + r.width / 2, r.top + r.height / 2)) return;
-    cfMoved = t;
-    cfPlace();
-  }
-  function buildCookieFloat() {
-    if (CF || document.getElementById('cookieFloat')) { CF = document.getElementById('cookieFloat'); return; }
-    var el = document.createElement('div');
-    el.className = 'cookie-float';
-    el.id = 'cookieFloat';
-    el.innerHTML = '<button class="cookie-float-btn" type="button" aria-label="오늘의 우주 쿠키 열기" title="오늘의 우주 쿠키">' +
-      '<span aria-hidden="true">🍪</span></button>';
-    document.body.appendChild(el);
-    CF = el;
-    el.addEventListener('click', function (e) {
-      e.stopPropagation();
-      openCookie();
-    });
-    cfPlace();
-    /* 화면(뷰)을 바꾸면 다시 가장자리의 다른 자리로 옮겨 갑니다 — 늘 같은 곳을 가리지 않게. */
-    window.addEventListener('hashchange', function () { setTimeout(cfPlace, 260); });
-    window.addEventListener('resize', function () { clearTimeout(cfPlace._t); cfPlace._t = setTimeout(cfPlace, 240); });
-    window.addEventListener('scroll', function () {
-      if (cfScrollT) return;
-      cfScrollT = setTimeout(function () { cfScrollT = 0; cfKeepClear(); }, 260);
-    }, { passive: true });
-    setInterval(function () { if (!document.hidden && Math.random() < 0.5) cfPlace(); }, 42000);
-  }
+    if (e.target.closest('#cookieFloatToggle')) {
+      cfSetHidden(!cfHidden());
+      return;
+    }
+  });
 
   window.SpaceUI = {
     openCookie: openCookie,
     placeCookieFloat: cfPlace,
+    /* v3.87 — 검증·화면에서 쓰는 쿠키 상태(자리·속도·겹침·숨김). */
+    cookieFloat: function () {
+      var b = CF ? CF.getBoundingClientRect() : null;
+      return {
+        on: !cfHidden(), hidden: !!(CF && CF.classList.contains('is-hidden')),
+        over: !!(CF && CF.classList.contains('is-over')),
+        x: Math.round(CFM.x), y: Math.round(CFM.y),
+        vx: +CFM.vx.toFixed(2), vy: +CFM.vy.toFixed(2), rot: +CFM.rot.toFixed(1),
+        w: b ? Math.round(b.width) : 0, h: b ? Math.round(b.height) : 0,
+        rect: b ? { left: Math.round(b.left), top: Math.round(b.top), right: Math.round(b.right), bottom: Math.round(b.bottom) } : null,
+        bounds: cfBounds()
+      };
+    },
+    setCookieFloatHidden: function (h) { cfSetHidden(!!h); },
+    moveCookieFloat: function (x, y) { CFM.x = Number(x) || 0; CFM.y = Number(y) || 0; cfApplyPos(); cfCheckOver(); },
     openAI: openAI,
     // 전체 도감(2,571종) 항목의 상세 카드를 id로 엽니다 — 도감 퀴즈 결과 등에서 사용
     openCatalogObject: function (id) {

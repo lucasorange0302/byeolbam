@@ -233,6 +233,10 @@
               <span class="mi-ico" aria-hidden="true">🤖</span>
               <span class="mi-txt"><b>AI 천문 도우미</b><small>이 사이트의 하늘 정보로 답합니다</small></span>
             </button>
+            <button type="button" class="more-item" id="cookieFloatToggle" role="menuitemcheckbox" aria-checked="true">
+              <span class="mi-ico" aria-hidden="true">🍪</span>
+              <span class="mi-txt"><b>떠다니는 우주 쿠키 <em id="cookieFloatState">켜짐</em></b><small>화면을 떠다니는 쿠키를 보이거나 숨깁니다</small></span>
+            </button>
           </div>
           <div class="more-group" role="group" aria-label="딥스카이 확장">
             <p class="more-title"><span aria-hidden="true">🌌</span> 딥스카이</p>
@@ -255,7 +259,15 @@
               <span class="mi-txt"><b>별너울 공유하기</b><small>링크 보내기 · 친구에게 추천</small></span>
             </button>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.86</p>
+          <div class="more-group more-account" role="group" aria-label="내 계정">
+            <p class="more-title"><span aria-hidden="true">👤</span> 내 계정</p>
+            <a href="#mypage" class="more-item" role="menuitem" id="moreMypageLink">
+              <span class="mi-ico" aria-hidden="true">👤</span>
+              <span class="mi-txt"><b>마이페이지</b><small id="moreAccountNote">로그인 / 내 정보 관리</small></span>
+            </a>
+            <div class="more-account-body" id="moreAccount"></div>
+          </div>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.87</p>
         </div>
       </div>
     </div>
@@ -1312,6 +1324,34 @@
   <div class="bd-modal" id="bdForm" hidden></div>
 </section>
 
+<!-- ===================== 6-D. 마이페이지 (v3.87) ===================== -->
+<section class="section" id="mypage" data-view="mypage">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">👤 마이페이지 · 내 계정과 내 기록</p>
+      <h2>내 계정 · <span class="grad">즐겨찾기</span> · 내가 남긴 글</h2>
+      <p class="section-sub">로그인·닉네임·이메일을 여기서 관리하고, 계정에 저장한 ⭐ 천체 즐겨찾기와 내가 쓴 글·사진·댓글을 한자리에서 봅니다. 로그인하지 않아도 이 기기에 남은 관측 기록·퀴즈 최고 기록은 그대로 볼 수 있습니다.</p>
+    </div>
+    <div class="mp-grid">
+      <div class="panel mp-account" id="mpAccount" aria-live="polite"></div>
+      <div class="panel mp-activity" id="mpActivity"></div>
+    </div>
+    <div class="panel mp-fav" id="mpFav">
+      <div class="panel-head"><h2>⭐ 즐겨찾기한 천체</h2><span class="panel-note">계정에 저장되어 다른 기기에서도 그대로 보입니다</span></div>
+      <div class="mp-fav-list" id="mpFavList" aria-live="polite"></div>
+    </div>
+    <div class="panel mp-mine" id="mpMine">
+      <div class="panel-head"><h2>📚 내가 남긴 것</h2><span class="panel-note" id="mpMineNote">로그인하면 내 글·사진·댓글이 모입니다</span></div>
+      <div class="chip-row" id="mpTabs" role="tablist" aria-label="내가 남긴 것">
+        <button class="chip is-active" type="button" role="tab" aria-selected="true" data-mp-tab="posts">📝 내 게시글</button>
+        <button class="chip" type="button" role="tab" aria-selected="false" data-mp-tab="photos">📸 내 사진</button>
+        <button class="chip" type="button" role="tab" aria-selected="false" data-mp-tab="comments">💬 내 댓글</button>
+      </div>
+      <div class="mp-list" id="mpList" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
 <!-- ===================== 7. 천문 캘린더 ===================== -->
 <section class="section section-alt" id="calendar" data-view="calendar">
   <div class="wrap">
@@ -1512,6 +1552,8 @@
 <script src="space-ui.js"></script>
 <script src="auth.js"></script>
 <script src="mysky.js"></script>
+<script src="favorites.js"></script>
+<script src="mypage.js"></script>
 <script src="board.js"></script>
 <script src="learn-figs.js"></script>
 <script src="learn-plus.js"></script>

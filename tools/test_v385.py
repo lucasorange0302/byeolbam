@@ -594,20 +594,23 @@ def test_feedback(br, base):
 
 # ----------------------------------------------------------------------- G
 def tap_secret(pg, n, gap=180):
-    # 푸터의 투명 영역을 실제로 누릅니다(요소에 click 이벤트를 보냄 — 화면에는 아무것도 보이지 않음).
+    # v3.87 — 개발자 입구는 ☰ 더보기 맨 아래 「별너울 v3.8x」 버전 글자입니다.
     for _ in range(n):
-        pg.eval_on_selector('#auSecret', 'e => e.click()')
+        pg.eval_on_selector('#appVer', 'e => e.click()')
         pg.wait_for_timeout(gap)
 
 
 def test_admin(br, base):
     reset_mock()
     ctx, pg, errs = ctx_page(br, base, '#board')
-    ok('G1 푸터 숨은 영역은 글자·아이콘이 없음', pg.evaluate(
-        "() => { const e = document.getElementById('auSecret'); return !!e && e.textContent.trim() === ''; }"), '')
-    bad = pg.evaluate("""() => { const e = document.getElementById('auSecret');
-        const cs = getComputedStyle(e); return cs.opacity + '|' + cs.backgroundColor + '|' + cs.color; }""")
-    ok('G2 숨은 영역이 투명함', 'rgba(0, 0, 0, 0)' in bad, bad)
+    ok('G1 푸터에는 더 이상 숨은 입구가 없음', pg.evaluate(
+        "() => !document.getElementById('auSecret') && !document.querySelector('footer .au-secret')"), '')
+    bad = pg.evaluate("""() => { const e = document.getElementById('appVer');
+        const menu = document.getElementById('moreMenu');
+        return { text: e ? e.textContent.trim() : '', inMenu: !!(e && menu && menu.contains(e)),
+                 secret: !!(e && e.hasAttribute('data-au-secret')) }; }""")
+    ok('G2 입구는 ☰ 더보기 맨 아래 버전 글자 (v3.87)',
+       bad['inMenu'] and bad['secret'] and bad['text'].startswith('별너울 v3.'), bad)
     tap_secret(pg, 14)
     ok('G3 14번 누를 때는 개발자 로그인이 열리지 않음', pg.is_hidden('#authModal'), '')
     pg.wait_for_timeout(2300)     # 2초가 지나면 횟수가 처음부터

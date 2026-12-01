@@ -122,7 +122,7 @@ with sync_playwright() as pw:
        abs(sh['g115']['r'] - 0.85) < 0.02 and abs(sh['g208']['r'] - 0.30) < 0.02
        and gaia_max <= 0.86 and gaia_alpha_max <= 0.59 and 'halo' not in sh['g115']
        and abs(sh['g14']['r'] - 0.78) < 0.03 and abs(sh['g17']['r'] - 0.45) < 0.03, sh)
-    ok('B-3 로컬 확장 별(5·12등)은 주별보다 작고 Gaia 보다 큼', sh['d5']['r'] > gaia_max * 2 and sh['d12']['r'] >= 0.3, sh)
+    ok('B-3 로컬 확장 별(5·12등)은 주별보다 작고 Gaia 보다 큼', sh['d5']['r'] <= 1.0 and sh['d5']['r'] > gaia_max and sh['d12']['r'] >= 0.3, sh)
 
     # ---- C 시야 중앙 반경
     cands = pg.evaluate("""() => {

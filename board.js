@@ -621,6 +621,17 @@ window.ShareBoard = (function () {
     count: function () { return B.rows.length; },
     rows: function () { return B.rows.slice(); },
     open: openPost,
+    /* v3.87 — 마이페이지에서 내 글을 눌렀을 때, 목록(최신 20개)에 없는 글이면 그 글만 받아 엽니다. */
+    openById: function (id) {
+      if (!id) return;
+      if (findRow(id)) { openPost(id); return; }
+      sbFetch(SB.url + '/rest/v1/board_posts?select=id,created_at,category,title,body,nick,likes,user_id,status&id=eq.' + encodeURIComponent(id))
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (rows) {
+          if (rows && rows[0]) { B.rows.unshift(rows[0]); openPost(rows[0].id); }
+          else toast('그 글을 찾지 못했습니다. 게시판에서 다시 열어 주세요.');
+        }).catch(function () { toast('글을 열지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); });
+    },
     form: openForm,
     category: function () { return B.cat; }
   };

@@ -68,7 +68,9 @@ window.SkyAuth = (function () {
         user: {
           id: String(o.user.id),
           email: String(o.user.email || ''),
-          nick: String(o.user.nick || '').slice(0, 16)
+          nick: String(o.user.nick || '').slice(0, 16),
+          /* v3.87 — 계정에 붙는 정보(닉네임·즐겨찾기 등)는 Supabase user_metadata 에 있습니다. */
+          meta: (o.user.meta && typeof o.user.meta === 'object' && !Array.isArray(o.user.meta)) ? o.user.meta : {}
         }
       };
     } catch (e) { return null; }
@@ -117,7 +119,8 @@ window.SkyAuth = (function () {
       user: {
         id: String(u.id),
         email: String(u.email || fallbackEmail || ''),
-        nick: String(meta.nick || meta.name || '').slice(0, 16)
+        nick: String(meta.nick || meta.name || '').slice(0, 16),
+        meta: meta
       }
     };
   }
@@ -244,6 +247,49 @@ window.SkyAuth = (function () {
     }).then(done, done).then(function () { return true; });
   }
 
+  /* ------------------------------------------------------- 계정 정보 바꾸기
+     v3.87 — 닉네임·즐겨찾기처럼 **계정에 붙어 다니는 정보**는 Supabase Auth 의
+     user_metadata 에 둡니다. PUT /auth/v1/user { data:{...} } 는 기존 metadata 에
+     넘긴 키만 덮어쓰므로(병합), 닉네임을 바꿔도 즐겨찾기는 그대로 남습니다.
+     성공하면 이 기기의 저장 세션(bw.auth.session.v1)도 바로 맞춰, 새로고침 없이
+     화면·다른 기기(다음 로그인)에서 같은 값이 보이게 합니다. */
+  function updateProfile(data) {
+    var s = S.sess;
+    if (!s || !s.access_token) return Promise.reject(new Error('로그인하면 계정에 저장할 수 있습니다.'));
+    if (!online()) return Promise.reject(new Error('인터넷에 연결되면 저장할 수 있습니다.'));
+    var send = function () {
+      return api('/auth/v1/user', {
+        method: 'PUT',
+        headers: { Authorization: 'Bearer ' + S.sess.access_token },
+        body: { data: data || {} }
+      });
+    };
+    var ready = (s.expires_at - Date.now() < 60000 && s.refresh_token) ? refresh() : Promise.resolve(s);
+    return ready.then(send).then(function (r) {
+      if (r.status === 401 && S.sess && S.sess.refresh_token) {
+        return refresh().then(function (n) { return n ? send() : r; });
+      }
+      return r;
+    }).then(function (r) {
+      if (!r.ok) throw new Error(errText(r));
+      var server = (r.json && r.json.user_metadata) || {};
+      var u = S.sess.user;
+      var merged = {};
+      var k;
+      for (k in (u.meta || {})) merged[k] = u.meta[k];
+      for (k in server) merged[k] = server[k];
+      for (k in (data || {})) merged[k] = data[k];   /* 응답에 빠진 키도 반영 */
+      u.meta = merged;
+      if (merged.nick) u.nick = String(merged.nick).slice(0, 16);
+      writeStore(S.sess);
+      paint();
+      emit();
+      return u;
+    });
+  }
+
+  function meta() { var u = user(); return (u && u.meta && typeof u.meta === 'object') ? u.meta : {}; }
+
   /* ------------------------------------------------------------- 로그인 배지 */
   var BARS = [['board', '.bd-bar'], ['mysky', '.ms-bar']];
 
@@ -271,7 +317,30 @@ window.SkyAuth = (function () {
       if (el.innerHTML !== html) el.innerHTML = html;
       el.classList.toggle('is-in', !!u);
     }
+    paintMoreAccount();
     paintAdminFlag();
+  }
+
+  /* ☰ 더보기 안 「내 계정」 — 로그인 전에는 로그인/회원가입, 로그인 뒤에는
+     닉네임·이메일·역할과 로그아웃을 그 자리에서 보여 줍니다(v3.87). */
+  function paintMoreAccount() {
+    var box = document.getElementById('moreAccount');
+    if (!box) return;
+    var u = user(), adm = isAdmin();
+    var html;
+    if (!u) {
+      html = '<p class="ma-guest">로그인 없이도 읽기·관측·검색은 그대로입니다.</p>' +
+        '<button class="mini-btn ma-in" type="button" data-au-in="1">로그인 · 회원가입</button>';
+    } else {
+      html = '<div class="ma-who"><b>' + esc(nick()) + '</b>' +
+        (adm ? '<span class="au-adm">🛡️ 개발자</span>' : '') +
+        '<span class="ma-mail">' + esc(u.email || '') + '</span></div>' +
+        '<button class="mini-btn" type="button" data-au-out="1">로그아웃</button>';
+    }
+    if (box.innerHTML !== html) box.innerHTML = html;
+    box.classList.toggle('is-in', !!u);
+    var note = document.getElementById('moreAccountNote');
+    if (note) note.textContent = u ? (nick() + ' · 내 정보 관리') : '로그인 / 내 정보 관리';
   }
 
   /* 상단(브랜드 옆)에만 보이는 개발자 배지 */
@@ -475,16 +544,28 @@ window.SkyAuth = (function () {
   }
 
   /* ------------------------------------------------------- 숨은 개발자 입구
-     푸터 오른쪽 아래의 **글자 없는 투명 영역**을 2초 안에 15번 연속 누르면
-     개발자 로그인 모달이 열립니다. 일반 방문자에게는 보이지 않습니다. */
+     v3.87 — 입구를 **☰ 더보기 메뉴 맨 아래 「별너울 v3.8x」 버전 글자**로 옴겼습니다.
+     (예전에는 푸터 오른쪽 아래의 글자 없는 투명 영역이었습니다.)
+     버전 글자를 2초 안에 15번 연속 누르면 개발자 로그인 모달이 열립니다.
+     일반 방문자에게는 그냥 버전 표시로 보입니다. */
+  var secretMounted = false, secretTries = 0;
+  function closeMoreMenu() {
+    var menu = document.getElementById('moreMenu');
+    var btn = document.getElementById('btnMore');
+    if (menu) menu.hidden = true;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
   function mountSecret() {
-    var foot = document.querySelector('footer.site-footer');
-    if (!foot || document.getElementById('auSecret')) return;
-    var el = document.createElement('span');
-    el.id = 'auSecret';
-    el.className = 'au-secret';
-    el.setAttribute('aria-hidden', 'true');
-    foot.appendChild(el);
+    if (secretMounted) return;
+    var el = document.getElementById('appVer');
+    /* 메뉴가 아직 없으면(다른 판·초기화 순서) 잠깐 기다렸다 다시 찾습니다. */
+    if (!el) {
+      if (secretTries++ < 40) setTimeout(mountSecret, 250);
+      return;
+    }
+    secretMounted = true;
+    el.classList.add('au-ver-secret');
+    el.setAttribute('data-au-secret', '1');
     var lastHit = 0, lastTouch = 0;
     /* v3.86 — 빠른 연타를 세지 못하던 문제.
        예전에는 150ms 안에 들어온 두 번째 탭을 "터치+클릭 중복"으로 보고 버렸습니다. 그래서
@@ -502,6 +583,7 @@ window.SkyAuth = (function () {
       SECRET.n += 1;
       if (SECRET.n >= SECRET.need) {
         SECRET.n = 0;
+        closeMoreMenu();          /* 모달이 더보기 메뉴 위에 또렷이 보이도록 */
         open('admin', '');
       }
     }
@@ -561,6 +643,8 @@ window.SkyAuth = (function () {
     signUp: signUp,
     signIn: signIn,
     signOut: signOut,
+    updateProfile: updateProfile,
+    meta: meta,
     requireLogin: requireLogin,
     open: open,
     openAdmin: function (reason) { open('admin', reason || ''); },

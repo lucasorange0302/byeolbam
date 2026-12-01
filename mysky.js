@@ -746,6 +746,21 @@ window.SkyBoard = (function () {
     used: used,
     budget: BUDGET,
     open: function (id) { openPost(id); },
+    /* v3.87 — 마이페이지에서 내 사진을 눌렀을 때. 목록(최신 60장)에 없으면 그 사진만 받아 옵니다. */
+    openById: function (id) {
+      if (!id) return;
+      var key = String(id);
+      var card = B.posts.concat(B.shared).filter(function (x) { return x.id === key || x.id === 'sb-' + key || x.rid === key; })[0];
+      if (card) { openPost(card.id); return; }
+      if (!sbOn()) { toast('인터넷에 연결되면 사진을 엽니다.'); return; }
+      sbFetch(SB.url + '/rest/v1/sky_photos?select=id,created_at,title,target,shot_date,shot_time,place,gear,nick,memo,image_path,user_id,status&id=eq.' + encodeURIComponent(key),
+        { headers: sbHeaders() })
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (rows) {
+          if (rows && rows[0] && rows[0].image_path) { var p = fromShared(rows[0]); B.shared.unshift(p); openPost(p.id); }
+          else toast('그 사진을 찾지 못했습니다. 「내가 찍은 하늘」에서 다시 열어 주세요.');
+        }).catch(function () { toast('사진을 열지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); });
+    },
     form: function () { openForm(''); },
     proof: proofDataUrl,
     saveProof: saveProof,

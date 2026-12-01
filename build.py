@@ -9,7 +9,7 @@ import pathlib
 BASE = str(pathlib.Path(__file__).resolve().parent)
 html = open(os.path.join(BASE, 'index.html'), encoding='utf-8').read()
 css = open(os.path.join(BASE, 'styles.css'), encoding='utf-8').read()
-js_files = ['data.js', 'data-extra.js', 'regions-kr.js', 'data-catalog.js', 'space-data.js', 'catalog-photos.js', 'photo-sets.js', 'photo-ui.js', 'gallery.js', 'sky-weather.js', 'astro.js', 'splash.js', 'dial.js', 'deep.js', 'app.js', 'satellite.min.js', 'data-sat.js', 'sat.js', 'fov.js', 'events.js', 'space-ui.js', 'auth.js', 'mysky.js', 'board.js', 'learn-figs.js', 'learn-plus.js', 'learn-qna.js', 'learn.js', 'lab-sims.js', 'quiz.js', 'records.js', 'news.js', 'feedback.js', 'views.js', 'pwa.js']
+js_files = ['data.js', 'data-extra.js', 'regions-kr.js', 'data-catalog.js', 'space-data.js', 'catalog-photos.js', 'photo-sets.js', 'photo-ui.js', 'gallery.js', 'sky-weather.js', 'astro.js', 'splash.js', 'dial.js', 'deep.js', 'app.js', 'satellite.min.js', 'data-sat.js', 'sat.js', 'fov.js', 'events.js', 'space-ui.js', 'auth.js', 'favorites.js', 'mypage.js', 'mysky.js', 'board.js', 'learn-figs.js', 'learn-plus.js', 'learn-qna.js', 'learn.js', 'lab-sims.js', 'quiz.js', 'records.js', 'news.js', 'feedback.js', 'views.js', 'pwa.js']
 
 STUB = '<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8">\n<meta http-equiv="refresh" content="0; url=별너울지도.html">\n<title>별너울 — 단일 파일판</title>\n<link rel="canonical" href="별너울지도.html">\n</head><body style="background:#05070f;color:#eef2fb;font-family:system-ui,sans-serif;padding:40px;text-align:center">\n<p>이 페이지는 이름이 바뀌었습니다.</p>\n<p><a style="color:#ffd479" href="별너울지도.html">별너울지도.html</a> 로 이동합니다.</p>\n</body></html>\n'
 

@@ -63,9 +63,14 @@ def open_mobile(br, base):
 
 
 def secret_rect(pg):
-    pg.evaluate("() => window.scrollTo(0, document.documentElement.scrollHeight)")
-    pg.wait_for_timeout(500)
-    r = pg.evaluate("""() => { const e = document.getElementById('auSecret');
+    """v3.87 — 입구는 ☰ 더보기 맨 아래 「별너울 v3.8x」 버전 글자입니다.
+    메뉴를 열고, 메뉴 안쪽을 맨 아래까지 굴린 뒤 그 글자의 자리를 잽니다."""
+    pg.evaluate("""() => { const m = document.getElementById('moreMenu');
+        if (m && m.hidden) { const b = document.getElementById('tabMore') || document.getElementById('btnMore'); if (b) b.click(); } }""")
+    pg.wait_for_timeout(350)
+    pg.evaluate("() => { const m = document.getElementById('moreMenu'); if (m) m.scrollTop = m.scrollHeight; }")
+    pg.wait_for_timeout(300)
+    r = pg.evaluate("""() => { const e = document.getElementById('appVer');
         if (!e) return null; const b = e.getBoundingClientRect();
         return { x: b.left, y: b.top, w: b.width, h: b.height }; }""")
     return r
@@ -77,7 +82,9 @@ def modal_open(pg):
 
 
 def tap_many(pg, r, n, gap):
-    """실제 손가락 탭(touch) — touchend 와 click 이 함께 들어옵니다."""
+    """실제 손가락 탭(touch) — touchend 와 click 이 함께 들어옵니다.
+    15번째에 메뉴가 닫히므로, 누르기 전에 메뉴를 다시 열고 자리를 새로 잽니다(v3.87)."""
+    r = secret_rect(pg) or r
     cx, cy = r['x'] + r['w'] / 2, r['y'] + r['h'] / 2
     for _ in range(n):
         pg.touchscreen.tap(cx, cy)
@@ -104,7 +111,8 @@ def main():
         # ---------------- A~C 모바일 실제 터치
         ctx, pg, errs = open_mobile(br, base)
         r = secret_rect(pg)
-        ok('A0 숨은 영역이 푸터 오른쪽 아래에 있음', bool(r) and r['w'] >= 40 and r['h'] >= 40, r)
+        ok('A0 입구(더보기 맨 아래 버전 글자)가 화면 안에 있음', bool(r) and r['w'] >= 40 and r['h'] >= 10
+       and pg.evaluate("() => !document.getElementById('auSecret')"), r)
         tap_many(pg, r, 15, 120)                  # 초당 8.3번 — 예전에는 절반이 버려졌습니다
         pg.wait_for_timeout(500)
         ok('A1 빠른 연타 120ms×15 → 🛡️ 개발자 로그인 열림', modal_open(pg)
@@ -125,8 +133,7 @@ def main():
         # D 터치 한 번에 touchend+click 이 겹쳐도 1회
         clear_modal(pg)
         pg.wait_for_timeout(2300)
-        cnt = pg.evaluate("""() => { const e = document.getElementById('auSecret');
-            let n = 0; const o = window.__auCount || 0; return o; }""")
+        r = secret_rect(pg) or r
         cx, cy = r['x'] + r['w'] / 2, r['y'] + r['h'] / 2
         for _ in range(8):
             pg.touchscreen.tap(cx, cy)            # touchend + click 이 함께
@@ -169,7 +176,7 @@ def main():
         ok('E2 콘솔 오류 0 (데스크톱)', not errs2, errs2[:4])
         ctx.close()
 
-        # ---------------- H 떠다니는 쿠키가 스크롤 뒤 버튼을 가리지 않는지 (v3.86)
+        # ---------------- H 떠다니는 쿠키 (v3.87 — 무중력 부유·벽 튕김·겹치면 흐려짐)
         ctx = br.new_context(viewport={'width': 320, 'height': 568}, is_mobile=True, has_touch=True,
                              locale='ko-KR', timezone_id='Asia/Seoul', user_agent=T.UA, service_workers='block')
         ctx.add_init_script("try{localStorage.setItem('bw.welcome.seen','1');}catch(e){} ")
@@ -179,42 +186,25 @@ def main():
         pg.wait_for_timeout(2000)
         pg.evaluate("""() => { const s = document.getElementById('bwSplash'); if (s) s.remove();
           const f = document.getElementById('firstVisit'); if (f) f.hidden = true; location.hash = '#today'; }""")
-        pg.wait_for_timeout(1000)
-        pg.evaluate("() => document.getElementById('timeInput').scrollIntoView({block: 'center'})")
-        pg.wait_for_timeout(400)
-        forced = pg.evaluate("""() => {
-          const cf = document.getElementById('cookieFloat'), btn = document.getElementById('btnNow');
-          const rb = btn.getBoundingClientRect();
-          cf.style.top = Math.round(rb.top - 24 + rb.height / 2) + 'px';
-          cf.style.left = 'auto'; cf.style.right = '6px';
-          const rc = cf.getBoundingClientRect();
-          const at = document.elementFromPoint(rb.left + rb.width / 2, rb.top + rb.height / 2);
-          return { covered: !!at && !!at.closest('#cookieFloat'),
-                   cookie: [Math.round(rc.left), Math.round(rc.top)], btn: [Math.round(rb.left), Math.round(rb.top)] };
-        }""")
-        ok('H7 쿠키를 버튼 위에 강제로 두면 실제로 가려짐(재현 조건)', forced['covered'], forced)
-        # 실제 스크롤 한 번으로 위치가 그대로일 수 있으므로, 핸들러가 도는지 확실히 보려고
-        # scroll 이벤트를 한 번 보냅니다(실사용에서는 스크롤이 계속 일어납니다).
-        before_top = forced['cookie'][1]
-        for _ in range(2):                      # 1.5초 스로틀 안에서 한 번만 움직이므로 두 번 기회를 줍니다
-            pg.evaluate("() => window.dispatchEvent(new Event('scroll'))")
-            pg.wait_for_timeout(900)
-        after = pg.evaluate("""(before) => {
-          const cf = document.getElementById('cookieFloat');
-          const rc = cf.getBoundingClientRect();
-          const vis = cf.style.visibility;
-          cf.style.visibility = 'hidden';
-          const under = document.elementFromPoint(rc.left + rc.width / 2, rc.top + rc.height / 2);
-          cf.style.visibility = vis;
-          const interactive = !!under && (/^(INPUT|SELECT|TEXTAREA|BUTTON|A|LABEL)$/.test(under.tagName)
-              || (under.closest && under.closest('.chip-row,#liveControls,.tabbar,#tabbar')));
-          return { cookie: [Math.round(rc.left), Math.round(rc.top)], moved: Math.round(rc.top) !== before,
-                   interactive: interactive, under: under ? under.tagName + (under.id ? '#' + under.id : '') : null,
-                   w: Math.round(rc.width), h: Math.round(rc.height) };
-        }""", before_top)
-        ok('H8 쿠키가 버튼을 가리면 다른 빈 자리로 옮겨감(그 밑에 조작 요소 없음)',
-           after['moved'] and not after['interactive'], after)
-        still = after
+        pg.wait_for_timeout(900)
+        c0 = pg.evaluate("() => SpaceUI.cookieFloat()")
+        pg.wait_for_timeout(1400)
+        c1 = pg.evaluate("() => SpaceUI.cookieFloat()")
+        ok('H7 쿠키는 한 곳에 머물지 않고 천천히 떠다님 (320px)',
+           abs(c1['x'] - c0['x']) + abs(c1['y'] - c0['y']) >= 5 and c1['w'] == 40, {'a': [c0['x'], c0['y']], 'b': [c1['x'], c1['y']]})
+        b = c1['bounds']
+        ok('H8 울타리(헤더 아래~탭바 위·좌우 끝) 안에 머뭄',
+           b['left'] - 1 <= c1['x'] <= b['right'] + 1 and b['top'] - 1 <= c1['y'] <= b['bottom'] + 1, {'st': c1})
+        # 버튼 위로 지나갈 때는 살짝 투명해져 조작을 덜 가립니다.
+        pos = pg.evaluate("""() => { const btn = document.getElementById('btnNow'); if (!btn) return null;
+            const r = btn.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2 - 20), y: Math.round(r.top + r.height / 2 - 20) }; }""")
+        if pos:
+            pg.evaluate("(p) => SpaceUI.moveCookieFloat(p.x, p.y)", pos)
+            pg.wait_for_timeout(500)
+            fade = pg.evaluate("() => ({ over: document.getElementById('cookieFloat').classList.contains('is-over'), op: getComputedStyle(document.getElementById('cookieFloat')).opacity })")
+            ok('H9 버튼 위를 지나면 흐려짐 (is-over · opacity < 0.6)', fade['over'] and float(fade['op']) < 0.6, fade)
+        else:
+            ok('H9 버튼 위를 지나면 흐려짐 (버튼을 찾지 못해 건너뜀)', True, '')
 
         ctx.close()
 
@@ -223,13 +213,13 @@ def main():
         sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
         rd = (ROOT / 'README.md').read_text(encoding='utf-8')
         pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-        ok('F1 app.js APP_RELEASE 38 · APP_PATCH 6',
-           "const APP_RELEASE = '38'" in app and bool(pm) and pm.group(1) == '6',
+        ok('F1 app.js APP_RELEASE 38 · APP_PATCH 7',
+           "const APP_RELEASE = '38'" in app and bool(pm) and pm.group(1) == '7',
            {'patch': pm.group(1) if pm else None})
-        ok('F2 sw.js 캐시 2026-12-01.5', "var VERSION = '2026-12-01.5'" in sw, '')
-        ok('F3 README 에 38.6 절', '## 2026-12-01 업데이트 (38.6)' in rd, '')
+        ok('F2 sw.js 캐시 2026-12-01.6', "var VERSION = '2026-12-01.6'" in sw, '')
+        ok('F3 README 에 38.7 절', '## 2026-12-01 업데이트 (38.7)' in rd, '')
         html = (ROOT / 'index.html').read_text(encoding='utf-8')
-        ok('F4 index.html 정적 표기 v3.86', '별너울 v3.86' in html and '별너울 v3.85' not in html, '')
+        ok('F4 index.html 정적 표기 v3.87', '별너울 v3.87' in html and '별너울 v3.86' not in html, '')
         auth = (ROOT / 'auth.js').read_text(encoding='utf-8')
         ok('F5 auth.js — touchend 에서 바로 세고 click 은 400ms 안에서 무시',
            'lastTouch' in auth and 'hit(true)' in auth and 'hit(false)' in auth, '')

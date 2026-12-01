@@ -6,7 +6,7 @@
    · 화면을 벗어나면 라이브 하늘 캔버스·센서 루프를 멈추고, 돌아오면 재개
    ========================================================================= */
 (function () {
-  var VIEWS = ['live', 'today', 'skymap', 'catalog', 'spacearchive', 'mysky', 'board', 'calendar',
+  var VIEWS = ['live', 'today', 'skymap', 'catalog', 'spacearchive', 'mysky', 'board', 'mypage', 'calendar',
     'sites', 'lab', 'guide', 'science', 'learn', 'records', 'news', 'plan'];
   var META = {
     live: ['🧭', '라이브 하늘', '지금 이 방향의 하늘'],
@@ -16,6 +16,7 @@
     spacearchive: ['🛰', '자료관', '세계 우주기관 사진'],
     mysky: ['📸', '내가 찍은 하늘', '내 사진으로 채우는 게시판'],
     board: ['💬', '공유 게시판', '관측 후기 · 질문 · 장비'],
+    mypage: ['👤', '마이페이지', '내 계정 · 즐겨찾기 · 내 활동'],
     calendar: ['📅', '관측 일정', '2026~2027 천문 캘린더'],
     sites: ['🏕', '관측 명소', '전국 34곳'],
     lab: ['🧮', '계산기', '노출 · 배율 · 거리'],
@@ -28,7 +29,7 @@
   };
   var MAP = {
     today: 'today', live: 'live', skymap: 'skymap', catalog: 'catalog',
-    constellations: 'catalog', spacearchive: 'spacearchive', mysky: 'mysky', board: 'board', calendar: 'calendar',
+    constellations: 'catalog', spacearchive: 'spacearchive', mysky: 'mysky', board: 'board', mypage: 'mypage', calendar: 'calendar',
     sites: 'sites', lab: 'lab', guide: 'guide', glossary: 'guide',
     science: 'science', learn: 'learn', records: 'records', news: 'news', plan: 'plan', plan_: 'plan'
   };
@@ -154,6 +155,8 @@
       if (name === 'live') window.LiveSky.resume();
       else window.LiveSky.pause();
     }
+    /* v3.87 — 마이페이지는 열 때마다 내 글·사진·댓글을 다시 받아옵니다. */
+    if (name === 'mypage' && window.SkyMypage && window.SkyMypage.enter) window.SkyMypage.enter();
     if (push) {
       var key = hashKey || name;
       try { history.pushState({ view: name }, '', '#' + key); }
