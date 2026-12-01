@@ -1289,6 +1289,13 @@ body.red .ws-chip.is-active .ws-badge { background: #ff6a3d; color: #180502; bor
 @media (hover: hover) and (pointer: fine) {
 .tm-chip:hover{ color: var(--accent); border-color: rgba(255, 212, 121, .45); }
 }
+/* v3.89 — 역재생 토글 (▶ 앞으로 / ◀ 뒤로) */
+.tm-chip.tm-dir { color: var(--muted); }
+.tm-chip.tm-dir.is-active {
+  color: #17130a; background: var(--accent-2); border-color: var(--accent-2);
+  box-shadow: 0 0 10px rgba(126, 224, 192, .28);
+}
+body.red .tm-chip.tm-dir.is-active { color: #1a0805; background: #ff8a5c; border-color: #ff8a5c; box-shadow: 0 0 10px rgba(255, 120, 80, .25); }
 
 .tm-slide { flex: 1 1 140px; min-width: 110px; }
 .tm-dock .tm-slider {
@@ -1326,7 +1333,11 @@ body.red .tm-dock .tm-slider { background: linear-gradient(90deg, #ff8a5c 0%, #f
     align-items: center;
   }
   .tm-play { grid-area: play; }
-  .tm-readout { grid-area: read; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+  /* v3.89 — 390px 에서 방향 칩은 아이콘만(◀/▶) — 시계·일몰부터·지금과 한 줄에 들어갑니다. */
+  .tm-readout { grid-area: read; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; }
+  .tm-quick { flex-wrap: nowrap; gap: 4px; }
+  .tm-chip.tm-dir .tm-dir-txt { display: none; }
+  .tm-chip.tm-dir { padding: 1px 6px; }
   .tm-dial { grid-area: dial; }
   .tm-slide { grid-area: slide; }
   .tm-readout .tm-clock { font-size: .9rem; }
@@ -3104,6 +3115,23 @@ body.red .live-quick .lq-track.is-on {
 }
 
 .ltc-sp.is-active { color: var(--accent); border-color: rgba(255, 212, 121, .5); background: rgba(255, 212, 121, .13); }
+/* v3.89 — 재생 방향(▶ 앞으로 / ◀ 뒤로) 두 칸 토글 — 390px 에서도 한 줄에 들어갑니다. */
+.ltc-dir {
+  flex: 0 0 auto; display: inline-flex; align-items: stretch;
+  border: 1px solid var(--border); border-radius: 99px; overflow: hidden;
+  background: rgba(255, 255, 255, .04);
+}
+.ltc-dir button {
+  border: 0; background: transparent; color: var(--muted); cursor: pointer;
+  min-height: 28px; padding: 0 9px; font: 700 .68rem var(--font); line-height: 1;
+  white-space: nowrap;
+}
+.ltc-dir button + button { border-left: 1px solid var(--border); }
+@media (hover: hover) and (pointer: fine) {
+.ltc-dir button:hover { color: var(--text); }
+}
+.ltc-dir button.is-active { color: #1a1408; background: var(--accent-2); }
+body.red .ltc-dir button.is-active { color: #1a0805; background: #ff8a5c; }
 body.red .ltc-play { border-color: rgba(255, 110, 80, .45); background: rgba(255, 106, 61, .16); color: #ffb59a; }
 body.red .ltc-play.is-playing { background: #ff6a3d; color: #1a0805; border-color: #ff6a3d; }
 body.red .ltc-sp.is-active { border-color: rgba(255, 110, 80, .45); background: rgba(255, 106, 61, .14); color: #ffb59a; }
@@ -4991,6 +5019,9 @@ body.bd-open { overflow: hidden; }
   transition: opacity .35s ease;
 }
 .cookie-float.is-over { opacity: .42; }
+/* v3.89 — 제보 「흐려지지만 눌리긴 눌려」: 흐려진 동안에는 쿠키가 포인터를 받지 않아
+   아래 버튼·입력칸이 그대로 눌립니다. */
+.cookie-float.is-over .cookie-float-btn { pointer-events: none; cursor: default; }
 .cookie-float.is-hidden { display: none !important; }
 .cookie-float-btn {
   pointer-events: auto; width: 40px; height: 40px; border-radius: 50%;
@@ -5000,9 +5031,12 @@ body.bd-open { overflow: hidden; }
   box-shadow: 0 6px 18px rgba(0, 0, 0, .4), 0 0 0 1px rgba(255, 255, 255, .04) inset;
   color: #ffe9b8; cursor: pointer; opacity: .92;
   will-change: transform;
-  transition: transform .16s ease, box-shadow .16s ease, opacity .2s ease;
+  /* v3.89 — transform 은 매 프레임 space-ui.js 가 rotate() 로 직접 씁니다. 여기에 전환을 걸면
+     160ms 동안 따라가느라 떨리고(359°→0° 감김 포함) 경계에서 흔들렸습니다. */
+  transition: box-shadow .16s ease, opacity .2s ease;
 }
-.cookie-float-btn:active { transform: scale(.93); }
+.cookie-float-btn > span { display: block; transition: transform .12s ease; }
+.cookie-float-btn:active > span { transform: scale(.9); }
 .cookie-float-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 body.space-lock .cookie-float, body.ms-open .cookie-float, body.bd-open .cookie-float { display: none; }
 @media (prefers-reduced-motion: reduce) {
@@ -5644,7 +5678,7 @@ body.au-open .cookie-float { display: none; }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.88</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.89</p>
         </div>
       </div>
     </div>
@@ -5972,6 +6006,11 @@ body.au-open .cookie-float { display: none; }
           <!-- v3.63 — 라이브 뷰 시간 연속 흐름: 이 카드 안에서 바로 재생/일시정지하고 배속을 고릅니다. -->
           <div class="ltc-play-row">
             <button class="ltc-play" id="ltcPlay" type="button" aria-pressed="false" aria-label="시간 연속 흐름 재생"><span class="ltc-play-ico">▶</span></button>
+            <!-- v3.89 — 재생 방향: ▶ 앞으로 / ◀ 뒤로(역재생) -->
+            <div class="ltc-dir" id="ltcDir" role="group" aria-label="재생 방향">
+              <button type="button" data-dir="1" class="is-active" aria-pressed="true">▶ 앞으로</button>
+              <button type="button" data-dir="-1" aria-pressed="false">◀ 뒤로</button>
+            </div>
             <span class="ltc-play-lbl" id="ltcPlayLbl">시간 흐름 멈춤</span>
             <div class="ltc-speeds" id="ltcSpeeds" role="group" aria-label="재생 배속">
               <button class="ltc-sp" type="button" data-speed="1">1분/초</button>
@@ -6010,6 +6049,8 @@ body.au-open .cookie-float { display: none; }
       <div class="tm-readout">
         <b class="tm-clock" data-tm-clock>—</b>
         <div class="tm-quick">
+          <!-- v3.89 — 시간 역재생(뒤로 감기) 토글 -->
+          <button class="tm-chip tm-dir" data-tm-dir type="button" aria-pressed="false" aria-label="시간 역재생(뒤로 감기) 켜기" title="시간을 뒤로 감습니다(과거 방향)"><span class="tm-dir-ico">▶</span><span class="tm-dir-txt"> 앞으로</span></button>
           <button class="tm-chip" data-tm-sunset type="button">일몰부터</button>
           <button class="tm-chip" data-tm-now type="button">지금</button>
         </div>
@@ -6104,6 +6145,8 @@ body.au-open .cookie-float { display: none; }
           <div class="tm-readout">
             <b class="tm-clock" data-tm-clock>—</b>
             <div class="tm-quick">
+              <!-- v3.89 — 시간 역재생(뒤로 감기) 토글 -->
+              <button class="tm-chip tm-dir" data-tm-dir type="button" aria-pressed="false" aria-label="시간 역재생(뒤로 감기) 켜기" title="시간을 뒤로 감습니다(과거 방향)"><span class="tm-dir-ico">▶</span><span class="tm-dir-txt"> 앞으로</span></button>
               <button class="tm-chip" data-tm-sunset type="button">일몰부터</button>
               <button class="tm-chip" data-tm-now type="button">지금</button>
             </div>
@@ -14274,6 +14317,7 @@ window.SkyHist = (function () {
     simJd: null,
     tmFrac: 0,
     tmSpeed: 5,
+    tmDir: 1,          // v3.89 — 시간 재생 방향 (1 = ▶ 앞으로, -1 = ◀ 뒤로 감기)
     follow: null,
     weekend: null,
     preset: null,
@@ -17415,6 +17459,51 @@ window.SkyHist = (function () {
     const d = camDir(q, fallbackAz);
     return Q.norm(Q.mul(Q.axis([0, 0, 1], d.az - heading), q));
   }
+
+  /* ========================================================================
+     v3.89 — iOS 나침반의 180° 뒤집힘 보정
+     ------------------------------------------------------------------------
+     제보: "아직도 gps(나침반/방위)가 180도 반대로 잡히는 경우가 있어".
+     iOS 의 webkitCompassHeading 은 Core Location 이 계산한 **기기 화면 위(+Y, 상단 가장자리)**
+     방위입니다(카메라(-Z)가 아니라). Apple 문헌의 계산식도 ŷ(상단 가장자리)을 수평면에
+     투영한 방향입니다. 그래서 폰을 세워(β≈90°) 하늘 쪽으로 젖히면(β>90°) 상단 가장자리가
+     사용자 쪽으로 넘어가면서 방위 값이 180° 뒤집히는데, 카메라가 보는 방향은 그대로입니다.
+     → 화면 위 축의 방위(h)와 카메라 축의 방위 차이(Δ)를 **이번 표본의 자세에서 직접 계산**해
+       카메라 기준 방위로 옮겨 씁니다:  카메라방위 = h + Δ,  Δ = 방위(-Z) − 방위(+Y).
+       β=90° 를 지날 때 h 와 Δ 가 정확히 반대로 움직여 합은 연속입니다(180° 튐 없음).
+       기기를 옆으로 기울여(gamma≠0) 화면 위와 카메라의 수평 방향이 90° 가까이 벌어진
+       자세에서도, 단순히 180°만 더하던 예전 방식과 달리 정확합니다.
+     · 화면 위가 수직에 가까우면(β ≈ 90°, 수평 성분 0.15 미만) 방위 '값'은 잡음이지만,
+       화면 위가 카메라 쪽인지 뒤로 넘어갔는지(내적의 부호)는 분명합니다 — 그 부호로 0°/180° 만
+       정합니다. 카메라 자체가 수직(폰을 눕힌 자세)이면 지금까지 쓰던 값을 유지합니다(자이로 주축).
+     ======================================================================== */
+  function azOf(v) {
+    const a = Math.atan2(v[0], v[1]) / RAD;
+    return a < 0 ? a + 360 : a;
+  }
+  function compassToCamAz(raw, q, prev) {
+    const h = A.mod(raw, 360);
+    if (!q) return h;
+    const top = Q.rot(q, [0, 1, 0]);
+    const cam = Q.rot(q, [0, 0, -1]);
+    const camAz = azOf(cam);
+    const hyTop = Math.hypot(top[0], top[1]);
+    if (Math.hypot(cam[0], cam[1]) < 0.05) {
+      /* 카메라가 수직(폰을 눕힌 자세) — 카메라 방위 자체가 정의되지 않습니다. */
+      return prev != null && isFinite(prev) ? prev : h;
+    }
+    if (hyTop < 0.15) {
+      /* 화면 위가 거의 수직(β ≈ 90°) — 화면 위의 방위는 1/수평성분 만큼 요동쳐서
+         나침반으로 yaw 를 정할 수 없습니다. 이 구간은 **지금까지 쓰던 yaw 보정을 그대로**
+         적용해(coasting) 화면이 획 돌지 않게 하고, 수평 성분이 돌아오면 다시 잡습니다. */
+      if (track.compK != null && isFinite(track.compK)) return A.mod(camAz - track.compK, 360);
+      return A.mod(h + ((top[0] * cam[0] + top[1] * cam[1]) < 0 ? 180 : 0), 360);
+    }
+    const v = A.mod(h + shortestDelta(azOf(top), camAz), 360);
+    track.compK = shortestDelta(v, camAz);      /* qAlignNorth 가 쓰는 yaw 보정 = camAz − comp */
+    return v;
+  }
+
   function circMedian(list, ref) {
     if (!list.length) return ref;
     const vals = list.map(function (v) { return ref + shortestDelta(ref, v); }).sort(function (a, b) { return a - b; });
@@ -17426,6 +17515,7 @@ window.SkyHist = (function () {
     rot: [0, 0, 0],                 // 아직 반영하지 않은 자이로 회전(도)
     motionSeen: false, lastMotEv: 0, lastOriEv: 0, lastApply: 0,
     comp: null, compBuf: [], spike: 0, acc: null, compT: 0,
+    compK: null,                    // 마지막 나침반 yaw 보정(도) — β≈90° 구간에서 그대로 씁니다
     lastBeta: null,
     angVel: 0,                     // 지수평활한 최근 각속도 크기(°/초) — '움직이는 중' 판정
     movingUntil: 0,                // 이 시각까지는 움직이는 중 — 드리프트 보정 이득 0
@@ -17452,7 +17542,7 @@ window.SkyHist = (function () {
     track.q = null; track.ready = false; track.rot = [0, 0, 0];
     track.roll = 0;
     live.roll = 0;
-    track.comp = null; track.compBuf = []; track.spike = 0; track.compT = 0;
+    track.comp = null; track.compBuf = []; track.spike = 0; track.compT = 0; track.compK = null;
     track.acc = null; track.altTarget = null; track.rawAlt = null; track.calAz = 0;
     track.eulerQ = null; track.eulerT = 0; track.pinned = false;
     track.realign = false; track.realignUntil = 0; track.realignT = 0; track.compReset = false;
@@ -20439,7 +20529,16 @@ window.SkyHist = (function () {
         안내 토스트 + 로그인 모달(로그인 뒤 그 천체를 이어서 담음). */
   /* v3.88 — 세부 수정판 8 (2026-12-01): ① ⭐ 라이브 하늘 즐겨찾기 카드·원터치 조준
      ② 브라우저 「이전(뒤로 가기)」으로 열린 창 닫기 — hist.js(SkyHist)로 통합. */
-  const APP_PATCH = '8';
+  /* v3.89 — 세부 수정판 9 (2026-12-01): 남현님 제보 세 가지.
+     ① ⏪ 라이브 하늘 시간 카드·전천 지도 타임머신에 **시간 역재생(◀ 뒤로)** —
+        방향 토글 + 음수 속도 라벨(역재생 중 · -5분/초), 별·행성·황도·지평선이 과거로 이동.
+     ② 🧭 iOS 나침반 180° 반전 보정 — webkitCompassHeading 은 '화면 위(+Y)' 방위라
+        β가 90°를 넘으면 180° 뒤집힙니다. 자세에서 +Y·-Z 방위 차이를 계산해 카메라 기준으로
+        옮겨 씁니다(app.js compassToCamAz).
+     ③ 🍪 떠다니는 쿠키 — 흐려진(is-over) 동안 클릭 통과(pointer-events:none),
+        transform 전환 제거·소수 좌표로 떨림 제거, 겹침 판정을 좌표 박스 + 해제 여유
+        마진(10px)·최소 유지 350ms 로 바꿔 경계에서 깜빡이지 않게. */
+  const APP_PATCH = '9';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -21473,31 +21572,34 @@ window.SkyHist = (function () {
   }
 
   /* 나침반 값 한 점을 중앙값 버퍼에 넣고, 90° 튐은 차단 */
-  function pushCompass(heading, now) {
+  function pushCompass(heading, now, q) {
     if (!isFinite(heading)) return;
+    /* v3.89 — 들어온 값은 '기기 화면 위(+Y)' 기준입니다. 이 표본의 자세(q)로 카메라(-Z) 기준
+       방위로 옮겨 쌓습니다. β가 90°를 넘을 때 생기는 180° 뒤집힘은 여기서 없어집니다. */
+    const camH = compassToCamAz(heading, q, track.comp);
     if (track.compReset || track.realign || (track.realignT && now <= track.realignT)) {
       /* 창 복귀·센서 재개 — 그사이 폰을 90°/180° 돌렸다면 나침반이 '45° 넘는 튐'으로 보이지만
          실제 방향입니다. 이상치 차단·중앙값 버퍼를 비우고 이 값을 새 기준으로 받습니다.
          복귀 직후 정렬 창(realignT) 동안은 매 표본을 그대로 받아, 낡은 나침반이 한 번 더
          기준을 잡아 버리는 일이 없게 합니다. */
-      track.comp = A.mod(heading, 360);
-      track.compBuf = [A.mod(heading, 360)];
+      track.comp = camH;
+      track.compBuf = [camH];
       track.spike = 0;
       track.compT = now;
       track.compReset = false;
       return;
     }
-    const ref = track.comp != null && isFinite(track.comp) ? track.comp : heading;
-    const dev = shortestDelta(ref, heading);
+    const ref = track.comp != null && isFinite(track.comp) ? track.comp : camH;
+    const dev = shortestDelta(ref, camH);
     if (track.comp != null && Math.abs(dev) > 45) {
       track.spike++;
       if (track.spike < 12) return;             // 이상치 — 약 0.2~0.4초 지속되는 튐은 버립니다
-      track.comp = A.mod(heading, 360);         // 오래 지속되면 실제 회전/재보정으로 인정
-      track.compBuf = [heading];
+      track.comp = camH;                        // 오래 지속되면 실제 회전/재보정으로 인정
+      track.compBuf = [camH];
       track.spike = 0;
     } else {
       track.spike = 0;
-      track.compBuf.push(heading);
+      track.compBuf.push(camH);
       if (track.compBuf.length > 5) track.compBuf.shift();
       const med = circMedian(track.compBuf, ref);
       track.comp = track.comp == null ? med : A.mod(track.comp + shortestDelta(track.comp, med) * 0.35, 360);
@@ -21515,6 +21617,11 @@ window.SkyHist = (function () {
     const absolute = ev.type === 'deviceorientationabsolute' || ev.absolute === true;
     track.acc = (typeof ev.webkitCompassAccuracy === 'number') ? ev.webkitCompassAccuracy : null;
 
+    /* v3.89 — 나침반을 카메라 기준으로 옮기려면 이 표본의 자세(오일러)가 먼저 필요합니다.
+       아래 정렬도 같은 값을 쓰므로 한 번만 만들어 둡니다. */
+    const eulQ0 = (ev.alpha != null && ev.beta != null)
+      ? qFromEuler(ev.alpha, ev.beta, ev.gamma == null ? 0 : ev.gamma) : null;
+
     let heading = null;
     if (typeof ev.webkitCompassHeading === 'number' && ev.webkitCompassHeading >= 0) {
       heading = ev.webkitCompassHeading;         // iOS: 자기/진북 기준 방위
@@ -21523,13 +21630,13 @@ window.SkyHist = (function () {
     } else if (ev.alpha != null && !track.motionSeen) {
       heading = 360 - ev.alpha;                  // 자이로가 없을 때만 상대 alpha 사용
     }
-    if (heading != null) pushCompass(A.mod(heading, 360), now);
+    if (heading != null) pushCompass(A.mod(heading, 360), now, eulQ0);
 
     const usingGyro = track.motionSeen && (now - track.lastMotEv < 1500);
 
     if (!track.ready) {
-      if (ev.alpha == null || ev.beta == null) return;
-      let q = qFromEuler(ev.alpha, ev.beta, ev.gamma == null ? 0 : ev.gamma);
+      if (eulQ0 == null) return;
+      let q = eulQ0;
       if (track.comp != null) q = qAlignNorth(q, track.comp + track.calAz);
       track.q = q;
       const d = camDir(q);
@@ -21554,8 +21661,8 @@ window.SkyHist = (function () {
     }
 
     let eulerQ = null;
-    if (ev.alpha != null && ev.beta != null) {
-      eulerQ = qFromEuler(ev.alpha, ev.beta, ev.gamma == null ? 0 : ev.gamma);
+    if (eulQ0) {
+      eulerQ = eulQ0;
       if (track.comp != null) eulerQ = qAlignNorth(eulerQ, track.comp + track.calAz);
       track.eulerQ = eulerQ;
       track.eulerT = now;
@@ -21943,7 +22050,7 @@ window.SkyHist = (function () {
     altRange: function () { return { min: ALT_MIN, max: ALT_MAX }; },
     /* -- 검증용 — 재생 상태(시간 연속 흐름). */
     play: function () {
-      return { playing: !!state.playing, speed: state.tmSpeed, simJd: state.simJd,
+      return { playing: !!state.playing, speed: state.tmSpeed, dir: state.tmDir, simJd: state.simJd,
                frac: state.tmFrac, clock: state.last ? A.fmtClock(state.last.jd) : null };
     },
     enableSensor: enableSensor,
@@ -22213,6 +22320,15 @@ window.SkyHist = (function () {
       setTmSpeed(Number(b.getAttribute('data-speed')));
       syncLtcPlay();
       if (state.playing) paintPlayClocks((state.last || computeNight()).jd);   // 라벨 즉시 갱신
+    });
+    /* v3.89 — 재생 방향 (▶ 앞으로 / ◀ 뒤로) — 라이브 카드 안 토글 */
+    const ltcDir = $('#ltcDir');
+    if (ltcDir) ltcDir.addEventListener('click', function (ev) {
+      const b = ev.target.closest('[data-dir]');
+      if (!b) return;
+      setTmDir(Number(b.getAttribute('data-dir')));
+      syncLtcPlay();
+      if (state.playing) paintPlayClocks((state.last || computeNight()).jd);
     });
     syncLtcPlay();
     syncLiveTimeCard();
@@ -22581,7 +22697,7 @@ window.SkyHist = (function () {
   /* 재생 중 라이브 뷰의 가벼운 시계 갱신 — 도크 시계·🕒 버튼·카드 머리글만 글자를 바꿉니다. */
   function paintPlayClocks(jd) {
     const txt = A.fmtClock(jd);
-    const sim = txt + ' · 시뮬레이션';
+    const sim = (state.tmDir < 0 ? '◀ ' : '') + txt + (state.tmDir < 0 ? ' · 역재생' : ' · 시뮬레이션');
     /* v3.72 — 상단 요약 날짜도 재생 시각(며칠 지나도 그 날짜)을 따라갑니다. */
     const sd = $('#summaryDate');
     if (sd) {
@@ -22601,7 +22717,7 @@ window.SkyHist = (function () {
     }
     const now = $('#ltcNow');
     if (now) {
-      const t = A.fmtDateKorean(jd) + ' ' + txt + ' · 재생 중';
+      const t = A.fmtDateKorean(jd) + ' ' + txt + (state.tmDir < 0 ? ' · 역재생 중' : ' · 재생 중');
       if (now.textContent !== t) now.textContent = t;
     }
     /* v3.72 — 재생 중에도 날짜·시각 칸이 실제 재생 시각(며칠 지나도 그 날짜)을 보여 줍니다. */
@@ -22614,7 +22730,9 @@ window.SkyHist = (function () {
     if (tIn && document.activeElement !== tIn && tIn.value !== txt) tIn.value = txt;
     const pl = $('#ltcPlayLbl');
     if (pl) {
-      const t = '시간 흐르는 중 · ' + tmSpeedText(state.tmSpeed);
+      const t = state.tmDir < 0
+        ? '역재생 중 · -' + tmSpeedText(state.tmSpeed)
+        : '시간 흐르는 중 · ' + tmSpeedText(state.tmSpeed);
       if (pl.textContent !== t) pl.textContent = t;
     }
   }
@@ -22631,7 +22749,8 @@ window.SkyHist = (function () {
     const w = nightWindow();
     const baseJd = state.simJd != null ? state.simJd : (state.last ? state.last.jd : null);
     const sim = state.simJd != null;
-    const clockTxt = (baseJd != null ? A.fmtClock(baseJd) : '--:--') + (sim ? ' · 시뮬레이션' : '');
+    const clockTxt = (state.tmDir < 0 ? '◀ ' : '') + (baseJd != null ? A.fmtClock(baseJd) : '--:--')
+      + (sim ? (state.tmDir < 0 ? ' · 역재생' : ' · 시뮬레이션') : '');
     const frac = sim ? clamp((state.simJd - w.start) / (w.end - w.start), 0, 1) : 0;
     tmDocks().forEach(function (dock) {
       const clock = dock.querySelector('[data-tm-clock]');
@@ -22659,6 +22778,11 @@ window.SkyHist = (function () {
 
   function tmDocks() { return $$('[data-tm]'); }
   function tmSpeedText(v) { return (v < 1 ? '0.5' : String(Math.round(v))) + '분/초'; }
+  /* v3.89 — 다이얼 아래 속도 라벨. 54px 칸에 들어가도록 크기만 쓰고,
+     방향(◀)은 옆의 방향 토글·시계·aria-valuetext 가 알립니다. */
+  function tmSpeedLabel(v) { return tmSpeedText(v == null ? state.tmSpeed : v); }
+  /* 부호가 붙은 실제 재생 속도(분/초) — 뒤로 감기면 음수입니다. */
+  function tmSignedSpeed() { return (state.tmSpeed || 5) * (state.tmDir < 0 ? -1 : 1); }
   function tmAngle(v) {
     const t = Math.log(clamp(v, TM_MIN, TM_MAX) / TM_MIN) / Math.log(TM_MAX / TM_MIN);
     return -135 + 270 * clamp(t, 0, 1);
@@ -22684,13 +22808,37 @@ window.SkyHist = (function () {
       arc.setAttribute('stroke-dasharray', (span < 0.5 ? 0.5 : span).toFixed(1) + ' ' + (circ + 2).toFixed(1));
     }
     const val = dial.querySelector('[data-tm-speed]');
-    if (val) val.textContent = tmSpeedText(state.tmSpeed);
+    if (val) val.textContent = tmSpeedLabel();
     dial.setAttribute('aria-valuenow', String(state.tmSpeed));
-    dial.setAttribute('aria-valuetext', tmSpeedText(state.tmSpeed));
+    dial.setAttribute('aria-valuetext', (state.tmDir < 0 ? '역재생 ' : '앞으로 ') + tmSpeedText(state.tmSpeed));
   }
   function setTmSpeed(v) {
     state.tmSpeed = clamp(Math.round(v * 10) / 10, TM_MIN, TM_MAX);
     tmDocks().forEach(paintDial);
+  }
+  /* v3.89 — 재생 방향 전환 (▶ 앞으로 / ◀ 뒤로). 속도는 그대로 두고 부호만 바꿉니다. */
+  function setTmDir(d) {
+    state.tmDir = d < 0 ? -1 : 1;
+    tmDocks().forEach(paintDial);
+    paintPlayBtns();          // 재생 버튼 아이콘(▶/◀)·aria-label·카드 상태까지 한 번에
+    updateTmBar();            // 도크 시계의 ◀ 표시도 바로 (재생 중이 아니어도)
+  }
+  function paintTmDir() {
+    $$('[data-tm-dir]').forEach(function (b) {
+      const rev = state.tmDir < 0;
+      b.classList.toggle('is-active', rev);
+      b.setAttribute('aria-pressed', String(rev));
+      const ico = b.querySelector('.tm-dir-ico'), txt = b.querySelector('.tm-dir-txt');
+      if (ico && txt) { ico.textContent = rev ? '◀' : '▶'; txt.textContent = rev ? ' 뒤로' : ' 앞으로'; }
+      else b.textContent = rev ? '◀ 뒤로' : '▶ 앞으로';
+      b.setAttribute('aria-label', rev ? '시간 역재생 중 — 눌러서 앞으로 재생' : '시간 역재생(뒤로 감기) 켜기');
+      b.title = rev ? '지금은 뒤로 감습니다 — 누르면 앞으로 재생' : '시간을 뒤로 감습니다(과거 방향)';
+    });
+    const g = $('#ltcDir');
+    if (g) $$('#ltcDir [data-dir]').forEach(function (b) {
+      b.classList.toggle('is-active', Number(b.getAttribute('data-dir')) === state.tmDir);
+      b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-dir')) === state.tmDir));
+    });
   }
 
   function bindDial(dial) {
@@ -22741,6 +22889,12 @@ window.SkyHist = (function () {
     docks.forEach(function (dock) {
       const play = dock.querySelector('[data-tm-play]');
       if (play) play.addEventListener('click', function () { if (state.playing) stopPlay(); else startPlay(); });
+      /* v3.89 — 재생 방향 토글 (▶ 앞으로 / ◀ 뒤로) */
+      const dirBtn = dock.querySelector('[data-tm-dir]');
+      if (dirBtn) dirBtn.addEventListener('click', function () {
+        setTmDir(-state.tmDir);
+        if (state.playing) paintPlayClocks((state.last || computeNight()).jd);
+      });
       const slider = dock.querySelector('[data-tm-slider]');
       if (slider) {
         paintSlider(slider);
@@ -22787,6 +22941,7 @@ window.SkyHist = (function () {
       }
     });
     paintDial(docks[0]);
+    paintTmDir();
     updateTmBar();
   }
 
@@ -22818,7 +22973,8 @@ window.SkyHist = (function () {
     if (!state.playing) return;
     const dt = Math.min(0.3, Math.max(0, (ts - playLast) / 1000));
     playLast = ts;
-    const speedMin = state.tmSpeed || 5;
+    /* v3.89 — 재생 방향(▶/◀). 속도 크기는 그대로 두고 부호만 바꿉니다. */
+    const speedMin = tmSignedSpeed();
     /* v3.72 — 라이브 뷰에서는 밤 창(일몰~일출)에 가두지 않고 실제 시각을 그대로 흘려보냅니다.
        날짜를 넘겨도 멈추지 않고 지구가 계속 자전합니다(며칠이고 이어짐).
        재생을 시작한 화면이 라이브 뷰였으면, 스크롤로 잠간 벗어나도 같은 방식으로 이어 갑니다. */
@@ -22857,7 +23013,11 @@ window.SkyHist = (function () {
       playRenderTs = now;
       renderAll({ fast: true });
     }
-    if (!free && state.tmFrac >= 0.999) { stopPlay(); renderAll({ fast: true }); return; }
+    if (!free && ((speedMin >= 0 && state.tmFrac >= 0.999) || (speedMin < 0 && state.tmFrac <= 0.001))) {
+      stopPlay(); renderAll({ fast: true });
+      if (speedMin < 0) toast('그 밤의 일몰까지 되감았습니다.');
+      return;
+    }
     playRaf = requestAnimationFrame(playStep);
   }
 
@@ -22865,10 +23025,11 @@ window.SkyHist = (function () {
     tmDocks().forEach(function (dock) {
       const btn = dock.querySelector('[data-tm-play]');
       if (!btn) return;
-      btn.textContent = state.playing ? '⏸' : '▶';
+      btn.textContent = state.playing ? '⏸' : (state.tmDir < 0 ? '◀' : '▶');
       btn.setAttribute('aria-pressed', String(state.playing));
       btn.classList.toggle('is-playing', state.playing);
-      btn.setAttribute('aria-label', state.playing ? '밤하늘 타임랩스 일시정지' : '밤하늘 타임랩스 재생');
+      btn.setAttribute('aria-label', state.playing ? '밤하늘 타임랩스 일시정지'
+        : (state.tmDir < 0 ? '밤하늘 타임랩스 역재생(뒤로 감기)' : '밤하늘 타임랩스 재생'));
     });
     syncLtcPlay();
   }
@@ -22879,14 +23040,18 @@ window.SkyHist = (function () {
     if (btn) {
       btn.classList.toggle('is-playing', !!state.playing);
       btn.setAttribute('aria-pressed', String(!!state.playing));
-      btn.setAttribute('aria-label', state.playing ? '시간 연속 흐름 일시정지' : '시간 연속 흐름 재생');
+      btn.setAttribute('aria-label', state.playing ? '시간 연속 흐름 일시정지'
+        : (state.tmDir < 0 ? '시간 역재생(과거로) 시작' : '시간 연속 흐름 재생'));
       const ico = btn.querySelector('.ltc-play-ico');
-      if (ico) ico.textContent = state.playing ? '⏸' : '▶';
+      if (ico) ico.textContent = state.playing ? '⏸' : (state.tmDir < 0 ? '◀' : '▶');
     }
-    if (lbl) lbl.textContent = state.playing ? '시간 흐르는 중 · ' + tmSpeedText(state.tmSpeed) : '시간 흐름 멈춤';
+    if (lbl) lbl.textContent = state.playing
+      ? (state.tmDir < 0 ? '역재생 중 · -' + tmSpeedText(state.tmSpeed) : '시간 흐르는 중 · ' + tmSpeedText(state.tmSpeed))
+      : (state.tmDir < 0 ? '뒤로 감기 준비' : '시간 흐름 멈춤');
     $$('#ltcSpeeds [data-speed]').forEach(function (b) {
       b.classList.toggle('is-active', Number(b.getAttribute('data-speed')) === Number(state.tmSpeed));
     });
+    paintTmDir();
   }
 
   function startPlay() {
@@ -22900,7 +23065,8 @@ window.SkyHist = (function () {
         state.tmFrac = clamp((state.simJd - w0.start) / (w0.end - w0.start), 0, 1);
       } else {
         const w = nightWindow();
-        state.tmFrac = 0.02;
+        /* v3.89 — 뒤로 감기로 시작하면 그 밤의 끝(일출 직전)에서 거슬러 올라갑니다. */
+        state.tmFrac = state.tmDir < 0 ? 0.98 : 0.02;
         state.simJd = w.start + (w.end - w.start) * state.tmFrac;
       }
     }
@@ -28355,7 +28521,7 @@ window.DDay = (function () {
      · prefers-reduced-motion 이면 움직이지 않고, 버튼과 겹치지 않는 자리에 서 있습니다.
      ====================================================================== */
   var CF = null;
-  var CFM = { x: 0, y: 0, vx: 16, vy: -9, rot: 0, spin: 7, raf: 0, last: 0, chk: 0, inited: false, over: false };
+  var CFM = { x: 0, y: 0, vx: 16, vy: -9, rot: 0, spin: 7, raf: 0, last: 0, chk: 0, inited: false, over: false, overT: 0, clearT: 0 };
   var CF_KEY = 'bw.cookie.hidden.v1';
   var CF_SEL = 'button, a, input, select, textarea, [role="button"]';
 
@@ -28462,29 +28628,47 @@ window.DDay = (function () {
   }
   function cfApplyPos() {
     if (!CF) return;
-    CF.style.transform = 'translate3d(' + Math.round(CFM.x) + 'px,' + Math.round(CFM.y) + 'px,0)';
+    /* v3.89 — 픽셀 단위로 반올림하면 1px 씩 툭툭 건너뛰어 경계에서 떨려 보입니다.
+       자리·회전 모두 소수 둘째 자리까지 그대로 씁니다(회전은 누적 각도 그대로 —
+       359°→0° 로 감기며 튀지 않게). */
+    CF.style.transform = 'translate3d(' + CFM.x.toFixed(2) + 'px,' + CFM.y.toFixed(2) + 'px,0)';
     var btn = CF.querySelector('.cookie-float-btn');
-    if (btn) btn.style.transform = 'rotate(' + Math.round(CFM.rot % 360) + 'deg)';
+    if (btn) btn.style.transform = 'rotate(' + CFM.rot.toFixed(2) + 'deg)';
   }
-  /* 쿠키 밑에 있는 것이 버튼·입력칸이면 살짝 투명하게(누르기는 그대로 됩니다). */
+  /* 쿠키 밑에 있는 것이 버튼·입력칸이면 살짝 투명하게.
+     v3.89 — 제보 ① 「버튼 위를 지나가면 불투명해지지만 눌리긴 눌려」: 흐려진(is-over) 상태에서는
+              CSS 가 .cookie-float-btn 에 pointer-events:none 을 걸어 아래 버튼이 그대로 눌립니다.
+           제보 ② 「버튼이랑 애매하게 걸쳐놓으면 너무 떨려」: 회전 중인 DOM 의
+              getBoundingClientRect()+elementsFromPoint 를 180ms 마다 다시 재면 경계에서
+              켜짐/꺼짐이 반복됐습니다. 이제 움직이는 좌표(CFM.x·y)의 고정 박스와
+              버튼 목록(cfBlocks)으로만 판정하고, 진입은 즉시·해제는 여유 마진 + 350ms 유지로
+              막아 경계에 걸쳐도 깜빡이지 않습니다. */
   function cfCheckOver() {
     if (!CF) return;
-    var r = CF.getBoundingClientRect();
-    var pts = [[r.left + r.width * 0.55, r.top + r.height * 0.5], [r.left + r.width * 0.75, r.top + r.height * 0.35]];
+    var sz = cfSize();
+    var box = { left: CFM.x, top: CFM.y, right: CFM.x + sz.w, bottom: CFM.y + sz.h };
+    var blocks = cfBlocks();
+    var m = CFM.over ? 10 : 0;              /* 해제는 10px 여유 — 경계에서 켜짐/꺼짐 반복 방지 */
     var over = false;
-    for (var i = 0; i < pts.length && !over; i++) {
-      if (pts[i][0] < 1 || pts[i][1] < 1) continue;
-      var list = document.elementsFromPoint ? document.elementsFromPoint(pts[i][0], pts[i][1]) : [];
-      for (var k = 0; k < list.length; k++) {
-        var e = list[k];
-        if (e === CF || (CF.contains && CF.contains(e))) continue;
-        if (e.closest && e.closest(CF_SEL)) over = true;
-        break;                                   /* 쿠키 바로 밑의 첫 요소만 봅니다 */
-      }
+    for (var i = 0; i < blocks.length; i++) {
+      if (cfHit(box, blocks[i], m)) { over = true; break; }
     }
-    if (over !== CFM.over) {
-      CFM.over = over;
-      CF.classList.toggle('is-over', over);
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    if (over) {
+      CFM.clearT = 0;
+      if (!CFM.over) {
+        CFM.over = true;
+        CFM.overT = now;
+        CF.classList.add('is-over');
+      }
+    } else if (CFM.over) {
+      /* 빠져나간 뒤 350ms 동안은 그대로 유지 — 경계에 걸쳤다가 조금 움직여도 깜빡이지 않습니다. */
+      if (!CFM.clearT) CFM.clearT = now;
+      if (now - CFM.clearT >= 350) {
+        CFM.over = false;
+        CFM.clearT = 0;
+        CF.classList.remove('is-over');
+      }
     }
   }
   function cfNudge() {
@@ -28544,6 +28728,7 @@ window.DDay = (function () {
     CFM.vy = Math.sin(ang) * sp * 0.75;
     CFM.rot = Math.random() * 360;
     CFM.spin = (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 6);
+    CFM.over = false; CFM.overT = 0; CFM.clearT = 0;
     CF.classList.remove('is-over');
     cfApplyPos();
     if (cfReduced()) {                            /* 움직임 최소화 — 제자리에 둡니다 */

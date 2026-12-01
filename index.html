@@ -286,7 +286,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.88</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.89</p>
         </div>
       </div>
     </div>
@@ -614,6 +614,11 @@
           <!-- v3.63 — 라이브 뷰 시간 연속 흐름: 이 카드 안에서 바로 재생/일시정지하고 배속을 고릅니다. -->
           <div class="ltc-play-row">
             <button class="ltc-play" id="ltcPlay" type="button" aria-pressed="false" aria-label="시간 연속 흐름 재생"><span class="ltc-play-ico">▶</span></button>
+            <!-- v3.89 — 재생 방향: ▶ 앞으로 / ◀ 뒤로(역재생) -->
+            <div class="ltc-dir" id="ltcDir" role="group" aria-label="재생 방향">
+              <button type="button" data-dir="1" class="is-active" aria-pressed="true">▶ 앞으로</button>
+              <button type="button" data-dir="-1" aria-pressed="false">◀ 뒤로</button>
+            </div>
             <span class="ltc-play-lbl" id="ltcPlayLbl">시간 흐름 멈춤</span>
             <div class="ltc-speeds" id="ltcSpeeds" role="group" aria-label="재생 배속">
               <button class="ltc-sp" type="button" data-speed="1">1분/초</button>
@@ -652,6 +657,8 @@
       <div class="tm-readout">
         <b class="tm-clock" data-tm-clock>—</b>
         <div class="tm-quick">
+          <!-- v3.89 — 시간 역재생(뒤로 감기) 토글 -->
+          <button class="tm-chip tm-dir" data-tm-dir type="button" aria-pressed="false" aria-label="시간 역재생(뒤로 감기) 켜기" title="시간을 뒤로 감습니다(과거 방향)"><span class="tm-dir-ico">▶</span><span class="tm-dir-txt"> 앞으로</span></button>
           <button class="tm-chip" data-tm-sunset type="button">일몰부터</button>
           <button class="tm-chip" data-tm-now type="button">지금</button>
         </div>
@@ -746,6 +753,8 @@
           <div class="tm-readout">
             <b class="tm-clock" data-tm-clock>—</b>
             <div class="tm-quick">
+              <!-- v3.89 — 시간 역재생(뒤로 감기) 토글 -->
+              <button class="tm-chip tm-dir" data-tm-dir type="button" aria-pressed="false" aria-label="시간 역재생(뒤로 감기) 켜기" title="시간을 뒤로 감습니다(과거 방향)"><span class="tm-dir-ico">▶</span><span class="tm-dir-txt"> 앞으로</span></button>
               <button class="tm-chip" data-tm-sunset type="button">일몰부터</button>
               <button class="tm-chip" data-tm-now type="button">지금</button>
             </div>

@@ -104,6 +104,7 @@
     simJd: null,
     tmFrac: 0,
     tmSpeed: 5,
+    tmDir: 1,          // v3.89 — 시간 재생 방향 (1 = ▶ 앞으로, -1 = ◀ 뒤로 감기)
     follow: null,
     weekend: null,
     preset: null,
@@ -3245,6 +3246,51 @@
     const d = camDir(q, fallbackAz);
     return Q.norm(Q.mul(Q.axis([0, 0, 1], d.az - heading), q));
   }
+
+  /* ========================================================================
+     v3.89 — iOS 나침반의 180° 뒤집힘 보정
+     ------------------------------------------------------------------------
+     제보: "아직도 gps(나침반/방위)가 180도 반대로 잡히는 경우가 있어".
+     iOS 의 webkitCompassHeading 은 Core Location 이 계산한 **기기 화면 위(+Y, 상단 가장자리)**
+     방위입니다(카메라(-Z)가 아니라). Apple 문헌의 계산식도 ŷ(상단 가장자리)을 수평면에
+     투영한 방향입니다. 그래서 폰을 세워(β≈90°) 하늘 쪽으로 젖히면(β>90°) 상단 가장자리가
+     사용자 쪽으로 넘어가면서 방위 값이 180° 뒤집히는데, 카메라가 보는 방향은 그대로입니다.
+     → 화면 위 축의 방위(h)와 카메라 축의 방위 차이(Δ)를 **이번 표본의 자세에서 직접 계산**해
+       카메라 기준 방위로 옮겨 씁니다:  카메라방위 = h + Δ,  Δ = 방위(-Z) − 방위(+Y).
+       β=90° 를 지날 때 h 와 Δ 가 정확히 반대로 움직여 합은 연속입니다(180° 튐 없음).
+       기기를 옆으로 기울여(gamma≠0) 화면 위와 카메라의 수평 방향이 90° 가까이 벌어진
+       자세에서도, 단순히 180°만 더하던 예전 방식과 달리 정확합니다.
+     · 화면 위가 수직에 가까우면(β ≈ 90°, 수평 성분 0.15 미만) 방위 '값'은 잡음이지만,
+       화면 위가 카메라 쪽인지 뒤로 넘어갔는지(내적의 부호)는 분명합니다 — 그 부호로 0°/180° 만
+       정합니다. 카메라 자체가 수직(폰을 눕힌 자세)이면 지금까지 쓰던 값을 유지합니다(자이로 주축).
+     ======================================================================== */
+  function azOf(v) {
+    const a = Math.atan2(v[0], v[1]) / RAD;
+    return a < 0 ? a + 360 : a;
+  }
+  function compassToCamAz(raw, q, prev) {
+    const h = A.mod(raw, 360);
+    if (!q) return h;
+    const top = Q.rot(q, [0, 1, 0]);
+    const cam = Q.rot(q, [0, 0, -1]);
+    const camAz = azOf(cam);
+    const hyTop = Math.hypot(top[0], top[1]);
+    if (Math.hypot(cam[0], cam[1]) < 0.05) {
+      /* 카메라가 수직(폰을 눕힌 자세) — 카메라 방위 자체가 정의되지 않습니다. */
+      return prev != null && isFinite(prev) ? prev : h;
+    }
+    if (hyTop < 0.15) {
+      /* 화면 위가 거의 수직(β ≈ 90°) — 화면 위의 방위는 1/수평성분 만큼 요동쳐서
+         나침반으로 yaw 를 정할 수 없습니다. 이 구간은 **지금까지 쓰던 yaw 보정을 그대로**
+         적용해(coasting) 화면이 획 돌지 않게 하고, 수평 성분이 돌아오면 다시 잡습니다. */
+      if (track.compK != null && isFinite(track.compK)) return A.mod(camAz - track.compK, 360);
+      return A.mod(h + ((top[0] * cam[0] + top[1] * cam[1]) < 0 ? 180 : 0), 360);
+    }
+    const v = A.mod(h + shortestDelta(azOf(top), camAz), 360);
+    track.compK = shortestDelta(v, camAz);      /* qAlignNorth 가 쓰는 yaw 보정 = camAz − comp */
+    return v;
+  }
+
   function circMedian(list, ref) {
     if (!list.length) return ref;
     const vals = list.map(function (v) { return ref + shortestDelta(ref, v); }).sort(function (a, b) { return a - b; });
@@ -3256,6 +3302,7 @@
     rot: [0, 0, 0],                 // 아직 반영하지 않은 자이로 회전(도)
     motionSeen: false, lastMotEv: 0, lastOriEv: 0, lastApply: 0,
     comp: null, compBuf: [], spike: 0, acc: null, compT: 0,
+    compK: null,                    // 마지막 나침반 yaw 보정(도) — β≈90° 구간에서 그대로 씁니다
     lastBeta: null,
     angVel: 0,                     // 지수평활한 최근 각속도 크기(°/초) — '움직이는 중' 판정
     movingUntil: 0,                // 이 시각까지는 움직이는 중 — 드리프트 보정 이득 0
@@ -3282,7 +3329,7 @@
     track.q = null; track.ready = false; track.rot = [0, 0, 0];
     track.roll = 0;
     live.roll = 0;
-    track.comp = null; track.compBuf = []; track.spike = 0; track.compT = 0;
+    track.comp = null; track.compBuf = []; track.spike = 0; track.compT = 0; track.compK = null;
     track.acc = null; track.altTarget = null; track.rawAlt = null; track.calAz = 0;
     track.eulerQ = null; track.eulerT = 0; track.pinned = false;
     track.realign = false; track.realignUntil = 0; track.realignT = 0; track.compReset = false;
@@ -6269,7 +6316,16 @@
         안내 토스트 + 로그인 모달(로그인 뒤 그 천체를 이어서 담음). */
   /* v3.88 — 세부 수정판 8 (2026-12-01): ① ⭐ 라이브 하늘 즐겨찾기 카드·원터치 조준
      ② 브라우저 「이전(뒤로 가기)」으로 열린 창 닫기 — hist.js(SkyHist)로 통합. */
-  const APP_PATCH = '8';
+  /* v3.89 — 세부 수정판 9 (2026-12-01): 남현님 제보 세 가지.
+     ① ⏪ 라이브 하늘 시간 카드·전천 지도 타임머신에 **시간 역재생(◀ 뒤로)** —
+        방향 토글 + 음수 속도 라벨(역재생 중 · -5분/초), 별·행성·황도·지평선이 과거로 이동.
+     ② 🧭 iOS 나침반 180° 반전 보정 — webkitCompassHeading 은 '화면 위(+Y)' 방위라
+        β가 90°를 넘으면 180° 뒤집힙니다. 자세에서 +Y·-Z 방위 차이를 계산해 카메라 기준으로
+        옮겨 씁니다(app.js compassToCamAz).
+     ③ 🍪 떠다니는 쿠키 — 흐려진(is-over) 동안 클릭 통과(pointer-events:none),
+        transform 전환 제거·소수 좌표로 떨림 제거, 겹침 판정을 좌표 박스 + 해제 여유
+        마진(10px)·최소 유지 350ms 로 바꿔 경계에서 깜빡이지 않게. */
+  const APP_PATCH = '9';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -7303,31 +7359,34 @@
   }
 
   /* 나침반 값 한 점을 중앙값 버퍼에 넣고, 90° 튐은 차단 */
-  function pushCompass(heading, now) {
+  function pushCompass(heading, now, q) {
     if (!isFinite(heading)) return;
+    /* v3.89 — 들어온 값은 '기기 화면 위(+Y)' 기준입니다. 이 표본의 자세(q)로 카메라(-Z) 기준
+       방위로 옮겨 쌓습니다. β가 90°를 넘을 때 생기는 180° 뒤집힘은 여기서 없어집니다. */
+    const camH = compassToCamAz(heading, q, track.comp);
     if (track.compReset || track.realign || (track.realignT && now <= track.realignT)) {
       /* 창 복귀·센서 재개 — 그사이 폰을 90°/180° 돌렸다면 나침반이 '45° 넘는 튐'으로 보이지만
          실제 방향입니다. 이상치 차단·중앙값 버퍼를 비우고 이 값을 새 기준으로 받습니다.
          복귀 직후 정렬 창(realignT) 동안은 매 표본을 그대로 받아, 낡은 나침반이 한 번 더
          기준을 잡아 버리는 일이 없게 합니다. */
-      track.comp = A.mod(heading, 360);
-      track.compBuf = [A.mod(heading, 360)];
+      track.comp = camH;
+      track.compBuf = [camH];
       track.spike = 0;
       track.compT = now;
       track.compReset = false;
       return;
     }
-    const ref = track.comp != null && isFinite(track.comp) ? track.comp : heading;
-    const dev = shortestDelta(ref, heading);
+    const ref = track.comp != null && isFinite(track.comp) ? track.comp : camH;
+    const dev = shortestDelta(ref, camH);
     if (track.comp != null && Math.abs(dev) > 45) {
       track.spike++;
       if (track.spike < 12) return;             // 이상치 — 약 0.2~0.4초 지속되는 튐은 버립니다
-      track.comp = A.mod(heading, 360);         // 오래 지속되면 실제 회전/재보정으로 인정
-      track.compBuf = [heading];
+      track.comp = camH;                        // 오래 지속되면 실제 회전/재보정으로 인정
+      track.compBuf = [camH];
       track.spike = 0;
     } else {
       track.spike = 0;
-      track.compBuf.push(heading);
+      track.compBuf.push(camH);
       if (track.compBuf.length > 5) track.compBuf.shift();
       const med = circMedian(track.compBuf, ref);
       track.comp = track.comp == null ? med : A.mod(track.comp + shortestDelta(track.comp, med) * 0.35, 360);
@@ -7345,6 +7404,11 @@
     const absolute = ev.type === 'deviceorientationabsolute' || ev.absolute === true;
     track.acc = (typeof ev.webkitCompassAccuracy === 'number') ? ev.webkitCompassAccuracy : null;
 
+    /* v3.89 — 나침반을 카메라 기준으로 옮기려면 이 표본의 자세(오일러)가 먼저 필요합니다.
+       아래 정렬도 같은 값을 쓰므로 한 번만 만들어 둡니다. */
+    const eulQ0 = (ev.alpha != null && ev.beta != null)
+      ? qFromEuler(ev.alpha, ev.beta, ev.gamma == null ? 0 : ev.gamma) : null;
+
     let heading = null;
     if (typeof ev.webkitCompassHeading === 'number' && ev.webkitCompassHeading >= 0) {
       heading = ev.webkitCompassHeading;         // iOS: 자기/진북 기준 방위
@@ -7353,13 +7417,13 @@
     } else if (ev.alpha != null && !track.motionSeen) {
       heading = 360 - ev.alpha;                  // 자이로가 없을 때만 상대 alpha 사용
     }
-    if (heading != null) pushCompass(A.mod(heading, 360), now);
+    if (heading != null) pushCompass(A.mod(heading, 360), now, eulQ0);
 
     const usingGyro = track.motionSeen && (now - track.lastMotEv < 1500);
 
     if (!track.ready) {
-      if (ev.alpha == null || ev.beta == null) return;
-      let q = qFromEuler(ev.alpha, ev.beta, ev.gamma == null ? 0 : ev.gamma);
+      if (eulQ0 == null) return;
+      let q = eulQ0;
       if (track.comp != null) q = qAlignNorth(q, track.comp + track.calAz);
       track.q = q;
       const d = camDir(q);
@@ -7384,8 +7448,8 @@
     }
 
     let eulerQ = null;
-    if (ev.alpha != null && ev.beta != null) {
-      eulerQ = qFromEuler(ev.alpha, ev.beta, ev.gamma == null ? 0 : ev.gamma);
+    if (eulQ0) {
+      eulerQ = eulQ0;
       if (track.comp != null) eulerQ = qAlignNorth(eulerQ, track.comp + track.calAz);
       track.eulerQ = eulerQ;
       track.eulerT = now;
@@ -7773,7 +7837,7 @@
     altRange: function () { return { min: ALT_MIN, max: ALT_MAX }; },
     /* -- 검증용 — 재생 상태(시간 연속 흐름). */
     play: function () {
-      return { playing: !!state.playing, speed: state.tmSpeed, simJd: state.simJd,
+      return { playing: !!state.playing, speed: state.tmSpeed, dir: state.tmDir, simJd: state.simJd,
                frac: state.tmFrac, clock: state.last ? A.fmtClock(state.last.jd) : null };
     },
     enableSensor: enableSensor,
@@ -8043,6 +8107,15 @@
       setTmSpeed(Number(b.getAttribute('data-speed')));
       syncLtcPlay();
       if (state.playing) paintPlayClocks((state.last || computeNight()).jd);   // 라벨 즉시 갱신
+    });
+    /* v3.89 — 재생 방향 (▶ 앞으로 / ◀ 뒤로) — 라이브 카드 안 토글 */
+    const ltcDir = $('#ltcDir');
+    if (ltcDir) ltcDir.addEventListener('click', function (ev) {
+      const b = ev.target.closest('[data-dir]');
+      if (!b) return;
+      setTmDir(Number(b.getAttribute('data-dir')));
+      syncLtcPlay();
+      if (state.playing) paintPlayClocks((state.last || computeNight()).jd);
     });
     syncLtcPlay();
     syncLiveTimeCard();
@@ -8411,7 +8484,7 @@
   /* 재생 중 라이브 뷰의 가벼운 시계 갱신 — 도크 시계·🕒 버튼·카드 머리글만 글자를 바꿉니다. */
   function paintPlayClocks(jd) {
     const txt = A.fmtClock(jd);
-    const sim = txt + ' · 시뮬레이션';
+    const sim = (state.tmDir < 0 ? '◀ ' : '') + txt + (state.tmDir < 0 ? ' · 역재생' : ' · 시뮬레이션');
     /* v3.72 — 상단 요약 날짜도 재생 시각(며칠 지나도 그 날짜)을 따라갑니다. */
     const sd = $('#summaryDate');
     if (sd) {
@@ -8431,7 +8504,7 @@
     }
     const now = $('#ltcNow');
     if (now) {
-      const t = A.fmtDateKorean(jd) + ' ' + txt + ' · 재생 중';
+      const t = A.fmtDateKorean(jd) + ' ' + txt + (state.tmDir < 0 ? ' · 역재생 중' : ' · 재생 중');
       if (now.textContent !== t) now.textContent = t;
     }
     /* v3.72 — 재생 중에도 날짜·시각 칸이 실제 재생 시각(며칠 지나도 그 날짜)을 보여 줍니다. */
@@ -8444,7 +8517,9 @@
     if (tIn && document.activeElement !== tIn && tIn.value !== txt) tIn.value = txt;
     const pl = $('#ltcPlayLbl');
     if (pl) {
-      const t = '시간 흐르는 중 · ' + tmSpeedText(state.tmSpeed);
+      const t = state.tmDir < 0
+        ? '역재생 중 · -' + tmSpeedText(state.tmSpeed)
+        : '시간 흐르는 중 · ' + tmSpeedText(state.tmSpeed);
       if (pl.textContent !== t) pl.textContent = t;
     }
   }
@@ -8461,7 +8536,8 @@
     const w = nightWindow();
     const baseJd = state.simJd != null ? state.simJd : (state.last ? state.last.jd : null);
     const sim = state.simJd != null;
-    const clockTxt = (baseJd != null ? A.fmtClock(baseJd) : '--:--') + (sim ? ' · 시뮬레이션' : '');
+    const clockTxt = (state.tmDir < 0 ? '◀ ' : '') + (baseJd != null ? A.fmtClock(baseJd) : '--:--')
+      + (sim ? (state.tmDir < 0 ? ' · 역재생' : ' · 시뮬레이션') : '');
     const frac = sim ? clamp((state.simJd - w.start) / (w.end - w.start), 0, 1) : 0;
     tmDocks().forEach(function (dock) {
       const clock = dock.querySelector('[data-tm-clock]');
@@ -8489,6 +8565,11 @@
 
   function tmDocks() { return $$('[data-tm]'); }
   function tmSpeedText(v) { return (v < 1 ? '0.5' : String(Math.round(v))) + '분/초'; }
+  /* v3.89 — 다이얼 아래 속도 라벨. 54px 칸에 들어가도록 크기만 쓰고,
+     방향(◀)은 옆의 방향 토글·시계·aria-valuetext 가 알립니다. */
+  function tmSpeedLabel(v) { return tmSpeedText(v == null ? state.tmSpeed : v); }
+  /* 부호가 붙은 실제 재생 속도(분/초) — 뒤로 감기면 음수입니다. */
+  function tmSignedSpeed() { return (state.tmSpeed || 5) * (state.tmDir < 0 ? -1 : 1); }
   function tmAngle(v) {
     const t = Math.log(clamp(v, TM_MIN, TM_MAX) / TM_MIN) / Math.log(TM_MAX / TM_MIN);
     return -135 + 270 * clamp(t, 0, 1);
@@ -8514,13 +8595,37 @@
       arc.setAttribute('stroke-dasharray', (span < 0.5 ? 0.5 : span).toFixed(1) + ' ' + (circ + 2).toFixed(1));
     }
     const val = dial.querySelector('[data-tm-speed]');
-    if (val) val.textContent = tmSpeedText(state.tmSpeed);
+    if (val) val.textContent = tmSpeedLabel();
     dial.setAttribute('aria-valuenow', String(state.tmSpeed));
-    dial.setAttribute('aria-valuetext', tmSpeedText(state.tmSpeed));
+    dial.setAttribute('aria-valuetext', (state.tmDir < 0 ? '역재생 ' : '앞으로 ') + tmSpeedText(state.tmSpeed));
   }
   function setTmSpeed(v) {
     state.tmSpeed = clamp(Math.round(v * 10) / 10, TM_MIN, TM_MAX);
     tmDocks().forEach(paintDial);
+  }
+  /* v3.89 — 재생 방향 전환 (▶ 앞으로 / ◀ 뒤로). 속도는 그대로 두고 부호만 바꿉니다. */
+  function setTmDir(d) {
+    state.tmDir = d < 0 ? -1 : 1;
+    tmDocks().forEach(paintDial);
+    paintPlayBtns();          // 재생 버튼 아이콘(▶/◀)·aria-label·카드 상태까지 한 번에
+    updateTmBar();            // 도크 시계의 ◀ 표시도 바로 (재생 중이 아니어도)
+  }
+  function paintTmDir() {
+    $$('[data-tm-dir]').forEach(function (b) {
+      const rev = state.tmDir < 0;
+      b.classList.toggle('is-active', rev);
+      b.setAttribute('aria-pressed', String(rev));
+      const ico = b.querySelector('.tm-dir-ico'), txt = b.querySelector('.tm-dir-txt');
+      if (ico && txt) { ico.textContent = rev ? '◀' : '▶'; txt.textContent = rev ? ' 뒤로' : ' 앞으로'; }
+      else b.textContent = rev ? '◀ 뒤로' : '▶ 앞으로';
+      b.setAttribute('aria-label', rev ? '시간 역재생 중 — 눌러서 앞으로 재생' : '시간 역재생(뒤로 감기) 켜기');
+      b.title = rev ? '지금은 뒤로 감습니다 — 누르면 앞으로 재생' : '시간을 뒤로 감습니다(과거 방향)';
+    });
+    const g = $('#ltcDir');
+    if (g) $$('#ltcDir [data-dir]').forEach(function (b) {
+      b.classList.toggle('is-active', Number(b.getAttribute('data-dir')) === state.tmDir);
+      b.setAttribute('aria-pressed', String(Number(b.getAttribute('data-dir')) === state.tmDir));
+    });
   }
 
   function bindDial(dial) {
@@ -8571,6 +8676,12 @@
     docks.forEach(function (dock) {
       const play = dock.querySelector('[data-tm-play]');
       if (play) play.addEventListener('click', function () { if (state.playing) stopPlay(); else startPlay(); });
+      /* v3.89 — 재생 방향 토글 (▶ 앞으로 / ◀ 뒤로) */
+      const dirBtn = dock.querySelector('[data-tm-dir]');
+      if (dirBtn) dirBtn.addEventListener('click', function () {
+        setTmDir(-state.tmDir);
+        if (state.playing) paintPlayClocks((state.last || computeNight()).jd);
+      });
       const slider = dock.querySelector('[data-tm-slider]');
       if (slider) {
         paintSlider(slider);
@@ -8617,6 +8728,7 @@
       }
     });
     paintDial(docks[0]);
+    paintTmDir();
     updateTmBar();
   }
 
@@ -8648,7 +8760,8 @@
     if (!state.playing) return;
     const dt = Math.min(0.3, Math.max(0, (ts - playLast) / 1000));
     playLast = ts;
-    const speedMin = state.tmSpeed || 5;
+    /* v3.89 — 재생 방향(▶/◀). 속도 크기는 그대로 두고 부호만 바꿉니다. */
+    const speedMin = tmSignedSpeed();
     /* v3.72 — 라이브 뷰에서는 밤 창(일몰~일출)에 가두지 않고 실제 시각을 그대로 흘려보냅니다.
        날짜를 넘겨도 멈추지 않고 지구가 계속 자전합니다(며칠이고 이어짐).
        재생을 시작한 화면이 라이브 뷰였으면, 스크롤로 잠간 벗어나도 같은 방식으로 이어 갑니다. */
@@ -8687,7 +8800,11 @@
       playRenderTs = now;
       renderAll({ fast: true });
     }
-    if (!free && state.tmFrac >= 0.999) { stopPlay(); renderAll({ fast: true }); return; }
+    if (!free && ((speedMin >= 0 && state.tmFrac >= 0.999) || (speedMin < 0 && state.tmFrac <= 0.001))) {
+      stopPlay(); renderAll({ fast: true });
+      if (speedMin < 0) toast('그 밤의 일몰까지 되감았습니다.');
+      return;
+    }
     playRaf = requestAnimationFrame(playStep);
   }
 
@@ -8695,10 +8812,11 @@
     tmDocks().forEach(function (dock) {
       const btn = dock.querySelector('[data-tm-play]');
       if (!btn) return;
-      btn.textContent = state.playing ? '⏸' : '▶';
+      btn.textContent = state.playing ? '⏸' : (state.tmDir < 0 ? '◀' : '▶');
       btn.setAttribute('aria-pressed', String(state.playing));
       btn.classList.toggle('is-playing', state.playing);
-      btn.setAttribute('aria-label', state.playing ? '밤하늘 타임랩스 일시정지' : '밤하늘 타임랩스 재생');
+      btn.setAttribute('aria-label', state.playing ? '밤하늘 타임랩스 일시정지'
+        : (state.tmDir < 0 ? '밤하늘 타임랩스 역재생(뒤로 감기)' : '밤하늘 타임랩스 재생'));
     });
     syncLtcPlay();
   }
@@ -8709,14 +8827,18 @@
     if (btn) {
       btn.classList.toggle('is-playing', !!state.playing);
       btn.setAttribute('aria-pressed', String(!!state.playing));
-      btn.setAttribute('aria-label', state.playing ? '시간 연속 흐름 일시정지' : '시간 연속 흐름 재생');
+      btn.setAttribute('aria-label', state.playing ? '시간 연속 흐름 일시정지'
+        : (state.tmDir < 0 ? '시간 역재생(과거로) 시작' : '시간 연속 흐름 재생'));
       const ico = btn.querySelector('.ltc-play-ico');
-      if (ico) ico.textContent = state.playing ? '⏸' : '▶';
+      if (ico) ico.textContent = state.playing ? '⏸' : (state.tmDir < 0 ? '◀' : '▶');
     }
-    if (lbl) lbl.textContent = state.playing ? '시간 흐르는 중 · ' + tmSpeedText(state.tmSpeed) : '시간 흐름 멈춤';
+    if (lbl) lbl.textContent = state.playing
+      ? (state.tmDir < 0 ? '역재생 중 · -' + tmSpeedText(state.tmSpeed) : '시간 흐르는 중 · ' + tmSpeedText(state.tmSpeed))
+      : (state.tmDir < 0 ? '뒤로 감기 준비' : '시간 흐름 멈춤');
     $$('#ltcSpeeds [data-speed]').forEach(function (b) {
       b.classList.toggle('is-active', Number(b.getAttribute('data-speed')) === Number(state.tmSpeed));
     });
+    paintTmDir();
   }
 
   function startPlay() {
@@ -8730,7 +8852,8 @@
         state.tmFrac = clamp((state.simJd - w0.start) / (w0.end - w0.start), 0, 1);
       } else {
         const w = nightWindow();
-        state.tmFrac = 0.02;
+        /* v3.89 — 뒤로 감기로 시작하면 그 밤의 끝(일출 직전)에서 거슬러 올라갑니다. */
+        state.tmFrac = state.tmDir < 0 ? 0.98 : 0.02;
         state.simJd = w.start + (w.end - w.start) * state.tmFrac;
       }
     }

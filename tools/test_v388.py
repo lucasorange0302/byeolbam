@@ -457,13 +457,13 @@ def part_d(base):
     hist = (ROOT / 'hist.js').read_text(encoding='utf-8') if (ROOT / 'hist.js').exists() else ''
     lf = (ROOT / 'live-fav.js').read_text(encoding='utf-8') if (ROOT / 'live-fav.js').exists() else ''
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('D1 app.js APP_RELEASE 38 · APP_PATCH 8',
-       "const APP_RELEASE = '38'" in app and bool(pm) and pm.group(1) == '8',
+    ok('D1 app.js APP_RELEASE 38 · APP_PATCH 9',
+       "const APP_RELEASE = '38'" in app and bool(pm) and pm.group(1) == '9',
        {'patch': pm.group(1) if pm else None})
-    ok('D2 sw.js 캐시 2026-12-01.7', "var VERSION = '2026-12-01.7'" in sw, '')
-    ok('D3 index.html 정적 표기 v3.88 (v3.87 없음)',
-       '별너울 v3.88' in html and '별너울 v3.87' not in html, '')
-    ok('D4 README 에 38.8 절', '## 2026-12-01 업데이트 (38.8)' in rd, '')
+    ok('D2 sw.js 캐시 2026-12-01.8', "var VERSION = '2026-12-01.8'" in sw, '')
+    ok('D3 index.html 정적 표기 v3.89 (v3.88 없음)',
+       '별너울 v3.89' in html and '별너울 v3.88' not in html, '')
+    ok('D4 README 에 38.9 절', '## 2026-12-01 업데이트 (38.9)' in rd, '')
     ok('D5 hist.js — SkyHist open/dismiss/onPop + views.js 가 화면 전환보다 먼저 호출',
        'SkyHist' in hist and 'function onPop' in hist and 'SkyHist.onPop' in
        (ROOT / 'views.js').read_text(encoding='utf-8'), '')
@@ -481,8 +481,8 @@ def part_d(base):
     for name, label in (('mobile.html', '모바일판'), ('desktop.html', '데스크톱판'),
                         ('별너울지도.html', '단일 파일판')):
         doc = (ROOT / name).read_text(encoding='utf-8')
-        ok('D8 %s — v3.88 · ⭐ 버튼/카드 · SkyHist 포함' % label,
-           '별너울 v3.88' in doc and 'id="liveFavBtn"' in doc and 'id="liveFavCard"' in doc
+        ok('D8 %s — v3.89 · ⭐ 버튼/카드 · SkyHist 포함' % label,
+           '별너울 v3.89' in doc and 'id="liveFavBtn"' in doc and 'id="liveFavCard"' in doc
            and ('window.SkyHist' in doc or 'hist.js' in doc), '')
     for host, label in ((T.VERCEL, 'Vercel'), (T.PAGES, 'GitHub Pages')):
         try:
@@ -490,8 +490,8 @@ def part_d(base):
         except Exception as e:
             ok('D9 %s 실서버 응답' % label, False, str(e)[:120])
             continue
-        ok('D9 %s 실서버가 v3.88 · ⭐ 카드 서빙' % label,
-           '별너울 v3.88' in body and 'id="liveFavBtn"' in body, host)
+        ok('D9 %s 실서버가 v3.89 · ⭐ 카드 서빙' % label,
+           '별너울 v3.89' in body and 'id="liveFavBtn"' in body, host)
 
 
 # ===================================================================== E

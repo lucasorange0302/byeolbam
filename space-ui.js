@@ -2176,7 +2176,7 @@
      · prefers-reduced-motion 이면 움직이지 않고, 버튼과 겹치지 않는 자리에 서 있습니다.
      ====================================================================== */
   var CF = null;
-  var CFM = { x: 0, y: 0, vx: 16, vy: -9, rot: 0, spin: 7, raf: 0, last: 0, chk: 0, inited: false, over: false };
+  var CFM = { x: 0, y: 0, vx: 16, vy: -9, rot: 0, spin: 7, raf: 0, last: 0, chk: 0, inited: false, over: false, overT: 0, clearT: 0 };
   var CF_KEY = 'bw.cookie.hidden.v1';
   var CF_SEL = 'button, a, input, select, textarea, [role="button"]';
 
@@ -2283,29 +2283,47 @@
   }
   function cfApplyPos() {
     if (!CF) return;
-    CF.style.transform = 'translate3d(' + Math.round(CFM.x) + 'px,' + Math.round(CFM.y) + 'px,0)';
+    /* v3.89 — 픽셀 단위로 반올림하면 1px 씩 툭툭 건너뛰어 경계에서 떨려 보입니다.
+       자리·회전 모두 소수 둘째 자리까지 그대로 씁니다(회전은 누적 각도 그대로 —
+       359°→0° 로 감기며 튀지 않게). */
+    CF.style.transform = 'translate3d(' + CFM.x.toFixed(2) + 'px,' + CFM.y.toFixed(2) + 'px,0)';
     var btn = CF.querySelector('.cookie-float-btn');
-    if (btn) btn.style.transform = 'rotate(' + Math.round(CFM.rot % 360) + 'deg)';
+    if (btn) btn.style.transform = 'rotate(' + CFM.rot.toFixed(2) + 'deg)';
   }
-  /* 쿠키 밑에 있는 것이 버튼·입력칸이면 살짝 투명하게(누르기는 그대로 됩니다). */
+  /* 쿠키 밑에 있는 것이 버튼·입력칸이면 살짝 투명하게.
+     v3.89 — 제보 ① 「버튼 위를 지나가면 불투명해지지만 눌리긴 눌려」: 흐려진(is-over) 상태에서는
+              CSS 가 .cookie-float-btn 에 pointer-events:none 을 걸어 아래 버튼이 그대로 눌립니다.
+           제보 ② 「버튼이랑 애매하게 걸쳐놓으면 너무 떨려」: 회전 중인 DOM 의
+              getBoundingClientRect()+elementsFromPoint 를 180ms 마다 다시 재면 경계에서
+              켜짐/꺼짐이 반복됐습니다. 이제 움직이는 좌표(CFM.x·y)의 고정 박스와
+              버튼 목록(cfBlocks)으로만 판정하고, 진입은 즉시·해제는 여유 마진 + 350ms 유지로
+              막아 경계에 걸쳐도 깜빡이지 않습니다. */
   function cfCheckOver() {
     if (!CF) return;
-    var r = CF.getBoundingClientRect();
-    var pts = [[r.left + r.width * 0.55, r.top + r.height * 0.5], [r.left + r.width * 0.75, r.top + r.height * 0.35]];
+    var sz = cfSize();
+    var box = { left: CFM.x, top: CFM.y, right: CFM.x + sz.w, bottom: CFM.y + sz.h };
+    var blocks = cfBlocks();
+    var m = CFM.over ? 10 : 0;              /* 해제는 10px 여유 — 경계에서 켜짐/꺼짐 반복 방지 */
     var over = false;
-    for (var i = 0; i < pts.length && !over; i++) {
-      if (pts[i][0] < 1 || pts[i][1] < 1) continue;
-      var list = document.elementsFromPoint ? document.elementsFromPoint(pts[i][0], pts[i][1]) : [];
-      for (var k = 0; k < list.length; k++) {
-        var e = list[k];
-        if (e === CF || (CF.contains && CF.contains(e))) continue;
-        if (e.closest && e.closest(CF_SEL)) over = true;
-        break;                                   /* 쿠키 바로 밑의 첫 요소만 봅니다 */
-      }
+    for (var i = 0; i < blocks.length; i++) {
+      if (cfHit(box, blocks[i], m)) { over = true; break; }
     }
-    if (over !== CFM.over) {
-      CFM.over = over;
-      CF.classList.toggle('is-over', over);
+    var now = (window.performance && performance.now) ? performance.now() : Date.now();
+    if (over) {
+      CFM.clearT = 0;
+      if (!CFM.over) {
+        CFM.over = true;
+        CFM.overT = now;
+        CF.classList.add('is-over');
+      }
+    } else if (CFM.over) {
+      /* 빠져나간 뒤 350ms 동안은 그대로 유지 — 경계에 걸쳤다가 조금 움직여도 깜빡이지 않습니다. */
+      if (!CFM.clearT) CFM.clearT = now;
+      if (now - CFM.clearT >= 350) {
+        CFM.over = false;
+        CFM.clearT = 0;
+        CF.classList.remove('is-over');
+      }
     }
   }
   function cfNudge() {
@@ -2365,6 +2383,7 @@
     CFM.vy = Math.sin(ang) * sp * 0.75;
     CFM.rot = Math.random() * 360;
     CFM.spin = (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 6);
+    CFM.over = false; CFM.overT = 0; CFM.clearT = 0;
     CF.classList.remove('is-over');
     cfApplyPos();
     if (cfReduced()) {                            /* 움직임 최소화 — 제자리에 둡니다 */
