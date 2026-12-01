@@ -4427,9 +4427,40 @@ body.red .qna-go { color: #ff9a72; }
 }
 body.red .live-zbtn.live-tool.is-on { background: #ff6a3d; border-color: #ff6a3d; color: #1a0805; }
 
-/* ---- 위성 · 화각 카드 (live-time-card 와 같은 자리) ---- */
-.sat-card, .fov-card { max-width: 480px; }
+/* ---- 위성 · 화각 · 즐겨찾기 카드 (live-time-card 와 같은 자리) ---- */
+.sat-card, .fov-card, .live-fav-card { max-width: 480px; }
 .sat-card { max-height: min(66%, 470px); }
+
+/* v3.88 — ⭐ 라이브 즐겨찾기 카드: 카드 높이를 묶고 목록만 안에서 굴립니다 */
+.live-fav-card {
+  display: flex; flex-direction: column; max-height: min(62%, 430px);
+  overflow: hidden;                /* 바깥은 고정, 안쪽 목록만 스크롤 */
+}
+.live-fav-card[hidden] { display: none; }
+.lf-count { margin-left: auto; font-size: .66rem; font-weight: 700; color: var(--faint); font-variant-numeric: tabular-nums; }
+.lf-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; margin-top: 4px; }
+.lf-empty { padding: 6px 2px 2px; }
+.lf-empty p { margin: 0 0 9px; font-size: .76rem; line-height: 1.55; color: var(--muted); }
+.lf-empty b { color: var(--text); }
+.lf-row {
+  display: flex; align-items: center; gap: 8px; padding: 7px 1px;
+  border-top: 1px solid var(--border);
+}
+.lf-row:first-child { border-top: 0; }
+.lf-txt { flex: 1 1 auto; min-width: 0; }
+.lf-txt b {
+  display: block; font-size: .8rem; font-weight: 800; color: var(--text); letter-spacing: -.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lf-txt span {
+  display: block; margin-top: 1px; font-size: .68rem; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lf-acts { flex: 0 0 auto; display: flex; gap: 5px; }
+.lf-acts .mini-btn { min-height: 28px; padding: 0 9px; font-size: .7rem; white-space: nowrap; }
+.lf-aim { color: var(--accent); border-color: rgba(255, 212, 121, .42); }
+.lf-aim[disabled] { opacity: .42; cursor: default; }
+body.red .lf-aim { color: #ffb59a; border-color: rgba(255, 106, 61, .4); }
 .sat-lead { margin: 6px 0 8px; font-size: .74rem; color: var(--muted); line-height: 1.5; }
 .sat-src { margin-left: auto; font-size: .66rem; color: var(--faint); font-weight: 700; }
 .sat-group { border-top: 1px solid var(--border); padding: 7px 0 3px; }
@@ -5610,7 +5641,7 @@ body.au-open .cookie-float { display: none; }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.87</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.88</p>
         </div>
       </div>
     </div>
@@ -5908,6 +5939,8 @@ body.au-open .cookie-float { display: none; }
         <div class="live-zoom">
           <button class="live-zbtn live-tool" id="liveSatBtn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="satCard" title="인공위성 궤적 표시 (ISS·톈궁·허블)">🛰</button>
           <button class="live-zbtn live-tool" id="liveFovBtn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="fovCard" title="내 장비의 화각 가이드">🔭</button>
+          <!-- v3.88 — 라이브 하늘 안에서 즐겨찾기 목록을 열고 원터치로 조준 -->
+          <button class="live-zbtn live-tool" id="liveFavBtn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="liveFavCard" title="즐겨찾기한 천체 목록·조준">⭐</button>
           <button class="live-zbtn" id="liveZoomIn" type="button" aria-label="확대">＋</button>
           <span class="live-fov-val" id="liveFovVal">65°</span>
           <button class="live-zbtn" id="liveZoomOut" type="button" aria-label="축소">－</button>
@@ -5958,6 +5991,15 @@ body.au-open .cookie-float { display: none; }
         <div class="live-time-card fov-card" id="fovCard" hidden></div>
         <!-- 🛰️ 인공위성 통과 예보 (sat.js) -->
         <div class="live-time-card sat-card" id="satCard" hidden></div>
+        <!-- ⭐ 즐겨찾기한 천체 목록·조준 (live-fav.js) -->
+        <div class="live-time-card live-fav-card" id="liveFavCard" hidden>
+          <div class="ltc-head">
+            <b>⭐ 즐겨찾기한 천체</b>
+            <span class="lf-count" id="liveFavCount"></span>
+            <button class="ltc-x" id="liveFavClose" type="button" aria-label="즐겨찾기 목록 닫기">✕</button>
+          </div>
+          <div class="lf-body" id="liveFavBody"></div>
+        </div>
       </div>
 
       <div class="tm-dock tm-dock-live" data-tm>
@@ -13969,6 +14011,159 @@ window.Astro = (function () {
 
 </script>
 <script>
+/* ===== hist.js ===== */
+/* =========================================================================
+   hist.js — 창(모달·서랍·카드)과 브라우저 「이전(뒤로 가기)」 (v3.88)
+   -------------------------------------------------------------------------
+   제보: "우주 쿠키를 들어갔다 이전 기능을 써도 안 먹혀".
+   원인: 창은 열릴 때 기록을 쌓지 않고, popstate 에서도 닫지 않았습니다.
+         그래서 뒤로 가기를 누르면 창은 그대로인 채 뒤쪽 화면만 바뀌거나
+         사이트 밖으로 나가 버렸습니다.
+
+   이 파일은 사이트의 모든 창이 같은 규칙으로 움직이게 하는 한 곳입니다.
+
+     SkyHist.open(key, close)   창을 열 때 — 기록에 한 칸 쌓습니다.
+                                close(true) 는 '화면만 닫기'(기록은 그대로).
+                                같은 key 로 다시 부르면 콜백만 새로 잡습니다.
+     SkyHist.dismiss(key)       ✕·배경·Escape 로 직접 닫을 때 — 쌓은 칸을
+                                다음 틱에 조용히 되돌립니다(back 중복 없음).
+     SkyHist.isOpen(key)        지금 열려 있는지
+     SkyHist.onPop()            popstate 처리 — views.js 가 화면 전환보다 먼저
+                                부릅니다. 창을 하나 닫았으면 true.
+
+   · 직접 닫기(dismiss)는 곧바로 history.back() 을 부르지 않고 **한 틱 미룹**니다.
+     「창을 닫고 바로 다음 창을 여는」 흐름(☰ 더보기 → 쿠키, 위성 카드 → 화각 카드)에서
+     방금 만든 기록 칸을 다음 창이 그대로 이어받게(replaceState) 하기 위해서입니다.
+     그 사이에 아무것도 열리지 않으면 예약된 back() 이 기록 칸을 정리합니다.
+   · 우리가 부른 back() 이 만든 popstate 는 selfBack 으로 세어 삼킵니다 —
+     화면(탭)이 함께 넘어가지 않습니다.
+   ========================================================================= */
+window.SkyHist = (function () {
+  'use strict';
+
+  var layers = [];       // [{ key, close }] — 뒤로 갈수록 나중에 연 창
+  var pushed = 0;        // 기록에 쌓아 둔 창 칸 수(아직 pop 되지 않은 것)
+  var selfBack = 0;      // 우리가 부른 history.back() 이 만들 popstate 수
+  var pending = false;   // 방금 닫은 창의 기록 칸 — 다음 창이 이어받을 수 있음
+  var pendingTimer = 0;
+
+  function has(key) {
+    for (var i = 0; i < layers.length; i++) if (layers[i].key === key) return i;
+    return -1;
+  }
+  function isOpen(key) { return has(key) >= 0; }
+  function count() { return layers.length; }
+  function top() { return layers.length ? layers[layers.length - 1].key : null; }
+
+  function layerNo() {
+    var s = history.state;
+    var n = (s && typeof s.__bwLayer === 'number') ? s.__bwLayer : 0;
+    return n | 0;
+  }
+
+  function flushPending() {
+    pendingTimer = 0;
+    if (!pending) return;
+    pending = false;
+    if (pushed > 0) {
+      pushed--;
+      selfBack++;
+      try { history.back(); } catch (e) { selfBack--; pushed++; }
+    }
+  }
+
+  /* 창 열기. close(true) 는 화면만 닫습니다(history 는 SkyHist 가 맡습니다). */
+  function open(key, close) {
+    if (!key || typeof close !== 'function') return false;
+    var i = has(key);
+    if (i >= 0) { layers[i].close = close; return true; }
+
+    if (pending) {
+      /* 방금 닫은 창의 기록 칸을 그대로 이어받습니다 — back() 을 부르지 않습니다. */
+      pending = false;
+      if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = 0; }
+      layers.push({ key: key, close: close });
+      try {
+        history.replaceState({ __bwLayer: layerNo() || 1, __bwKey: key }, '', location.href);
+      } catch (e) { /* 기록을 못 쓰는 환경 */ }
+      return true;
+    }
+
+    layers.push({ key: key, close: close });
+    try {
+      history.pushState({ __bwLayer: layerNo() + 1, __bwKey: key }, '', location.href);
+      pushed++;
+    } catch (e) { /* 사생활 보호 모드 등 — 화면은 그대로 열고 기록만 못 쌓습니다 */ }
+    return true;
+  }
+
+  /* ✕·배경 클릭·Escape 로 직접 닫을 때 — 기록 칸 정리는 다음 틱에. */
+  function dismiss(key) {
+    var i = has(key);
+    if (i < 0) return false;
+    var L = layers.splice(i, 1)[0];
+    try { L.close(true); } catch (e) { /* 닫기 실패해도 기록은 정리합니다 */ }
+    pending = true;
+    if (!pendingTimer) pendingTimer = setTimeout(flushPending, 0);
+    return true;
+  }
+
+  /* 맨 위 창이 keys 안에 있을 때만 하나 닫습니다(여러 창을 함께 쓰는 모듈용). */
+  function dismissTop(keys) {
+    if (!layers.length) return false;
+    var k = layers[layers.length - 1].key;
+    if (keys && keys.indexOf(k) < 0) return false;
+    return dismiss(k);
+  }
+
+  /* 화면(탭)을 옮길 때 — 창은 조용히 닫고, 그 기록 칸은 새 화면이 차지합니다.
+     true 를 돌려주면 부르는 쪽(views.js)이 pushState 대신 replaceState 를 씁니다. */
+  function takeForNav() {
+    var had = layers.length > 0 || pending;
+    while (layers.length) {
+      var L = layers.pop();
+      try { L.close(true); } catch (e) { }
+    }
+    if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = 0; }
+    if (pending) { pending = false; }
+    if (layers.length === 0 && pushed > 0) pushed = 0;
+    return had;
+  }
+
+  /* 뒤로 가기 — views.js 의 popstate 가 화면 전환보다 먼저 부릅니다.
+     창을 하나 닫았으면 true(화면은 그대로), 아니면 false(뷰 전환 허용). */
+  function onPop() {
+    if (selfBack > 0) { selfBack--; return true; }        // 우리가 부른 back()
+    if (!layers.length) {
+      if (pending) { pending = false; if (pendingTimer) { clearTimeout(pendingTimer); pendingTimer = 0; } return true; }
+      if (pushed > 0) { pushed--; return true; }          // 남은 창 칸 — 화면은 지킵니다
+      return false;
+    }
+    var L = layers.pop();
+    if (pushed > 0) pushed--;
+    try { L.close(true); } catch (e) { }
+    return true;
+  }
+
+  return {
+    open: open,
+    dismiss: dismiss,
+    dismissTop: dismissTop,
+    dismissAll: function () { while (layers.length) dismiss(layers[layers.length - 1].key); },
+    isOpen: isOpen,
+    count: count,
+    top: top,
+    onPop: onPop,
+    takeForNav: takeForNav,
+    status: function () {
+      return { layers: layers.map(function (x) { return x.key; }), pushed: pushed, pending: pending,
+        selfBack: selfBack, state: history.state || null };
+    }
+  };
+})();
+
+</script>
+<script>
 /* ===== app.js ===== */
 /* =========================================================================
    별너울 — app.js (UI · 계산 · 저장)
@@ -15831,10 +16026,7 @@ window.Astro = (function () {
       else body.appendChild(fig);
     }
 
-    const modal = $('#modal');
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    state._lastFocus = document.activeElement;
+    openModalEl();          /* v3.88 — 뒤로 가기로 닫히도록 기록에 쌓습니다 */
     $('#modalClose').focus();
   }
 
@@ -15873,10 +16065,7 @@ window.Astro = (function () {
       }) : '') +
       (wide ? '<button class="mini-btn" type="button" data-card-wide="' + esc(wide.i) + '">전체 도감에서 보기</button>' : '') +
       '<button class="mini-btn" type="button" data-close="1">닫기</button></div>';
-    const modal = $('#modal');
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    state._lastFocus = document.activeElement;
+    openModalEl();          /* v3.88 — 뒤로 가기로 닫히도록 기록에 쌓습니다 */
     $('#modalClose').focus();
     const aimBtn = $('#modalBody [data-card-aim]');
     if (aimBtn) aimBtn.addEventListener('click', function () {
@@ -15908,12 +16097,27 @@ window.Astro = (function () {
       : esc(label);
     return '<div class="md-stat"><span>' + lab + '</span><strong>' + esc(value) + '</strong></div>';
   }
-  function closeModal() {
-    $('#modal').hidden = true;
+  function closeModal(fromHistory) {
+    const m = $('#modal');
+    if (!m) return;
+    m.hidden = true;
     document.body.style.overflow = '';
     if (state._lastFocus && state._lastFocus.focus) {
       try { state._lastFocus.focus(); } catch (e) { /* ignore */ }
     }
+    /* v3.88 — ✕·배경·Escape 로 직접 닫을 때만 기록 칸을 정리합니다.
+       (addEventListener 가 넘기는 이벤트 객체를 fromHistory 로 오인하지 않도록 === true) */
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('modal');
+  }
+  /* 도감 상세를 열 때 — 브라우저 「이전」 한 번에 닫히도록 기록에 한 칸 쌓습니다. */
+  function openModalEl() {
+    const modal = $('#modal');
+    if (!modal) return null;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    state._lastFocus = document.activeElement;
+    if (window.SkyHist) SkyHist.open('modal', closeModal);
+    return modal;
   }
 
   /* ------------------------------------------------------------ 계산기 */
@@ -20221,7 +20425,9 @@ window.Astro = (function () {
      ③ ⭐ 천체 즐겨찾기 — 로그인한 사람의 계정 metadata(user_metadata.favorites)에 저장.
         도감 상세 · 라이브 하늘 정보 카드 · 전천 지도 인스펙터에서 ☆ 토글, 비로그인이면
         안내 토스트 + 로그인 모달(로그인 뒤 그 천체를 이어서 담음). */
-  const APP_PATCH = '7';
+  /* v3.88 — 세부 수정판 8 (2026-12-01): ① ⭐ 라이브 하늘 즐겨찾기 카드·원터치 조준
+     ② 브라우저 「이전(뒤로 가기)」으로 열린 창 닫기 — hist.js(SkyHist)로 통합. */
+  const APP_PATCH = '8';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -21884,6 +22090,12 @@ window.Astro = (function () {
     const card = $('#liveTimeCard');
     if (!card) return;
     ltc.open = !!open;
+    /* v3.88 — 같은 자리를 쓰는 다른 카드는 닫습니다. */
+    if (ltc.open) {
+      try { if (window.SatSky && SatSky.closePanel) SatSky.closePanel(); } catch (e) { }
+      try { if (window.FovGuide && FovGuide.closeCard) FovGuide.closeCard(); } catch (e) { }
+      try { if (window.SkyLiveFav && SkyLiveFav.closeCard) SkyLiveFav.closeCard(); } catch (e) { }
+    }
     card.hidden = !ltc.open;
     if (ltc.open) syncLiveTimeCard();
     const btn = $('#liveTimeBtn');
@@ -21891,6 +22103,20 @@ window.Astro = (function () {
       btn.setAttribute('aria-expanded', String(ltc.open));
       btn.classList.toggle('is-on', ltc.open);
     }
+    if (window.SkyHist) {
+      if (ltc.open) SkyHist.open('liveTimeCard', closeLiveTimeCard);
+      else SkyHist.dismiss('liveTimeCard');
+    }
+  }
+  /* SkyHist 가 부르는 닫기 — 화면만 닫고 기록은 SkyHist 가 맡습니다. */
+  function closeLiveTimeCard(fromHistory) {
+    const card = $('#liveTimeCard');
+    if (!card) return;
+    ltc.open = false;
+    card.hidden = true;
+    const btn = $('#liveTimeBtn');
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('is-on'); }
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('liveTimeCard');
   }
   function initLiveTime() {
     const card = $('#liveTimeCard');
@@ -24244,10 +24470,7 @@ window.Astro = (function () {
       else body.appendChild(fig);
     }
 
-    const modal = $('#modal');
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    state._lastFocus = document.activeElement;
+    openModalEl();          /* v3.88 — 뒤로 가기로 닫히도록 기록에 쌓습니다 */
     $('#modalClose').focus();
   }
 
@@ -24460,15 +24683,18 @@ window.Astro = (function () {
     /* 1) ☰ 더보기 드롭다운 */
     const btn = $('#btnMore'), menu = $('#moreMenu');
     if (btn && menu) {
-      const closeMenu = function (focus) {
+      const closeMenu = function (focus, fromHistory) {
         if (menu.hidden) return;
         menu.hidden = true;
         btn.setAttribute('aria-expanded', 'false');
-        if (focus) btn.focus();
+        if (focus === true) btn.focus();
+        /* v3.88 — ✕·바깥 누름·Escape 로 닫으면 기록 칸도 정리(버로 가기 한 번에 닫힘) */
+        if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('moreMenu');
       };
       const openMenu = function () {
         menu.hidden = false;
         btn.setAttribute('aria-expanded', 'true');
+        if (window.SkyHist) SkyHist.open('moreMenu', closeMenu);
       };
       btn.addEventListener('click', function (e) {
         e.preventDefault();
@@ -24664,6 +24890,42 @@ window.Astro = (function () {
     return true;
   }
 
+  /* v3.88 — ⭐ 즐겨찾기 항목의 지금 좌표.
+     해·달·행성처럼 시간에 따라 움직이는 천체는 **저장 당시 좌표가 아니라
+     지금 라이브 뷰 시각(state.last.jd)의 실제 위치**를 돌려줍니다.
+     (도감·전체 도감 항목 중 행성·달·태양도 저장 좌표가 낡았으므로 같은 규칙) */
+  function savedMovingKey(entry) {
+    if (!entry) return null;
+    const kind = String(entry.kind || '');
+    const id = String(entry.id || '');
+    if (kind === 'sun') return 'sun';
+    if (kind === 'moon') return 'moon';
+    if (kind === 'planet') return id.indexOf('planet:') === 0 ? id.slice(7) : (entry.key || null);
+    if (id.indexOf('planet:') === 0) return id.slice(7);
+    const oid = id.indexOf('cat:') === 0 ? id.slice(4) : '';
+    const o = oid ? D.catalog.find(function (x) { return x.id === oid; }) : null;
+    return (o && o.dynamic) ? o.dynamic : null;
+  }
+  function savedAimable(entry) {
+    if (!entry) return false;
+    if (savedMovingKey(entry)) return true;
+    return entry.ra != null && entry.dec != null && isFinite(Number(entry.ra)) && isFinite(Number(entry.dec));
+  }
+  function savedAim(entry) {
+    if (!entry || !savedAimable(entry)) return false;
+    const dyn = savedMovingKey(entry);
+    if (dyn) {
+      try {
+        const c = state.last || computeNight();
+        const p = dynPos(dyn, c.jd);
+        if (p && p.raH != null && p.decD != null) {
+          return aimRaDec(A.mod(p.raH * 15, 360), p.decD, entry.name || p.name);
+        }
+      } catch (e) { /* 계산이 안 되면 저장 좌표로 */ }
+    }
+    return aimRaDec(Number(entry.ra), Number(entry.dec), entry.name);
+  }
+
   window.OneulBam = {
     /* v3.85 — 게시판·사진첩·위성·화각 등 다른 모듈이 부르는 공용 토스트.
        (예전에는 내보내지 않아 각 모듈의 안내 문구가 화면에 뜨지 않았습니다) */
@@ -24673,6 +24935,10 @@ window.Astro = (function () {
     computeNight: computeNight,
     aimAt: aimAt,
     aimRaDec: aimRaDec,
+    aimSaved: savedAim,
+    savedAimable: savedAimable,
+    savedMovingKey: savedMovingKey,
+    liveTimeCard: setLiveTimeCard,
     aimObject: aimObject,
     obsGrade: function (o) { return ObsGrade.of(o); },
     /* v3.87 — 마이페이지의 ⭐ 즐겨찾기에서 이름만 있는 하늘의 점도 같은 카드로 엽니다. */
@@ -25283,10 +25549,17 @@ window.SatSky = (function () {
       var tbtn = $('#liveTimeBtn'); if (tbtn) { tbtn.setAttribute('aria-expanded', 'false'); tbtn.classList.remove('is-on'); }
       var fb = $('#liveFovBtn'); if (fb) { fb.classList.remove('is-on'); fb.setAttribute('aria-expanded', 'false'); }
       if (window.FovGuide && window.FovGuide.closeCard) window.FovGuide.closeCard();
+      /* v3.88 — ⭐ 즐겨찾기 카드도 같은 자리이므로 함께 닫습니다. */
+      if (window.SkyLiveFav && window.SkyLiveFav.closeCard) window.SkyLiveFav.closeCard();
     }
     card.hidden = !S.panelOpen;
     var b = $('#liveSatBtn');
     if (b) { b.classList.toggle('is-on', S.panelOpen); b.setAttribute('aria-expanded', String(S.panelOpen)); }
+    /* v3.88 — 브라우저 뒤로 가기 한 번에 위성 카드가 닫힙니다. */
+    if (window.SkyHist) {
+      if (S.panelOpen) SkyHist.open('satCard', function () { openPanel(false); });
+      else SkyHist.dismiss('satCard');
+    }
     if (S.panelOpen) { paintPanel(); if (!S.passAt) setTimeout(function () { allPasses(); paintPanel(); }, 30); }
   }
 
@@ -25637,16 +25910,22 @@ window.FovGuide = (function () {
     if (!card) return;
     var want = open != null ? !!open : card.hidden;
     if (want) {
-      /* 같은 자리를 쓰는 다른 카드(시각·위성)는 닫습니다. */
+      /* 같은 자리를 쓰는 다른 카드(시각·위성·즐겨찾기)는 닫습니다. */
       var sc = $('#satCard'); if (sc) sc.hidden = true;
       var tc = $('#liveTimeCard'); if (tc) tc.hidden = true;
       var tb = $('#liveTimeBtn'); if (tb) { tb.setAttribute('aria-expanded', 'false'); tb.classList.remove('is-on'); }
       var sb = $('#liveSatBtn'); if (sb) { sb.classList.remove('is-on'); sb.setAttribute('aria-expanded', 'false'); }
       if (window.SatSky && window.SatSky.closePanel) window.SatSky.closePanel();
+      if (window.SkyLiveFav && window.SkyLiveFav.closeCard) window.SkyLiveFav.closeCard();
     }
     card.hidden = !want;
     var b = $('#liveFovBtn');
     if (b) { b.classList.toggle('is-on', want); b.setAttribute('aria-expanded', String(want)); }
+    /* v3.88 — 브라우저 뒤로 가기 한 번에 화각 카드가 닫힙니다. */
+    if (window.SkyHist) {
+      if (want) SkyHist.open('fovCard', function () { if (!card.hidden) openCard(false); });
+      else SkyHist.dismiss('fovCard');
+    }
     if (want) { paint(); if (P.on) readCalcQuiet(); }
   }
   function readCalcQuiet() { /* 카드가 열릴 때 계산기 값과 다르면 안내만 */ }
@@ -26293,6 +26572,7 @@ window.DDay = (function () {
     if (!d) return;
     d.hidden = false;
     document.body.classList.add('space-lock');
+    if (window.SkyHist) SkyHist.open('cookieDrawer', spaceClose);
     var ck = $('.sd-close', d); if (ck) ck.focus();
     if (CK.state === 'idle') loadCookieManifest();
     /* v3.84 — 남현님 제보 「서랍을 닫았다 다시 열어도 같은 쿠키만 나와요」.
@@ -26786,7 +27066,7 @@ window.DDay = (function () {
   function openLightbox() {
     var m = $('#spaceModal');
     if (!m) return;
-    lbPush();
+    if (window.SkyHist) SkyHist.open('spaceModal', spaceClose);
     var list = STATE.lbList && STATE.lbList.length ? STATE.lbList : SD.GALLERY.map(function (g, i) { return i; });
     var gi = list[STATE.lbIndex];
     var g = SD.GALLERY[gi];
@@ -27201,7 +27481,7 @@ window.DDay = (function () {
     STATE.lbList = []; STATE.lbIndex = 0;
     m.hidden = false;
     document.body.classList.add('space-lock');
-    lbPush();
+    if (window.SkyHist) SkyHist.open('spaceModal', spaceClose);
     var h = altitudeOf(o);
     $('.sm-media', m).classList.remove('is-text');
     var imgEl = $('#smImg');
@@ -27983,34 +28263,17 @@ window.DDay = (function () {
   /* ======================================================================
      공통 닫기 / 키보드
      ====================================================================== */
-  /* 사진 모달을 브라우저 기록에 한 칸 올려 둡니다.
-     아이폰 앱(standalone)에서 화면 왼쪽 가장자리를 밀거나 뒤로 가기를 누르면
-     페이지가 아니라 '보고 있던 사진 창'이 닫히게 됩니다. */
-  var LB_HIST = false;
-  function lbPush() {
-    if (LB_HIST) return;
-    try { history.pushState({ lb: 1 }, ''); LB_HIST = true; } catch (e) { }
-  }
-  function lbPop() {
-    if (!LB_HIST) return;
-    LB_HIST = false;
-    try { history.back(); } catch (e) { }
-  }
-  window.addEventListener('popstate', function () {
-    var m = document.getElementById('spaceModal');
-    if (m && !m.hidden) {
-      LB_HIST = false;
-      m.hidden = true;
-      document.body.classList.remove('space-lock');
-    }
-  });
+  /* v3.88 — 우주 쿠키 · AI 도우미 · 사진 라이트박스의 기록 관리를 hist.js(SkyHist) 로 통합했습니다.
+     (예전에는 사진 라이트박스만 LB_HIST 로 따로 쌓아, 쿠키·AI 는 뒤로 가기로 닫히지 않았습니다)
+     SkyHist 가 부르는 닫기 콜백은 **화면만** 닫고, ✕·배경·Escape 로 직접 닫을 때만
+     closeAll() 이 기록 칸을 정리합니다. */
+  var SPACE_KEYS = ['cookieDrawer', 'aiDrawer', 'spaceModal'];
 
-  function closeAll() {
-    ['cookieDrawer', 'aiDrawer', 'spaceModal'].forEach(function (id) {
+  function spaceClose(fromHistory) {
+    SPACE_KEYS.forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.hidden = true;
     });
-    lbPop();
     document.body.classList.remove('space-lock');
     // 닫을 때 저장하지 않은 키가 입력칸에 남아 있지 않게 하고, 설정 패널·⚙ 상태를 접습니다.
     var key = document.getElementById('aiKey');
@@ -28022,6 +28285,12 @@ window.DDay = (function () {
     if (gear) gear.setAttribute('aria-expanded', 'false');
     if (document.getElementById('aiStatus')) $('#aiStatus').textContent = '';
   }
+
+  function closeAll(fromHistory) {
+    spaceClose(true);
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismissTop(SPACE_KEYS);
+  }
+
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       if (!$('#spaceModal').hidden) { closeAll(); return; }
@@ -28039,6 +28308,7 @@ window.DDay = (function () {
     if (!d) return;
     d.hidden = false;
     document.body.classList.add('space-lock');
+    if (window.SkyHist) SkyHist.open('aiDrawer', spaceClose);
     setTimeout(function () { var i = $('#aiInput'); if (i) i.focus(); }, 60);
   }
 
@@ -28802,6 +29072,8 @@ window.SkyAuth = (function () {
     d.innerHTML = tpl(S.mode, reason || '');
     d.hidden = false;
     document.body.classList.add('au-open');
+    /* v3.88 — 뒤로 가기 한 번에 로그인 창이 닫힙니다. */
+    if (window.SkyHist) SkyHist.open('authModal', close);
     setTimeout(function () {
       var e = $('#auEmail');
       if (e) { try { e.focus(); } catch (err) { } }
@@ -28809,11 +29081,12 @@ window.SkyAuth = (function () {
     }, 70);
   }
 
-  function close() {
+  function close(fromHistory) {
     var d = document.getElementById('authModal');
     if (d) { d.hidden = true; d.innerHTML = ''; }
     document.body.classList.remove('au-open');
     if (S.pending) { var p = S.pending; S.pending = null; p.resolve(null); }
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('authModal');
   }
 
   function switchTab(mode) {
@@ -29410,16 +29683,18 @@ window.SkyBoard = (function () {
       '  </div></div>';
     box.hidden = false;
     document.body.classList.add('ms-open');
+    if (window.SkyHist) SkyHist.open('msModal', closePost);   /* v3.88 — 뒤로 가기로 닫힘 */
     var x = $('.ms-modal-x', box);
     if (x) x.focus();
   }
-  function closePost() {
+  function closePost(fromHistory) {
     var box = $('#msModal');
     if (!box) return;
     box.hidden = true;
     box.innerHTML = '';
     document.body.classList.remove('ms-open');
     B.openId = null;
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('msModal');
   }
 
   /* --------------------------------------------------------- 올리기·고치기 폼 */
@@ -29471,6 +29746,7 @@ window.SkyBoard = (function () {
       '</div>';
     box.hidden = false;
     document.body.classList.add('ms-open');
+    if (window.SkyHist) SkyHist.open('msForm', closeForm_);   /* v3.88 — 뒤로 가기로 닫힘 */
     var f = $('#msFile');
     if (f) f.addEventListener('change', function () { pickFile(f.files && f.files[0]); });
     var sub = $('#msSubmit');
@@ -29574,12 +29850,13 @@ window.SkyBoard = (function () {
     });
   }
 
-  function closeForm_() {
+  function closeForm_(fromHistory) {
     var box = $('#msForm');
     if (!box) return;
     box.hidden = true; box.innerHTML = '';
     document.body.classList.remove('ms-open');
     B.edit = null;
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('msForm');
   }
 
   /* 개발자 승인 — 검토 대기 사진을 바로 공개합니다. */
@@ -29833,6 +30110,13 @@ window.SkyFav = (function () {
   'use strict';
 
   var MAX = 200;      // 계정 metadata 가 지나치게 커지지 않게 (1개 ≈ 100바이트)
+  var subs = [];      // v3.88 — 목록이 바뀔 때 알립니다(라이브 즐겨찾기 카드 등)
+
+  function emit() {
+    for (var i = 0; i < subs.length; i++) {
+      try { subs[i](); } catch (e) { /* 한 곳이 실패해도 나머지는 그대로 */ }
+    }
+  }
 
   function auth() { return window.SkyAuth || null; }
   function user() { var a = auth(); return a ? a.user() : null; }
@@ -29926,11 +30210,13 @@ window.SkyFav = (function () {
     }
     /* 먼저 화면을 바꾸고(빠른 반응) 저장한다. 실패하면 세션 값 기준으로 되돌립니다. */
     paint(cur);
+    emit();
     save(cur).then(function () {
       toast(adding ? '⭐ ' + entry.name + ' 을(를) 즐겨찾기에 담았습니다.' : '☆ ' + entry.name + ' 을(를) 즐겨찾기에서 뺐습니다.');
       if (window.SkyMypage && window.SkyMypage.onFavorites) window.SkyMypage.onFavorites();
     }).catch(function (e) {
       paint(list());
+      emit();
       toast('즐겨찾기를 계정에 저장하지 못했습니다. ' + ((e && e.message) || '잠시 뒤 다시 시도해 주세요.'));
     });
   }
@@ -29997,7 +30283,250 @@ window.SkyFav = (function () {
     toggle: toggle,
     button: button,
     paint: paint,
+    /* v3.88 — 담기/빼기·로그인 변경 때 부르는 구독 */
+    onChange: function (fn) { if (typeof fn === 'function') subs.push(fn); },
     MAX: MAX
+  };
+})();
+
+</script>
+<script>
+/* ===== live-fav.js ===== */
+/* =========================================================================
+   live-fav.js — ⭐ 라이브 하늘 안의 즐겨찾기 목록·조준 (v3.88)
+   -------------------------------------------------------------------------
+   라이브 하늘(`#live`) 오른쪽 확대 열에 ⭐ 버튼(`#liveFavBtn`)을 두고,
+   누르면 그 자리에서 `SkyFav.list()` 를 카드(`#liveFavCard`)로 펼칩니다.
+
+   · 비로그인 — 「로그인 · 회원가입」 안내. 로그인을 마치면 카드가 곧바로 목록으로.
+   · 로그인 · 0개 — 도감에서 ☆ 로 담으라는 안내 + `#catalog` 이동 버튼.
+   · 목록 — 이름 · 분류 · `🎯 조준` · `☆ 해제`.
+       🎯 조준은 `OneulBam.savedAim(entry)` 가 맡습니다. 해·달·행성처럼 시간에 따라
+       움직이는 천체는 **저장 당시 좌표가 아니라 지금 라이브 뷰 시각의 실제 위치**로
+       조준하고, 좌표가 없는 항목은 버튼을 잠급니다.
+   · 열 때 같은 자리를 쓰는 다른 카드(시각·화각·위성·조작)는 닫습니다.
+   · 브라우저 뒤로 가기 — `SkyHist` 를 거쳐 함께 닫힙니다.
+   ========================================================================= */
+window.SkyLiveFav = (function () {
+  'use strict';
+
+  var KEY = 'liveFavCard';
+  var KINDLABEL = { cat: '도감', wide: '전체 도감', star: '항성', con: '별자리',
+    planet: '행성', moon: '달', sun: '태양' };
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function toast(m) { if (window.OneulBam && window.OneulBam.toast) window.OneulBam.toast(m); }
+  function auth() { return window.SkyAuth || null; }
+  function user() { var a = auth(); return a && a.user ? a.user() : null; }
+  function favs() { return (window.SkyFav && SkyFav.list) ? SkyFav.list() : []; }
+  function find(id) {
+    var l = favs();
+    for (var i = 0; i < l.length; i++) if (l[i].id === String(id)) return l[i];
+    return null;
+  }
+  function label(e) { return e.sub || KINDLABEL[e.kind] || '천체'; }
+
+  /* 조준할 수 있는가 — 저장 좌표가 있거나, 해·달·행성처럼 지금 위치를 계산할 수 있는 항목.
+     (행성 도감 항목은 저장 좌표가 낡았으므로 app.js 가 지금 위치로 다시 계산합니다.) */
+  function aimable(e) {
+    if (window.OneulBam && OneulBam.savedAimable) {
+      try { return !!OneulBam.savedAimable(e); } catch (err) { }
+    }
+    return e && e.ra != null && e.dec != null;
+  }
+
+  /* ---------------------------------------------------------------- 그리기 */
+  function render() {
+    var card = $('#liveFavCard');
+    if (!card || card.hidden) return;
+    var body = $('#liveFavBody');
+    var cnt = $('#liveFavCount');
+    if (!body) return;
+
+    if (!user()) {
+      if (cnt) cnt.textContent = '';
+      body.innerHTML =
+        '<div class="lf-empty">' +
+        '<p>로그인하면 저장한 천체 즐겨찾기를 바로 불러와 조준할 수 있어요.</p>' +
+        '<button class="btn btn-primary btn-sm" type="button" data-lf-login="1">로그인 · 회원가입</button>' +
+        '</div>';
+      return;
+    }
+
+    var list = favs();
+    if (cnt) cnt.textContent = list.length ? list.length + '개' : '';
+    if (!list.length) {
+      body.innerHTML =
+        '<div class="lf-empty">' +
+        '<p>아직 즐겨찾기한 천체가 없습니다. 도감에서 <b>☆ 즐겨찾기</b>를 눌러 담아 보세요.</p>' +
+        '<button class="mini-btn" type="button" data-lf-goto="1">🔭 도감에서 담기</button>' +
+        '</div>';
+      return;
+    }
+
+    body.innerHTML = list.map(function (e) {
+      var ok = aimable(e);
+      return '<div class="lf-row" data-lf-row="' + esc(e.id) + '">' +
+        '<div class="lf-txt"><b>' + esc(e.name) + '</b><span>' + esc(label(e)) + '</span></div>' +
+        '<div class="lf-acts">' +
+        '<button class="mini-btn lf-aim" type="button" data-lf-aim="' + esc(e.id) + '"' +
+        (ok ? ' title="지금 하늘에서 이 천체를 조준합니다"'
+          : ' disabled aria-disabled="true" title="저장된 좌표가 없어 조준할 수 없습니다"') +
+        '>🎯 조준</button>' +
+        '<button class="mini-btn lf-del" type="button" data-lf-del="' + esc(e.id) + '"' +
+        ' aria-label="' + esc(e.name) + ' 즐겨찾기에서 빼기">☆ 해제</button>' +
+        '</div></div>';
+    }).join('');
+  }
+
+  /* ------------------------------------------------------- 같은 자리 카드 닫기 */
+  function closeControls() {
+    var panel = $('#live .live-panel') || $('.live-panel');
+    var tools = $('#liveToolsBtn');
+    if (panel) panel.classList.remove('is-controls-open');
+    if (tools) { tools.setAttribute('aria-expanded', 'false'); tools.textContent = '⚙ 조작'; }
+  }
+  function closeSiblings() {
+    try { if (window.SatSky && SatSky.closePanel) SatSky.closePanel(); } catch (e) { }
+    try { if (window.FovGuide && FovGuide.closeCard) FovGuide.closeCard(); } catch (e) { }
+    try { if (window.OneulBam && OneulBam.liveTimeCard) OneulBam.liveTimeCard(false); } catch (e) { }
+    closeControls();
+    try { if (window.SkyHist && SkyHist.isOpen('liveControls')) SkyHist.dismiss('liveControls'); } catch (e) { }
+  }
+
+  /* ------------------------------------------------------------------ 열기/닫기 */
+  function open(on) {
+    var card = $('#liveFavCard');
+    if (!card) return;
+    var want = on == null ? !!card.hidden : !!on;
+    if (want) closeSiblings();
+    card.hidden = !want;
+    var b = $('#liveFavBtn');
+    if (b) {
+      b.classList.toggle('is-on', want);
+      b.setAttribute('aria-pressed', String(want));
+      b.setAttribute('aria-expanded', String(want));
+    }
+    if (want) {
+      render();
+      if (window.SkyHist) SkyHist.open(KEY, close);
+    } else if (window.SkyHist) {
+      SkyHist.dismiss(KEY);
+    }
+  }
+
+  /* 화면만 닫기 — SkyHist 가 부르는 콜백 (fromHistory=true) */
+  function close(fromHistory) {
+    var card = $('#liveFavCard');
+    if (!card) return;
+    card.hidden = true;
+    var b = $('#liveFavBtn');
+    if (b) {
+      b.classList.remove('is-on');
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-expanded', 'false');
+    }
+    if (!fromHistory && window.SkyHist) SkyHist.dismiss(KEY);
+  }
+
+  /* ------------------------------------------------------------------- 조준 */
+  function aim(e) {
+    if (!e) return;
+    var B = window.OneulBam;
+    if (!B) return;
+    var ok = false;
+    if (B.aimSaved) ok = !!B.aimSaved(e);
+    else if (B.savedAim) ok = !!B.savedAim(e);
+    else if (B.aimRaDec && e.ra != null && e.dec != null) ok = !!B.aimRaDec(Number(e.ra), Number(e.dec), e.name);
+    if (!ok) {
+      toast(e.name + ' 은(는) 저장된 좌표가 없어 조준할 수 없습니다.');
+      return;
+    }
+    close(false);
+  }
+
+  function goCatalog() {
+    close(false);
+    try {
+      if (window.__VIEWS_MODE__ && window.__views && window.__views.go) { window.__views.go('catalog'); return; }
+    } catch (e) { }
+    try { location.hash = '#catalog'; } catch (e2) { }
+  }
+
+  /* ------------------------------------------------------------------ 배선 */
+  function wire() {
+    var b = $('#liveFavBtn');
+    if (b && !b.dataset.wired) {
+      b.dataset.wired = '1';
+      b.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        open();
+      });
+    }
+    var card = $('#liveFavCard');
+    if (card && !card.dataset.wired) {
+      card.dataset.wired = '1';
+      card.addEventListener('click', function (e) {
+        var t = e.target;
+        if (!t || !t.closest) return;
+        if (t.closest('#liveFavClose')) { e.preventDefault(); close(false); return; }
+        var del = t.closest('[data-lf-del]');
+        if (del) {
+          e.preventDefault(); e.stopPropagation();
+          var de = find(del.getAttribute('data-lf-del'));
+          if (de && window.SkyFav && SkyFav.toggle) SkyFav.toggle(de);
+          return;
+        }
+        var am = t.closest('[data-lf-aim]');
+        if (am) {
+          e.preventDefault(); e.stopPropagation();
+          if (am.disabled) return;
+          aim(find(am.getAttribute('data-lf-aim')));
+          return;
+        }
+        if (t.closest('[data-lf-login]')) {
+          e.preventDefault();
+          var a = auth();
+          if (a && a.requireLogin) {
+            a.requireLogin({
+              reason: '로그인하면 저장한 천체 즐겨찾기를 바로 불러와 조준할 수 있어요.',
+              then: function () { render(); }
+            });
+          } else if (a && a.open) a.open('login', '로그인하면 저장한 천체 즐겨찾기를 바로 불러올 수 있어요.');
+          return;
+        }
+        if (t.closest('[data-lf-goto]')) { e.preventDefault(); goCatalog(); return; }
+        /* 카드 안의 다른 곳을 눌렀을 때 라이브 하늘로 클릭이 번지지 않게 */
+        e.stopPropagation();
+      });
+      card.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+      card.addEventListener('touchstart', function (e) { e.stopPropagation(); }, { passive: true });
+    }
+  }
+
+  function boot() {
+    wire();
+    var a = auth();
+    if (a && a.onChange) a.onChange(function () { render(); });
+    if (window.SkyFav && SkyFav.onChange) SkyFav.onChange(function () { render(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(boot, 0); });
+  else setTimeout(boot, 0);
+
+  return {
+    open: open,
+    closeCard: function () { close(false); },
+    render: render,
+    status: function () {
+      var c = $('#liveFavCard');
+      return { open: !!(c && !c.hidden), n: favs().length, login: !!user() };
+    }
   };
 })();
 
@@ -30647,18 +31176,20 @@ window.ShareBoard = (function () {
       '</div>';
     box.hidden = false;
     document.body.classList.add('bd-open');
+    if (window.SkyHist) SkyHist.open('bdModal', closePost);   /* v3.88 — 뒤로 가기로 닫힘 */
     loadComments(p.id);
     var x = $('.bd-card .bd-x', box);
     if (x) x.focus();
   }
 
-  function closePost() {
+  function closePost(fromHistory) {
     var box = $('#bdModal');
     if (!box) return;
     box.hidden = true; box.innerHTML = '';
     document.body.classList.remove('bd-open');
     B.open = null;
     B.cmts = [];
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('bdModal');
   }
 
   function loadComments(pid) {
@@ -30829,16 +31360,18 @@ window.ShareBoard = (function () {
       '</div>';
     box.hidden = false;
     document.body.classList.add('bd-open');
+    if (window.SkyHist) SkyHist.open('bdForm', closeForm);   /* v3.88 — 뒤로 가기로 닫힘 */
     var t = $('#bdTtl');
     if (t) t.focus();
   }
 
-  function closeForm() {
+  function closeForm(fromHistory) {
     var box = $('#bdForm');
     if (!box) return;
     box.hidden = true; box.innerHTML = '';
     document.body.classList.remove('bd-open');
     B.edit = null;
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('bdForm');
   }
 
   function val(id) { var el = $('#' + id); return el ? String(el.value || '').trim() : ''; }
@@ -40370,15 +40903,17 @@ window.LabSims = (function () {
           : '<p class="nd-note">요약은 Spaceflight News가 제공한 원문 요약(영어)입니다. 자세한 내용은 원문에서 확인하세요.</p>') +
       '<div class="nd-links"><a class="btn btn-primary btn-sm" href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">원문 열기 ↗</a>' +
       '<button class="btn btn-ghost btn-sm" type="button" data-news-close="1">닫기</button></div>';
+    if (window.SkyHist) SkyHist.open('newsModal', closeDetail);   /* v3.88 — 뒤로 가기로 닫힘 */
     var c = $('.modal-close', m);
     if (c) c.focus();
   }
 
-  function closeDetail() {
+  function closeDetail(fromHistory) {
     var m = $('#newsModal');
     if (!m) return;
     m.hidden = true;
     document.body.classList.remove('space-lock');
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('newsModal');
   }
 
   function init() {
@@ -40419,7 +40954,9 @@ window.LabSims = (function () {
     fetchNews(false);
   }
 
-  window.NewsUI = { init: init, refresh: function () { fetchNews(true); } };
+  window.NewsUI = { init: init, refresh: function () { fetchNews(true); },
+    /* v3.88 — 검증·딥링크용: 기사 하나를 상세 창으로 엽니다. */
+    open: openDetail, close: closeDetail };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
@@ -40751,6 +41288,8 @@ window.LabSims = (function () {
     if (!d) { build(); d = $('#feedbackDrawer'); }
     d.hidden = false;
     document.body.classList.add('space-lock');
+    /* v3.88 — 뒤로 가기 한 번에 피드백 창이 닫힙니다. */
+    if (window.SkyHist) SkyHist.open('feedbackDrawer', close);
     var sc = currentScreen();
     var ctx = $('#fbContext');
     if (ctx && !ctx.value) ctx.value = sc.label + ' 화면';
@@ -40762,11 +41301,12 @@ window.LabSims = (function () {
     if (ta) setTimeout(function () { ta.focus(); }, 80);
   }
 
-  function close() {
+  function close(fromHistory) {
     var d = $('#feedbackDrawer');
     if (!d) return;
     d.hidden = true;
     document.body.classList.remove('space-lock');
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('feedbackDrawer');
   }
 
   window.Feedback = { open: open, close: close, endpoint: FORMSPREE_ENDPOINT };
@@ -40939,8 +41479,15 @@ window.LabSims = (function () {
     if (name === 'mypage' && window.SkyMypage && window.SkyMypage.enter) window.SkyMypage.enter();
     if (push) {
       var key = hashKey || name;
-      try { history.pushState({ view: name }, '', '#' + key); }
-      catch (e) { historyOK = false; try { location.hash = key; } catch (e2) { } }
+      /* v3.88 — 창(모달·서랍)이 열린 채로 화면을 옮기면, 그 창을 닫고
+         방금 쌓아 둔 기록 칸을 새 화면이 그대로 이어받습니다(replaceState).
+         쌓지 않고 push 하면 「뒤로」가 한 번 더 필요해집니다. */
+      var reuse = false;
+      try { if (window.SkyHist && window.SkyHist.takeForNav) reuse = window.SkyHist.takeForNav(); } catch (e0) { }
+      try {
+        if (reuse) history.replaceState({ view: name }, '', '#' + key);
+        else history.pushState({ view: name }, '', '#' + key);
+      } catch (e) { historyOK = false; try { location.hash = key; } catch (e2) { } }
     }
     // 화면 전환 뒤 도감 탭 등이 자기 크기를 다시 재도록
     window.dispatchEvent(new Event('resize'));
@@ -40963,7 +41510,12 @@ window.LabSims = (function () {
     var name = MAP[key] || DEFAULT;
     show(name, key || null, push);
   }
-  window.addEventListener('popstate', function () { fromLocation(false); });
+  /* v3.88 — 뒤로 가기는 **열려 있는 창을 먼저 닫습니다**.
+     SkyHist 가 창을 닫았으면(true) 화면 전환은 하지 않고 보던 화면을 그대로 둡니다. */
+  window.addEventListener('popstate', function () {
+    try { if (window.SkyHist && window.SkyHist.onPop && window.SkyHist.onPop()) return; } catch (e) { }
+    fromLocation(false);
+  });
   window.addEventListener('hashchange', function () {
     var key = (location.hash || '').replace('#', '');
     if (!key) return;
@@ -41036,6 +41588,12 @@ window.LabSims = (function () {
   function wireLive() {
     var tools = document.getElementById('liveToolsBtn');
     var panel = document.querySelector('#live .live-panel');
+    /* v3.88 — 조작 시트도 뒤로 가기 한 번에 닫힙니다(화면만 닫는 콜백). */
+    function closeLiveControls(fromHistory) {
+      if (panel) panel.classList.remove('is-controls-open');
+      if (tools) { tools.setAttribute('aria-expanded', 'false'); tools.textContent = '⚙ 조작'; }
+      if (fromHistory !== true && window.SkyHist) window.SkyHist.dismiss('liveControls');
+    }
     if (tools && panel && !tools.dataset.wired) {
       tools.dataset.wired = '1';
       tools.addEventListener('click', function (e) {
@@ -41043,6 +41601,18 @@ window.LabSims = (function () {
         var open = panel.classList.toggle('is-controls-open');
         tools.setAttribute('aria-expanded', open ? 'true' : 'false');
         tools.textContent = open ? '✕ 닫기' : '⚙ 조작';
+        if (window.SkyHist) {
+          if (open) {
+            /* 같은 자리를 쓰는 라이브 카드들은 접습니다. */
+            try { if (window.SatSky && SatSky.closePanel) SatSky.closePanel(); } catch (e1) { }
+            try { if (window.FovGuide && FovGuide.closeCard) FovGuide.closeCard(); } catch (e2) { }
+            try { if (window.SkyLiveFav && SkyLiveFav.closeCard) SkyLiveFav.closeCard(); } catch (e3) { }
+            try { if (window.OneulBam && OneulBam.liveTimeCard) OneulBam.liveTimeCard(false); } catch (e4) { }
+            window.SkyHist.open('liveControls', closeLiveControls);
+          } else {
+            window.SkyHist.dismiss('liveControls');
+          }
+        }
       });
     }
     var ctrl = document.getElementById('liveControls');
@@ -41052,10 +41622,7 @@ window.LabSims = (function () {
       close.className = 'lc-close';
       close.id = 'liveControlsClose';
       close.textContent = '✕ 조작 닫기';
-      close.addEventListener('click', function () {
-        if (panel) panel.classList.remove('is-controls-open');
-        if (tools) { tools.setAttribute('aria-expanded', 'false'); tools.textContent = '⚙ 조작'; }
-      });
+      close.addEventListener('click', function () { closeLiveControls(); });
       ctrl.insertBefore(close, ctrl.firstChild);
     }
     var cal2 = document.getElementById('liveCalBtnQ');

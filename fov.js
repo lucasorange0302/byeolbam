@@ -237,16 +237,22 @@ window.FovGuide = (function () {
     if (!card) return;
     var want = open != null ? !!open : card.hidden;
     if (want) {
-      /* 같은 자리를 쓰는 다른 카드(시각·위성)는 닫습니다. */
+      /* 같은 자리를 쓰는 다른 카드(시각·위성·즐겨찾기)는 닫습니다. */
       var sc = $('#satCard'); if (sc) sc.hidden = true;
       var tc = $('#liveTimeCard'); if (tc) tc.hidden = true;
       var tb = $('#liveTimeBtn'); if (tb) { tb.setAttribute('aria-expanded', 'false'); tb.classList.remove('is-on'); }
       var sb = $('#liveSatBtn'); if (sb) { sb.classList.remove('is-on'); sb.setAttribute('aria-expanded', 'false'); }
       if (window.SatSky && window.SatSky.closePanel) window.SatSky.closePanel();
+      if (window.SkyLiveFav && window.SkyLiveFav.closeCard) window.SkyLiveFav.closeCard();
     }
     card.hidden = !want;
     var b = $('#liveFovBtn');
     if (b) { b.classList.toggle('is-on', want); b.setAttribute('aria-expanded', String(want)); }
+    /* v3.88 — 브라우저 뒤로 가기 한 번에 화각 카드가 닫힙니다. */
+    if (window.SkyHist) {
+      if (want) SkyHist.open('fovCard', function () { if (!card.hidden) openCard(false); });
+      else SkyHist.dismiss('fovCard');
+    }
     if (want) { paint(); if (P.on) readCalcQuiet(); }
   }
   function readCalcQuiet() { /* 카드가 열릴 때 계산기 값과 다르면 안내만 */ }

@@ -4356,9 +4356,40 @@ body.red .qna-go { color: #ff9a72; }
 }
 body.red .live-zbtn.live-tool.is-on { background: #ff6a3d; border-color: #ff6a3d; color: #1a0805; }
 
-/* ---- 위성 · 화각 카드 (live-time-card 와 같은 자리) ---- */
-.sat-card, .fov-card { max-width: 480px; }
+/* ---- 위성 · 화각 · 즐겨찾기 카드 (live-time-card 와 같은 자리) ---- */
+.sat-card, .fov-card, .live-fav-card { max-width: 480px; }
 .sat-card { max-height: min(66%, 470px); }
+
+/* v3.88 — ⭐ 라이브 즐겨찾기 카드: 카드 높이를 묶고 목록만 안에서 굴립니다 */
+.live-fav-card {
+  display: flex; flex-direction: column; max-height: min(62%, 430px);
+  overflow: hidden;                /* 바깥은 고정, 안쪽 목록만 스크롤 */
+}
+.live-fav-card[hidden] { display: none; }
+.lf-count { margin-left: auto; font-size: .66rem; font-weight: 700; color: var(--faint); font-variant-numeric: tabular-nums; }
+.lf-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; margin-top: 4px; }
+.lf-empty { padding: 6px 2px 2px; }
+.lf-empty p { margin: 0 0 9px; font-size: .76rem; line-height: 1.55; color: var(--muted); }
+.lf-empty b { color: var(--text); }
+.lf-row {
+  display: flex; align-items: center; gap: 8px; padding: 7px 1px;
+  border-top: 1px solid var(--border);
+}
+.lf-row:first-child { border-top: 0; }
+.lf-txt { flex: 1 1 auto; min-width: 0; }
+.lf-txt b {
+  display: block; font-size: .8rem; font-weight: 800; color: var(--text); letter-spacing: -.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lf-txt span {
+  display: block; margin-top: 1px; font-size: .68rem; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lf-acts { flex: 0 0 auto; display: flex; gap: 5px; }
+.lf-acts .mini-btn { min-height: 28px; padding: 0 9px; font-size: .7rem; white-space: nowrap; }
+.lf-aim { color: var(--accent); border-color: rgba(255, 212, 121, .42); }
+.lf-aim[disabled] { opacity: .42; cursor: default; }
+body.red .lf-aim { color: #ffb59a; border-color: rgba(255, 106, 61, .4); }
 .sat-lead { margin: 6px 0 8px; font-size: .74rem; color: var(--muted); line-height: 1.5; }
 .sat-src { margin-left: auto; font-size: .66rem; color: var(--faint); font-weight: 700; }
 .sat-group { border-top: 1px solid var(--border); padding: 7px 0 3px; }

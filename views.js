@@ -159,8 +159,15 @@
     if (name === 'mypage' && window.SkyMypage && window.SkyMypage.enter) window.SkyMypage.enter();
     if (push) {
       var key = hashKey || name;
-      try { history.pushState({ view: name }, '', '#' + key); }
-      catch (e) { historyOK = false; try { location.hash = key; } catch (e2) { } }
+      /* v3.88 — 창(모달·서랍)이 열린 채로 화면을 옮기면, 그 창을 닫고
+         방금 쌓아 둔 기록 칸을 새 화면이 그대로 이어받습니다(replaceState).
+         쌓지 않고 push 하면 「뒤로」가 한 번 더 필요해집니다. */
+      var reuse = false;
+      try { if (window.SkyHist && window.SkyHist.takeForNav) reuse = window.SkyHist.takeForNav(); } catch (e0) { }
+      try {
+        if (reuse) history.replaceState({ view: name }, '', '#' + key);
+        else history.pushState({ view: name }, '', '#' + key);
+      } catch (e) { historyOK = false; try { location.hash = key; } catch (e2) { } }
     }
     // 화면 전환 뒤 도감 탭 등이 자기 크기를 다시 재도록
     window.dispatchEvent(new Event('resize'));
@@ -183,7 +190,12 @@
     var name = MAP[key] || DEFAULT;
     show(name, key || null, push);
   }
-  window.addEventListener('popstate', function () { fromLocation(false); });
+  /* v3.88 — 뒤로 가기는 **열려 있는 창을 먼저 닫습니다**.
+     SkyHist 가 창을 닫았으면(true) 화면 전환은 하지 않고 보던 화면을 그대로 둡니다. */
+  window.addEventListener('popstate', function () {
+    try { if (window.SkyHist && window.SkyHist.onPop && window.SkyHist.onPop()) return; } catch (e) { }
+    fromLocation(false);
+  });
   window.addEventListener('hashchange', function () {
     var key = (location.hash || '').replace('#', '');
     if (!key) return;
@@ -256,6 +268,12 @@
   function wireLive() {
     var tools = document.getElementById('liveToolsBtn');
     var panel = document.querySelector('#live .live-panel');
+    /* v3.88 — 조작 시트도 뒤로 가기 한 번에 닫힙니다(화면만 닫는 콜백). */
+    function closeLiveControls(fromHistory) {
+      if (panel) panel.classList.remove('is-controls-open');
+      if (tools) { tools.setAttribute('aria-expanded', 'false'); tools.textContent = '⚙ 조작'; }
+      if (fromHistory !== true && window.SkyHist) window.SkyHist.dismiss('liveControls');
+    }
     if (tools && panel && !tools.dataset.wired) {
       tools.dataset.wired = '1';
       tools.addEventListener('click', function (e) {
@@ -263,6 +281,18 @@
         var open = panel.classList.toggle('is-controls-open');
         tools.setAttribute('aria-expanded', open ? 'true' : 'false');
         tools.textContent = open ? '✕ 닫기' : '⚙ 조작';
+        if (window.SkyHist) {
+          if (open) {
+            /* 같은 자리를 쓰는 라이브 카드들은 접습니다. */
+            try { if (window.SatSky && SatSky.closePanel) SatSky.closePanel(); } catch (e1) { }
+            try { if (window.FovGuide && FovGuide.closeCard) FovGuide.closeCard(); } catch (e2) { }
+            try { if (window.SkyLiveFav && SkyLiveFav.closeCard) SkyLiveFav.closeCard(); } catch (e3) { }
+            try { if (window.OneulBam && OneulBam.liveTimeCard) OneulBam.liveTimeCard(false); } catch (e4) { }
+            window.SkyHist.open('liveControls', closeLiveControls);
+          } else {
+            window.SkyHist.dismiss('liveControls');
+          }
+        }
       });
     }
     var ctrl = document.getElementById('liveControls');
@@ -272,10 +302,7 @@
       close.className = 'lc-close';
       close.id = 'liveControlsClose';
       close.textContent = '✕ 조작 닫기';
-      close.addEventListener('click', function () {
-        if (panel) panel.classList.remove('is-controls-open');
-        if (tools) { tools.setAttribute('aria-expanded', 'false'); tools.textContent = '⚙ 조작'; }
-      });
+      close.addEventListener('click', function () { closeLiveControls(); });
       ctrl.insertBefore(close, ctrl.firstChild);
     }
     var cal2 = document.getElementById('liveCalBtnQ');

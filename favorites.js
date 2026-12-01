@@ -24,6 +24,13 @@ window.SkyFav = (function () {
   'use strict';
 
   var MAX = 200;      // 계정 metadata 가 지나치게 커지지 않게 (1개 ≈ 100바이트)
+  var subs = [];      // v3.88 — 목록이 바뀔 때 알립니다(라이브 즐겨찾기 카드 등)
+
+  function emit() {
+    for (var i = 0; i < subs.length; i++) {
+      try { subs[i](); } catch (e) { /* 한 곳이 실패해도 나머지는 그대로 */ }
+    }
+  }
 
   function auth() { return window.SkyAuth || null; }
   function user() { var a = auth(); return a ? a.user() : null; }
@@ -117,11 +124,13 @@ window.SkyFav = (function () {
     }
     /* 먼저 화면을 바꾸고(빠른 반응) 저장한다. 실패하면 세션 값 기준으로 되돌립니다. */
     paint(cur);
+    emit();
     save(cur).then(function () {
       toast(adding ? '⭐ ' + entry.name + ' 을(를) 즐겨찾기에 담았습니다.' : '☆ ' + entry.name + ' 을(를) 즐겨찾기에서 뺐습니다.');
       if (window.SkyMypage && window.SkyMypage.onFavorites) window.SkyMypage.onFavorites();
     }).catch(function (e) {
       paint(list());
+      emit();
       toast('즐겨찾기를 계정에 저장하지 못했습니다. ' + ((e && e.message) || '잠시 뒤 다시 시도해 주세요.'));
     });
   }
@@ -188,6 +197,8 @@ window.SkyFav = (function () {
     toggle: toggle,
     button: button,
     paint: paint,
+    /* v3.88 — 담기/빼기·로그인 변경 때 부르는 구독 */
+    onChange: function (fn) { if (typeof fn === 'function') subs.push(fn); },
     MAX: MAX
   };
 })();

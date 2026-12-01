@@ -213,13 +213,13 @@ def main():
         sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
         rd = (ROOT / 'README.md').read_text(encoding='utf-8')
         pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-        ok('F1 app.js APP_RELEASE 38 · APP_PATCH 7',
-           "const APP_RELEASE = '38'" in app and bool(pm) and pm.group(1) == '7',
+        ok('F1 app.js APP_RELEASE 38 · APP_PATCH 8',
+           "const APP_RELEASE = '38'" in app and bool(pm) and pm.group(1) == '8',
            {'patch': pm.group(1) if pm else None})
-        ok('F2 sw.js 캐시 2026-12-01.6', "var VERSION = '2026-12-01.6'" in sw, '')
-        ok('F3 README 에 38.7 절', '## 2026-12-01 업데이트 (38.7)' in rd, '')
+        ok('F2 sw.js 캐시 2026-12-01.7', "var VERSION = '2026-12-01.7'" in sw, '')
+        ok('F3 README 에 38.8 절', '## 2026-12-01 업데이트 (38.8)' in rd, '')
         html = (ROOT / 'index.html').read_text(encoding='utf-8')
-        ok('F4 index.html 정적 표기 v3.87', '별너울 v3.87' in html and '별너울 v3.86' not in html, '')
+        ok('F4 index.html 정적 표기 v3.88', '별너울 v3.88' in html and '별너울 v3.87' not in html, '')
         auth = (ROOT / 'auth.js').read_text(encoding='utf-8')
         ok('F5 auth.js — touchend 에서 바로 세고 click 은 400ms 안에서 무시',
            'lastTouch' in auth and 'hit(true)' in auth and 'hit(false)' in auth, '')

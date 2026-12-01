@@ -322,6 +322,8 @@
     if (!d) { build(); d = $('#feedbackDrawer'); }
     d.hidden = false;
     document.body.classList.add('space-lock');
+    /* v3.88 — 뒤로 가기 한 번에 피드백 창이 닫힙니다. */
+    if (window.SkyHist) SkyHist.open('feedbackDrawer', close);
     var sc = currentScreen();
     var ctx = $('#fbContext');
     if (ctx && !ctx.value) ctx.value = sc.label + ' 화면';
@@ -333,11 +335,12 @@
     if (ta) setTimeout(function () { ta.focus(); }, 80);
   }
 
-  function close() {
+  function close(fromHistory) {
     var d = $('#feedbackDrawer');
     if (!d) return;
     d.hidden = true;
     document.body.classList.remove('space-lock');
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('feedbackDrawer');
   }
 
   window.Feedback = { open: open, close: close, endpoint: FORMSPREE_ENDPOINT };

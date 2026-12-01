@@ -401,6 +401,7 @@
     if (!d) return;
     d.hidden = false;
     document.body.classList.add('space-lock');
+    if (window.SkyHist) SkyHist.open('cookieDrawer', spaceClose);
     var ck = $('.sd-close', d); if (ck) ck.focus();
     if (CK.state === 'idle') loadCookieManifest();
     /* v3.84 — 남현님 제보 「서랍을 닫았다 다시 열어도 같은 쿠키만 나와요」.
@@ -894,7 +895,7 @@
   function openLightbox() {
     var m = $('#spaceModal');
     if (!m) return;
-    lbPush();
+    if (window.SkyHist) SkyHist.open('spaceModal', spaceClose);
     var list = STATE.lbList && STATE.lbList.length ? STATE.lbList : SD.GALLERY.map(function (g, i) { return i; });
     var gi = list[STATE.lbIndex];
     var g = SD.GALLERY[gi];
@@ -1309,7 +1310,7 @@
     STATE.lbList = []; STATE.lbIndex = 0;
     m.hidden = false;
     document.body.classList.add('space-lock');
-    lbPush();
+    if (window.SkyHist) SkyHist.open('spaceModal', spaceClose);
     var h = altitudeOf(o);
     $('.sm-media', m).classList.remove('is-text');
     var imgEl = $('#smImg');
@@ -2091,34 +2092,17 @@
   /* ======================================================================
      공통 닫기 / 키보드
      ====================================================================== */
-  /* 사진 모달을 브라우저 기록에 한 칸 올려 둡니다.
-     아이폰 앱(standalone)에서 화면 왼쪽 가장자리를 밀거나 뒤로 가기를 누르면
-     페이지가 아니라 '보고 있던 사진 창'이 닫히게 됩니다. */
-  var LB_HIST = false;
-  function lbPush() {
-    if (LB_HIST) return;
-    try { history.pushState({ lb: 1 }, ''); LB_HIST = true; } catch (e) { }
-  }
-  function lbPop() {
-    if (!LB_HIST) return;
-    LB_HIST = false;
-    try { history.back(); } catch (e) { }
-  }
-  window.addEventListener('popstate', function () {
-    var m = document.getElementById('spaceModal');
-    if (m && !m.hidden) {
-      LB_HIST = false;
-      m.hidden = true;
-      document.body.classList.remove('space-lock');
-    }
-  });
+  /* v3.88 — 우주 쿠키 · AI 도우미 · 사진 라이트박스의 기록 관리를 hist.js(SkyHist) 로 통합했습니다.
+     (예전에는 사진 라이트박스만 LB_HIST 로 따로 쌓아, 쿠키·AI 는 뒤로 가기로 닫히지 않았습니다)
+     SkyHist 가 부르는 닫기 콜백은 **화면만** 닫고, ✕·배경·Escape 로 직접 닫을 때만
+     closeAll() 이 기록 칸을 정리합니다. */
+  var SPACE_KEYS = ['cookieDrawer', 'aiDrawer', 'spaceModal'];
 
-  function closeAll() {
-    ['cookieDrawer', 'aiDrawer', 'spaceModal'].forEach(function (id) {
+  function spaceClose(fromHistory) {
+    SPACE_KEYS.forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.hidden = true;
     });
-    lbPop();
     document.body.classList.remove('space-lock');
     // 닫을 때 저장하지 않은 키가 입력칸에 남아 있지 않게 하고, 설정 패널·⚙ 상태를 접습니다.
     var key = document.getElementById('aiKey');
@@ -2130,6 +2114,12 @@
     if (gear) gear.setAttribute('aria-expanded', 'false');
     if (document.getElementById('aiStatus')) $('#aiStatus').textContent = '';
   }
+
+  function closeAll(fromHistory) {
+    spaceClose(true);
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismissTop(SPACE_KEYS);
+  }
+
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       if (!$('#spaceModal').hidden) { closeAll(); return; }
@@ -2147,6 +2137,7 @@
     if (!d) return;
     d.hidden = false;
     document.body.classList.add('space-lock');
+    if (window.SkyHist) SkyHist.open('aiDrawer', spaceClose);
     setTimeout(function () { var i = $('#aiInput'); if (i) i.focus(); }, 60);
   }
 

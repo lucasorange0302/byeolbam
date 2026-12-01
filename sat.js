@@ -508,10 +508,17 @@ window.SatSky = (function () {
       var tbtn = $('#liveTimeBtn'); if (tbtn) { tbtn.setAttribute('aria-expanded', 'false'); tbtn.classList.remove('is-on'); }
       var fb = $('#liveFovBtn'); if (fb) { fb.classList.remove('is-on'); fb.setAttribute('aria-expanded', 'false'); }
       if (window.FovGuide && window.FovGuide.closeCard) window.FovGuide.closeCard();
+      /* v3.88 — ⭐ 즐겨찾기 카드도 같은 자리이므로 함께 닫습니다. */
+      if (window.SkyLiveFav && window.SkyLiveFav.closeCard) window.SkyLiveFav.closeCard();
     }
     card.hidden = !S.panelOpen;
     var b = $('#liveSatBtn');
     if (b) { b.classList.toggle('is-on', S.panelOpen); b.setAttribute('aria-expanded', String(S.panelOpen)); }
+    /* v3.88 — 브라우저 뒤로 가기 한 번에 위성 카드가 닫힙니다. */
+    if (window.SkyHist) {
+      if (S.panelOpen) SkyHist.open('satCard', function () { openPanel(false); });
+      else SkyHist.dismiss('satCard');
+    }
     if (S.panelOpen) { paintPanel(); if (!S.passAt) setTimeout(function () { allPasses(); paintPanel(); }, 30); }
   }
 

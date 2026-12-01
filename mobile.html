@@ -267,7 +267,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.87</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.88</p>
         </div>
       </div>
     </div>
@@ -565,6 +565,8 @@
         <div class="live-zoom">
           <button class="live-zbtn live-tool" id="liveSatBtn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="satCard" title="인공위성 궤적 표시 (ISS·톈궁·허블)">🛰</button>
           <button class="live-zbtn live-tool" id="liveFovBtn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="fovCard" title="내 장비의 화각 가이드">🔭</button>
+          <!-- v3.88 — 라이브 하늘 안에서 즐겨찾기 목록을 열고 원터치로 조준 -->
+          <button class="live-zbtn live-tool" id="liveFavBtn" type="button" aria-pressed="false" aria-expanded="false" aria-controls="liveFavCard" title="즐겨찾기한 천체 목록·조준">⭐</button>
           <button class="live-zbtn" id="liveZoomIn" type="button" aria-label="확대">＋</button>
           <span class="live-fov-val" id="liveFovVal">65°</span>
           <button class="live-zbtn" id="liveZoomOut" type="button" aria-label="축소">－</button>
@@ -615,6 +617,15 @@
         <div class="live-time-card fov-card" id="fovCard" hidden></div>
         <!-- 🛰️ 인공위성 통과 예보 (sat.js) -->
         <div class="live-time-card sat-card" id="satCard" hidden></div>
+        <!-- ⭐ 즐겨찾기한 천체 목록·조준 (live-fav.js) -->
+        <div class="live-time-card live-fav-card" id="liveFavCard" hidden>
+          <div class="ltc-head">
+            <b>⭐ 즐겨찾기한 천체</b>
+            <span class="lf-count" id="liveFavCount"></span>
+            <button class="ltc-x" id="liveFavClose" type="button" aria-label="즐겨찾기 목록 닫기">✕</button>
+          </div>
+          <div class="lf-body" id="liveFavBody"></div>
+        </div>
       </div>
 
       <div class="tm-dock tm-dock-live" data-tm>
@@ -1543,6 +1554,7 @@
 <script src="astro.js"></script>
 <script src="dial.js"></script>
 <script src="deep.js"></script>
+<script src="hist.js"></script>
 <script src="app.js"></script>
 <script src="satellite.min.js"></script>
 <script src="data-sat.js"></script>
@@ -1553,6 +1565,7 @@
 <script src="auth.js"></script>
 <script src="mysky.js"></script>
 <script src="favorites.js"></script>
+<script src="live-fav.js"></script>
 <script src="mypage.js"></script>
 <script src="board.js"></script>
 <script src="learn-figs.js"></script>

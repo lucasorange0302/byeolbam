@@ -228,18 +228,20 @@ window.ShareBoard = (function () {
       '</div>';
     box.hidden = false;
     document.body.classList.add('bd-open');
+    if (window.SkyHist) SkyHist.open('bdModal', closePost);   /* v3.88 — 뒤로 가기로 닫힘 */
     loadComments(p.id);
     var x = $('.bd-card .bd-x', box);
     if (x) x.focus();
   }
 
-  function closePost() {
+  function closePost(fromHistory) {
     var box = $('#bdModal');
     if (!box) return;
     box.hidden = true; box.innerHTML = '';
     document.body.classList.remove('bd-open');
     B.open = null;
     B.cmts = [];
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('bdModal');
   }
 
   function loadComments(pid) {
@@ -410,16 +412,18 @@ window.ShareBoard = (function () {
       '</div>';
     box.hidden = false;
     document.body.classList.add('bd-open');
+    if (window.SkyHist) SkyHist.open('bdForm', closeForm);   /* v3.88 — 뒤로 가기로 닫힘 */
     var t = $('#bdTtl');
     if (t) t.focus();
   }
 
-  function closeForm() {
+  function closeForm(fromHistory) {
     var box = $('#bdForm');
     if (!box) return;
     box.hidden = true; box.innerHTML = '';
     document.body.classList.remove('bd-open');
     B.edit = null;
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('bdForm');
   }
 
   function val(id) { var el = $('#' + id); return el ? String(el.value || '').trim() : ''; }

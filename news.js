@@ -375,15 +375,17 @@
           : '<p class="nd-note">요약은 Spaceflight News가 제공한 원문 요약(영어)입니다. 자세한 내용은 원문에서 확인하세요.</p>') +
       '<div class="nd-links"><a class="btn btn-primary btn-sm" href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">원문 열기 ↗</a>' +
       '<button class="btn btn-ghost btn-sm" type="button" data-news-close="1">닫기</button></div>';
+    if (window.SkyHist) SkyHist.open('newsModal', closeDetail);   /* v3.88 — 뒤로 가기로 닫힘 */
     var c = $('.modal-close', m);
     if (c) c.focus();
   }
 
-  function closeDetail() {
+  function closeDetail(fromHistory) {
     var m = $('#newsModal');
     if (!m) return;
     m.hidden = true;
     document.body.classList.remove('space-lock');
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('newsModal');
   }
 
   function init() {
@@ -424,7 +426,9 @@
     fetchNews(false);
   }
 
-  window.NewsUI = { init: init, refresh: function () { fetchNews(true); } };
+  window.NewsUI = { init: init, refresh: function () { fetchNews(true); },
+    /* v3.88 — 검증·딥링크용: 기사 하나를 상세 창으로 엽니다. */
+    open: openDetail, close: closeDetail };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();

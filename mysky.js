@@ -374,16 +374,18 @@ window.SkyBoard = (function () {
       '  </div></div>';
     box.hidden = false;
     document.body.classList.add('ms-open');
+    if (window.SkyHist) SkyHist.open('msModal', closePost);   /* v3.88 — 뒤로 가기로 닫힘 */
     var x = $('.ms-modal-x', box);
     if (x) x.focus();
   }
-  function closePost() {
+  function closePost(fromHistory) {
     var box = $('#msModal');
     if (!box) return;
     box.hidden = true;
     box.innerHTML = '';
     document.body.classList.remove('ms-open');
     B.openId = null;
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('msModal');
   }
 
   /* --------------------------------------------------------- 올리기·고치기 폼 */
@@ -435,6 +437,7 @@ window.SkyBoard = (function () {
       '</div>';
     box.hidden = false;
     document.body.classList.add('ms-open');
+    if (window.SkyHist) SkyHist.open('msForm', closeForm_);   /* v3.88 — 뒤로 가기로 닫힘 */
     var f = $('#msFile');
     if (f) f.addEventListener('change', function () { pickFile(f.files && f.files[0]); });
     var sub = $('#msSubmit');
@@ -538,12 +541,13 @@ window.SkyBoard = (function () {
     });
   }
 
-  function closeForm_() {
+  function closeForm_(fromHistory) {
     var box = $('#msForm');
     if (!box) return;
     box.hidden = true; box.innerHTML = '';
     document.body.classList.remove('ms-open');
     B.edit = null;
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('msForm');
   }
 
   /* 개발자 승인 — 검토 대기 사진을 바로 공개합니다. */

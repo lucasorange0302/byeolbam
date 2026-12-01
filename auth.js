@@ -426,6 +426,8 @@ window.SkyAuth = (function () {
     d.innerHTML = tpl(S.mode, reason || '');
     d.hidden = false;
     document.body.classList.add('au-open');
+    /* v3.88 — 뒤로 가기 한 번에 로그인 창이 닫힙니다. */
+    if (window.SkyHist) SkyHist.open('authModal', close);
     setTimeout(function () {
       var e = $('#auEmail');
       if (e) { try { e.focus(); } catch (err) { } }
@@ -433,11 +435,12 @@ window.SkyAuth = (function () {
     }, 70);
   }
 
-  function close() {
+  function close(fromHistory) {
     var d = document.getElementById('authModal');
     if (d) { d.hidden = true; d.innerHTML = ''; }
     document.body.classList.remove('au-open');
     if (S.pending) { var p = S.pending; S.pending = null; p.resolve(null); }
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('authModal');
   }
 
   function switchTab(mode) {

@@ -1859,10 +1859,7 @@
       else body.appendChild(fig);
     }
 
-    const modal = $('#modal');
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    state._lastFocus = document.activeElement;
+    openModalEl();          /* v3.88 — 뒤로 가기로 닫히도록 기록에 쌓습니다 */
     $('#modalClose').focus();
   }
 
@@ -1901,10 +1898,7 @@
       }) : '') +
       (wide ? '<button class="mini-btn" type="button" data-card-wide="' + esc(wide.i) + '">전체 도감에서 보기</button>' : '') +
       '<button class="mini-btn" type="button" data-close="1">닫기</button></div>';
-    const modal = $('#modal');
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    state._lastFocus = document.activeElement;
+    openModalEl();          /* v3.88 — 뒤로 가기로 닫히도록 기록에 쌓습니다 */
     $('#modalClose').focus();
     const aimBtn = $('#modalBody [data-card-aim]');
     if (aimBtn) aimBtn.addEventListener('click', function () {
@@ -1936,12 +1930,27 @@
       : esc(label);
     return '<div class="md-stat"><span>' + lab + '</span><strong>' + esc(value) + '</strong></div>';
   }
-  function closeModal() {
-    $('#modal').hidden = true;
+  function closeModal(fromHistory) {
+    const m = $('#modal');
+    if (!m) return;
+    m.hidden = true;
     document.body.style.overflow = '';
     if (state._lastFocus && state._lastFocus.focus) {
       try { state._lastFocus.focus(); } catch (e) { /* ignore */ }
     }
+    /* v3.88 — ✕·배경·Escape 로 직접 닫을 때만 기록 칸을 정리합니다.
+       (addEventListener 가 넘기는 이벤트 객체를 fromHistory 로 오인하지 않도록 === true) */
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('modal');
+  }
+  /* 도감 상세를 열 때 — 브라우저 「이전」 한 번에 닫히도록 기록에 한 칸 쌓습니다. */
+  function openModalEl() {
+    const modal = $('#modal');
+    if (!modal) return null;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    state._lastFocus = document.activeElement;
+    if (window.SkyHist) SkyHist.open('modal', closeModal);
+    return modal;
   }
 
   /* ------------------------------------------------------------ 계산기 */
@@ -6249,7 +6258,9 @@
      ③ ⭐ 천체 즐겨찾기 — 로그인한 사람의 계정 metadata(user_metadata.favorites)에 저장.
         도감 상세 · 라이브 하늘 정보 카드 · 전천 지도 인스펙터에서 ☆ 토글, 비로그인이면
         안내 토스트 + 로그인 모달(로그인 뒤 그 천체를 이어서 담음). */
-  const APP_PATCH = '7';
+  /* v3.88 — 세부 수정판 8 (2026-12-01): ① ⭐ 라이브 하늘 즐겨찾기 카드·원터치 조준
+     ② 브라우저 「이전(뒤로 가기)」으로 열린 창 닫기 — hist.js(SkyHist)로 통합. */
+  const APP_PATCH = '8';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -7912,6 +7923,12 @@
     const card = $('#liveTimeCard');
     if (!card) return;
     ltc.open = !!open;
+    /* v3.88 — 같은 자리를 쓰는 다른 카드는 닫습니다. */
+    if (ltc.open) {
+      try { if (window.SatSky && SatSky.closePanel) SatSky.closePanel(); } catch (e) { }
+      try { if (window.FovGuide && FovGuide.closeCard) FovGuide.closeCard(); } catch (e) { }
+      try { if (window.SkyLiveFav && SkyLiveFav.closeCard) SkyLiveFav.closeCard(); } catch (e) { }
+    }
     card.hidden = !ltc.open;
     if (ltc.open) syncLiveTimeCard();
     const btn = $('#liveTimeBtn');
@@ -7919,6 +7936,20 @@
       btn.setAttribute('aria-expanded', String(ltc.open));
       btn.classList.toggle('is-on', ltc.open);
     }
+    if (window.SkyHist) {
+      if (ltc.open) SkyHist.open('liveTimeCard', closeLiveTimeCard);
+      else SkyHist.dismiss('liveTimeCard');
+    }
+  }
+  /* SkyHist 가 부르는 닫기 — 화면만 닫고 기록은 SkyHist 가 맡습니다. */
+  function closeLiveTimeCard(fromHistory) {
+    const card = $('#liveTimeCard');
+    if (!card) return;
+    ltc.open = false;
+    card.hidden = true;
+    const btn = $('#liveTimeBtn');
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.classList.remove('is-on'); }
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('liveTimeCard');
   }
   function initLiveTime() {
     const card = $('#liveTimeCard');
@@ -10272,10 +10303,7 @@
       else body.appendChild(fig);
     }
 
-    const modal = $('#modal');
-    modal.hidden = false;
-    document.body.style.overflow = 'hidden';
-    state._lastFocus = document.activeElement;
+    openModalEl();          /* v3.88 — 뒤로 가기로 닫히도록 기록에 쌓습니다 */
     $('#modalClose').focus();
   }
 
@@ -10488,15 +10516,18 @@
     /* 1) ☰ 더보기 드롭다운 */
     const btn = $('#btnMore'), menu = $('#moreMenu');
     if (btn && menu) {
-      const closeMenu = function (focus) {
+      const closeMenu = function (focus, fromHistory) {
         if (menu.hidden) return;
         menu.hidden = true;
         btn.setAttribute('aria-expanded', 'false');
-        if (focus) btn.focus();
+        if (focus === true) btn.focus();
+        /* v3.88 — ✕·바깥 누름·Escape 로 닫으면 기록 칸도 정리(버로 가기 한 번에 닫힘) */
+        if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('moreMenu');
       };
       const openMenu = function () {
         menu.hidden = false;
         btn.setAttribute('aria-expanded', 'true');
+        if (window.SkyHist) SkyHist.open('moreMenu', closeMenu);
       };
       btn.addEventListener('click', function (e) {
         e.preventDefault();
@@ -10692,6 +10723,42 @@
     return true;
   }
 
+  /* v3.88 — ⭐ 즐겨찾기 항목의 지금 좌표.
+     해·달·행성처럼 시간에 따라 움직이는 천체는 **저장 당시 좌표가 아니라
+     지금 라이브 뷰 시각(state.last.jd)의 실제 위치**를 돌려줍니다.
+     (도감·전체 도감 항목 중 행성·달·태양도 저장 좌표가 낡았으므로 같은 규칙) */
+  function savedMovingKey(entry) {
+    if (!entry) return null;
+    const kind = String(entry.kind || '');
+    const id = String(entry.id || '');
+    if (kind === 'sun') return 'sun';
+    if (kind === 'moon') return 'moon';
+    if (kind === 'planet') return id.indexOf('planet:') === 0 ? id.slice(7) : (entry.key || null);
+    if (id.indexOf('planet:') === 0) return id.slice(7);
+    const oid = id.indexOf('cat:') === 0 ? id.slice(4) : '';
+    const o = oid ? D.catalog.find(function (x) { return x.id === oid; }) : null;
+    return (o && o.dynamic) ? o.dynamic : null;
+  }
+  function savedAimable(entry) {
+    if (!entry) return false;
+    if (savedMovingKey(entry)) return true;
+    return entry.ra != null && entry.dec != null && isFinite(Number(entry.ra)) && isFinite(Number(entry.dec));
+  }
+  function savedAim(entry) {
+    if (!entry || !savedAimable(entry)) return false;
+    const dyn = savedMovingKey(entry);
+    if (dyn) {
+      try {
+        const c = state.last || computeNight();
+        const p = dynPos(dyn, c.jd);
+        if (p && p.raH != null && p.decD != null) {
+          return aimRaDec(A.mod(p.raH * 15, 360), p.decD, entry.name || p.name);
+        }
+      } catch (e) { /* 계산이 안 되면 저장 좌표로 */ }
+    }
+    return aimRaDec(Number(entry.ra), Number(entry.dec), entry.name);
+  }
+
   window.OneulBam = {
     /* v3.85 — 게시판·사진첩·위성·화각 등 다른 모듈이 부르는 공용 토스트.
        (예전에는 내보내지 않아 각 모듈의 안내 문구가 화면에 뜨지 않았습니다) */
@@ -10701,6 +10768,10 @@
     computeNight: computeNight,
     aimAt: aimAt,
     aimRaDec: aimRaDec,
+    aimSaved: savedAim,
+    savedAimable: savedAimable,
+    savedMovingKey: savedMovingKey,
+    liveTimeCard: setLiveTimeCard,
     aimObject: aimObject,
     obsGrade: function (o) { return ObsGrade.of(o); },
     /* v3.87 — 마이페이지의 ⭐ 즐겨찾기에서 이름만 있는 하늘의 점도 같은 카드로 엽니다. */
