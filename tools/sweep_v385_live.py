@@ -16,6 +16,7 @@
 """
 import json
 import os
+import re
 import sys
 import time
 from playwright.sync_api import sync_playwright
@@ -112,7 +113,8 @@ def main():
         }""")
         pg.wait_for_timeout(500)
         ver = pg.evaluate("() => { const el = document.getElementById('appVer'); return el ? el.textContent.trim() : null; }")
-        ok('[%s] 수정판 표기 「별너울 v3.85」 (%s)' % (VP, BASE), ver == '별너울 v3.85', {'text': ver})
+        ok('[%s] 수정판 표기 「별너울 v3.8x」 (%s)' % (VP, BASE),
+           bool(ver) and re.match(r'^별너울 v3\.8[5-9]$', ver) is not None, {'text': ver})
 
         for i, v in enumerate(VIEWS, 1):
             pg.evaluate("(h) => { location.hash = h; }", v)

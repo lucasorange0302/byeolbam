@@ -20,10 +20,15 @@
 - **D** 한 탭의 touchend+click 이 겹쳐도 한 번으로 샘(8번 → 닫힘 · 이어서 15번째 → 열림)
 - **E** 데스크톱 마우스 120ms×15 → 열림 · **F** 버전(APP_PATCH 6 · sw `2026-12-01.5` · 네 판 v3.86 · README 38.6)
 - **G** 390px 넘침 0 · 콘솔 오류 0 · **H** 쿠키를 버튼 위에 강제로 두면 가려짐 → 스크롤 뒤 빠져 버튼을 누를 수 있고 쿠키는 그대로(48px)
-- **결과: 18/18 통과**(로컬). 회귀: `test_v385.py` 90/90(모의 Supabase) · `test_v384.py` 26/26 · `test_v382.py` 21/21(재실행).
+- **결과: 17/17 통과**(로컬 · H 검사는 화면을 강제로 겹치게 만들어 재현한 뒤 확인). 회귀: `test_v385.py` 90/90(모의 Supabase) · `test_v384.py` 26/26 · `test_v382.py` 21/21.
+
+### 실서버 확인 (`tools/live_v386.py`)
+- **Vercel · GitHub Pages 18/18** — `app.js` patch 6 · `sw.js` `2026-12-01.5` · `auth.js` 고친 탭 집계 · `space-ui.js` `cfKeepClear` · 화면 표기 v3.86.
+- **실서버 390px 에서 실제 터치(touchscreen.tap) 로 120ms×15 → 🛡️ 개발자 로그인 열림**(두 주소 모두) · 가로 넘침 0 · 콘솔 오류 0. 로그인·가입은 하지 않았습니다(모달이 열리는 것까지만).
+- 전 화면 재점검: Vercel 모바일 **40/40** · 데스크톱 **38/38** · GitHub Pages 모바일 **40/40** (`tools/sweep_v385_live.py`).
 
 ### 바뀐 파일
-- `auth.js`(탭 집계) · `space-ui.js`(쿠키가 스크롤 뒤 조작 요소를 가리지 않게) · `app.js`(APP_PATCH 6) · `sw.js`(캐시 `2026-12-01.5`) · `index.html`(표기) · `mobile.html`/`desktop.html`/`별너울지도.html`(재생성) · `tools/test_v386.py`(신규) · `tools/test_v385.py`(버전 검사는 '5 이상'으로) · `README.md`
+- `auth.js`(탭 집계) · `space-ui.js`(쿠키가 스크롤 뒤 조작 요소를 가리지 않게) · `app.js`(APP_PATCH 6) · `sw.js`(캐시 `2026-12-01.5`) · `index.html`(표기) · `mobile.html`/`desktop.html`/`별너울지도.html`(재생성) · `tools/test_v386.py`·`tools/live_v386.py`·`tools/sweep_v385_live.py`·`tools/check_sites_urls_1201.py`(신규) · `tools/test_v385.py`(버전 검사는 '5 이상'으로) · `README.md`
 
 ## 2026-12-01 업데이트 (38.5) — 🔐 로그인(글쓰기만) · 본인 글·댓글·사진 수정/삭제 · 개발자(관리자) 모드 · 사전 검토 · 「v3.85」
 
