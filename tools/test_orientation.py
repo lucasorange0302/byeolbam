@@ -52,6 +52,27 @@ def euler_inplane(alpha, beta, gamma, theta):
     return a2, b2, g2
 
 
+def top_az(alpha, beta, gamma):
+    """그 자세에서 **기기 화면 위(+Y, 상단 가장자리)** 의 방위 — iOS webkitCompassHeading 의 정의.
+       (v3.89 — 예전에는 heading 을 '카메라 방위'로 넣었는데, Core Location 은 +Y 방위를 줍니다.
+        같은 자세라도 β>90° 면 카메라 방위와 180° 다르므로, 합성 표본도 실제 정의로 맞춥니다.)"""
+    def rz(a):
+        c, s = math.cos(a), math.sin(a)
+        return [[c, -s, 0], [s, c, 0], [0, 0, 1]]
+    def rx(a):
+        c, s = math.cos(a), math.sin(a)
+        return [[1, 0, 0], [0, c, -s], [0, s, c]]
+    def ry(a):
+        c, s = math.cos(a), math.sin(a)
+        return [[c, 0, s], [0, 1, 0], [-s, 0, c]]
+    def mul(A, B):
+        return [[sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    R = mul(mul(rz(math.radians(alpha)), rx(math.radians(beta))), ry(math.radians(gamma)))
+    x = R[0][1]
+    y = R[1][1]
+    return math.degrees(math.atan2(x, y)) % 360
+
+
 SET_ANGLE = """(a) => {
   window.__scr = a;
   try {
@@ -104,7 +125,8 @@ def main():
         pg.evaluate(SET_ANGLE, 0)
         print('   센서:', pg.evaluate("() => window.LiveSky.state().sensor"))
         # 세로 · 폰을 세워 남쪽(방위 100°)을 봄
-        base = {'alpha': 260, 'beta': 100, 'gamma': 0, 'heading': 100}
+        H0 = round(top_az(260, 100, 0), 2)          # 세로 자세의 화면 위 방위(= iOS 나침반 값)
+        base = {'alpha': 260, 'beta': 100, 'gamma': 0, 'heading': H0}
         a = pg.evaluate(FEED, dict(base, n=60))
         print('A 세로 0°        : roll %.2f°  방위 %.1f°  고도 %.1f°' % (a['roll'], a['az'], a['alt']))
         ok('A 세로 기준 롤 0', abs(a['roll']) < 1.5, 'roll %.2f°' % a['roll'])
@@ -120,15 +142,16 @@ def main():
 
         # C 실제 가로 전환 — 기기가 화면축 둘레로 90° 함께 돎(자이로 60°/s × 1.5초 + 센서 자세도 일치)
         a2, b2, g2 = euler_inplane(260, 100, 0, 90)
-        print('   가로 자세 (alpha %.1f beta %.1f gamma %.1f)' % (a2, b2, g2))
+        H1 = round(top_az(a2, b2, g2), 2)           # 가로 자세의 화면 위 방위
+        print('   가로 자세 (alpha %.1f beta %.1f gamma %.1f) · 나침반 %0.1f°' % (a2, b2, g2, H1))
         rot = pg.evaluate("""(o) => {
           const L = window.LiveSky;
           for (let i = 0; i < 90; i++)
-            L.feed({ alpha: o.a, beta: o.b, gamma: o.g, heading: 100,
+            L.feed({ alpha: o.a, beta: o.b, gamma: o.g, heading: o.h,
                      rate: { alpha: 0, beta: 0, gamma: 60 } }, 1/60);
           return L.state();
-        }""", {'a': 260, 'b': 100, 'g': 0})
-        c = pg.evaluate(FEED, {'alpha': a2, 'beta': b2, 'gamma': g2, 'heading': 100, 'n': 120})
+        }""", {'a': 260, 'b': 100, 'g': 0, 'h': H0})
+        c = pg.evaluate(FEED, {'alpha': a2, 'beta': b2, 'gamma': g2, 'heading': H1, 'n': 120})
         print('C 가로 전환 완료 : roll %.2f°  방위 %.1f°  고도 %.1f°' % (c['roll'], c['az'], c['alt']))
         ok('C 가로에서 지평선 수평', abs(c['roll']) < 2.5, 'roll %.2f°' % c['roll'])
 
@@ -136,10 +159,10 @@ def main():
         rot2 = pg.evaluate("""(o) => {
           const L = window.LiveSky;
           for (let i = 0; i < 90; i++)
-            L.feed({ alpha: o.a, beta: o.b, gamma: o.g, heading: 100,
+            L.feed({ alpha: o.a, beta: o.b, gamma: o.g, heading: o.h,
                      rate: { alpha: 0, beta: 0, gamma: -60 } }, 1/60);
           return L.state();
-        }""", {'a': a2, 'b': b2, 'g': g2})
+        }""", {'a': a2, 'b': b2, 'g': g2, 'h': H1})
         pg.evaluate(SET_ANGLE, 0)
         pg.wait_for_timeout(420)
         d = pg.evaluate(FEED, dict(base, n=120))
@@ -148,9 +171,10 @@ def main():
         ok('D 방위 복귀', abs(d['az'] - a['az']) < 2.5, 'Δaz %.2f' % (d['az'] - a['az']))
 
         # E 정지 4분 — 자이로 롤 드리프트가 화면을 기울이지 않는지
+        pg.evaluate("(h) => { window.__H0 = h; }", H0)
         e = pg.evaluate("""() => {
           const L = window.LiveSky;
-          const pose = { alpha: 260, beta: 100, gamma: 0, heading: 100, rate: { alpha: 0.05, beta: 0.05, gamma: 0.9 } };
+          const pose = { alpha: 260, beta: 100, gamma: 0, heading: window.__H0, rate: { alpha: 0.05, beta: 0.05, gamma: 0.9 } };
           let maxRoll = 0;
           for (let i = 0; i < 240 * 60; i++) {
             const r = L.feed(pose, 1 / 60);

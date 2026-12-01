@@ -58,14 +58,18 @@ JS_PRELUDE = """
     try { L.disableSensor(true); } catch (e) {}
     L.enableSensor();
     L.pause();
-    return L.feed({ alpha: (360 - az) % 360, beta: 90 + alt, gamma: 0, heading: az }, 1/60);
+    return L.feed({ alpha: (360 - az) % 360, beta: 90 + alt, gamma: 0, heading: window.__compass(az, alt) }, 1/60);
   };
   // az·alt → 표본(alpha·beta)으로. heading 은 나침반이 말하는 방위(잡음 포함).
   //   (나침반 방위는 0~360° 만 유효합니다 — 음수를 그대로 주면 앱이 무시합니다)
   window.__mod360 = (v) => ((v % 360) + 360) % 360;
+  /* v3.89 — iOS webkitCompassHeading 은 **화면 위(+Y)** 의 방위입니다(카메라 아님).
+     β = 90+alt 이므로 위를 보는 자세(alt>0)에서는 화면 위가 카메라의 반대쪽(az+180°)입니다.
+     세 번째 인자는 지금까지처럼 '카메라 방위'로 주고, 나침반 값은 여기서 실제 정의로 바꿉니다. */
+  window.__compass = (camAz, alt) => window.__mod360((camAz == null ? 0 : camAz) + (alt > 0 ? 180 : 0));
   window.__pose = (az, alt, heading, rate) => ({
     alpha: window.__mod360(360 - az), beta: 90 + alt, gamma: 0,
-    heading: window.__mod360(heading == null ? az : heading), rate: rate || null
+    heading: window.__compass(heading == null ? az : heading, alt), rate: rate || null
   });
   // 지구 수직축 둘레 ω°/s 회전 — 기기 축으로는 (0, sinβ, cosβ)·ω 입니다.
   // (기기 Y축은 폰을 기울인 만큼 수직에서 벗어나므로, Y축만 돌리면 고도가 함께 흔들립니다)
@@ -183,7 +187,7 @@ JS_BG = """
   L.disableSensor(true);
   L.enableSensor();
   L.pause();
-  L.feed({ alpha: (360 - azFrom) % 360, beta: 90 + altFrom, gamma: 0, heading: azFrom }, 1/60);
+  L.feed({ alpha: (360 - azFrom) % 360, beta: 90 + altFrom, gamma: 0, heading: window.__compass(azFrom, altFrom) }, 1/60);
   const warm = [];
   for (let i = 0; i < 45; i++) warm.push({ s: __pose(azFrom, altFrom, azFrom, __ZERO) });   // 0.75초 정지(게이트 수렴)
   const w = __run(warm);
@@ -235,7 +239,7 @@ JS_ZEN = """
   L.disableSensor(true);
   L.enableSensor();
   L.pause();
-  L.feed({ alpha: 260, beta: 100, gamma: 0, heading: 100 }, 1/60);
+  L.feed({ alpha: 260, beta: 100, gamma: 0, heading: window.__compass(100, 10) }, 1/60);
   const out = [];
   const push = (s) => {
     const r = L.feed(s, 1/60);
@@ -248,20 +252,20 @@ JS_ZEN = """
   for (let i = 0; i < 162; i++) {                                          // 2.7초 상향 10°→88°
     alt = Math.min(88, alt + 30 / 60);
     push({ alpha: window.__mod360(360 - 100), beta: 90 + alt, gamma: 0.3 * Math.sin(i * 0.7),
-           heading: window.__mod360(100 + 3 * Math.sin(i * 0.4)),
+           heading: window.__compass(100 + 3 * Math.sin(i * 0.4), alt),
            rate: { alpha: 30, beta: 0, gamma: 0 } });
   }
   const holdStart = out.length;
   for (let i = 0; i < 180; i++) {                                          // 3초 체류 88.5°±0.6°
     const a2 = 88.5 + 0.6 * Math.sin(i * 0.33);
     push({ alpha: window.__mod360(360 - (100 + 2.5 * Math.sin(i * 0.7))), beta: 90 + a2,
-           gamma: 0.6 * Math.sin(i * 0.9), heading: window.__mod360(100 + 3 * Math.sin(i * 0.51)),
+           gamma: 0.6 * Math.sin(i * 0.9), heading: window.__compass(100 + 3 * Math.sin(i * 0.51), a2),
            rate: __ZERO });
   }
   for (let i = 0; i < 180; i++) {                                          // 3초 하강 88°→20°
     alt = Math.max(20, alt - 40 / 60);
     push({ alpha: window.__mod360(360 - 100), beta: 90 + alt, gamma: 0.2 * Math.sin(i * 0.5),
-           heading: window.__mod360(100 + 3 * Math.sin(i * 0.4)),
+           heading: window.__compass(100 + 3 * Math.sin(i * 0.4), alt),
            rate: { alpha: -40, beta: 0, gamma: 0 } });
   }
   return { out: out, holdStart: holdStart };

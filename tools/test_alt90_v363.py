@@ -31,6 +31,7 @@ import functools
 import http.server
 import json
 import math
+import re
 import os
 import pathlib
 import socketserver
@@ -99,16 +100,20 @@ JS_PRELUDE = """() => {
   try { window.DeviceOrientationEvent.requestPermission = undefined; } catch (e) {}
   try { window.DeviceMotionEvent.requestPermission = undefined; } catch (e) {}
   window.__mod360 = (v) => ((v % 360) + 360) % 360;
+  /* v3.89 — 세 번째 인자는 '기기가 가리키는(카메라) 방위'입니다. iOS webkitCompassHeading 은
+     **화면 위(+Y)** 의 방위라서, β = 90+alt 로 위를 보는 자세(alt>0)에서는 카메라와 180° 다릅니다.
+     합성 표본도 실제 정의(화면 위 방위)로 넣습니다. */
+  window.__poseH = (az, alt, camHeading) => __mod360((camHeading == null ? az : camHeading) + (alt > 0 ? 180 : 0));
   window.__pose = (az, alt, heading, rate) => ({
     alpha: __mod360(360 - az), beta: 90 + alt, gamma: 0,
-    heading: __mod360(heading == null ? az : heading), rate: rate || null
+    heading: window.__poseH(az, alt, heading), rate: rate || null
   });
   window.__ZERO = { alpha: 0, beta: 0, gamma: 0 };
   window.__reset = (az, alt) => {
     try { L.disableSensor(true); } catch (e) {}
     L.enableSensor();
     L.pause();
-    return L.feed({ alpha: (360 - az) % 360, beta: 90 + alt, gamma: 0, heading: az }, 1/60);
+    return L.feed({ alpha: (360 - az) % 360, beta: 90 + alt, gamma: 0, heading: window.__poseH(az, alt, az) }, 1/60);
   };
   window.__run = (frames) => {
     const out = [];
@@ -175,8 +180,9 @@ def check_A(pg):
     ok('A1 고도 한계 −90°·+90° — API·슬라이더 min/max',
        cfg['rng'] == {'min': -90, 'max': 90} and cfg['min'] == '-90' and cfg['max'] == '90', cfg['rng'])
     ok('A2 천정 버튼 = 정확히 +90°', cfg['padAlt'] == 90, {'padAlt': cfg['padAlt']})
-    ok('A3 표기 「별너울 v3.83」·release 38',
-       (cfg['ver'] or '').strip() == '별너울 v3.83' and str(cfg['rel']) == '38', {'ver': cfg['ver'], 'rel': cfg['rel']})
+    ok('A3 표기 「별너울 v3.8x」·release 38',
+       re.match(r'^별너울 v3\.\d+$', (cfg['ver'] or '').strip()) is not None and str(cfg['rel']) == '38',
+       {'ver': cfg['ver'], 'rel': cfg['rel']})
 
 
 # ---------------------------------------------------------------- B 수동 ±90°

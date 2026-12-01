@@ -28,13 +28,20 @@
   - `cfApplyPos()` 가 `Math.round()` 대신 **소수 둘째 자리**(`translate3d(76.82px, 718.27px, 0px)` · `rotate(146.73deg)`)로 씁니다. 회전은 **누적 각도 그대로**(360° 로 감지 않음).
   - `cfCheckOver()` 는 회전 중인 DOM 의 `getBoundingClientRect()` + `elementsFromPoint()` 를 180ms 마다 다시 재지 않습니다. **움직이는 좌표(CFM.x·y)의 40×40 박스**와 버튼·입력칸 목록(`cfBlocks()`)으로만 판정하고, **진입은 즉시 · 해제는 10px 여유 마진 + 350ms 유지**(빠져나간 뒤 350ms 동안은 흐림 유지)로 경계에 걸쳐도 깜빡이지 않습니다.
 
-### 🧪 검증 — `tools/test_v389.py` (신규, 50항목)
+### 🧪 검증 — `tools/test_v389.py` (신규, 54항목)
 - **A** 라이브 카드 역재생 — 방향 토글 마크업·aria-pressed · 라벨 `역재생 중 · -30분/초` · 과거로 흐르는 시각(1초 −30분) · 재생 중 방향 전환 · 일시정지 · **행성이 앞으로 재생의 반대 방향으로 움직임**(계산 시각이 거꾸로)
 - **B** 전천 지도 타임머신 역재생 — 두 도크 토글 · 다이얼 라벨 `◀ 5분/초`/`aria-valuetext` · `frac`·`simJd` 감소 · 일몰에서 멈춤 · 다시 앞으로
 - **C** 나침반(합성 센서 `LiveSky.feed`, 실제 처리 경로) — β 20→170° · γ ±30° · β·γ 동시아동 · **β 84↔96° 왕복 20회** · alpha 180° 회전 · 180° 튐 6표본 — 모두 **180° 반전 0**
 - **D** 쿠키 — transform 전환 없음 · 흐림 상태 pointer-events none · 클릭 통과 · 소수 좌표 · 걸친 채 1.2초 흔들어도 `is-over` 토글 0회 · 350ms 유지 뒤 해제 · 측정 방식(좌표 박스) 확인
-- **E/F** 버전(APP_PATCH 9 · sw `2026-12-01.8` · 네 판 v3.89 · README 38.9) · 390/1280 넘침·콘솔 오류 0 · 스크린샷
-- 회귀: `test_v388.py` · `test_v387.py` · `test_v386.py` · `test_v385.py` — 버전 문자열만 v3.89 로 갱신해 통과.
+- **E/F** 버전(APP_PATCH 9 · sw `2026-12-01.8` · 네 판 v3.89 · README 38.9) · 390/1280 넘침·콘솔 오류 0 · 스크린샷 4장
+- **G** 실서버 — Vercel·GitHub Pages 의 desktop/mobile 판이 v3.89 · `#ltcDir` · `data-tm-dir` 서빙
+
+**결과: `tools/test_v389.py` 54/54 — 로컬 50/50 · Vercel 54/54 · GitHub Pages 54/54**
+회귀(배포 후): `test_v388.py` **71/71** · `test_v387.py` **90/90** · `test_v386.py` **18/18** · `test_v385.py` **90/90** (버전 문자열만 v3.89 로 갱신)
+합성 센서 회귀: `test_orientation.py` **8/8** · `test_alt90_v363.py` **31/31** · `test_quat_zenith_v371.py` **11/11** · `test_live_motion.py` F/G/H 통과
+- **주의(정직한 기록)** — 오래된 합성 센서 테스트 3종(`test_orientation.py` · `test_alt90_v363.py` · `test_live_motion.py`)은 `heading` 을 **카메라 방위**로 넣고 있었습니다(예전 코드의 가정). 이제 iOS 정의대로 **화면 위(+Y) 방위**를 넣도록 고쳤고(β=90+alt 이므로 alt>0 이면 +180°), 그래서 같은 기대값(카메라 방위·롤)으로 v3.89 가 통과합니다. v3.88 코드에 같은 테스트를 돌리면 C/D(롤·방위 복귀)와 F/G/H(복귀 정렬)가 실패합니다 — 이번에 고친 180° 문제를 그대로 잡아냅니다.
+- `test_live_motion.py` 의 **I(천정 왕복)** 항목은 v3.88 에서도 똑같이 실패합니다(하강 중 표시 방위가 한 프레임에 180° — 화면 기준틀(`right`)은 0.00° 로 고정, 즉 그려지는 하늘은 안 돌고 방위 숫자만 극점에서 뒤집힘). 이번 변경과 무관한 기존 항목이라 손대지 않았습니다.
+스크린샷: `screenshots/v389/live-reverse-390.png` · `skymap-reverse-390.png` · `live-reverse-1280.png` · `skymap-reverse-1280.png` · `live-card-320.png`(참고) — 실서버(390·1280)에서 촬영
 
 ### 바뀐 파일
 - `app.js`(tmDir·setTmDir·tmSignedSpeed·역재생 playStep·compassToCamAz·pushCompass·paintTmDir) · `index.html`(`#ltcDir`·`[data-tm-dir]`·v3.89) · `styles.css`(.ltc-dir · .tm-dir · 쿠키 클릭 통과·전환) · `space-ui.js`(cfApplyPos·cfCheckOver·overT/clearT) · `sw.js`(`2026-12-01.8`) · `mobile.html`/`desktop.html`/`별너울지도.html`(재생성) · `tools/test_v389.py`(신규) · `tools/test_v385~v388.py`(버전 문자열) · `README.md`
