@@ -100,10 +100,9 @@ JS_PRELUDE = """() => {
   try { window.DeviceOrientationEvent.requestPermission = undefined; } catch (e) {}
   try { window.DeviceMotionEvent.requestPermission = undefined; } catch (e) {}
   window.__mod360 = (v) => ((v % 360) + 360) % 360;
-  /* v3.89 — 세 번째 인자는 '기기가 가리키는(카메라) 방위'입니다. iOS webkitCompassHeading 은
-     **화면 위(+Y)** 의 방위라서, β = 90+alt 로 위를 보는 자세(alt>0)에서는 카메라와 180° 다릅니다.
-     합성 표본도 실제 정의(화면 위 방위)로 넣습니다. */
-  window.__poseH = (az, alt, camHeading) => __mod360((camHeading == null ? az : camHeading) + (alt > 0 ? 180 : 0));
+  /* v3.90 — 세 번째 인자는 '기기가 가리키는(카메라) 방위'입니다. iOS webkitCompassHeading 도
+     카메라(-Z) 방위이므로 그대로 넣습니다(v3.89 의 +180° 는 실기기에서 정반대로 틀렸습니다). */
+  window.__poseH = (az, alt, camHeading) => __mod360(camHeading == null ? az : camHeading);
   window.__pose = (az, alt, heading, rate) => ({
     alpha: __mod360(360 - az), beta: 90 + alt, gamma: 0,
     heading: window.__poseH(az, alt, heading), rate: rate || null
@@ -180,8 +179,8 @@ def check_A(pg):
     ok('A1 고도 한계 −90°·+90° — API·슬라이더 min/max',
        cfg['rng'] == {'min': -90, 'max': 90} and cfg['min'] == '-90' and cfg['max'] == '90', cfg['rng'])
     ok('A2 천정 버튼 = 정확히 +90°', cfg['padAlt'] == 90, {'padAlt': cfg['padAlt']})
-    ok('A3 표기 「별너울 v3.8x」·release 38',
-       re.match(r'^별너울 v3\.\d+$', (cfg['ver'] or '').strip()) is not None and str(cfg['rel']) == '38',
+    ok('A3 표기 「별너울 v3.9x」·release 39',
+       re.match(r'^별너울 v3\.\d+$', (cfg['ver'] or '').strip()) is not None and int(cfg['rel'] or 0) >= 39,
        {'ver': cfg['ver'], 'rel': cfg['rel']})
 
 

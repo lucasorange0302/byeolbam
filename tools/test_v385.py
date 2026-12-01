@@ -820,13 +820,14 @@ def test_version():
     app = (ROOT / 'app.js').read_text(encoding='utf-8')
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('I1 APP_RELEASE 38 · APP_PATCH 5 이상 (v3.85 이후)',
-       "const APP_RELEASE = '38'" in app and bool(pm) and int(pm.group(1) or 0) >= 5,
-       {'patch': pm.group(1) if pm else None})
-    ok('I2 sw.js VERSION 2026-12-01.x · auth.js 가 코어 캐시에 포함',
-       re.search(r"var VERSION = '2026-12-01\.\d+'", sw) is not None and "'./auth.js'" in sw, '')
+    rel = re.search(r"const APP_RELEASE = '(\d+)'", app)
+    ok('I1 APP_RELEASE 39 이상 (v3.85 이후 계속 올라감)',
+       bool(rel) and int(rel.group(1)) >= 39, {'release': rel.group(1) if rel else None,
+                                               'patch': pm.group(1) if pm else None})
+    ok('I2 sw.js VERSION 2026-12-0x.x · auth.js 가 코어 캐시에 포함',
+       re.search(r"var VERSION = '2026-12-\d+\.\d+'", sw) is not None and "'./auth.js'" in sw, '')
     pages = ['index.html', 'mobile.html', 'desktop.html', '별너울지도.html']
-    bad = [f for f in pages if not re.search(r'별너울 v3\.8[5-9]', (ROOT / f).read_text(encoding='utf-8'))]
+    bad = [f for f in pages if not re.search(r'별너울 v3\.(8[5-9]|9\d)', (ROOT / f).read_text(encoding='utf-8'))]
     ok('I3 네 판 모두 「별너울 v3.85 이후」', not bad, {'bad': bad})
     rd = (ROOT / 'README.md').read_text(encoding='utf-8')
     ok('I4 README 에 38.5 절(v3.85) 기록이 남아 있음', '38.5' in rd and 'v3.85' in rd, '')

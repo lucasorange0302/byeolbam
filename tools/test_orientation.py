@@ -52,10 +52,10 @@ def euler_inplane(alpha, beta, gamma, theta):
     return a2, b2, g2
 
 
-def top_az(alpha, beta, gamma):
-    """그 자세에서 **기기 화면 위(+Y, 상단 가장자리)** 의 방위 — iOS webkitCompassHeading 의 정의.
-       (v3.89 — 예전에는 heading 을 '카메라 방위'로 넣었는데, Core Location 은 +Y 방위를 줍니다.
-        같은 자세라도 β>90° 면 카메라 방위와 180° 다르므로, 합성 표본도 실제 정의로 맞춥니다.)"""
+def cam_az(alpha, beta, gamma):
+    """그 자세에서 **기기 후면 카메라(-Z)** 가 가리키는 방위 — iOS webkitCompassHeading 값.
+       (v3.90 — v3.89 에서는 이 값을 '화면 위(+Y) 방위'로 잘못 보고 β>90° 에 180° 를 더했는데,
+        실기기에서 그것이 방위를 정반대로 뒤집었습니다. 합성 표본도 카메라 방위로 돌려놓았습니다.)"""
     def rz(a):
         c, s = math.cos(a), math.sin(a)
         return [[c, -s, 0], [s, c, 0], [0, 0, 1]]
@@ -68,8 +68,8 @@ def top_az(alpha, beta, gamma):
     def mul(A, B):
         return [[sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
     R = mul(mul(rz(math.radians(alpha)), rx(math.radians(beta))), ry(math.radians(gamma)))
-    x = R[0][1]
-    y = R[1][1]
+    x = -R[0][2]
+    y = -R[1][2]
     return math.degrees(math.atan2(x, y)) % 360
 
 
@@ -125,7 +125,7 @@ def main():
         pg.evaluate(SET_ANGLE, 0)
         print('   센서:', pg.evaluate("() => window.LiveSky.state().sensor"))
         # 세로 · 폰을 세워 남쪽(방위 100°)을 봄
-        H0 = round(top_az(260, 100, 0), 2)          # 세로 자세의 화면 위 방위(= iOS 나침반 값)
+        H0 = round(cam_az(260, 100, 0), 2)          # 세로 자세의 카메라 방위(= iOS 나침반 값)
         base = {'alpha': 260, 'beta': 100, 'gamma': 0, 'heading': H0}
         a = pg.evaluate(FEED, dict(base, n=60))
         print('A 세로 0°        : roll %.2f°  방위 %.1f°  고도 %.1f°' % (a['roll'], a['az'], a['alt']))
@@ -142,7 +142,7 @@ def main():
 
         # C 실제 가로 전환 — 기기가 화면축 둘레로 90° 함께 돎(자이로 60°/s × 1.5초 + 센서 자세도 일치)
         a2, b2, g2 = euler_inplane(260, 100, 0, 90)
-        H1 = round(top_az(a2, b2, g2), 2)           # 가로 자세의 화면 위 방위
+        H1 = round(cam_az(a2, b2, g2), 2)           # 가로 자세의 카메라 방위
         print('   가로 자세 (alpha %.1f beta %.1f gamma %.1f) · 나침반 %0.1f°' % (a2, b2, g2, H1))
         rot = pg.evaluate("""(o) => {
           const L = window.LiveSky;

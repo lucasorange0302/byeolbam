@@ -3248,48 +3248,15 @@
   }
 
   /* ========================================================================
-     v3.89 — iOS 나침반의 180° 뒤집힘 보정
+     v3.90 — 나침반 값은 '카메라 방위'로 그대로 씁니다 (v3.89 보정 되돌림)
      ------------------------------------------------------------------------
-     제보: "아직도 gps(나침반/방위)가 180도 반대로 잡히는 경우가 있어".
-     iOS 의 webkitCompassHeading 은 Core Location 이 계산한 **기기 화면 위(+Y, 상단 가장자리)**
-     방위입니다(카메라(-Z)가 아니라). Apple 문헌의 계산식도 ŷ(상단 가장자리)을 수평면에
-     투영한 방향입니다. 그래서 폰을 세워(β≈90°) 하늘 쪽으로 젖히면(β>90°) 상단 가장자리가
-     사용자 쪽으로 넘어가면서 방위 값이 180° 뒤집히는데, 카메라가 보는 방향은 그대로입니다.
-     → 화면 위 축의 방위(h)와 카메라 축의 방위 차이(Δ)를 **이번 표본의 자세에서 직접 계산**해
-       카메라 기준 방위로 옮겨 씁니다:  카메라방위 = h + Δ,  Δ = 방위(-Z) − 방위(+Y).
-       β=90° 를 지날 때 h 와 Δ 가 정확히 반대로 움직여 합은 연속입니다(180° 튐 없음).
-       기기를 옆으로 기울여(gamma≠0) 화면 위와 카메라의 수평 방향이 90° 가까이 벌어진
-       자세에서도, 단순히 180°만 더하던 예전 방식과 달리 정확합니다.
-     · 화면 위가 수직에 가까우면(β ≈ 90°, 수평 성분 0.15 미만) 방위 '값'은 잡음이지만,
-       화면 위가 카메라 쪽인지 뒤로 넘어갔는지(내적의 부호)는 분명합니다 — 그 부호로 0°/180° 만
-       정합니다. 카메라 자체가 수직(폰을 눕힌 자세)이면 지금까지 쓰던 값을 유지합니다(자이로 주축).
+     v3.89 는 webkitCompassHeading 을 '화면 위(+Y)' 방위로 보고, 자세에서 +Y·−Z 방위 차이(Δ)를
+     계산해 카메라 기준으로 옮겼습니다(카메라방위 = h + Δ). 실기기(IMG_2638, 고도 17° · β≈107°)
+     에서는 그 Δ 가 180° 가 되어, 실제로 80°(동)을 보는데 화면은 260°(서)로 정반대를 가리켰습니다.
+     → iOS 나침반 값은 이미 사용자가 보는 방향(카메라 −Z)의 방위입니다. 자세로 180° 를 더하거나
+       빼지 않고 **들어온 값을 그대로** track.comp 에 쌓습니다. β 가 90° 를 넘어도 값이 이어지므로
+       넘김 구간을 따로 보정(coasting)할 필요도 없습니다.
      ======================================================================== */
-  function azOf(v) {
-    const a = Math.atan2(v[0], v[1]) / RAD;
-    return a < 0 ? a + 360 : a;
-  }
-  function compassToCamAz(raw, q, prev) {
-    const h = A.mod(raw, 360);
-    if (!q) return h;
-    const top = Q.rot(q, [0, 1, 0]);
-    const cam = Q.rot(q, [0, 0, -1]);
-    const camAz = azOf(cam);
-    const hyTop = Math.hypot(top[0], top[1]);
-    if (Math.hypot(cam[0], cam[1]) < 0.05) {
-      /* 카메라가 수직(폰을 눕힌 자세) — 카메라 방위 자체가 정의되지 않습니다. */
-      return prev != null && isFinite(prev) ? prev : h;
-    }
-    if (hyTop < 0.15) {
-      /* 화면 위가 거의 수직(β ≈ 90°) — 화면 위의 방위는 1/수평성분 만큼 요동쳐서
-         나침반으로 yaw 를 정할 수 없습니다. 이 구간은 **지금까지 쓰던 yaw 보정을 그대로**
-         적용해(coasting) 화면이 획 돌지 않게 하고, 수평 성분이 돌아오면 다시 잡습니다. */
-      if (track.compK != null && isFinite(track.compK)) return A.mod(camAz - track.compK, 360);
-      return A.mod(h + ((top[0] * cam[0] + top[1] * cam[1]) < 0 ? 180 : 0), 360);
-    }
-    const v = A.mod(h + shortestDelta(azOf(top), camAz), 360);
-    track.compK = shortestDelta(v, camAz);      /* qAlignNorth 가 쓰는 yaw 보정 = camAz − comp */
-    return v;
-  }
 
   function circMedian(list, ref) {
     if (!list.length) return ref;
@@ -3302,7 +3269,7 @@
     rot: [0, 0, 0],                 // 아직 반영하지 않은 자이로 회전(도)
     motionSeen: false, lastMotEv: 0, lastOriEv: 0, lastApply: 0,
     comp: null, compBuf: [], spike: 0, acc: null, compT: 0,
-    compK: null,                    // 마지막 나침반 yaw 보정(도) — β≈90° 구간에서 그대로 씁니다
+    compGood: false,                // 보정된(accuracy ≥ 0) 나침반 값을 한 번이라도 받았는가 — 미보정 값 차단의 기준
     lastBeta: null,
     angVel: 0,                     // 지수평활한 최근 각속도 크기(°/초) — '움직이는 중' 판정
     movingUntil: 0,                // 이 시각까지는 움직이는 중 — 드리프트 보정 이득 0
@@ -3329,7 +3296,8 @@
     track.q = null; track.ready = false; track.rot = [0, 0, 0];
     track.roll = 0;
     live.roll = 0;
-    track.comp = null; track.compBuf = []; track.spike = 0; track.compT = 0; track.compK = null;
+    track.comp = null; track.compBuf = []; track.spike = 0; track.compT = 0;
+    track.compGood = false;
     track.acc = null; track.altTarget = null; track.rawAlt = null; track.calAz = 0;
     track.eulerQ = null; track.eulerT = 0; track.pinned = false;
     track.realign = false; track.realignUntil = 0; track.realignT = 0; track.compReset = false;
@@ -6258,7 +6226,7 @@
      배포할 때 sw.js 의 VERSION(빌드 번호 2026-11-29.01)과 함께 올리고, build.py 가
      「v3.1 (31번째) · 캐시 2026-11-29.01」을 같이 찍어 두 값이 같은 배포인지 확인합니다.
      ☰ 더보기 하단·공유 카드 하단의 [data-app-version] 에 자동으로 채워집니다. */
-  const APP_RELEASE = '38';
+  const APP_RELEASE = '39';
   /* v3.73 — 37번째 작업의 세부 수정판 3.
      전 사이트 전수 점검: 관측지 변경 시 콘솔 오류(정의되지 않은 함수 이름) 수정, 도감 숫자 표기를
      「내장 2,571종 / 확장까지 2만 3천여 종」으로 통일, 천문박명 길이·북두칠성 분류·달 14일 표 기준
@@ -6319,17 +6287,25 @@
   /* v3.89 — 세부 수정판 9 (2026-12-01): 남현님 제보 세 가지.
      ① ⏪ 라이브 하늘 시간 카드·전천 지도 타임머신에 **시간 역재생(◀ 뒤로)** —
         방향 토글 + 음수 속도 라벨(역재생 중 · -5분/초), 별·행성·황도·지평선이 과거로 이동.
-     ② 🧭 iOS 나침반 180° 반전 보정 — webkitCompassHeading 은 '화면 위(+Y)' 방위라
-        β가 90°를 넘으면 180° 뒤집힙니다. 자세에서 +Y·-Z 방위 차이를 계산해 카메라 기준으로
-        옮겨 씁니다(app.js compassToCamAz).
+     ② 🧭 iOS 나침반 180° 반전 보정 — 자세에서 +Y·-Z 방위 차이를 계산해 카메라 기준으로
+        옮겨 쓰는 보정을 넣었습니다.  ※ v3.90 에서 되돌렸습니다 — 실기기(고도 17° · β≈107°)에서
+        이 보정이 오히려 방위를 180° 뒤집어(80° 동 → 260° 서) 나침반 값을 그대로 쓰는 쪽으로
+        복구했습니다. 그 함수(compassToCamAz)와 compK 는 v3.90 에서 삭제했습니다.
      ③ 🍪 떠다니는 쿠키 — 흐려진(is-over) 동안 클릭 통과(pointer-events:none),
         transform 전환 제거·소수 좌표로 떨림 제거, 겹침 판정을 좌표 박스 + 해제 여유
         마진(10px)·최소 유지 350ms 로 바꿔 경계에서 깜빡이지 않게. */
-  const APP_PATCH = '9';
+  /* v3.90 — 세부 수정판 10 (2026-12-01~02): 긴급 핫픽스.
+       🧭 v3.89 의 나침반 180° 보정(compassToCamAz)이 실기기(고도 17° · β≈107°)에서 방위를
+         정반대로 뒤집었습니다(실제 80° 동 → 화면 260° 서). 나침반 값을 자세로 옮기지 않고
+         그대로 쓰는 쪽으로 되돌리고, iOS 나침반 미보정(webkitCompassAccuracy < 0) 값이
+         화면을 돌리지 않게 막았습니다. */
+  const APP_PATCH = '0';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
-    return '별너울 v' + Math.floor(n / 10) + '.' + (n % 10) + (p ? String(p) : '');      // 30 → v3.0 · 36+2 → v3.62
+    /* 39+0 → v3.90 · 36+2 → v3.62 · 38+9 → v3.89
+       (세부 번호가 0 인 큰 묶음도 「v3.90」처럼 두 자리로 찍습니다) */
+    return '별너울 v' + Math.floor(n / 10) + '.' + (n % 10) + (p ? String(p) : '0');
   }
   function applyAppVersion() {
     const txt = appVersionLabel();
@@ -7359,11 +7335,10 @@
   }
 
   /* 나침반 값 한 점을 중앙값 버퍼에 넣고, 90° 튐은 차단 */
-  function pushCompass(heading, now, q) {
+  function pushCompass(heading, now) {
     if (!isFinite(heading)) return;
-    /* v3.89 — 들어온 값은 '기기 화면 위(+Y)' 기준입니다. 이 표본의 자세(q)로 카메라(-Z) 기준
-       방위로 옮겨 쌓습니다. β가 90°를 넘을 때 생기는 180° 뒤집힘은 여기서 없어집니다. */
-    const camH = compassToCamAz(heading, q, track.comp);
+    /* v3.90 — 들어온 값이 곧 카메라 방위입니다(자세로 옮기지 않음 — v3.89 의 +180° 를 없앴습니다). */
+    const camH = A.mod(heading, 360);
     if (track.compReset || track.realign || (track.realignT && now <= track.realignT)) {
       /* 창 복귀·센서 재개 — 그사이 폰을 90°/180° 돌렸다면 나침반이 '45° 넘는 튐'으로 보이지만
          실제 방향입니다. 이상치 차단·중앙값 버퍼를 비우고 이 값을 새 기준으로 받습니다.
@@ -7404,20 +7379,29 @@
     const absolute = ev.type === 'deviceorientationabsolute' || ev.absolute === true;
     track.acc = (typeof ev.webkitCompassAccuracy === 'number') ? ev.webkitCompassAccuracy : null;
 
-    /* v3.89 — 나침반을 카메라 기준으로 옮기려면 이 표본의 자세(오일러)가 먼저 필요합니다.
-       아래 정렬도 같은 값을 쓰므로 한 번만 만들어 둡니다. */
+    /* v3.90 — 이 표본의 오일러 자세. 아래 자세 정렬(qAlignNorth)이 쓰므로 한 번만 만들어 둡니다.
+       (v3.89 처럼 나침반 값을 자세로 옮기는 데는 쓰지 않습니다.) */
     const eulQ0 = (ev.alpha != null && ev.beta != null)
       ? qFromEuler(ev.alpha, ev.beta, ev.gamma == null ? 0 : ev.gamma) : null;
 
     let heading = null;
-    if (typeof ev.webkitCompassHeading === 'number' && ev.webkitCompassHeading >= 0) {
-      heading = ev.webkitCompassHeading;         // iOS: 자기/진북 기준 방위
-    } else if (absolute && ev.alpha != null) {
+    const iosHead = (typeof ev.webkitCompassHeading === 'number' && ev.webkitCompassHeading >= 0)
+      ? ev.webkitCompassHeading : null;           // iOS: 자기/진북 기준 방위 = 카메라 방위
+    const iosAcc = (typeof ev.webkitCompassAccuracy === 'number') ? ev.webkitCompassAccuracy : null;
+    /* v3.90 — iOS 나침반 미보정(webkitCompassAccuracy < 0)은 값이 엉뚱합니다(방향이 통째로
+       틀리거나 180° 어긋남). 보정된 값을 한 번이라도 받은 뒤(compGood)에는 이런 표본을 버려
+       화면이 획 돌지 않게 하고, 아직 한 번도 못 받았을 때는 받아들여 화면이 뜨게 합니다
+       (그 뒤 보정된 값이 오면 그쪽을 새 기준으로 삼습니다). */
+    if (iosAcc != null && iosAcc >= 0) track.compGood = true;
+    const iosOk = iosHead != null && (iosAcc == null || iosAcc >= 0 || !track.compGood);
+    if (iosOk) {
+      heading = iosHead;
+    } else if (iosHead == null && absolute && ev.alpha != null) {
       heading = 360 - ev.alpha;                  // Android: 절대 alpha
-    } else if (ev.alpha != null && !track.motionSeen) {
+    } else if (iosHead == null && ev.alpha != null && !track.motionSeen) {
       heading = 360 - ev.alpha;                  // 자이로가 없을 때만 상대 alpha 사용
     }
-    if (heading != null) pushCompass(A.mod(heading, 360), now, eulQ0);
+    if (heading != null) pushCompass(A.mod(heading, 360), now);
 
     const usingGyro = track.motionSeen && (now - track.lastMotEv < 1500);
 

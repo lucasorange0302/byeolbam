@@ -11,7 +11,7 @@
   D  지평선 아래(−80°)로 내렸다가 올리기 — 경계 고정·복귀 정상
   E  한계 −90°까지 내렸다 돌아오기
   F  창 숨김 → 폰 90° 회전 → 창 복귀 — 이전 각도가 아니라 새 방향으로 정렬
-  G  창 숨김 → 폰 180° 회전·25° 상향 → 복귀
+  const G  창 숨김 → 폰 180° 회전·25° 상향 → 복귀
   H  복귀 직후 백그라운드 큐의 낡은 표본 4개 뒤 새 자세 — 마지막 자세로 수렴
   I  천정(+88°) 진입·체류·하강 — 방위·화면 기준틀 급변 없음
 
@@ -63,13 +63,12 @@ JS_PRELUDE = """
   // az·alt → 표본(alpha·beta)으로. heading 은 나침반이 말하는 방위(잡음 포함).
   //   (나침반 방위는 0~360° 만 유효합니다 — 음수를 그대로 주면 앱이 무시합니다)
   window.__mod360 = (v) => ((v % 360) + 360) % 360;
-  /* v3.89 — iOS webkitCompassHeading 은 **화면 위(+Y)** 의 방위입니다(카메라 아님).
-     β = 90+alt 이므로 위를 보는 자세(alt>0)에서는 화면 위가 카메라의 반대쪽(az+180°)입니다.
-     세 번째 인자는 지금까지처럼 '카메라 방위'로 주고, 나침반 값은 여기서 실제 정의로 바꿉니다. */
-  window.__compass = (camAz, alt) => window.__mod360((camAz == null ? 0 : camAz) + (alt > 0 ? 180 : 0));
+  /* v3.90 — iOS webkitCompassHeading 은 **카메라(-Z)** 방위입니다(v3.89 의 +180° 는 실기기에서
+     정반대로 뒤집혔습니다 — 되돌렸습니다). 세 번째 인자는 '카메라 방위'로 주고 그대로 씁니다. */
+  window.__compass = (camAz) => window.__mod360(camAz == null ? 0 : camAz);
   window.__pose = (az, alt, heading, rate) => ({
     alpha: window.__mod360(360 - az), beta: 90 + alt, gamma: 0,
-    heading: window.__compass(heading == null ? az : heading, alt), rate: rate || null
+    heading: window.__compass(heading == null ? az : heading), rate: rate || null
   });
   // 지구 수직축 둘레 ω°/s 회전 — 기기 축으로는 (0, sinβ, cosβ)·ω 입니다.
   // (기기 Y축은 폰을 기울인 만큼 수직에서 벗어나므로, Y축만 돌리면 고도가 함께 흔들립니다)

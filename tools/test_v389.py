@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""⏪ 별너울 v3.89 — 시간 역재생 · iOS 나침반 180° 보정 · 떠다니는 우주 쿠키 다듬기
+"""⏪ 별너울 v3.89 회귀 — 시간 역재생 · iOS 나침반(현재 v3.90: 카메라 방위 그대로) · 우주 쿠키
 
 이번 회차
   ① ⏪ 라이브 하늘 시간 카드(#ltcDir·#ltcPlay)와 전천 지도 타임머신([data-tm-dir])에
      **시간 역재생(◀ 뒤로)** — 방향 토글 · 역재생 라벨(역재생 중 · -30분/초) · aria-pressed ·
      재생 중 방향 전환 · 과거로 흐르는 별/행성(계산 시각이 거꾸로) · 밤 창 끝에서 멈춤
-  ② 🧭 iOS 나침반 180° 반전 — webkitCompassHeading 은 '화면 위(+Y, 상단 가장자리)' 방위라
-     β가 90°를 넘으면 180° 뒤집힙니다. 자세에서 +Y·-Z 방위 차이를 계산해 카메라 기준으로
-     옮기는지(compassToCamAz), 합성 센서 표본을 실제 처리 경로(LiveSky.feed)로 넣어 확인:
+  ② 🧭 iOS 나침반 — webkitCompassHeading 은 카메라(-Z) 방위입니다(v3.89 의 +180° 보정은
+     실기기에서 정반대로 뒤집혀 v3.90 에서 되돌렸습니다). 합성 표본을 실제 처리 경로
+     (LiveSky.feed)로 넣어 β 20~170° 에서 방위가 뒤집히지 않는지 확인:
      β 20~170° × gamma 0/±30/변화 · β 84↔96° 왕복 · alpha 회전 · 일시적 180° 튐
   ③ 🍪 떠다니는 쿠키 — 흐려진(is-over) 동안 클릭 통과 · transform 전환 제거 · 소수 좌표 ·
      좌표 박스 + 해제 여유 마진/350ms 유지로 경계에서 깜빡이지 않음
-  ④ 🔖 버전(APP_PATCH 9 · sw 2026-12-01.8 · 네 판 v3.89 · README 38.9) · 넘침/오류 0
+  ④ 🔖 버전(APP_RELEASE 39 · APP_PATCH 0 · sw 2026-12-02.1 · 네 판 v3.90 · README 39.0) · 넘침/오류 0
 
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
         python3 tools/test_v389.py
@@ -79,9 +79,9 @@ def pose(alpha, beta, gamma):
 
 
 def heading_for(alpha, beta, gamma):
-    """iOS webkitCompassHeading 은 '화면 위(+Y)' 방위 — 수평 성분이 아주 작으면 카메라 값으로 대신."""
+    """iOS webkitCompassHeading 은 '카메라(-Z)' 방위 — v3.90 에서 자세 보정 없이 그대로 씁니다."""
     cam, top, hy = pose(alpha, beta, gamma)
-    return top if hy >= 0.05 else cam
+    return cam
 
 
 def sweep(rows, per=4):
@@ -94,8 +94,8 @@ def feed_rows(pg, rows, per=3, keep=None, warm=0):
         const res = [];
         for (let i = 0; i < rows.length; i++) {
           const r = rows[i];
-          for (let w = 0; w < warm; w++) LiveSky.feed({alpha: r.alpha, beta: r.beta, gamma: r.gamma, heading: r.heading}, 0.016);
-          for (let k = 0; k < per; k++) LiveSky.feed({alpha: r.alpha, beta: r.beta, gamma: r.gamma, heading: r.heading}, 0.016);
+          for (let w = 0; w < warm; w++) LiveSky.feed({alpha: r.alpha, beta: r.beta, gamma: r.gamma, heading: r.heading, acc: r.acc}, 0.016);
+          for (let k = 0; k < per; k++) LiveSky.feed({alpha: r.alpha, beta: r.beta, gamma: r.gamma, heading: r.heading, acc: r.acc}, 0.016);
           const st = LiveSky.state();
           if (!keep || i % keep === 0) res.push({i: i, az: +st.az.toFixed(2), alt: +st.alt.toFixed(2),
                                                  comp: st.compass == null ? null : +st.compass.toFixed(2)});
@@ -302,13 +302,13 @@ def part_c(br, base):
            {'%s maxErr' % label: round(worst, 2), 'flips180': flips,
             'worst_i': errs_win.index(worst) if errs_win else None})
 
-    # C2 β 20→170 (gamma 0) — 화면 위 방위(iOS 값)를 그대로 넣는다
+    # C2 β 20→170 (gamma 0) — 카메라 방위(iOS 값)를 그대로 넣는다
     rows = []
     for i in range(0, 151, 2):
         beta = 20 + i
         cam, top, hy = pose(35, beta, 0)
         rows.append({'alpha': 35, 'beta': beta, 'gamma': 0, 'want': cam,
-                     'heading': top if hy >= 0.05 else cam})
+                     'heading': cam})
     check('C2 β 20→170° — 카메라 방위가 한 번도 180° 뒤집히지 않는다', rows, 'beta')
 
     # C3 제시된 기울기 조합 — β 30·60·90·120·150° × γ 0·±30° (자세마다 충분히 수렴시킨 뒤 측정)
@@ -317,7 +317,7 @@ def part_c(br, base):
         for beta in (30, 60, 90, 120, 150):
             cam, top, hy = pose(35, beta, g)
             rows.append({'alpha': 35, 'beta': beta, 'gamma': g, 'want': cam,
-                         'heading': top if hy >= 0.05 else cam})
+                         'heading': cam})
         got = feed_rows(pg, rows, per=4, keep=1, warm=140)
         errs_ = [angd(x['az'], r['want']) for r, x in zip(rows, got)]
         flips = sum(1 for e in errs_ if 150 <= e <= 210)
@@ -333,7 +333,7 @@ def part_c(br, base):
         g = -40 + i * 2
         cam, top, hy = pose(35, beta, g)
         rows.append({'alpha': 35, 'beta': beta, 'gamma': g, 'want': cam,
-                     'heading': top if hy >= 0.05 else cam})
+                     'heading': cam})
     check('C4 beta·gamma 를 함께 움직여도(비스듬히) 180° 튐 없음', rows, 'tilt')
 
     # C5 경계 왕복 — 84°↔96° 를 20번 오가도 180° 가 뒤집히지 않는다
@@ -342,7 +342,7 @@ def part_c(br, base):
         for beta in (84, 88, 92, 96, 92, 88):
             cam, top, hy = pose(35, beta, 0)
             rows.append({'alpha': 35, 'beta': beta, 'gamma': 0, 'want': cam,
-                         'heading': top if hy >= 0.05 else cam})
+                         'heading': cam})
     check('C5 β 84↔96° 왕복 20회 — 180° 반전 없음', rows, 'osc')
 
     # C6 alpha 회전 — 사용자가 몸을 돌리면 카메라 방위가 따라간다
@@ -351,7 +351,7 @@ def part_c(br, base):
         alpha = 30 + i * 2
         cam, top, hy = pose(alpha, 120, 0)
         rows.append({'alpha': alpha, 'beta': 120, 'gamma': 0, 'want': cam,
-                     'heading': top if hy >= 0.05 else cam})
+                     'heading': cam})
     check('C6 몸을 180° 돌려도(alpha 변화) 카메라 방위가 따라간다', rows, 'turn')
 
     # C7 일시적인 180° 튐(6표본)이 화면 방위를 뒤집지 않는다
@@ -363,23 +363,49 @@ def part_c(br, base):
     for i in range(70):
         bad = 30 <= i < 33
         steady.append({'alpha': 35, 'beta': 110, 'gamma': 0,
-                       'heading': (top + 180) % 360 if bad else top})
+                       'heading': (cam + 180) % 360 if bad else cam})
     got = feed_rows(pg, steady, per=2, keep=1)
     worst = max(angd(g['az'], cam) for g in got)
     flip_now = [g for g in got if 150 <= angd(g['az'], cam) <= 210]
     ok('C7 나침반이 잠깐 180° 튀어도(6표본) 화면 방위는 그대로', worst < 12 and not flip_now,
        {'maxErr': round(worst, 2), 'flipped': len(flip_now), 'want': round(cam, 2)})
 
-    # C8 역재생과 무관하게, 정지 자세의 compass 값이 카메라 기준으로 옮겨져 있다
+    # C8 나침반 값이 그대로(카메라 방위) track.comp 에 들어간다 — v3.89 처럼 자세로 옮기지 않는다
     pg.evaluate("() => { LiveSky.disableSensor(); }")
     pg.wait_for_timeout(150)
     enable_sensor(pg)
     cam, top, hy = pose(35, 120, 0)
-    feed_rows(pg, [{'alpha': 35, 'beta': 120, 'gamma': 0, 'heading': top}], per=40, keep=1)
+    feed_rows(pg, [{'alpha': 35, 'beta': 120, 'gamma': 0, 'heading': cam}], per=40, keep=1)
     stc = json.loads(pg.evaluate("() => JSON.stringify(LiveSky.state())"))
-    ok('C8 beta 120° — track.comp 이 화면 위(+Y)가 아니라 카메라 기준 방위로 옮겨져 있다',
-       stc['compass'] is not None and angd(stc['compass'], cam) < 6
-       and angd(stc['compass'], top) > 90, {'comp': stc['compass'], 'cam': round(cam, 2), 'top': round(top, 2)})
+    ok('C8 beta 120° — track.comp 이 들어온 나침반 값(카메라 방위) 그대로다 — 180° 덧셈 없음',
+       stc['compass'] is not None and angd(stc['compass'], cam) < 3
+       and angd(stc['compass'], (cam + 180) % 360) > 90,
+       {'comp': stc['compass'], 'cam': round(cam, 2), 'plus180': round((cam + 180) % 360, 2)})
+
+    # C10 iOS 나침반 미보정(webkitCompassAccuracy < 0) — 170° 틀린 값이 와도 화면이 따라가지 않는다
+    pg.evaluate("() => { LiveSky.disableSensor(); }")
+    pg.wait_for_timeout(150)
+    enable_sensor(pg)
+    cam, top, hy = pose(35, 110, 0)                        # 고도 20° · β 110° (IMG_2638 과 같은 넘김 자세)
+    feed_rows(pg, [{'alpha': 35, 'beta': 110, 'gamma': 0, 'heading': cam}], per=40, keep=1)
+    base_c = json.loads(pg.evaluate("() => JSON.stringify(LiveSky.state())"))['compass']
+    bad = [{'alpha': 35, 'beta': 110, 'gamma': 0, 'heading': (cam + 170) % 360, 'acc': -1}
+           for _ in range(40)]
+    got = feed_rows(pg, bad, per=1, keep=1)
+    worst = max(angd(g['az'], cam) for g in got)
+    comp_now = json.loads(pg.evaluate("() => JSON.stringify(LiveSky.state())"))['compass']
+    ok('C10 미보정(accuracy -1) 170° 틀린 값 ×40표본 — 화면 방위·comp 가 흔들리지 않는다',
+       worst < 8 and comp_now is not None and angd(comp_now, base_c) < 6,
+       {'maxErr': round(worst, 2), 'comp': comp_now, 'before': base_c, 'want': round(cam, 2)})
+
+    # C11 보정된(accuracy 10) 같은 편차는 12표본 뒤 실제 회전으로 받아들인다 (C10 이 전면 차단이 아님)
+    good = [{'alpha': 35, 'beta': 110, 'gamma': 0, 'heading': (cam + 170) % 360, 'acc': 10}
+            for _ in range(40)]
+    feed_rows(pg, good, per=1, keep=1)
+    comp_after = json.loads(pg.evaluate("() => JSON.stringify(LiveSky.state())"))['compass']
+    ok('C11 accuracy 10 의 같은 편차는 새 기준으로 받아들인다',
+       comp_after is not None and angd(comp_after, (cam + 170) % 360) < 8,
+       {'comp': comp_after, 'fed': round((cam + 170) % 360, 2)})
     pg.evaluate("() => { LiveSky.disableSensor(); }")
     ok('C9 나침반 검증 콘솔 오류 0', not errs, errs[:4])
     ctx.close()
@@ -495,14 +521,16 @@ def part_e(base):
     css = (ROOT / 'styles.css').read_text(encoding='utf-8')
     ui = (ROOT / 'space-ui.js').read_text(encoding='utf-8')
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('E1 app.js APP_RELEASE 38 · APP_PATCH 9', "const APP_RELEASE = '38'" in app
-       and bool(pm) and pm.group(1) == '9', {'patch': pm.group(1) if pm else None})
-    ok('E2 sw.js 캐시 2026-12-01.8', "var VERSION = '2026-12-01.8'" in sw, '')
-    ok('E3 index.html 정적 표기 별너울 v3.89', '별너울 v3.89' in html and '별너울 v3.88' not in html, '')
-    ok('E4 README 에 38.9 절', '## 2026-12-01 업데이트 (38.9)' in rd, '')
-    ok('E5 app.js — 방향 상태(tmDir)·setTmDir·tmSignedSpeed·compassToCamAz',
+    ok('E1 app.js APP_RELEASE 39 · APP_PATCH 0 (v3.90)', "const APP_RELEASE = '39'" in app
+       and bool(pm) and pm.group(1) == '0', {'patch': pm.group(1) if pm else None})
+    ok('E2 sw.js 캐시 2026-12-02.1', "var VERSION = '2026-12-02.1'" in sw, '')
+    ok('E3 index.html 정적 표기 별너울 v3.90', '별너울 v3.90' in html and '별너울 v3.89' not in html, '')
+    ok('E4 README 에 39.0 절', '## 2026-12-02 업데이트 (39.0)' in rd, '')
+    ok('E5 app.js — 방향 상태(tmDir)·setTmDir·tmSignedSpeed · 나침반 보정 코드 제거(v3.90)',
        'tmDir: 1' in app and 'function setTmDir' in app and 'function tmSignedSpeed' in app
-       and 'function compassToCamAz' in app and 'compassToCamAz(heading, q, track.comp)' in app, '')
+       and 'function compassToCamAz' not in app and 'compassToCamAz(' not in app
+       and 'track.compK' not in app and 'compK:' not in app
+       and 'pushCompass(A.mod(heading, 360), now)' in app, '')
     ok('E6 space-ui.js — is-over 클릭 통과 CSS · 소수 좌표 · 좌표 박스 판정',
        'pointer-events: none' in css and '.cookie-float.is-over .cookie-float-btn' in css
        and 'CFM.x.toFixed(2)' in ui and 'CFM.rot.toFixed(2)' in ui and 'overT' in ui, '')
@@ -511,8 +539,8 @@ def part_e(base):
     for name, label in (('mobile.html', '모바일판'), ('desktop.html', '데스크톱판'),
                         ('별너울지도.html', '단일 파일판')):
         doc = (ROOT / name).read_text(encoding='utf-8')
-        ok('E8 %s — v3.89 · 방향 토글(#ltcDir·data-tm-dir)' % label,
-           '별너울 v3.89' in doc and 'id="ltcDir"' in doc and 'data-tm-dir' in doc, '')
+        ok('E8 %s — v3.90 · 방향 토글(#ltcDir·data-tm-dir)' % label,
+           '별너울 v3.90' in doc and 'id="ltcDir"' in doc and 'data-tm-dir' in doc, '')
 
 
 # ===================================================================== F
@@ -570,8 +598,8 @@ def part_g(base):
             except Exception as e:
                 ok('G %s %s 응답' % (label, path), False, str(e)[:120])
                 continue
-            ok('G %s %s — v3.89 · 방향 토글 서빙' % (label, path),
-               '별너울 v3.89' in body and 'id="ltcDir"' in body and 'data-tm-dir' in body, host + path)
+            ok('G %s %s — v3.90 · 방향 토글 서빙' % (label, path),
+               '별너울 v3.90' in body and 'id="ltcDir"' in body and 'data-tm-dir' in body, host + path)
 
 
 def main():
@@ -595,7 +623,7 @@ def main():
     if srv:
         srv.shutdown()
     passed = sum(1 for r in T.RES if r['ok'])
-    print('\n== v3.89 %s/%s 통과 ==' % (passed, len(T.RES)))
+    print('\n== v3.89 회귀(현재 v3.90) %s/%s 통과 ==' % (passed, len(T.RES)))
     for r in T.RES:
         if not r['ok']:
             print('FAILED:', r['name'], '::', json.dumps(r['detail'], ensure_ascii=False)[:500])
