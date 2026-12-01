@@ -21748,7 +21748,7 @@ window.SkyHist = (function () {
       sw.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
     if (st) {
-      st.textContent = on ? fmtDecl(d) + ' 적용' : fmtDecl(d) + ' 꺼짐';
+      st.textContent = on ? fmtDecl(d) + '\u00a0적용' : fmtDecl(d) + '\u00a0꺼짐';
       st.classList.toggle('is-on', on);
     }
     if (note) {

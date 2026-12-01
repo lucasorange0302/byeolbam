@@ -27,8 +27,9 @@
 - **D** 정확도 안내 — 1.6초엔 안 뜸 · 2.5초에 뜸 · 문구·정확도 숫자 · 12° 회복 시 자동 소멸 · 미보정(-1) · 닫기 뒤 재발 없음 · 20~25° 애매 구간 · 센서를 끄면 내려감
 - **E/F/G** 버전(APP_RELEASE 39 · APP_PATCH 2 · 네 판 v3.92 · sw `2026-12-02.3` · README 39.2) · 320/390/1280 넘침·콘솔 오류 0 · 배너가 하늘 가운데·「확장」 칩을 덮지 않음 · 실서버(Vercel·Pages) 서빙
 
-**결과: `tools/test_v392.py` 62/62** (로컬 62 · 배포 뒤 실서버 G 항목 포함 재확인)
-- 회귀: `test_v391` · `test_v390` · `test_v389` · `test_v388` · `test_v387` · `test_v386` · `test_v385` — **버전 문자열만 v3.92/`2026-12-02.3`** 으로 맞춰 다시 통과시켰습니다.
+**결과: `tools/test_v392.py` 로컬 62/62 · Vercel 70/70 · GitHub Pages 70/70**(배포 뒤 실서버 G 8항목 포함)
+- 회귀(배포 뒤 실서버 확인 포함): `test_v391` 57/57 · `test_v390` 24/24 · `test_v389` 53/53 · `test_v388` 71/71 · `test_v387` 90/90 · `test_v386` 18/18 · `test_v385` 90/90 — **버전 문자열만 v3.92/`2026-12-02.3`** 으로 맞추고, 나침반 표본 규약이 바뀐 스위트는 `open_page`/`JS_PRELUDE` 에 **자북 변환 shim** 을 넣었습니다.
+- 합성 센서: `test_orientation` 8/8 · `test_alt90_v363` 31/31 · `test_quat_zenith_v371` 11/11 · `test_live_motion` **A~H 통과**(I 천정 왕복은 v3.88 부터의 기존 실패).
 - **정직한 기록** ① 물리 아이폰에서는 이 환경으로 직접 돌려 볼 수 없습니다(합성 센서로만 확인) — **실기기 확인은 남현님 몫**입니다. ② iOS 가 주는 `webkitCompassHeading` 이 빌드에 따라 이미 진북일 가능성은 배제할 수 없습니다(Apple 문서 표기는 'magnetic north'). 실기기에서 스텔라리움이나 실제 나침반과 **9° 차이**가 보이면 ⚙ 조작의 🌐 스위치를 끄면 됩니다. ③ v3.89·v3.90·v3.91 회귀는 표본의 `heading` 을 **진북 방위**로 넣는 옛 규약을 쓰므로, 각 스위트의 `open_page` 가 `LiveSky.feed` 를 감싸 **자북 방위로 바꿔 넣습니다**(편각 경로 자체는 `test_v392` 가 검증). ④ `test_v390` A1 은 이 환경에서 v3.90 코드로도 똑같이 실패하는 **기존 환경 문제**입니다.
 - 스크린샷: `screenshots/v392/live-declcard-320.png` · `live-declcard-390.png` · `live-declcard-1280.png` · `live-declcard-off-390.png` · `live-comphint-320.png` · `live-comphint-390.png` · `live-comphint-1280.png` · `ver-392.png`
 
@@ -36,7 +37,7 @@
 - `app.js`(`WMM`·`magDeclination`·`siteDeclination`·`shiftTrackAz`·`setMagDecl`/`paintMagDecl`/`loadMagDecl`·`COMP_HINT`·`showCompHint`/`hideCompHint`/`accWatchSample`/`accWatchTick`·`onOrientation` 편각 적용·`paintSensorRaw` 진북 표시·`LiveSky.declination/magDecl/compHint`·APP_PATCH 2)
 - `index.html`(`#liveMagDecl`·`#liveMagDeclState`·`#liveMagDeclNote`·`#liveCompHint`·`#liveCompHintAcc`·`#liveCompHintX`·v3.92)
 - `styles.css`(`.lo-head-decl`·`.live-comp-hint`·`.lch-*`)
-- `sw.js`(`2026-12-02.3`) · `mobile.html`/`desktop.html`/`별너울지도.html`(재생성) · `tools/test_v392.py`(신규) · `tools/test_v385~v391.py`(버전 문자열·자북 표본 shim) · `README.md`
+- `sw.js`(`2026-12-02.3`) · `mobile.html`/`desktop.html`/`별너울지도.html`(재생성) · `tools/test_v392.py`(신규) · `tools/shots_v392.py`(실서버 스크린샷) · `tools/test_v385~v391.py`·`test_alt90_v363.py`·`test_quat_zenith_v371.py`·`test_live_motion.py`(버전 문자열·자북 표본 shim) · `README.md`
 
 ## 2026-12-02 업데이트 (39.1) — 🧭 스텔라리움식 자이로 추적 · 추적 중 좌우 드래그로 방위 맞추기 · 센서 원시값 · 「v3.91」
 

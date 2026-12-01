@@ -202,7 +202,8 @@ def part_c(br, base):
     ok('C1 ⚙ 조작 카드 안 — 🌐 자북 편각 자동 보정 스위치(role=switch · 기본 ON)',
        ui['inCard'] and ui['role'] == 'switch' and ui['checked'] == 'true' and ui['pressed'] == 'true'
        and '자북 편각 자동 보정' in (ui['lbl'] or ''), ui)
-    ok('C2 현재 위치 편각 표시 — 「-9.0° 적용」', ui['state'] == ('%.1f° 적용' % d), {'state': ui['state'], 'decl': round(d, 2)})
+    ok('C2 현재 위치 편각 표시 — 「-9.0° 적용」', (ui['state'] or '').replace('\u00a0', ' ') == ('%.1f° 적용' % d),
+       {'state': ui['state'], 'decl': round(d, 2)})
     ok('C3 설명 — 자북이 진북에서 9.0° 서쪽', '서쪽' in (ui['note'] or '') and '9.0°' in (ui['note'] or ''), ui['note'])
     ok('C4 스위치 터치 높이 44px 이상 · 화면 안', ui['visible'] and ui['h'] >= 40 and ui['w'] <= 390, ui)
 
