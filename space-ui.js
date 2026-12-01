@@ -128,7 +128,13 @@
       else if (a === 'all') { CK.view = 'list'; renderCookie(); }
       else if (a === 'back') { CK.view = 'draw'; renderCookie(); }
       else if (a === 'aim') aimAtCookie(currentCookie());
-      else if (a === 'item') { STATE.cookie = +act.getAttribute('data-i'); CK.view = 'draw'; renderCookie(); }
+      else if (a === 'item') {
+        /* v3.88 — 전체 목록에서 고른 쿠키는 바로 뜯어 결과(ckResult)를 보여 줍니다. */
+        STATE.cookie = +act.getAttribute('data-i');
+        CK.view = 'draw';
+        renderCookie();
+        if (currentCookie()) crackCookie();
+      }
       else if (a === 'cat') { CK.cat = act.getAttribute('data-cat') || ''; CK.view = 'list'; renderCookie(); }
       else if (a === 'more') loadMoreCookieChunks();
       else if (a === 'allchunks') loadAllCookieChunks();

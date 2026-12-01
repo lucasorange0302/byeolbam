@@ -411,6 +411,24 @@ def part_c(br, base):
     pg.wait_for_timeout(700)
     ok('C8 그 뒤 뒤로 가기 한 번이면 이전 화면(라이브)으로 — 창 때문에 두 번 누르지 않음',
        view(pg) == 'live', {'view': view(pg), 'st': status(pg)})
+    # C10 쿠키 서랍 — 전체 목록에서 항목을 고르면 결과(ckResult)가 바로 열린다
+    v0 = view(pg)
+    pg.evaluate("() => window.SpaceUI.openCookie()")
+    pg.wait_for_timeout(1200)
+    pg.evaluate("() => { const b = document.querySelector('#cookieDrawer [data-ck=\"all\"]'); if (b) b.click(); }")
+    pg.wait_for_timeout(900)
+    n_items = pg.evaluate("() => document.querySelectorAll('#cookieDrawer .ck-item').length")
+    pg.evaluate("() => { const b = document.querySelector('#cookieDrawer .ck-item'); if (b) b.click(); }")
+    pg.wait_for_timeout(1300)
+    res = pg.evaluate("""() => { const r = document.getElementById('ckResult');
+        return { on: !!r && !r.hidden, txt: r ? r.innerText.slice(0, 80).replace(/\\n/g, ' | ') : '',
+          hist: history.state }; }""")
+    ok('C10 쿠키 전체 목록에서 항목을 고르면 결과(ckResult)가 바로 열린다',
+       n_items > 0 and res['on'], {'items': n_items, 'res': res})
+    pg.go_back()
+    pg.wait_for_timeout(800)
+    ok('C11 그 상태에서 뒤로 가기 → 쿠키 서랍이 닫힘 · 보던 화면 유지',
+       pg.evaluate("() => document.getElementById('cookieDrawer').hidden") and view(pg) == v0, status(pg))
     ok('C9 기록 위생 콘솔 오류 0', not errs, errs[:4])
     ctx.close()
 
