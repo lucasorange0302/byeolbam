@@ -339,6 +339,21 @@ def part_b(br, base):
     pg.wait_for_timeout(750)
     ok('B20 뉴스 상세 → 뒤로 가기 → 닫힘 · 보던 화면 유지',
        pg.evaluate("() => document.getElementById('newsModal').hidden") and view(pg) == 'news', status(pg))
+    # 전천 지도 인스펙터
+    pg.evaluate("() => window.__views.show('skymap')")
+    pg.wait_for_timeout(800)
+    cid2 = pg.evaluate("""() => { const c = document.querySelector('#catalog .obj-card[data-obj]:not([data-obj=\"\"])');
+        return c ? c.getAttribute('data-obj') : ''; }""")
+    pg.evaluate("(id) => window.OneulBam.showInspector('dso', id)", cid2)
+    pg.wait_for_timeout(700)
+    ok('B22 전천 지도 인스펙터가 열린다', pg.evaluate(
+        "() => (document.getElementById('skyInspector') || {}).innerHTML.length > 100")
+       and layer(pg, 'skyInspector'), status(pg))
+    pg.go_back()
+    pg.wait_for_timeout(800)
+    ok('B23 인스펙터 → 뒤로 가기 → 닫힘 · 보던 화면(전천 지도) 유지',
+       pg.evaluate("() => (document.getElementById('skyInspector') || {}).innerHTML.length < 10")
+       and view(pg) == 'skymap', status(pg))
     ok('B21 창 닫기 전수 콘솔 오류 0', not errs, errs[:4])
     ctx.close()
 

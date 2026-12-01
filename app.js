@@ -2607,6 +2607,15 @@
       (info.wideId ? '<button class="mini-btn" type="button" data-si-wide="' + esc(info.wideId) + '">도감 상세 보기</button>' : '') +
       (info.conAbbr ? '<button class="mini-btn" type="button" data-si-con="' + esc(info.conAbbr) + '">📷 사진 · 상세</button>' : '') +
       '<button class="mini-btn" type="button" data-si-close="1">닫기</button></div>';
+    if (window.SkyHist) SkyHist.open('skyInspector', closeInspector);
+  }
+
+  /* v3.88 — 전천 지도 인스펙터도 브라우저 「이전」 한 번에 닫힙니다. */
+  function closeInspector(fromHistory) {
+    const box = $('#skyInspector');
+    if (box) box.innerHTML = '';
+    inspectorRef = null;
+    if (fromHistory !== true && window.SkyHist) SkyHist.dismiss('skyInspector');
   }
 
   function renderInspector() {
@@ -8350,11 +8359,7 @@
       insp.addEventListener('click', function (ev) {
         const t = ev.target.closest ? ev.target.closest('button') : null;
         if (!t) return;
-        if (t.getAttribute('data-si-close')) {
-          insp.innerHTML = '';
-          inspectorRef = null;
-          return;
-        }
+        if (t.getAttribute('data-si-close')) { closeInspector(); return; }
         if (t.getAttribute('data-si-aim') && inspectorRef) {
           if (inspectorRef.kind === 'wide') {
             const wi = wideInfo(inspectorRef.key);
