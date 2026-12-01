@@ -29,15 +29,15 @@
 - **C** 전천 지도 — 이름 24개 · rank 3 7개 · 도형 밖 0개
 - **D/E/F** 버전(APP_RELEASE 39 · APP_PATCH 3 · 네 판 v3.93 · sw `2026-12-02.4` · README 39.3) · 320/390/1280 이름 표시·넘침 0·콘솔 오류 0 · 실서버(Vercel·Pages) 서빙
 
-**결과: `tools/test_v393.py` 로컬 44/44 · Vercel·GitHub Pages 51/51**(배포 뒤 실서버 F 7항목 포함)
+**결과: `tools/test_v393.py` 로컬 44/44 · Vercel·GitHub Pages 54/54**(배포 뒤 실서버 검증 F 10항목 포함)
 - 회귀(버전 문자열만 v3.93/`2026-12-02.4` 로 맞춤): `test_v392` **64/64** · `test_v391` **57/57** · `test_v388` **71/71**(배포 뒤) · `test_skymap_clean` **15/15** · `test_v390` **23/24** — A1 은 이 환경에서 **v3.93 이전 코드로도 똑같이 실패**하는 기존 문제(합성 표본 0.64초로 20° 를 다 못 따라감, 옛 app.js 로 되돌려 재현 확인).
 - **정직한 기록** ① 큰부리새자리는 **한국(위도 37.2°)에서 늘 지평선 아래**입니다(최고 고도 약 −12°). 이름 표시 검증은 발밑 하늘(고도 −60°)을 내려다보는 상태에서 했습니다. ② 스텔라리움과의 비교는 **선 데이터(modern)** 기준이고, 색·굵기·이름 글꼴은 별너울 자체 규칙입니다. ③ 실기기(아이폰) 확인은 남현님 몫입니다.
-- 스크린샷: `screenshots/v393/live-tuc-320.png` · `live-tuc-390.png` · `live-tuc-1280.png` · `live-tuc-fov65/fov85.png` · `skymap-390.png`
+- 스크린샷(실서버 · `tools/shots_v393.py`): `screenshots/v393/live-tuc-320-fov65.png` · `-fov85.png` · `live-tuc-390-fov65.png` · `-fov85.png` · `live-tuc-1280-fov65.png` · `-fov85.png` · `skymap-390.png`
 
 ### 바뀐 파일
 - `tools/gen_sky_data.py`(URL `modern` · 기존 이름 이어받기 정규식 · 이름 우선순위) · `tools/source/stellarium-modern.json`(새로 받음) · `data.js`(별·별자리 블록 재생성)
 - `app.js`(별자리 이름 후보·뷰포트 판정·비켜 놓기·`LiveSky.conLabels`·전천 지도 상한·APP_PATCH 3)
-- `index.html`(v3.93) · `sw.js`(`2026-12-02.4`) · `mobile.html`/`desktop.html`/`별너울지도.html`(재생성) · `tools/test_v393.py`(신규) · `tools/test_v388~v392.py`(버전 문자열) · `README.md`
+- `index.html`(v3.93) · `sw.js`(`2026-12-02.4`) · `mobile.html`/`desktop.html`/`별너울지도.html`(재생성) · `tools/test_v393.py`·`tools/shots_v393.py`(신규) · `tools/test_v388~v392.py`(버전 문자열) · `README.md`
 
 ## 2026-12-02 업데이트 (39.2) — 🌐 지역별 자북 편각 자동 보정 · 🧭 나침반 정확도 낮음 자동 안내(8자) · 「v3.92」
 
