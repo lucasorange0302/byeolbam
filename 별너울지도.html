@@ -5527,7 +5527,7 @@ body.au-open .cookie-float { display: none; }
               <span class="mi-txt"><b>별너울 공유하기</b><small>링크 보내기 · 친구에게 추천</small></span>
             </button>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.85</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.86</p>
         </div>
       </div>
     </div>
@@ -20079,7 +20079,12 @@ window.Astro = (function () {
      ④ 푸터의 글자 없는 영역을 2초 안에 15번 눌러 들어가는 개발자(관리자) 로그인 —
         lucasorange@naver.com 에게만 다른 사람 글·댓글·사진 관리 권한과 🛡️ 배지.
      ⑤ 390px 우주 쿠키 서랍 「전체 쿠키 모아보기」 버튼이 두 줄로 접히던 문제. */
-  const APP_PATCH = '5';
+  /* v3.86 — 세부 수정판 6 (2026-12-01 12시 점검): 푸터 숨은 개발자 입구의 **빠른 연타**가
+     절반씩 버려져, 화면 안내대로 「2초 안에 15번」을 눌러도 열리지 않던 문제(auth.js).
+     터치+클릭 중복을 막던 150ms 규칙이 초당 7~8번 두드리는 손가락까지 걸러 냈습니다
+     (120ms 간격 15번 → 안 열림 · 160ms 간격 → 열림). 이제 탭은 touchend 에서 바로 세고,
+     그 탭에 따라오는 click 만 400ms 안에서 무시합니다. */
+  const APP_PATCH = '6';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -27924,6 +27929,19 @@ window.DDay = (function () {
     var btn = CF.querySelector('.cookie-float-btn');
     if (btn) btn.style.setProperty('--cf-spin-from', (Math.random() < 0.5 ? -1 : 1) * (30 + Math.random() * 40) + 'deg');
   }
+  /* v3.86 — 스크롤하면 쿠키 밑으로 버튼·입력칸이 들어옵니다(자리는 화면 기준이라 내용이
+     그 밑으로 흘러갑니다). 다시 겹치면 한 번만 다른 빈 자리로 옮깁니다.
+     너무 자주 움직이지 않도록 1.5초에 한 번만, 스크롤 이벤트는 260ms 로 묶습니다. */
+  var cfScrollT = 0, cfMoved = 0;
+  function cfKeepClear() {
+    if (!CF || !CF.getBoundingClientRect().width) return;
+    var t = Date.now();
+    if (t - cfMoved < 1500) return;
+    var r = CF.getBoundingClientRect();
+    if (cfFree(r.left + r.width / 2, r.top + r.height / 2)) return;
+    cfMoved = t;
+    cfPlace();
+  }
   function buildCookieFloat() {
     if (CF || document.getElementById('cookieFloat')) { CF = document.getElementById('cookieFloat'); return; }
     var el = document.createElement('div');
@@ -27941,6 +27959,10 @@ window.DDay = (function () {
     /* 화면(뷰)을 바꾸면 다시 가장자리의 다른 자리로 옮겨 갑니다 — 늘 같은 곳을 가리지 않게. */
     window.addEventListener('hashchange', function () { setTimeout(cfPlace, 260); });
     window.addEventListener('resize', function () { clearTimeout(cfPlace._t); cfPlace._t = setTimeout(cfPlace, 240); });
+    window.addEventListener('scroll', function () {
+      if (cfScrollT) return;
+      cfScrollT = setTimeout(function () { cfScrollT = 0; cfKeepClear(); }, 260);
+    }, { passive: true });
     setInterval(function () { if (!document.hidden && Math.random() < 0.5) cfPlace(); }, 42000);
   }
 
@@ -28456,10 +28478,17 @@ window.SkyAuth = (function () {
     el.className = 'au-secret';
     el.setAttribute('aria-hidden', 'true');
     foot.appendChild(el);
-    var lastHit = 0;
-    function hit() {
+    var lastHit = 0, lastTouch = 0;
+    /* v3.86 — 빠른 연타를 세지 못하던 문제.
+       예전에는 150ms 안에 들어온 두 번째 탭을 "터치+클릭 중복"으로 보고 버렸습니다. 그래서
+       초당 7~8번 빠르게 두드리면 절반이 버려져, 화면 안내("2초 안에 15번")대로 15번을 눌러도
+       개발자 로그인이 열리지 않았습니다(120ms 간격 15번 → 안 열림 · 160ms 간격 → 열림).
+       이제 **탭 하나는 touchend 에서 바로 세고**, 그 탭에 뒤따라오는 click 만 400ms 안에서
+       걸러 냅니다. 같은 순간에 겹친 이벤트(40ms 안)만 중복으로 봅니다. */
+    function hit(viaTouch) {
       var t = Date.now();
-      if (t - lastHit < 150) return;            /* 터치+클릭이 한 번에 두 번 들어오는 것 방지 */
+      if (!viaTouch && t - lastTouch < 400) return;   /* 터치 뒤 따라오는 click 은 같은 탭 */
+      if (t - lastHit < 40) return;                   /* 같은 순간에 겹친 이벤트만 중복 */
       if (t - SECRET.last > SECRET.gap) SECRET.n = 0;
       SECRET.last = t;
       lastHit = t;
@@ -28469,10 +28498,11 @@ window.SkyAuth = (function () {
         open('admin', '');
       }
     }
-    el.addEventListener('click', hit);
+    el.addEventListener('click', function () { hit(false); });
     el.addEventListener('touchend', function (e) {
       if (e.cancelable) e.preventDefault();
-      hit();
+      lastTouch = Date.now();
+      hit(true);
     }, { passive: false });
   }
 

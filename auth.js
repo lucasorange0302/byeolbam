@@ -485,10 +485,17 @@ window.SkyAuth = (function () {
     el.className = 'au-secret';
     el.setAttribute('aria-hidden', 'true');
     foot.appendChild(el);
-    var lastHit = 0;
-    function hit() {
+    var lastHit = 0, lastTouch = 0;
+    /* v3.86 — 빠른 연타를 세지 못하던 문제.
+       예전에는 150ms 안에 들어온 두 번째 탭을 "터치+클릭 중복"으로 보고 버렸습니다. 그래서
+       초당 7~8번 빠르게 두드리면 절반이 버려져, 화면 안내("2초 안에 15번")대로 15번을 눌러도
+       개발자 로그인이 열리지 않았습니다(120ms 간격 15번 → 안 열림 · 160ms 간격 → 열림).
+       이제 **탭 하나는 touchend 에서 바로 세고**, 그 탭에 뒤따라오는 click 만 400ms 안에서
+       걸러 냅니다. 같은 순간에 겹친 이벤트(40ms 안)만 중복으로 봅니다. */
+    function hit(viaTouch) {
       var t = Date.now();
-      if (t - lastHit < 150) return;            /* 터치+클릭이 한 번에 두 번 들어오는 것 방지 */
+      if (!viaTouch && t - lastTouch < 400) return;   /* 터치 뒤 따라오는 click 은 같은 탭 */
+      if (t - lastHit < 40) return;                   /* 같은 순간에 겹친 이벤트만 중복 */
       if (t - SECRET.last > SECRET.gap) SECRET.n = 0;
       SECRET.last = t;
       lastHit = t;
@@ -498,10 +505,11 @@ window.SkyAuth = (function () {
         open('admin', '');
       }
     }
-    el.addEventListener('click', hit);
+    el.addEventListener('click', function () { hit(false); });
     el.addEventListener('touchend', function (e) {
       if (e.cancelable) e.preventDefault();
-      hit();
+      lastTouch = Date.now();
+      hit(true);
     }, { passive: false });
   }
 

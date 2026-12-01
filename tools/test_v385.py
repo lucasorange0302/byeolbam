@@ -813,16 +813,20 @@ def test_moderation(br, base):
 
 # ----------------------------------------------------------------------- I
 def test_version():
+    # v3.86 부터는 세부 수정판 번호가 올라가므로 '5 이상'으로 확인합니다(동작 변경 없음).
     app = (ROOT / 'app.js').read_text(encoding='utf-8')
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    ok('I1 APP_RELEASE 38 · APP_PATCH 5 (v3.85)', "const APP_RELEASE = '38'" in app and "const APP_PATCH = '5'" in app, '')
-    ok('I2 sw.js VERSION 2026-12-01.4 · auth.js 가 코어 캐시에 포함', "var VERSION = '2026-12-01.4'" in sw
-       and "'./auth.js'" in sw, '')
+    pm = re.search(r"const APP_PATCH = '(\d*)'", app)
+    ok('I1 APP_RELEASE 38 · APP_PATCH 5 이상 (v3.85 이후)',
+       "const APP_RELEASE = '38'" in app and bool(pm) and int(pm.group(1) or 0) >= 5,
+       {'patch': pm.group(1) if pm else None})
+    ok('I2 sw.js VERSION 2026-12-01.x · auth.js 가 코어 캐시에 포함',
+       re.search(r"var VERSION = '2026-12-01\.\d+'", sw) is not None and "'./auth.js'" in sw, '')
     pages = ['index.html', 'mobile.html', 'desktop.html', '별너울지도.html']
-    bad = [f for f in pages if '별너울 v3.85' not in (ROOT / f).read_text(encoding='utf-8')]
-    ok('I3 네 판 모두 「별너울 v3.85」', not bad, {'bad': bad})
+    bad = [f for f in pages if not re.search(r'별너울 v3\.8[5-9]', (ROOT / f).read_text(encoding='utf-8'))]
+    ok('I3 네 판 모두 「별너울 v3.85 이후」', not bad, {'bad': bad})
     rd = (ROOT / 'README.md').read_text(encoding='utf-8')
-    ok('I4 README 38.5 절에 v3.85 기록', '38.5' in rd and 'v3.85' in rd, '')
+    ok('I4 README 에 38.5 절(v3.85) 기록이 남아 있음', '38.5' in rd and 'v3.85' in rd, '')
     auth = (ROOT / 'auth.js').read_text(encoding='utf-8')
     ok('I5 auth.js — 개발자 이메일은 코드에 있고 비밀번호는 없음',
        'lucasorange@naver.com' in auth and 'adminpw' not in auth.lower(), '')

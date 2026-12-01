@@ -2205,6 +2205,19 @@
     var btn = CF.querySelector('.cookie-float-btn');
     if (btn) btn.style.setProperty('--cf-spin-from', (Math.random() < 0.5 ? -1 : 1) * (30 + Math.random() * 40) + 'deg');
   }
+  /* v3.86 — 스크롤하면 쿠키 밑으로 버튼·입력칸이 들어옵니다(자리는 화면 기준이라 내용이
+     그 밑으로 흘러갑니다). 다시 겹치면 한 번만 다른 빈 자리로 옮깁니다.
+     너무 자주 움직이지 않도록 1.5초에 한 번만, 스크롤 이벤트는 260ms 로 묶습니다. */
+  var cfScrollT = 0, cfMoved = 0;
+  function cfKeepClear() {
+    if (!CF || !CF.getBoundingClientRect().width) return;
+    var t = Date.now();
+    if (t - cfMoved < 1500) return;
+    var r = CF.getBoundingClientRect();
+    if (cfFree(r.left + r.width / 2, r.top + r.height / 2)) return;
+    cfMoved = t;
+    cfPlace();
+  }
   function buildCookieFloat() {
     if (CF || document.getElementById('cookieFloat')) { CF = document.getElementById('cookieFloat'); return; }
     var el = document.createElement('div');
@@ -2222,6 +2235,10 @@
     /* 화면(뷰)을 바꾸면 다시 가장자리의 다른 자리로 옮겨 갑니다 — 늘 같은 곳을 가리지 않게. */
     window.addEventListener('hashchange', function () { setTimeout(cfPlace, 260); });
     window.addEventListener('resize', function () { clearTimeout(cfPlace._t); cfPlace._t = setTimeout(cfPlace, 240); });
+    window.addEventListener('scroll', function () {
+      if (cfScrollT) return;
+      cfScrollT = setTimeout(function () { cfScrollT = 0; cfKeepClear(); }, 260);
+    }, { passive: true });
     setInterval(function () { if (!document.hidden && Math.random() < 0.5) cfPlace(); }, 42000);
   }
 
