@@ -16,8 +16,13 @@
 
 ### 🧪 검증 — `tools/test_v390.py` (신규)
 - **A** 실기기 재현 — 고도 17°(β 107°)에서 80°(동)를 보면 화면 80°(260° 아님) · 방위 0·80·180·260° · 고도 5·17·40·60° · β 20~170° 전 구간 · γ −40·0·+40° · 그 자세의 화면 위(+Y) 방위(260°)를 쓰지 않음
-- **B** 미보정(`accuracy −1`) 180°·260° 틀린 값 40표본 → 화면·`comp` 그대로 · 보정값(`accuracy 10`)의 같은 편차는 12표본 뒤 새 기준으로 수용 · 콘솔 오류 0
-- **C/D** 코드·버전(`compassToCamAz`·`compK` 없음 · `pushCompass(heading, now)` · APP_RELEASE 39/APP_PATCH 0 · 네 판 v3.90 · sw `2026-12-02.1` · README 39.0) · 실서버 서빙
+- **B** 미보정(`accuracy −1`) 180°·260° 틀린 값 40표본 → 화면·`comp` 그대로(오차 0.00°) · 보정값(`accuracy 10`)의 같은 편차는 12표본 뒤 새 기준으로 수용 · 세션 첫 표본이 미보정이어도 화면은 뜸(그때만 수용) · 콘솔 오류 0
+- **C/D** 코드·버전(`compassToCamAz`·`compK` 없음 · `pushCompass(heading, now)` · `compGood` 가드 · APP_RELEASE 39/APP_PATCH 0 · 네 판 v3.90 · sw `2026-12-02.1` · README 39.0) · 실서버(Vercel·Pages) 서빙·`app.js` 확인
+
+**결과: `tools/test_v390.py` 30/30 — 로컬 24/24 · Vercel 30/30(실서버 확인 포함) · GitHub Pages 30/30**
+회귀(배포 후): `test_v389.py` **57/57**(로컬 53 · 실서버 포함) · `test_v388.py` **71/71** · `test_v387.py` **90/90** · `test_v386.py` **18/18** · `test_v385.py` **90/90**
+합성 센서 회귀: `test_orientation.py` **8/8** · `test_alt90_v363.py` **31/31** · `test_live_motion.py` A~H 통과 — **I(천정 왕복)는 v3.88 부터의 기존 실패**입니다(극점에서 표시 방위 숫자만 한 프레임 180°, 그려지는 하늘은 고정 — 이번 변경과 무관).
+스크린샷: `screenshots/v390/ver-390.png`(실서버 390 · ☰ 더보기 하단 「별너울 v3.90」)
 
 ### ⏪ v3.89 의 나침반 관련 테스트 입력도 복원
 - `tools/test_orientation.py`(`top_az` → `cam_az`) · `tools/test_alt90_v363.py`(`__poseH`) · `tools/test_live_motion.py`(`__compass`) · `tools/test_v389.py` — v3.89 에서 '화면 위(+Y) 방위 + β>90° 면 +180°' 로 바꿔 두었던 나침반 입력을 **카메라 방위(= `webkitCompassHeading` 그대로)** 로 되돌렸습니다. `test_v389.py` 에는 **C10**(미보정 값 차단)·**C11**(보정된 값은 수용)을 더했습니다.
