@@ -110,7 +110,7 @@ def main():
         }""", [])
         print('compass baseline', res)
 
-        b.close()
+        br.close()
     srv.shutdown()
 
 
