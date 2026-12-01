@@ -74,8 +74,12 @@ def main():
         ctx, pg, errs = T.open_page(br, HOST, 'mobile.html', '#live', viewport=(390, 844),
                                     url=HOST + '/mobile.html#live')
         pg.evaluate(CLEAN)
-        pg.evaluate("() => { const b = document.querySelector('#moreBtn'); if (b) b.click(); }")
-        pg.wait_for_timeout(600)
+        pg.evaluate("""() => {
+          const b = document.querySelector('#moreBtn, [data-more], .more-btn')
+            || [...document.querySelectorAll('button, a')].find(e => (e.textContent || '').includes('더보기'));
+          if (b) b.click();
+        }""")
+        pg.wait_for_timeout(800)
         pg.evaluate("() => { const e = document.querySelector('#appVer'); if (e) e.scrollIntoView({block: 'end'}); }")
         pg.wait_for_timeout(400)
         print('ver', pg.evaluate("() => document.querySelector('#appVer').textContent"))
