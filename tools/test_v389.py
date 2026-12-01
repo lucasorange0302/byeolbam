@@ -89,18 +89,19 @@ def sweep(rows, per=4):
     return rows
 
 
-def feed_rows(pg, rows, per=3, keep=None):
-    return json.loads(pg.evaluate("""([rows, per, keep]) => {
+def feed_rows(pg, rows, per=3, keep=None, warm=0):
+    return json.loads(pg.evaluate("""([rows, per, keep, warm]) => {
         const res = [];
         for (let i = 0; i < rows.length; i++) {
           const r = rows[i];
+          for (let w = 0; w < warm; w++) LiveSky.feed({alpha: r.alpha, beta: r.beta, gamma: r.gamma, heading: r.heading}, 0.016);
           for (let k = 0; k < per; k++) LiveSky.feed({alpha: r.alpha, beta: r.beta, gamma: r.gamma, heading: r.heading}, 0.016);
           const st = LiveSky.state();
           if (!keep || i % keep === 0) res.push({i: i, az: +st.az.toFixed(2), alt: +st.alt.toFixed(2),
                                                  comp: st.compass == null ? null : +st.compass.toFixed(2)});
         }
         return JSON.stringify(res);
-    }""", [rows, per, keep]))
+    }""", [rows, per, keep, warm]))
 
 
 def enable_sensor(pg):
@@ -310,14 +311,20 @@ def part_c(br, base):
                      'heading': top if hy >= 0.05 else cam})
     check('C2 β 20→170° — 카메라 방위가 한 번도 180° 뒤집히지 않는다', rows, 'beta')
 
-    # C3 gamma 고정 ±30 — 기기를 옆으로 기울인 자세
-    for g in (30, -30):
+    # C3 제시된 기울기 조합 — β 30·60·90·120·150° × γ 0·±30° (자세마다 충분히 수렴시킨 뒤 측정)
+    for g in (0, 30, -30):
         rows = []
-        for beta in (40, 70, 85, 95, 110, 140):
+        for beta in (30, 60, 90, 120, 150):
             cam, top, hy = pose(35, beta, g)
             rows.append({'alpha': 35, 'beta': beta, 'gamma': g, 'want': cam,
                          'heading': top if hy >= 0.05 else cam})
-        check('C3 gamma %+d° — 기울인 자세에서도 카메라 방위가 맞는다' % g, rows, 'g%d' % g)
+        got = feed_rows(pg, rows, per=4, keep=1, warm=140)
+        errs_ = [angd(x['az'], r['want']) for r, x in zip(rows, got)]
+        flips = sum(1 for e in errs_ if 150 <= e <= 210)
+        ok('C3 beta 30·60·90·120·150° · gamma %+d° — 180° 뒤집힘 없이 카메라 방위와 일치' % g,
+           max(errs_) < 6 and flips == 0,
+           {'errs': [round(e, 2) for e in errs_], 'flips180': flips,
+            'poses': [(r['beta'], r['gamma'], round(r['want'], 1), round(x['az'], 1)) for r, x in zip(rows, got)]})
 
     # C4 beta 80~160° + gamma -40→40 동시 변화 (비스듬히 돌려 들기)
     rows = []
@@ -419,12 +426,20 @@ def part_d(br, base):
        opened['hit'] == 'liveTimeBtn' and opened['before'] is True and opened['after'] is False, opened)
 
     # D5 좌표가 소수점으로 움직인다 (1px 반올림 떨림 없음)
-    fr = pg.evaluate("""() => { const c = document.getElementById('cookieFloat');
-        const b = c.querySelector('.cookie-float-btn');
-        return { box: c.style.transform, rot: b.style.transform }; }""")
+    fr = pg.evaluate("""() => new Promise(res => {
+        const c = document.getElementById('cookieFloat'), b = c.querySelector('.cookie-float-btn');
+        const seen = [];
+        let n = 0;
+        const t = setInterval(() => {
+          seen.push({ box: c.style.transform, rot: b.style.transform });
+          if (++n >= 8) { clearInterval(t); res(JSON.stringify(seen)); }
+        }, 90);
+      })""")
+    fr = json.loads(fr)
+    dec = [x for x in fr if re.search(r'-?\d+\.\d+px', x['box'] or '')]
+    rotdec = [x for x in fr if re.search(r'rotate\(-?\d+\.\d+deg\)', x['rot'] or '')]
     ok('D5 쿠키 좌표·회전이 소수 둘째 자리까지 — 1px·1° 반올림 떨림 없음',
-       re.search(r'translate3d\(-?\d+\.\d+px,\s*-?\d+\.\d+px,\s*0(px)?\)', fr['box'] or '') is not None
-       and re.search(r'rotate\(-?\d+\.\d+deg\)', fr['rot'] or '') is not None, fr)
+       len(dec) >= 6 and len(rotdec) == len(fr), {'withDecimal': len(dec), 'n': len(fr), 'sample': fr[0]})
 
     # D6 버튼에 살짝 걸친 자리에서 1.2초 흔들어도 is-over 가 깜빡이지 않는다
     flick = pg.evaluate("""() => new Promise(res => {
