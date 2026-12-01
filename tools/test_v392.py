@@ -174,6 +174,25 @@ def part_b(br, base):
     ok('B8 자동 보정 중 콘솔 오류 0', not (errs + errs2 + errs3), (errs + errs2 + errs3)[:4])
     ctx3.close()
 
+    # 관측지를 바꾸면 그 자리의 편각으로 — 라벨·나침반 기준·화면이 함께
+    ctx4, pg4, errs4 = T.open_page(br, base, 'mobile.html', '#live', viewport=(390, 844))
+    d4 = decl(pg4)
+    boot(pg4, mag_pose(80, 17, d4))
+    pg4.evaluate("""() => {
+        const b = document.querySelector('#btnCustom'); if (b) b.click();
+        document.querySelector('#latInput').value = '51.5';
+        document.querySelector('#lonInput').value = '-0.12';
+        document.querySelector('#btnApplyCoords').click();
+    }""")
+    pg4.wait_for_timeout(700)
+    st4 = json.loads(pg4.evaluate("() => JSON.stringify({decl: LiveSky.state().decl, az: +LiveSky.state().az.toFixed(2),"
+                                  " label: document.querySelector('#liveMagDeclState').textContent})"))
+    ok('B9 관측지를 런던으로 바꾸면 — 편각 +1.2°·라벨 갱신·화면도 그 차이만큼(≈10.3°) 바로 이동',
+       abs(st4['decl'] - 1.24) < 0.3 and '+1.2' in (st4['label'] or '')
+       and angd(st4['az'], 80 + (st4['decl'] - d4)) < 1.5, st4)
+    ok('B10 관측지 변경 중 콘솔 오류 0', not errs4, errs4[:4])
+    ctx4.close()
+
 
 # ===================================================================== C 스위치 UI
 def part_c(br, base):

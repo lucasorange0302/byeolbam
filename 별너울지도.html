@@ -21771,6 +21771,23 @@ window.SkyHist = (function () {
     kickLive();
   }
 
+  /* 관측지가 바뀌면 그 자리의 편각도 달라집니다(서울 -9.0° ↔ 런던 +1.2°). 카드의 편각 표시를
+     새 값으로 그리고, 센서 추적 중이면 나침반 기준을 그 차이만큼 옮겨 화면도 바로 맞춥니다.
+     prevDecl 은 관측지를 바꾸기 **전** 값입니다(바꾼 뒤에는 새 좌표로만 계산되므로). */
+  function refreshDeclination(prevDecl) {
+    paintMagDecl();
+    if (!magDeclOn || prevDecl == null || track.comp == null) { paintSensorRaw(); return; }
+    const now = siteDeclination();
+    const delta = now - prevDecl;
+    if (Math.abs(delta) > 0.01) {
+      track.comp = A.mod(track.comp + delta, 360);
+      track.compBuf = track.compBuf.map(function (v) { return A.mod(v + delta, 360); });
+      track.compT = 0;
+      shiftTrackAz(delta);
+      paintSensorRaw();
+    }
+  }
+
   function setMagDecl(on, opts) {
     const was = !!magDeclOn;
     magDeclOn = !!on;
@@ -24931,12 +24948,14 @@ window.SkyHist = (function () {
   }
 
   function applySite(site, note) {
+    const prevDecl = siteDeclination();       // v3.92 — 관측지 변경 전 편각
     state.site = site;
     store.set('site', site);
     clearSim(true);
     renderAll();
     syncRegionSelects();
     refreshPresetAfterSiteChange();
+    refreshDeclination(prevDecl);             // v3.92 — 새 자리의 편각으로
     if (note) toast(note);
   }
 
@@ -25038,11 +25057,13 @@ window.SkyHist = (function () {
         toast('위도(-90~90)와 경도(-180~180)를 확인하세요.');
         return;
       }
+      const prevDecl = siteDeclination();     // v3.92 — 관측지 변경 전 편각
       state.site = { name: '사용자 지정', lat: lat, lon: lon, bortle: 5 };
       store.set('site', state.site);
       renderAll();
       syncRegionSelects();
       refreshPresetAfterSiteChange();
+      refreshDeclination(prevDecl);
       toast('관측지 좌표를 적용했습니다.');
     });
 
@@ -25052,6 +25073,7 @@ window.SkyHist = (function () {
       navigator.geolocation.getCurrentPosition(function (pos) {
         const lat = pos.coords.latitude, lon = pos.coords.longitude;
         const near = nearestRegion(lat, lon);
+        const prevDecl = siteDeclination();   // v3.92 — 관측지 변경 전 편각
         state.site = {
           name: near ? near.dist.name + ' 근처 · 내 위치' : '내 위치',
           lat: lat, lon: lon,
@@ -25064,6 +25086,7 @@ window.SkyHist = (function () {
         renderAll();
         syncRegionSelects();
         refreshPresetAfterSiteChange();
+        refreshDeclination(prevDecl);
         toast(near
           ? '가장 가까운 시·군·구는 ' + near.prov.short + ' ' + near.dist.name + '입니다. GPS 좌표로 계산했습니다.'
           : '현재 위치로 계산했습니다.');
