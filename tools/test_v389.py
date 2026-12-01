@@ -12,7 +12,7 @@
      β 20~170° × gamma 0/±30/변화 · β 84↔96° 왕복 · alpha 회전 · 일시적 180° 튐
   ③ 🍪 떠다니는 쿠키 — 흐려진(is-over) 동안 클릭 통과 · transform 전환 제거 · 소수 좌표 ·
      좌표 박스 + 해제 여유 마진/350ms 유지로 경계에서 깜빡이지 않음
-  ④ 🔖 버전(APP_RELEASE 39 · APP_PATCH 0 · sw 2026-12-02.2 · 네 판 v3.91 · README 39.0) · 넘침/오류 0
+  ④ 🔖 버전(APP_RELEASE 39 · APP_PATCH 0 · sw 2026-12-02.3 · 네 판 v3.92 · README 39.0) · 넘침/오류 0
 
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
         python3 tools/test_v389.py
@@ -29,6 +29,22 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import test_v38 as T
 
 from playwright.sync_api import sync_playwright
+
+# v3.92 — 이 스위트의 나침반 표본(heading)은 **진북 방위**로 쓰여 있습니다.
+# 실제 iOS 는 자북 방위를 주므로, 페이지의 feed 를 감싸 표본을 자북으로 바꿔 넣습니다.
+# (편각 경로 자체는 test_v392 가 따로 검증합니다. 이렇게 두면 방위·자세 검증은 그대로입니다.)
+def open_page(br, base, path='mobile.html', hash_='#live', viewport=(390, 844), mobile=True, url=None):
+    ctx, pg, errs = T.open_page(br, base, path, hash_, viewport, mobile, url)
+    pg.evaluate("""() => {
+      if (!window.LiveSky || !LiveSky.declination) return;
+      const d = LiveSky.declination();
+      const o = LiveSky.feed;
+      LiveSky.feed = (s, dt) => o((s && s.heading != null)
+        ? Object.assign({}, s, { heading: (s.heading - d + 720) % 360 }) : s, dt);
+    }""")
+    return ctx, pg, errs
+
+
 
 ROOT = T.ROOT
 ok = T.ok
@@ -111,7 +127,7 @@ def enable_sensor(pg):
 
 # ===================================================================== A
 def part_a(br, base):
-    ctx, pg, errs = T.open_page(br, base, 'mobile.html', '#live', viewport=(390, 844))
+    ctx, pg, errs = open_page(br, base, 'mobile.html', '#live', viewport=(390, 844))
     pg.evaluate("() => document.getElementById('liveTimeBtn').click()")
     pg.wait_for_timeout(400)
 
@@ -220,7 +236,7 @@ DOCK_JS = "() => [...document.querySelectorAll('[data-tm]')].filter(d => d.query
 
 
 def part_b(br, base):
-    ctx, pg, errs = T.open_page(br, base, 'mobile.html', '#skymap', viewport=(390, 844))
+    ctx, pg, errs = open_page(br, base, 'mobile.html', '#skymap', viewport=(390, 844))
     n = pg.evaluate("() => (%s)().length" % DOCK_JS)
     ok('B1 타임머신 도크 두 곳(라이브·전천 지도) 모두 ▶/◀ 방향 토글을 가진다', n == 2, {'docks': n})
 
@@ -284,7 +300,7 @@ def part_b(br, base):
 
 # ===================================================================== C
 def part_c(br, base):
-    ctx, pg, errs = T.open_page(br, base, 'mobile.html', '#live', viewport=(390, 844))
+    ctx, pg, errs = open_page(br, base, 'mobile.html', '#live', viewport=(390, 844))
     enable_sensor(pg)
     st = json.loads(pg.evaluate("() => JSON.stringify(LiveSky.state())"))
     ok('C1 센서 추적 켜짐 (합성 표본을 받을 준비)', st['sensor'], st)
@@ -413,7 +429,7 @@ def part_c(br, base):
 
 # ===================================================================== D
 def part_d(br, base):
-    ctx, pg, errs = T.open_page(br, base, 'mobile.html', '#live', viewport=(390, 844))
+    ctx, pg, errs = open_page(br, base, 'mobile.html', '#live', viewport=(390, 844))
     css = pg.evaluate("""() => { const b = document.querySelector('.cookie-float .cookie-float-btn');
         const cs = getComputedStyle(b);
         const sh = [...document.styleSheets].flatMap(s => { try { return [...s.cssRules]; } catch (e) { return []; } })
@@ -521,10 +537,10 @@ def part_e(base):
     css = (ROOT / 'styles.css').read_text(encoding='utf-8')
     ui = (ROOT / 'space-ui.js').read_text(encoding='utf-8')
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('E1 app.js APP_RELEASE 39 · APP_PATCH 1 (v3.91)', "const APP_RELEASE = '39'" in app
-       and bool(pm) and pm.group(1) == '1', {'patch': pm.group(1) if pm else None})
-    ok('E2 sw.js 캐시 2026-12-02.2', "var VERSION = '2026-12-02.2'" in sw, '')
-    ok('E3 index.html 정적 표기 별너울 v3.91', '별너울 v3.91' in html and '별너울 v3.89' not in html, '')
+    ok('E1 app.js APP_RELEASE 39 · APP_PATCH 2 (v3.92)', "const APP_RELEASE = '39'" in app
+       and bool(pm) and pm.group(1) == '2', {'patch': pm.group(1) if pm else None})
+    ok('E2 sw.js 캐시 2026-12-02.3', "var VERSION = '2026-12-02.3'" in sw, '')
+    ok('E3 index.html 정적 표기 별너울 v3.92', '별너울 v3.92' in html and '별너울 v3.89' not in html, '')
     ok('E4 README 에 39.0 절', '## 2026-12-02 업데이트 (39.0)' in rd, '')
     ok('E5 app.js — 방향 상태(tmDir)·setTmDir·tmSignedSpeed · 나침반 보정 코드 제거(v3.90)',
        'tmDir: 1' in app and 'function setTmDir' in app and 'function tmSignedSpeed' in app
@@ -539,14 +555,14 @@ def part_e(base):
     for name, label in (('mobile.html', '모바일판'), ('desktop.html', '데스크톱판'),
                         ('별너울지도.html', '단일 파일판')):
         doc = (ROOT / name).read_text(encoding='utf-8')
-        ok('E8 %s — v3.91 · 방향 토글(#ltcDir·data-tm-dir)' % label,
-           '별너울 v3.91' in doc and 'id="ltcDir"' in doc and 'data-tm-dir' in doc, '')
+        ok('E8 %s — v3.92 · 방향 토글(#ltcDir·data-tm-dir)' % label,
+           '별너울 v3.92' in doc and 'id="ltcDir"' in doc and 'data-tm-dir' in doc, '')
 
 
 # ===================================================================== F
 def part_f(br, base):
     for w, h, mobile, label in ((390, 844, True, '390×844'), (1280, 800, False, '1280×800')):
-        ctx, pg, errs = T.open_page(br, base, 'mobile.html' if mobile else 'desktop.html', '#live',
+        ctx, pg, errs = open_page(br, base, 'mobile.html' if mobile else 'desktop.html', '#live',
                                     viewport=(w, h), mobile=mobile)
         pg.evaluate("() => document.getElementById('liveTimeBtn').click()")
         pg.wait_for_timeout(400)
@@ -598,8 +614,8 @@ def part_g(base):
             except Exception as e:
                 ok('G %s %s 응답' % (label, path), False, str(e)[:120])
                 continue
-            ok('G %s %s — v3.91 · 방향 토글 서빙' % (label, path),
-               '별너울 v3.91' in body and 'id="ltcDir"' in body and 'data-tm-dir' in body, host + path)
+            ok('G %s %s — v3.92 · 방향 토글 서빙' % (label, path),
+               '별너울 v3.92' in body and 'id="ltcDir"' in body and 'data-tm-dir' in body, host + path)
 
 
 def main():

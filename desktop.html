@@ -267,7 +267,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.91</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.92</p>
         </div>
       </div>
     </div>
@@ -539,6 +539,13 @@
           <span class="live-chip" id="liveAltChip">고도 —</span>
           <span class="live-chip live-chip-sensor" id="liveSensorChip">센서 꺼짐</span>
         </div>
+        <!-- v3.92 — 🧭 나침반 정확도가 낮을 때(2.5초 지속) 8자 흔들기 안내 — 하늘을 가리지 않는 상단 배너 -->
+        <div class="live-comp-hint" id="liveCompHint" hidden role="status" aria-live="polite">
+          <span class="lch-ico" aria-hidden="true">🧭</span>
+          <span class="lch-text">나침반 정확도가 낮아요 · 폰을 <b>8자로 천천히</b> 흔들어 주세요</span>
+          <span class="lch-acc" id="liveCompHintAcc">정확도 —</span>
+          <button class="lch-x" id="liveCompHintX" type="button" aria-label="나침반 안내 닫기">닫기</button>
+        </div>
         <!-- 🌌 딥스카이 확장 ON/OFF — 라이브 뷰·전천 지도·확장 도감에 함께 적용됩니다 -->
         <button class="live-deep-chip" id="liveDeepChip" type="button" aria-pressed="true" title="딥스카이 확장을 켜고 끕니다 (끄면 확장 타일·Gaia를 불러오지 않습니다)"><span class="dt-dot" aria-hidden="true"></span>확장 <b id="liveDeepState">ON</b></button>
         <!-- 🎯 조준 유도 — 보낸 목표를 ✕ 로 끌 때까지 따라갑니다 -->
@@ -671,6 +678,15 @@
             <span class="lo-state" id="liveCompState">켜짐</span>
           </div>
           <p class="lo-note" id="liveCompNote">실내에서 방위가 틀어지면 <b>추적 중 좌우로 드래그</b>해 방위를 직접 맞추세요. 한 번 맞추면 나침반이 흔들려도 자이로가 그 방향을 지킵니다.</p>
+          <!-- v3.92 — 🌐 지역별 자북 편각(Magnetic Declination) 자동 보정 · 현재 위치의 편각 표시 -->
+          <div class="lo-head lo-head-decl">
+            <button class="lo-switch" id="liveMagDecl" type="button" role="switch" aria-checked="true" aria-pressed="true" aria-labelledby="liveMagDeclLbl">
+              <span class="lo-switch-track" aria-hidden="true"><span class="lo-switch-knob"></span></span>
+              <span class="lo-switch-lbl" id="liveMagDeclLbl">🌐 자북 편각 자동 보정</span>
+            </button>
+            <span class="lo-state" id="liveMagDeclState">-8.9° 적용</span>
+          </div>
+          <p class="lo-note" id="liveMagDeclNote">이 지역 자북은 진북에서 <b>9.0° 서쪽</b>입니다. 아이폰 나침반(자북) 값을 진북 기준 성도에 맞춰 줍니다.</p>
           <div class="lo-raw" id="liveRawRow">
             <span class="lo-raw-tag">센서 원시값</span>
             <span class="lo-raw-line" id="liveRawLine">나침반 — · α — β — γ — · 자이로 꺼짐</span>

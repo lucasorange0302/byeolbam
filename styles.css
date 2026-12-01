@@ -1526,6 +1526,48 @@ body.red .lo-switch[aria-checked="true"] .lo-switch-track {
 }
 body.red .lo-switch[aria-checked="true"] .lo-switch-knob { background: #ffb08a; }
 body.red .live-grid-range input[type="range"] { accent-color: #ff8a5c; }
+/* v3.92 — 🌐 자북 편각 자동 보정 줄(두 번째 스위치) */
+.lo-head-decl { padding-top: 8px; border-top: 1px dashed var(--border); }
+.lo-head-decl .lo-switch-lbl { color: var(--text); }
+/* v3.92 — 🧭 나침반 정확도 낮음 안내 배너 — 하늘을 가리지 않는 상단 작은 띠 */
+.live-comp-hint {
+  /* 자리 — HUD 칩 줄(높이 --live-hud-b) 바로 아래 · 오른쪽 「확장」 칩(74px+12px)을 비켜 왼쪽에
+     z 100 — 첫 방문 「지역을 골라 주세요」(z 96) 보다 위. 나침반이 틀어졌다는 안내가 더 급하고,
+     시트·서랍(z 120 이상)보다는 아래라 조작 카드를 열면 그쪽이 앞에 옵니다. */
+  position: absolute; z-index: 100; left: 10px; right: 96px;
+  top: calc(var(--live-hud-b, 35px) + 12px);
+  transform: translateY(-6px);
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap; row-gap: 3px;
+  padding: 5px 6px 5px 10px; border-radius: 99px;
+  background: rgba(4, 8, 16, .93); border: 1px solid rgba(255, 212, 121, .42);
+  box-shadow: 0 8px 22px -14px #000;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  font-size: .71rem; font-weight: 700; color: var(--text); line-height: 1.35;
+  opacity: 0; pointer-events: none;
+  transition: opacity .34s ease, transform .34s ease;
+}
+.live-comp-hint[hidden] { display: none; }
+.live-comp-hint.is-in { opacity: 1; transform: translateY(0); pointer-events: auto; }
+.live-comp-hint.is-out { opacity: 0; transform: translateY(-6px); }
+.lch-ico { font-size: .82rem; line-height: 1; flex: none; }
+.lch-text { min-width: 0; }
+.lch-text b { color: var(--accent); }
+.lch-acc { flex: none; font-size: .66rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lch-x {
+  flex: none; min-height: 26px; min-width: 34px; padding: 0 8px; border-radius: 99px;
+  border: 1px solid var(--border-hi); background: rgba(255, 255, 255, .06);
+  color: var(--faint); font: inherit; font-size: .66rem; font-weight: 700; cursor: pointer;
+}
+.lch-x:hover, .lch-x:focus-visible { color: var(--text); border-color: var(--accent-2); }
+@media (max-width: 420px) {
+  .live-comp-hint { font-size: .64rem; gap: 5px; padding: 5px 5px 5px 8px; }
+  .lch-acc { font-size: .62rem; }
+}
+@media (max-width: 360px) {
+  .live-comp-hint { font-size: .6rem; gap: 4px; padding: 4px 4px 4px 7px; }
+  .lch-x { min-width: 30px; padding: 0 6px; }
+}
+body.red .live-comp-hint { border-color: rgba(255, 138, 92, .45); }
 .live-foot { display: grid; gap: 8px; margin-top: 10px; }
 .live-inview { display: flex; gap: 6px; flex-wrap: wrap; }
 .live-inview .iv-item {

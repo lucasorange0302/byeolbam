@@ -3284,7 +3284,7 @@
                      🎯 방향 맞추기 또는 토글을 다시 켜면 풀립니다. */
     autoComp: true, manualCal: false,
     /* 센서 원시값(진단 줄) — iOS 가 실제로 넘기는 webkitCompassHeading·accuracy·αβγ 를 그대로 보관 */
-    raw: { h: null, acc: null, a: null, b: null, g: null, hT: 0, ok: null, motT: 0 },
+    raw: { h: null, acc: null, a: null, b: null, g: null, hT: 0, ok: null, motT: 0, decl: null },
     rawAt: 0,                      // 진단 줄 갱신 시각
     calAz: 0,                      // '방향 맞추기'로 잡은 나침반 오차
     altTarget: null,               // 경계에 맞춰 자른 고도 목표(보정용)
@@ -3602,6 +3602,7 @@
     if (now - track.rawAt > 250) {      // v3.91 — 센서 원시값 진단 줄(4Hz)
       track.rawAt = now;
       paintSensorRaw();
+      accWatchTick(now);                 // v3.92 — 표본이 끊긴 채 남은 안내 배너 정리
     }
     track.raf = requestAnimationFrame(trackLoop);
   }
@@ -6361,7 +6362,7 @@
           이어 붙이거나 스위치를 다시 켜면 자동 보정으로 돌아갑니다.
        ③ **센서 원시값** 진단 줄 — iOS 가 실제로 넘기는 나침반 방위·정확도(미보정 포함)·αβγ·자이로
           연결 여부를 4Hz 로 보여 줍니다(실기기에서 스텔라리움과 비교용). */
-  const APP_PATCH = '1';
+  const APP_PATCH = '2';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -7388,6 +7389,159 @@
     }
   }
 
+  /* ========================================================================
+     v3.92 — 🌐 자북 편각 자동 보정 스위치 · 🧭 나침반 정확도 낮음 자동 안내
+     ======================================================================== */
+  const MAG_DECL_KEY = 'bw.magDecl';
+
+  /* 설정 복원 — 저장된 값이 없으면 켜짐(정확한 진북 기준이 기본). */
+  function loadMagDecl() {
+    let v = null;
+    try { v = localStorage.getItem(MAG_DECL_KEY); } catch (e) { }
+    magDeclOn = v !== '0';
+  }
+
+  /* 지금 관측지의 편각(도). state.site 는 관측지 카드가 바꿉니다. */
+  function siteDeclination() {
+    const s = (typeof state !== 'undefined' && state.site) ? state.site : null;
+    return magDeclination(s ? s.lat : 37.5665, s ? s.lon : 126.978);
+  }
+
+  function fmtDecl(d) {
+    if (!isFinite(d)) return '—';
+    return (d > 0 ? '+' : '') + d.toFixed(1) + '°';
+  }
+
+  function paintMagDecl() {
+    const sw = $('#liveMagDecl'), st = $('#liveMagDeclState'), note = $('#liveMagDeclNote');
+    const d = siteDeclination();
+    const on = !!magDeclOn;
+    if (sw) {
+      sw.setAttribute('aria-checked', on ? 'true' : 'false');
+      sw.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    if (st) {
+      st.textContent = on ? fmtDecl(d) + ' 적용' : fmtDecl(d) + ' 꺼짐';
+      st.classList.toggle('is-on', on);
+    }
+    if (note) {
+      const west = d < 0 ? '서' : '동';
+      note.innerHTML = on
+        ? '이 지역 자북은 진북에서 <b>' + Math.abs(d).toFixed(1) + '° ' + west + '쪽</b>입니다. 아이폰 나침반(자북) 값을 진북 기준 성도에 맞춰 줍니다.'
+        : '편각 보정이 <b>꺼져</b> 있습니다 — 나침반 값이 진북에서 ' + Math.abs(d).toFixed(1) + '° ' + west + '쪽으로 어긋난 채 쓰입니다.';
+    }
+  }
+
+  /* 편각 스위치를 켜고 끄면 화면이 그만큼(한국 9°) 달라져야 합니다 — 나침반 기준이
+     자북 ↔ 진북으로 바뀌니까요. 나침반 드리프트 보정은 9° 를 따라가는 데 30초쯤 걸리므로,
+     기기 자세(track.q)와 나침반 기준(track.comp)을 **같은 만큼 한 번에** 옮겨 즉시 맞춥니다. */
+  function shiftTrackAz(delta) {
+    if (!track.q || !track.ready) return;
+    track.q = Q.norm(Q.mul(Q.axis([0, 0, 1], -delta), track.q));
+    const d = camDir(track.q, track.az);
+    if (!d.pole) { track.az = live.az = A.mod(d.az, 360); }
+    liveDirty = true;
+    kickLive();
+  }
+
+  function setMagDecl(on, opts) {
+    const was = !!magDeclOn;
+    magDeclOn = !!on;
+    try { localStorage.setItem(MAG_DECL_KEY, on ? '1' : '0'); } catch (e) { }
+    if (was !== magDeclOn && track.comp != null) {
+      const d = siteDeclination();
+      const delta = magDeclOn ? d : -d;          // 켜면 자북→진북(−), 끄면 진북→자북(+)
+      track.comp = A.mod(track.comp + delta, 360);
+      track.compBuf = track.compBuf.map(function (v) { return A.mod(v + delta, 360); });
+      track.compT = 0;                            // 낡은 표본으로 되돌아가지 않게
+      shiftTrackAz(delta);
+    }
+    paintMagDecl();
+    paintSensorRaw();
+    liveDirty = true;
+    if (!opts || !opts.silent) {
+      const d = siteDeclination();
+      toast(on ? '🌐 자북 편각 ' + fmtDecl(d) + ' 자동 보정 켜짐 — 진북 기준으로 맞춥니다.'
+        : '🌐 자북 편각 자동 보정 꺼짐 — 나침반 값을 그대로 씁니다.');
+    }
+  }
+
+  /* 🧭 나침반 정확도 낮음 자동 안내 — 실내 자기 간섭으로 방위가 크게 틀어질 때
+     이유를 모른 채 헤매지 않도록 8자 흔들기를 권합니다.
+       · live.sensor 이고 iOS 정확도가 < 0(미보정) 또는 > 25° 인 상태가 2.5초 지속 → 배너
+       · 0~20° 로 회복되면 저절로 사라짐(20~25° 는 애매 구간 — 표시 상태 유지)
+       · '닫기' 를 누르면 이 페이지 세션에서는 다시 띄우지 않음 */
+  const COMP_HINT = { since: 0, shown: false, dismissed: false, outT: 0, acc: null };
+
+  function paintCompHintAcc(acc) {
+    const el = $('#liveCompHintAcc');
+    if (!el) return;
+    COMP_HINT.acc = acc;
+    el.textContent = (acc == null || !isFinite(acc)) ? '정확도 —'
+      : (acc < 0 ? '정확도 미보정' : '정확도 ' + Math.round(acc) + '°');
+  }
+
+  function showCompHint(acc) {
+    const el = $('#liveCompHint');
+    if (!el || COMP_HINT.shown || COMP_HINT.dismissed) return;
+    COMP_HINT.shown = true;
+    if (COMP_HINT.outT) { clearTimeout(COMP_HINT.outT); COMP_HINT.outT = 0; }
+    paintCompHintAcc(acc);
+    el.hidden = false;
+    el.classList.remove('is-out');
+    /* hidden 을 먼저 풀어야 opacity 전이가 걸립니다 */
+    requestAnimationFrame(function () { el.classList.add('is-in'); });
+  }
+
+  function hideCompHint(instant) {
+    const el = $('#liveCompHint');
+    if (!el) return;
+    COMP_HINT.shown = false;
+    el.classList.remove('is-in');
+    el.classList.add('is-out');
+    if (COMP_HINT.outT) clearTimeout(COMP_HINT.outT);
+    COMP_HINT.outT = setTimeout(function () {
+      COMP_HINT.outT = 0;
+      if (!COMP_HINT.shown) { el.hidden = true; el.classList.remove('is-out'); }
+    }, instant ? 0 : 380);
+  }
+
+  function resetCompHint() {
+    COMP_HINT.since = 0;
+    if (COMP_HINT.shown) hideCompHint(true);
+  }
+
+  /* 센서 표본의 정확도 — 지속 시간을 세어 배너를 띄우거나 내립니다.
+     acc 를 모르는 표본(안드로이드 등)은 배너 대상이 아닙니다. */
+  function accWatchSample(acc, now) {
+    const C = COMP_HINT;
+    if (!live.sensor) { C.since = 0; if (C.shown) hideCompHint(true); return; }
+    if (acc == null || !isFinite(acc)) {
+      C.since = 0;
+      if (C.shown) hideCompHint();
+      return;
+    }
+    if (acc < 0 || acc > 25) {
+      if (!C.since) C.since = now;
+      if (C.shown) paintCompHintAcc(acc);
+      else if (!C.dismissed && (now - C.since) >= 2500) showCompHint(acc);
+    } else if (acc <= 20) {
+      C.since = 0;
+      if (C.shown) hideCompHint();
+    } else if (C.shown) {
+      paintCompHintAcc(acc);          // 20~25° — 애매 구간은 표시 상태를 그대로
+    }
+  }
+
+  /* 표본이 끊긴 채 정확도가 낮은 상태로 남지 않도록, 4Hz 그리기 주기에서도 한 번 봅니다.
+     (합성 표본 검증 중에는 가상 시계와 실제 시계가 섞이지 않게 건너뜁니다.) */
+  function accWatchTick(now) {
+    if (!live.sensor || track.feedT != null) return;
+    const R = track.raw;
+    const fresh = R.hT && (now - R.hT) < 1500;
+    accWatchSample(fresh ? R.acc : null, now);
+  }
+
   function setCompassAuto(on, opts) {
     track.autoComp = !!on;
     if (on) track.manualCal = false;      // 다시 나침반에 맡길 때는 고정을 풉니다
@@ -7417,6 +7571,8 @@
       const accTxt = R.acc == null ? '정확도 —'
         : (R.acc < 0 ? '정확도 미보정 ' + Math.round(R.acc) + '° · 안 씀' : '정확도 ' + Math.round(R.acc) + '°');
       cmp = '나침반 <b>' + deg(R.h) + '</b> (' + accTxt + ')';
+      /* v3.92 — 편각을 적용한 표본이면 진북 기준 방위를 함께 보여 줍니다 */
+      if (R.decl != null && R.h != null) cmp += ' → 진북 <b>' + deg(R.h + R.decl) + '</b>';
     }
     const eul = (R.a == null && R.b == null) ? 'α — β — γ —'
       : 'α ' + deg(R.a) + ' β ' + deg(R.b, true) + ' γ ' + deg(R.g, true);
@@ -7463,6 +7619,256 @@
         '지금은 <b>드래그·터치</b> 또는 <b>북/동/남/서/천정</b> 버튼과 방위·고도 슬라이더로 하늘을 둘러보세요.';
     }
     toast(msg + ' — 드래그·버튼으로 둘러볼 수 있습니다.');
+  }
+
+  /* ========================================================================
+     v3.92 — 🌐 지역별 자북 편각(Magnetic Declination) 자동 보정
+     ------------------------------------------------------------------------
+     아이폰 사파리가 주는 webkitCompassHeading 은 **자북(magnetic north)** 기준 방위입니다.
+     별너울의 하늘은 진북(true north) 기준이라, 한국(서울·오산)에서는 자북이 진북보다
+     약 9° 서쪽에 있어 나침반 값이 같은 만큼 크게 나옵니다(편각 D ≈ -8.99°).
+        진북 방위 = 자북 방위 + D      (자북 88.99° → 진북 80.00°)
+     여기서는 NOAA/NCEI **WMM2025**(세계자기모델, 2025.0~2030.0) 12차 구면조화식을
+     그대로 옮겨, 관측지 어디서든 그 자리의 편각을 계산합니다(해수면·세속변화 포함).
+     · 계수: WMM2025.COF (2025.0, nT·nT/년) — 90개
+     · 세속변화(dt)로 2025~2030 사이 어느 해든 계산. 수명 밖은 경계값(0·5년)으로 자름
+     · 검증: 같은 계수의 NOAA 원본 구현(pygeomag)과 서울·오산·런던·시드니·뉴욕·키토에서
+       소수 둘째 자리까지 일치(도구 검증). 서울/오산 -8.99° / -8.89° (2026년)
+     ======================================================================== */
+  const WMM = (function () {
+    const MAXORD = 12, SIZE = 13, EPOCH = 2025.0;
+    /* [n, m, g, h, dg, dh] — NOAA NCEI WMM2025 (2025.0) */
+    const COEF = [
+  [1,0,-29351.8,0.0,12.0,0.0],
+  [1,1,-1410.8,4545.4,9.7,-21.5],
+  [2,0,-2556.6,0.0,-11.6,0.0],
+  [2,1,2951.1,-3133.6,-5.2,-27.7],
+  [2,2,1649.3,-815.1,-8.0,-12.1],
+  [3,0,1361.0,0.0,-1.3,0.0],
+  [3,1,-2404.1,-56.6,-4.2,4.0],
+  [3,2,1243.8,237.5,0.4,-0.3],
+  [3,3,453.6,-549.5,-15.6,-4.1],
+  [4,0,895.0,0.0,-1.6,0.0],
+  [4,1,799.5,278.6,-2.4,-1.1],
+  [4,2,55.7,-133.9,-6.0,4.1],
+  [4,3,-281.1,212.0,5.6,1.6],
+  [4,4,12.1,-375.6,-7.0,-4.4],
+  [5,0,-233.2,0.0,0.6,0.0],
+  [5,1,368.9,45.4,1.4,-0.5],
+  [5,2,187.2,220.2,0.0,2.2],
+  [5,3,-138.7,-122.9,0.6,0.4],
+  [5,4,-142.0,43.0,2.2,1.7],
+  [5,5,20.9,106.1,0.9,1.9],
+  [6,0,64.4,0.0,-0.2,0.0],
+  [6,1,63.8,-18.4,-0.4,0.3],
+  [6,2,76.9,16.8,0.9,-1.6],
+  [6,3,-115.7,48.8,1.2,-0.4],
+  [6,4,-40.9,-59.8,-0.9,0.9],
+  [6,5,14.9,10.9,0.3,0.7],
+  [6,6,-60.7,72.7,0.9,0.9],
+  [7,0,79.5,0.0,-0.0,0.0],
+  [7,1,-77.0,-48.9,-0.1,0.6],
+  [7,2,-8.8,-14.4,-0.1,0.5],
+  [7,3,59.3,-1.0,0.5,-0.8],
+  [7,4,15.8,23.4,-0.1,0.0],
+  [7,5,2.5,-7.4,-0.8,-1.0],
+  [7,6,-11.1,-25.1,-0.8,0.6],
+  [7,7,14.2,-2.3,0.8,-0.2],
+  [8,0,23.2,0.0,-0.1,0.0],
+  [8,1,10.8,7.1,0.2,-0.2],
+  [8,2,-17.5,-12.6,0.0,0.5],
+  [8,3,2.0,11.4,0.5,-0.4],
+  [8,4,-21.7,-9.7,-0.1,0.4],
+  [8,5,16.9,12.7,0.3,-0.5],
+  [8,6,15.0,0.7,0.2,-0.6],
+  [8,7,-16.8,-5.2,-0.0,0.3],
+  [8,8,0.9,3.9,0.2,0.2],
+  [9,0,4.6,0.0,-0.0,0.0],
+  [9,1,7.8,-24.8,-0.1,-0.3],
+  [9,2,3.0,12.2,0.1,0.3],
+  [9,3,-0.2,8.3,0.3,-0.3],
+  [9,4,-2.5,-3.3,-0.3,0.3],
+  [9,5,-13.1,-5.2,0.0,0.2],
+  [9,6,2.4,7.2,0.3,-0.1],
+  [9,7,8.6,-0.6,-0.1,-0.2],
+  [9,8,-8.7,0.8,0.1,0.4],
+  [9,9,-12.9,10.0,-0.1,0.1],
+  [10,0,-1.3,0.0,0.1,0.0],
+  [10,1,-6.4,3.3,0.0,0.0],
+  [10,2,0.2,0.0,0.1,-0.0],
+  [10,3,2.0,2.4,0.1,-0.2],
+  [10,4,-1.0,5.3,-0.0,0.1],
+  [10,5,-0.6,-9.1,-0.3,-0.1],
+  [10,6,-0.9,0.4,0.0,0.1],
+  [10,7,1.5,-4.2,-0.1,0.0],
+  [10,8,0.9,-3.8,-0.1,-0.1],
+  [10,9,-2.7,0.9,-0.0,0.2],
+  [10,10,-3.9,-9.1,-0.0,-0.0],
+  [11,0,2.9,0.0,0.0,0.0],
+  [11,1,-1.5,0.0,-0.0,-0.0],
+  [11,2,-2.5,2.9,0.0,0.1],
+  [11,3,2.4,-0.6,0.0,-0.0],
+  [11,4,-0.6,0.2,0.0,0.1],
+  [11,5,-0.1,0.5,-0.1,-0.0],
+  [11,6,-0.6,-0.3,0.0,-0.0],
+  [11,7,-0.1,-1.2,-0.0,0.1],
+  [11,8,1.1,-1.7,-0.1,-0.0],
+  [11,9,-1.0,-2.9,-0.1,0.0],
+  [11,10,-0.2,-1.8,-0.1,0.0],
+  [11,11,2.6,-2.3,-0.1,0.0],
+  [12,0,-2.0,0.0,0.0,0.0],
+  [12,1,-0.2,-1.3,0.0,-0.0],
+  [12,2,0.3,0.7,-0.0,0.0],
+  [12,3,1.2,1.0,-0.0,-0.1],
+  [12,4,-1.3,-1.4,-0.0,0.1],
+  [12,5,0.6,-0.0,-0.0,-0.0],
+  [12,6,0.6,0.6,0.1,-0.0],
+  [12,7,0.5,-0.1,-0.0,-0.0],
+  [12,8,-0.1,0.8,0.0,0.0],
+  [12,9,-0.4,0.1,0.0,-0.0],
+  [12,10,-0.2,-1.0,-0.1,-0.0],
+  [12,11,-1.3,0.1,-0.0,0.0],
+  [12,12,-0.7,0.2,-0.1,-0.1],
+    ];
+    const c = [], cd = [], k = [], fn = [], fm = [];
+    for (let i = 0; i < SIZE; i++) {
+      c.push(new Float64Array(SIZE)); cd.push(new Float64Array(SIZE));
+      k.push(new Float64Array(SIZE)); fn.push(0); fm.push(0);
+    }
+    for (let i = 0; i < COEF.length; i++) {
+      const n = COEF[i][0], m = COEF[i][1];
+      if (m > MAXORD) break;
+      c[m][n] = COEF[i][2]; cd[m][n] = COEF[i][4];
+      if (m !== 0) { c[n][m - 1] = COEF[i][3]; cd[n][m - 1] = COEF[i][5]; }
+    }
+    /* 슈미트 정규화 계수 → 비정규화(계산용). k·fn·fm 은 계산 중 변하지 않습니다. */
+    const snorm = new Float64Array(SIZE * SIZE);
+    snorm[0] = 1; fm[0] = 0;
+    for (let n = 1; n <= MAXORD; n++) {
+      snorm[n] = snorm[n - 1] * (2 * n - 1) / n;
+      let j = 2;
+      for (let m = 0; m <= n; m++) {
+        k[m][n] = ((n - 1) * (n - 1) - m * m) / ((2 * n - 1) * (2 * n - 3));
+        if (m > 0) {
+          const flnmj = ((n - m + 1) * j) / (n + m);
+          snorm[n + m * SIZE] = snorm[n + (m - 1) * SIZE] * Math.sqrt(flnmj);
+          j = 1;
+          c[n][m - 1] = snorm[n + m * SIZE] * c[n][m - 1];
+          cd[n][m - 1] = snorm[n + m * SIZE] * cd[n][m - 1];
+        }
+        c[m][n] = snorm[n + m * SIZE] * c[m][n];
+        cd[m][n] = snorm[n + m * SIZE] * cd[m][n];
+      }
+      fn[n] = n + 1; fm[n] = n;
+    }
+    k[1][1] = 0;
+
+    /* WGS84 타원체 → 구면 좌표계. altKm 은 해수면 기준 km(별너울은 0). */
+    const AE = 6378.137, BE = 6356.7523142, RE = 6371.2;
+    const A2 = AE * AE, B2 = BE * BE, C2 = A2 - B2, A4 = A2 * A2, B4 = B2 * B2, C4 = A4 - B4;
+
+    function calculate(latDeg, lonDeg, altKm, decYear) {
+      let dt = decYear - EPOCH;
+      if (!isFinite(dt)) dt = 0;
+      if (dt < 0) dt = 0; else if (dt > 5) dt = 5;
+      const S = SIZE;
+      const dp = [], tc = [];
+      for (let i = 0; i < S; i++) { dp.push(new Float64Array(S)); tc.push(new Float64Array(S)); }
+      const p = new Float64Array(S * S);
+      const sp = new Float64Array(S), cp = new Float64Array(S), pp = new Float64Array(S);
+      p[0] = 1;                      // p[0] = snorm[0]
+      dp[0][0] = 0; sp[0] = 0; cp[0] = 1; pp[0] = 1;
+
+      const rlon = lonDeg * Math.PI / 180, rlat = latDeg * Math.PI / 180;
+      const srlon = Math.sin(rlon), srlat = Math.sin(rlat);
+      const crlon = Math.cos(rlon), crlat = Math.cos(rlat);
+      const srlat2 = srlat * srlat, crlat2 = crlat * crlat;
+      sp[1] = srlon; cp[1] = crlon;
+      for (let m = 2; m < S; m++) {
+        sp[m] = sp[1] * cp[m - 1] + cp[1] * sp[m - 1];
+        cp[m] = cp[1] * cp[m - 1] - sp[1] * sp[m - 1];
+      }
+      const q = Math.sqrt(A2 - C2 * srlat2);
+      const q1 = altKm * q;
+      const q2 = ((q1 + A2) / (q1 + B2)) * ((q1 + A2) / (q1 + B2));
+      const ct = srlat / Math.sqrt(q2 * crlat2 + srlat2);
+      const st = Math.sqrt(Math.max(0, 1 - ct * ct));
+      const r2 = altKm * altKm + 2 * q1 + (A4 - C4 * srlat2) / (q * q);
+      const r = Math.sqrt(r2);
+      const dd = Math.sqrt(A2 * crlat2 + B2 * srlat2);
+      const ca = (altKm + dd) / r;
+      const sa = C2 * crlat * srlat / (r * dd);
+
+      const aor = RE / r;
+      let ar = aor * aor;
+      let br = 0, bt = 0, bp = 0, bpp = 0;
+      for (let n = 1; n <= MAXORD; n++) {
+        ar *= aor;
+        for (let m = 0; m <= n; m++) {
+          /* 비정규화 르장드르 다항식과 도함수 — 점화식 그대로 */
+          if (n === m) {
+            p[n + m * S] = st * p[n - 1 + (m - 1) * S];
+            dp[m][n] = st * dp[m - 1][n - 1] + ct * p[n - 1 + (m - 1) * S];
+          } else if (n === 1 && m === 0) {
+            p[n + m * S] = ct * p[n - 1 + m * S];
+            dp[m][n] = ct * dp[m][n - 1] - st * p[n - 1 + m * S];
+          } else if (n > 1) {
+            if (m > n - 2) { p[n - 2 + m * S] = 0; dp[m][n - 2] = 0; }
+            p[n + m * S] = ct * p[n - 1 + m * S] - k[m][n] * p[n - 2 + m * S];
+            dp[m][n] = ct * dp[m][n - 1] - st * p[n - 1 + m * S] - k[m][n] * dp[m][n - 2];
+          }
+          /* 가우스 계수에 세속변화 반영 */
+          tc[m][n] = c[m][n] + dt * cd[m][n];
+          if (m !== 0) tc[n][m - 1] = c[n][m - 1] + dt * cd[n][m - 1];
+          /* 구면조화 합 */
+          const par = ar * p[n + m * S];
+          let temp1, temp2;
+          if (m === 0) {
+            temp1 = tc[m][n] * cp[m];
+            temp2 = tc[m][n] * sp[m];
+          } else {
+            temp1 = tc[m][n] * cp[m] + tc[n][m - 1] * sp[m];
+            temp2 = tc[m][n] * sp[m] - tc[n][m - 1] * cp[m];
+          }
+          bt -= ar * temp1 * dp[m][n];
+          bp += fm[m] * temp2 * par;
+          br += fn[n] * temp1 * par;
+          /* 지리학적 극 — 방위가 정의되지 않는 점은 별도 계산 */
+          if (st === 0 && m === 1) {
+            if (n === 1) pp[n] = pp[n - 1];
+            else pp[n] = ct * pp[n - 1] - k[m][n] * pp[n - 2];
+            bpp += fm[m] * temp2 * ar * pp[n];
+          }
+        }
+      }
+      bp = (st === 0) ? bpp : bp / st;
+      /* 구면 → 지리 좌표 회전 */
+      const bx = -bt * ca - br * sa;
+      const by = bp;
+      const bz = bt * sa - br * ca;
+      const bh = Math.sqrt(bx * bx + by * by);
+      return { d: Math.atan2(by, bx) * 180 / Math.PI, h: bh };
+    }
+
+    return { calculate: calculate, epoch: EPOCH };
+  })();
+
+  /* 관측지 편각(도) — 자북이 진북에서 동쪽이면 +, 서쪽이면 −. 한국은 약 −8.9°.
+     같은 자리를 반복 계산하지 않도록 (0.01°·연도) 로 캐시합니다. 계산은 1ms 미만입니다. */
+  let magDeclOn = true;                       // 🌐 자북 편각 자동 보정 (기본 ON, localStorage 유지)
+  let magDeclCache = { key: '', v: 0 };
+  function magDeclination(lat, lon) {
+    const la = (isFinite(lat) ? lat : 37.5665);
+    const lo = (isFinite(lon) ? lon : 126.978);
+    const now = new Date();
+    const yr = now.getUTCFullYear() + (now.getUTCMonth() + (now.getUTCDate() - 1) / 30.4) / 12;
+    const key = la.toFixed(2) + ',' + lo.toFixed(2) + ',' + yr.toFixed(2);
+    if (key === magDeclCache.key) return magDeclCache.v;
+    let v = 0;
+    try { v = WMM.calculate(la, lo, 0, yr).d; } catch (e) { v = 0; }
+    if (!isFinite(v)) v = 0;
+    magDeclCache = { key: key, v: v };
+    return v;
   }
 
   /* 나침반 값 한 점을 중앙값 버퍼에 넣고, 90° 튐은 차단 */
@@ -7533,6 +7939,8 @@
     if (iosAcc != null && iosAcc >= 0) track.compGood = true;
     const iosOk = iosHead != null && (iosAcc == null || iosAcc >= 0 || !track.compGood);
     R.h = iosHead; R.acc = iosAcc; R.ok = iosOk;      // 진단 줄 — 들어온 값·정확도·받아들였는지
+    R.decl = null;                                    // 진단 줄 — 이번 표본에 적용한 편각(없으면 null)
+    accWatchSample(iosAcc, now);                       // v3.92 — 낮은 정확도가 2.5초 이어지면 8자 안내
     if (iosOk) {
       heading = iosHead;
     } else if (iosHead == null && absolute && ev.alpha != null) {
@@ -7540,7 +7948,16 @@
     } else if (iosHead == null && ev.alpha != null && !track.motionSeen) {
       heading = 360 - ev.alpha;                  // 자이로가 없을 때만 상대 alpha 사용
     }
-    if (heading != null) pushCompass(A.mod(heading, 360), now);
+    if (heading != null) {
+      /* v3.92 — 🌐 자북 → 진북. iOS 나침반(자북 기준)에 이 지역 편각을 더합니다
+         (한국 −8.9° → 자북 88.9° 가 진북 80.0°). 스위치를 끄면 예전처럼 그대로 씁니다.
+         alpha 로 만든 방위(안드로이드)는 기준이 브라우저마다 달라 여기서 건드리지 않습니다. */
+      if (iosOk && magDeclOn) {
+        R.decl = siteDeclination();
+        heading = A.mod(heading + R.decl, 360);
+      }
+      pushCompass(A.mod(heading, 360), now);
+    }
     /* 진단 줄 — iOS 가 아니어서(또는 webkitCompassHeading 이 없어) alpha 로 방위를 쓰는 경우에도
        '나침반 기다리는 중'에 머물지 않게, 실제로 쓴 방위를 보여 줍니다(정확도는 모름). */
     if (iosHead == null && heading != null) { R.h = A.mod(heading, 360); R.acc = null; R.ok = true; }
@@ -7720,9 +8137,11 @@
       live.gotEvent = false;
       trackReset();
       /* v3.91 — 새 세션은 깨끗한 원시값에서 시작합니다(지난 세션 숫자가 진단 줄에 남지 않게). */
-      track.raw = { h: null, acc: null, a: null, b: null, g: null, hT: 0, ok: null, motT: 0 };
+      track.raw = { h: null, acc: null, a: null, b: null, g: null, hT: 0, ok: null, motT: 0, decl: null };
       paintCompassAuto();
+      paintMagDecl();
       paintSensorRaw();
+      resetCompHint();                    // v3.92 — 새 세션은 배너 없이 시작
       track.az = live.az;
       track.alt = live.alt;
       window.addEventListener('deviceorientation', onOrientation, true);
@@ -7755,6 +8174,7 @@
     const was = live.sensor;
     live.sensor = false;
     trackStop();
+    resetCompHint();                     // v3.92 — 센서를 끄면 나침반 안내도 내립니다
     window.removeEventListener('deviceorientation', onOrientation, true);
     window.removeEventListener('deviceorientationabsolute', onOrientation, true);
     window.removeEventListener('devicemotion', onMotion, true);
@@ -7827,6 +8247,8 @@
         compass: track.comp, cal: track.calAz,
         /* v3.91 — 나침반 자동 보정 상태와 '방위 고정(자이로 우선)' 여부, 센서 원시값 */
         autoComp: !!track.autoComp, manualCal: !!track.manualCal, pull: compassPullOn(),
+        /* v3.92 — 🌐 자북 편각: 관측지 편각·스위치·이번 표본에 적용된 값 */
+        decl: siteDeclination(), declOn: !!magDeclOn, declUsed: track.raw.decl,
         raw: { heading: track.raw.h, acc: track.raw.acc, alpha: track.raw.a,
                beta: track.raw.b, gamma: track.raw.g, used: track.raw.ok },
         moving: sNow() < track.movingUntil, gate: track.gate, angVel: track.angVel
@@ -7995,6 +8417,18 @@
     disableSensor: disableSensor,
     /* -- 검증용 — 나침반 자동 보정 설정을 직접 바꿉니다(실기기에서는 ⚙ 조작의 스위치). */
     autoCompass: function (on) { setCompassAuto(on, { silent: true }); return !!track.autoComp; },
+    /* v3.92 — 🌐 자북 편각: 계산값(관측지)과 스위치. magDecl(true/false) 로 켜고 끕니다. */
+    declination: function (lat, lon) {
+      return (lat == null || lon == null) ? siteDeclination() : magDeclination(lat, lon);
+    },
+    magDecl: function (on) { if (on !== undefined) setMagDecl(on, { silent: true }); return !!magDeclOn; },
+    /* v3.92 — 🧭 나침반 정확도 안내 배너의 지금 상태 */
+    compHint: function () {
+      const el = $('#liveCompHint');
+      return { shown: !!COMP_HINT.shown, dismissed: !!COMP_HINT.dismissed, since: COMP_HINT.since,
+               hidden: el ? !!el.hidden : true, acc: COMP_HINT.acc,
+               text: el ? (el.innerText || '').replace(/\s+/g, ' ').trim() : '' };
+    },
     /* -- 검증용 — 센서를 켜지 않고 진단 매핑만 확인할 때 쓰는 원시값 페인터. */
     paintRaw: function () { paintSensorRaw(); },
     /* -- 검증용 — 합성 센서 표본을 '실제' 처리 경로(onOrientation·onMotion)에 넣고
@@ -8593,7 +9027,19 @@
     });
     loadCompassAuto();
     paintCompassAuto();
+    /* v3.92 — 🌐 자북 편각 자동 보정 스위치 */
+    const magDeclSw = $('#liveMagDecl');
+    if (magDeclSw) magDeclSw.addEventListener('click', function () { setMagDecl(!magDeclOn); });
+    loadMagDecl();
+    paintMagDecl();
     paintSensorRaw();
+    /* v3.92 — 🧭 나침반 정확도 안내의 '닫기' — 이 페이지 세션에서는 다시 띄우지 않습니다 */
+    const compHintX = $('#liveCompHintX');
+    if (compHintX) compHintX.addEventListener('click', function () {
+      COMP_HINT.dismissed = true;
+      COMP_HINT.since = 0;
+      hideCompHint();
+    });
     $$('.sens-btn').forEach(function (b) {
       b.addEventListener('click', function () {
         track.sens = Number(b.getAttribute('data-sens')) || 1;

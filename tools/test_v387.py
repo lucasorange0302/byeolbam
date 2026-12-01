@@ -197,10 +197,10 @@ def part_a(br, base):
     ctx, pg, errs = new_ctx(br, base, '#today')
     ok('A1 푸터에는 더 이상 숨은 입구가 없음', pg.evaluate(
         "() => !document.getElementById('auSecret') && !document.querySelector('footer .au-secret')"), '')
-    ok('A2 입구는 ☰ 더보기 맨 아래 「별너울 v3.91」 버전 글자', pg.evaluate("""() => {
+    ok('A2 입구는 ☰ 더보기 맨 아래 「별너울 v3.92」 버전 글자', pg.evaluate("""() => {
         const e = document.getElementById('appVer'); if (!e) return false;
         const menu = document.getElementById('moreMenu');
-        return !!menu && menu.contains(e) && e.textContent.trim() === '별너울 v3.91'
+        return !!menu && menu.contains(e) && e.textContent.trim() === '별너울 v3.92'
           && e.hasAttribute('data-au-secret');
       }"""), pg.evaluate("() => (document.getElementById('appVer') || {}).textContent"))
     ok('A3 버전 글자는 글자 선택이 막혀 있음 (연타 중 선택되지 않음)',
@@ -480,12 +480,12 @@ def part_e(base):
     fav = (ROOT / 'favorites.js').read_text(encoding='utf-8') if (ROOT / 'favorites.js').exists() else ''
     mine = (ROOT / 'mypage.js').read_text(encoding='utf-8') if (ROOT / 'mypage.js').exists() else ''
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('E1 app.js APP_RELEASE 39 · APP_PATCH 1 (v3.91)',
-       "const APP_RELEASE = '39'" in app and bool(pm) and pm.group(1) == '1',
+    ok('E1 app.js APP_RELEASE 39 · APP_PATCH 2 (v3.92)',
+       "const APP_RELEASE = '39'" in app and bool(pm) and pm.group(1) == '2',
        {'patch': pm.group(1) if pm else None})
-    ok('E2 sw.js 캐시 2026-12-02.2', "var VERSION = '2026-12-02.2'" in sw, '')
-    ok('E3 index.html 정적 표기 v3.91 (v3.89 없음)',
-       '별너울 v3.91' in html and '별너울 v3.89' not in html, '')
+    ok('E2 sw.js 캐시 2026-12-02.3', "var VERSION = '2026-12-02.3'" in sw, '')
+    ok('E3 index.html 정적 표기 v3.92 (v3.89 없음)',
+       '별너울 v3.92' in html and '별너울 v3.89' not in html, '')
     ok('E4 README 에 39.0 절', '## 2026-12-02 업데이트 (39.0)' in rd, '')
     ok('E5 auth.js — 입구는 #appVer · 푸터 #auSecret 제거',
        "getElementById('appVer')" in auth and "id = 'auSecret'" not in auth, '')
@@ -497,7 +497,7 @@ def part_e(base):
                         ('별너울지도.html', '단일 파일판')):
         doc = (ROOT / name).read_text(encoding='utf-8')
         ok('E8 %s — 마이페이지·버전 badge·즐겨찾기 포함' % label,
-           'data-view="mypage"' in doc and '별너울 v3.91' in doc
+           'data-view="mypage"' in doc and '별너울 v3.92' in doc
            and ('window.SkyFav' in doc or 'favorites.js' in doc) and 'cookieFloatToggle' in doc, '')
     for host, label in ((T.VERCEL, 'Vercel'), (T.PAGES, 'GitHub Pages')):
         try:
@@ -505,8 +505,8 @@ def part_e(base):
         except Exception as e:
             ok('E9 %s 실서버 응답' % label, False, str(e)[:120])
             continue
-        ok('E9 %s 실서버가 v3.91 · 마이페이지 서빙' % label,
-           '별너울 v3.91' in body and 'data-view="mypage"' in body, host)
+        ok('E9 %s 실서버가 v3.92 · 마이페이지 서빙' % label,
+           '별너울 v3.92' in body and 'data-view="mypage"' in body, host)
 
 
 # ===================================================================== F

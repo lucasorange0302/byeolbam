@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""🧭 별너울 v3.91 — 스텔라리움식 자이로 추적 · 추적 중 좌우 드래그 방위 맞추기 · 센서 원시값
+"""🧭 별너울 v3.92 — 스텔라리움식 자이로 추적 · 추적 중 좌우 드래그 방위 맞추기 · 센서 원시값
 
 이번 회차
   ① 추적 중 좌우 드래그 — 한 손가락 가로 이동(dx)만큼 화면 방위가 1:1로 돌아가고(calAz 동시 이동),
@@ -8,7 +8,7 @@
   ② ⚙ 조작의 **🧭 나침반 자동 보정** 스위치(#liveOptCard) — 끄면 초기 1회만 나침반으로 잡고
      그 뒤로는 자이로+중력만. 나침반이 15°·180° 틀려도 화면이 끌려가지 않는지(켜짐일 때는 당겨짐).
   ③ 센서 원시값 진단 줄 — 나침반 방위·정확도(미보정 포함)·αβγ·자이로 연결을 실제 표본대로.
-  ④ 버전 — APP_RELEASE 39 / APP_PATCH 1 · 네 판 v3.91 · sw 2026-12-02.2 · README 39.1
+  ④ 버전 — APP_RELEASE 39 / APP_PATCH 1 · 네 판 v3.92 · sw 2026-12-02.3 · README 39.1
 
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
         python3 tools/test_v391.py
@@ -25,6 +25,22 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import test_v38 as T
 
 from playwright.sync_api import sync_playwright
+
+# v3.92 — 이 스위트의 나침반 표본(heading)은 **진북 방위**로 쓰여 있습니다.
+# 실제 iOS 는 자북 방위를 주므로, 페이지의 feed 를 감싸 표본을 자북으로 바꿔 넣습니다.
+# (편각 경로 자체는 test_v392 가 따로 검증합니다. 이렇게 두면 방위·자세 검증은 그대로입니다.)
+def open_page(br, base, path='mobile.html', hash_='#live', viewport=(390, 844), mobile=True, url=None):
+    ctx, pg, errs = T.open_page(br, base, path, hash_, viewport, mobile, url)
+    pg.evaluate("""() => {
+      if (!window.LiveSky || !LiveSky.declination) return;
+      const d = LiveSky.declination();
+      const o = LiveSky.feed;
+      LiveSky.feed = (s, dt) => o((s && s.heading != null)
+        ? Object.assign({}, s, { heading: (s.heading - d + 720) % 360 }) : s, dt);
+    }""")
+    return ctx, pg, errs
+
+
 
 ROOT = T.ROOT
 ok = T.ok
@@ -122,7 +138,7 @@ def open_card(pg):
 
 # ===================================================================== A 카드·스위치·설정
 def part_a(br, base):
-    ctx, pg, errs = T.open_page(br, base, 'mobile.html', '#live', viewport=(390, 844))
+    ctx, pg, errs = open_page(br, base, 'mobile.html', '#live', viewport=(390, 844))
     opened = open_card(pg)
     ok('A0 ⚙ 조작 카드가 열리고 옵션 카드가 그 안에 보인다', bool(opened and opened['vis']), opened)
     info = pg.evaluate("""() => {
@@ -170,7 +186,7 @@ def part_a(br, base):
 
 # ===================================================================== B 추적 중 좌우 드래그
 def part_b(br, base):
-    ctx, pg, errs = T.open_page(br, base, 'mobile.html', '#live', viewport=(390, 844))
+    ctx, pg, errs = open_page(br, base, 'mobile.html', '#live', viewport=(390, 844))
     start = boot(pg, pose(80, 17))
     ok('B1 추적 시작 — 방위 80°·고도 17°·자이로 연결',
        angd(start['az'], 80) < 2 and abs(start['alt'] - 17) < 1.5 and start['gyro'], start)
@@ -230,7 +246,7 @@ def part_b(br, base):
 
 # ===================================================================== C 나침반 고정(자이로 우선)
 def part_c(br, base):
-    ctx, pg, errs = T.open_page(br, base, 'mobile.html', '#live', viewport=(390, 844))
+    ctx, pg, errs = open_page(br, base, 'mobile.html', '#live', viewport=(390, 844))
 
     def tap(sel):
         pg.evaluate("(s) => { const b = document.querySelector(s); if (b) b.click(); }", sel)
@@ -307,15 +323,16 @@ def part_c(br, base):
 
 # ===================================================================== D 센서 원시값
 def part_d(br, base):
-    ctx, pg, errs = T.open_page(br, base, 'mobile.html', '#live', viewport=(390, 844))
+    ctx, pg, errs = open_page(br, base, 'mobile.html', '#live', viewport=(390, 844))
     boot(pg, pose(48, 17))
     p = pose(48, 17)
     p['alpha'] = 120; p['beta'] = 125; p['gamma'] = -3
     feed(pg, 4, p)
     r = raws(pg)
-    ok('D1 원시값 줄 — 나침반 48°·정확도·α 120°·β 125°·γ -3°·자이로 연결',
-       '나침반 48°' in r['line'] and 'α 120°' in r['line'] and 'β 125°' in r['line']
-       and 'γ -3°' in r['line'] and '자이로 연결' in r['line'] and '정확도' in r['line'],
+    ok('D1 원시값 줄 — 나침반(자북)·정확도·진북 변환·α 120°·β 125°·γ -3°·자이로 연결',
+       '나침반' in r['line'] and '→ 진북 48°' in r['line'] and 'α 120°' in r['line']
+       and 'β 125°' in r['line'] and 'γ -3°' in r['line'] and '자이로 연결' in r['line']
+       and '정확도' in r['line'],
        r['line'])
 
     feed(pg, 4, dict(p, acc=15))
@@ -357,23 +374,23 @@ def part_e():
        "COMP_AUTO_KEY = 'bw.compassAuto'" in app and 'function setCompassAuto(' in app
        and 'function paintCompassAuto(' in app and 'function paintSensorRaw(' in app, '')
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('E4 APP_RELEASE 39 · APP_PATCH 1 (v3.91)', "const APP_RELEASE = '39'" in app
-       and bool(pm) and pm.group(1) == '1', {'patch': pm.group(1) if pm else None})
-    ok('E5 화면 표기 — 「별너울 v3.91」', '별너울 v3.91' in html and '별너울 v3.90' not in html, '')
-    ok('E6 sw.js 캐시 2026-12-02.2', "var VERSION = '2026-12-02.2'" in sw, '')
+    ok('E4 APP_RELEASE 39 · APP_PATCH 2 (v3.92)', "const APP_RELEASE = '39'" in app
+       and bool(pm) and pm.group(1) == '2', {'patch': pm.group(1) if pm else None})
+    ok('E5 화면 표기 — 「별너울 v3.92」', '별너울 v3.92' in html and '별너울 v3.90' not in html, '')
+    ok('E6 sw.js 캐시 2026-12-02.3', "var VERSION = '2026-12-02.3'" in sw, '')
     ok('E7 README 39.1 절', '## 2026-12-02 업데이트 (39.1)' in rd, '')
     for name, label in (('mobile.html', '모바일판'), ('desktop.html', '데스크톱판'),
                         ('별너울지도.html', '단일 파일판')):
         doc = (ROOT / name).read_text(encoding='utf-8')
-        ok('E8 %s — v3.91 · liveOptCard' % label,
-           '별너울 v3.91' in doc and 'liveOptCard' in doc, '')
+        ok('E8 %s — v3.92 · liveOptCard' % label,
+           '별너울 v3.92' in doc and 'liveOptCard' in doc, '')
 
 
 # ===================================================================== F 화면·스크린샷
 def part_f(br, base):
     for w, h, tag in ((320, 720, '320'), (390, 844, '390'), (1280, 800, '1280')):
         mobile = w < 800
-        ctx, pg, errs = T.open_page(br, base, 'mobile.html' if mobile else 'desktop.html', '#live',
+        ctx, pg, errs = open_page(br, base, 'mobile.html' if mobile else 'desktop.html', '#live',
                                     viewport=(w, h), mobile=mobile)
         boot(pg, pose(80, 17), warm=30)
         pg.evaluate("() => { const b = document.querySelector('#liveToolsBtn'); if (b) b.click(); }")
@@ -414,8 +431,8 @@ def part_g(base):
             except Exception as e:
                 ok('G %s %s 응답' % (label, path), False, str(e)[:120])
                 continue
-            ok('G %s %s — v3.91 · liveOptCard 서빙' % (label, path),
-               '별너울 v3.91' in body and 'liveOptCard' in body, host + path)
+            ok('G %s %s — v3.92 · liveOptCard 서빙' % (label, path),
+               '별너울 v3.92' in body and 'liveOptCard' in body, host + path)
         try:
             js = urllib.request.urlopen(host + '/app.js', timeout=30).read().decode('utf-8', 'ignore')
             ok('G %s app.js — 39/1 · compassPullOn·trackCalDrag' % label,
@@ -446,7 +463,7 @@ def main():
     if srv:
         srv.shutdown()
     passed = sum(1 for r in T.RES if r['ok'])
-    print('\n== v3.91 %s/%s 통과 ==' % (passed, len(T.RES)))
+    print('\n== v3.92 %s/%s 통과 ==' % (passed, len(T.RES)))
     for r in T.RES:
         if not r['ok']:
             print('FAILED:', r['name'], '::', json.dumps(r['detail'], ensure_ascii=False)[:500])

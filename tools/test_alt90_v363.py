@@ -100,6 +100,15 @@ JS_PRELUDE = """() => {
   try { window.DeviceOrientationEvent.requestPermission = undefined; } catch (e) {}
   try { window.DeviceMotionEvent.requestPermission = undefined; } catch (e) {}
   window.__mod360 = (v) => ((v % 360) + 360) % 360;
+  /* v3.92 — 이 검증의 heading 은 '진북 방위'입니다. 실제 iOS 처럼 자북 방위로 바꿔 넣습니다
+     (편각 경로 자체는 test_v392 가 따로 검증). */
+  (function () {
+    const d = (L.declination ? L.declination() : 0);
+    const o = L.feed;
+    L.feed = function (s, dt) {
+      return o((s && s.heading != null) ? Object.assign({}, s, { heading: __mod360(s.heading - d) }) : s, dt);
+    };
+  })();
   /* v3.90 — 세 번째 인자는 '기기가 가리키는(카메라) 방위'입니다. iOS webkitCompassHeading 도
      카메라(-Z) 방위이므로 그대로 넣습니다(v3.89 의 +180° 는 실기기에서 정반대로 틀렸습니다). */
   window.__poseH = (az, alt, camHeading) => __mod360(camHeading == null ? az : camHeading);

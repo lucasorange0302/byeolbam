@@ -63,6 +63,15 @@ JS_PRELUDE = """
   // az·alt → 표본(alpha·beta)으로. heading 은 나침반이 말하는 방위(잡음 포함).
   //   (나침반 방위는 0~360° 만 유효합니다 — 음수를 그대로 주면 앱이 무시합니다)
   window.__mod360 = (v) => ((v % 360) + 360) % 360;
+  /* v3.92 — 이 검증의 heading 은 '진북 방위'입니다. 실제 iOS 처럼 자북 방위로 바꿔 넣습니다
+     (편각 경로 자체는 test_v392 가 따로 검증). */
+  (function () {
+    const d = (L.declination ? L.declination() : 0);
+    const o = L.feed;
+    L.feed = function (s, dt) {
+      return o((s && s.heading != null) ? Object.assign({}, s, { heading: __mod360(s.heading - d) }) : s, dt);
+    };
+  })();
   /* v3.90 — iOS webkitCompassHeading 은 **카메라(-Z)** 방위입니다(v3.89 의 +180° 는 실기기에서
      정반대로 뒤집혔습니다 — 되돌렸습니다). 세 번째 인자는 '카메라 방위'로 주고 그대로 씁니다. */
   window.__compass = (camAz) => window.__mod360(camAz == null ? 0 : camAz);

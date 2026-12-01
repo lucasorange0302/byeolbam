@@ -99,6 +99,15 @@ JS_PRELUDE = """() => {
   const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
   const cross = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
   window.__mod360 = mod;
+  /* v3.92 — 이 검증의 heading 은 '진북 방위'입니다. 실제 iOS 처럼 자북 방위로 바꿔 넣습니다
+     (편각 경로 자체는 test_v392 가 따로 검증). */
+  (function () {
+    const d = (L.declination ? L.declination() : 0);
+    const o = L.feed;
+    L.feed = function (s, dt) {
+      return o((s && s.heading != null) ? Object.assign({}, s, { heading: __mod360(s.heading - d) }) : s, dt);
+    };
+  })();
   window.__dot = dot;
   window.__cross = cross;
   window.__ang = (a, b) => Math.acos(Math.max(-1, Math.min(1, dot(a, b)))) * 180 / Math.PI;
