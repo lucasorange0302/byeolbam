@@ -37,7 +37,7 @@
 - `test_v389` 53/53 · `test_v388` 71/71 · `test_v387` 90/90 · `test_v386` 18/18 · `test_v385` 90/90 · `test_v390` 30/30(실서버 포함 29/30 — 아래 A1)
 - 합성 센서: `test_orientation.py` 8/8 · `test_alt90_v363.py` 31/31 · `test_quat_zenith_v371.py` 11/11 · `test_live_motion.py` A~H 통과 — **I(천정 왕복)는 v3.88 부터의 기존 실패**입니다.
 - **정직한 기록** ① 물리 아이폰에서는 이 환경으로 직접 돌려 볼 수 없습니다(합성 센서로만 확인) — 실기기 확인은 남현님 몫입니다. ② `test_v390` 의 A1 은 이 환경에서 **v3.90 코드로도 똑같이 실패**합니다(합성 `devicemotion` 표본이 들어와 `motionSeen` 이 켜지면 오일러 추종 대신 느린 나침반 당김만 남아, 0.64초 표본으로는 20° 차이를 다 못 따라감) — 이번 변경과 무관합니다. ③ `test_v385` 의 `test_moderation` 은 두 번에 한 번 정도 시간 초과로 실패합니다(다시 돌리면 90/90, 기존 목 모의 인증 타이밍 문제). ④ 나침반 고정 상태에서 앱을 백그라운드에 다녀오면 창 복귀 재정렬은 `나침반+calAz` 로 자세를 다시 세웁니다 — 방위 오프셋은 유지되지만, 그 사이 나침반 값 자체가 달라졌다면 그만큼은 반영됩니다.
-스크린샷: `screenshots/v391/live-optcard-320.png` · `live-optcard-390.png` · `live-optcard-pinned-390.png` · `live-optcard-1280.png` · `live-optcard-pinned-1280.png` (실서버 390·1280 에서 촬영)
+스크린샷(모두 실서버 Vercel 촬영): `screenshots/v391/live-optcard-320.png` · `live-optcard-390.png` · `live-optcard-pinned-390.png` · `live-optcard-1280.png` · `live-optcard-pinned-1280.png` · `ver-391.png`(☰ 더보기 「별너울 v3.91」)
 
 ### 바뀐 파일
 - `app.js`(`compassPullOn` · `trackCalDrag` · `track.autoComp/manualCal/raw` · `trackCorrect` 가드 · `onOrientation` 가드·원시값 · `calibrateLive` 고정 해제 · `setCompassAuto`·`paintCompassAuto`·`paintSensorRaw` · 추적 중 드래그 분기 · `LiveSky.state/autoCompass/paintRaw`) · `index.html`(`#liveOptCard`·`#liveCompAuto`·`#liveRawRow`·v3.91) · `styles.css`(`.live-opt-card`·`.lo-switch`·`.lo-raw`) · `sw.js`(`2026-12-02.2`) · `mobile.html`/`desktop.html`/`별너울지도.html`(재생성) · `tools/test_v391.py`(신규) · `tools/test_v385~v390.py`(버전 문자열) · `README.md`
