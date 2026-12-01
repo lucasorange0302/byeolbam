@@ -44,8 +44,14 @@
 - **D** 즐겨찾기(비로그인 토스트+모달 → 로그인 뒤 이어서 저장 · 도감/라이브 카드/인스펙터 토글 · 마이페이지 목록·조준·해제 · 새로고침 유지)
 - **E** 버전·빌드·실서버 · **F** 390/1280 넘침 0 · 콘솔 오류 0
 - **G** 쿠키(40px · 부유 · 속도 · 울타리 · 벽 튕김 · 버튼 위 흐려짐 · 숨기기/새로고침 유지/다시 켜기 · reduced-motion · 쿠키 창에 총량 없음)
-- **H** 확장 성도 위계(대표 별보다 작고 어두움 · 단조 감소 · 후광 제한 · 라이브 최대 알파 ≤ 0.62)
-- 회귀: `test_v385.py` · `test_v386.py`(입구 위치·쿠키 문구를 v3.87 기준으로 갱신) · `test_skymap_clean.py` B-3(로컬 확장 ≤ 대표 별)
+- **H** 확장 성도 위계(대표 별보다 작고 어두움 · 단조 감소 · 후광 제한 · 1.2° 라이브에서 그린 확장 성도 122개의 최대 알파 0.567)
+- **결과: 90/90 통과** — 로컬(정적 서버) 90/90 · 실서버 Vercel 90/90. 회귀: `test_v385.py` 90/90 · `test_v386.py` 18/18 · `test_skymap_clean.py` 15/15.
+- 전 화면 훑기 `tools/sweep_v387.py`: 390×844·1280×800 에서 17개 화면 모두 가로 넘침 0 · 콘솔 오류 0.
+
+### 실서버 확인 (`tools/live_v387.py`, 두 주소 20/20)
+- **Vercel · GitHub Pages 20/20** — 390px 마이페이지 · 버전 글자 120ms×15 → `🛡️ 개발자 로그인` · 도감 상세 ☆ · 비로그인 ☆ → 로그인 안내 모달 · 쿠키 창에 총량·번호 없음 + 숨기기 버튼 · 1280px 마이페이지(좌측 레일 포함) + 마우스 15번 → 개발자 로그인 · 콘솔 오류 0.
+- 로그인·글쓰기는 하지 않았습니다(모달이 열리는 것까지만). 계정·즐겨찾기 저장·내 글 목록은 `test_v387.py` 가 모의 Supabase(`PUT /auth/v1/user`·REST)로 검증했습니다.
+- 화면 기록: `screenshots/v387/` — `live-vercel-mypage-390.png` · `live-vercel-more-bottom-390.png`(맨 아래 `별너울 v3.87`) · `live-vercel-admin-390.png` · `live-vercel-catalog-fav-390.png` · `live-vercel-cookie-390.png` · `live-vercel-mypage-1280.png` · `1280-mypage.png` 등.
 
 ### 바뀐 파일
 - `auth.js`(입구 이동·`updateProfile`·더보기 내 계정) · `favorites.js`(신규) · `mypage.js`(신규) · `app.js`(APP_PATCH 7·즐겨찾기 버튼 3곳·`deepStarShape`·메뉴 예외) · `space-ui.js`(쿠키 부유·숨기기·전체 개수 제거·전체 도감 즐겨찾기) · `board.js`/`mysky.js`(`openById`) · `views.js`(mypage) · `index.html`(마이페이지 화면·내 계정·쿠키 스위치·스크립트) · `styles.css`(마이페이지·즐겨찾기·쿠키·좁은 화면 메뉴) · `sw.js`(`2026-12-01.6`) · `build.py` · `mobile.html`/`desktop.html`/`별너울지도.html`(재생성) · `tools/test_v387.py`(신규) · `tools/test_v385.py`·`tools/test_v386.py`·`tools/test_skymap_clean.py`(갱신) · `README.md`

@@ -651,10 +651,13 @@ def part_h(br, base):
     ok('H3 후광은 6등보다 밝은 별에만 · 대표 별 광휘(2.2~2.8px)보다 작게',
        (sh['d5'].get('halo') or 0) <= 2.05 and (sh['d6'].get('halo') or 0) == 0 and (sh['d7.5'].get('halo') or 0) == 0,
        {'d5': sh['d5'].get('halo'), 'd6': sh['d6'].get('halo')})
+    pg.evaluate("() => { const b = document.getElementById('deepExtBtn'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }")
+    pg.wait_for_timeout(400)
     pg.evaluate("() => LiveSky.setView(180, 45, 1.2)")
-    pg.wait_for_timeout(900)
+    pg.wait_for_timeout(1600)
     live = pg.evaluate("() => ({ maxA: OneulBam.live.deepMaxAlpha, shown: OneulBam.live.deepShown, lim: OneulBam.live.deepLimit })")
-    ok('H4 1.2° 라이브에서 그린 확장 성도 최대 알파가 0.62 이하', live['maxA'] <= 0.62, live)
+    ok('H4 1.2° 라이브에서 그린 확장 성도 별의 최대 알파가 0.62 이하 (확장 성도 켜짐)',
+       live['shown'] > 0 and live['maxA'] <= 0.62, live)
     ok('H5 확장 성도 콘솔 오류 0', not errs, errs[:3])
     ctx.close()
 
