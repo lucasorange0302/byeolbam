@@ -4713,9 +4713,12 @@ input[type="range"] { touch-action: manipulation; }
   .ms-modal-x:active, .ltc-x:active, .lguide-x:active, .sd-close:active, .lc-close:active {
     transform: scale(.9); opacity: .8; background: rgba(255, 255, 255, .12);
   }
-  /* 큰 카드·게시글은 눌림을 약하게(카드 전체가 흔들리면 어지럽습니다) */
+  /* 큰 카드·게시글은 눌림을 약하게(카드 전체가 흔들리면 어지럽습니다).
+     v3.88 — **누를 수 있는 카드만** 남깁니다. `요약 카드(.summary-card)`·`계산 결과 카드(.result-card)`·
+     `관측 명소 카드(.site-card)` 는 안쪽 링크·버튼만 눌리는 정보 상자라, 빈 곳을 눌러도
+     카드가 움찔하지 않아야 합니다(남현님 제보 IMG_2637). */
   .obj-card:active, .sa-card:active, .c2-card:active, .con-card:active, .news-card:active,
-  .ms-card:active, .result-card:active, .site-card:active, .summary-card:active {
+  .ms-card:active {
     transform: scale(.988); opacity: .92;
   }
   /* 하늘 위를 끄는 동안에는 눌림 효과를 끕니다(드래그가 끊겨 보이지 않게) */

@@ -436,6 +436,11 @@ def part_d(base):
        (ROOT / 'views.js').read_text(encoding='utf-8'), '')
     ok('D6 live-fav.js — #liveFavBtn · #liveFavCard · savedAim · SkyFav.onChange',
        'liveFavBtn' in lf and 'liveFavCard' in lf and 'savedAim' in lf and 'onChange' in lf, '')
+    css = (ROOT / 'styles.css').read_text(encoding='utf-8')
+    ok('D7a 요약 카드·계산 결과 카드·명소 카드는 눌러도 움찔하지 않음 (:active 금지)',
+       '.summary-card:active' not in css and '.result-card:active' not in css
+       and '.site-card:active' not in css
+       and '.obj-card:active' in css and '.news-card:active' in css, '')
     ok('D7 app.js — aimSaved/savedAimable 공개 · 도감 상세·더보기·시각 카드 기록',
        'aimSaved: savedAim' in app and 'savedAimable: savedAimable' in app
        and "SkyHist.open('modal'" in app and "SkyHist.open('moreMenu'" in app
@@ -475,6 +480,38 @@ def part_e(br, base):
            st['docOv'] <= 1 and st['cardOv'] <= 1 and st['rows'] == 3 and st['inView']
            and closed and not errs, {'st': st, 'closed': closed, 'errs': errs[:3]})
         ctx.close()
+
+    # E-2 요약 카드(.summary-card) 빈 곳을 눌러도 움찔하지 않는다 (IMG_2637)
+    V.reset({'meta': {'nick': '별보는중학생'}})
+    ctx, pg, errs = V.new_ctx(br, base, '#today', mobile=False, sess=sess())
+    box = pg.evaluate("""() => { const c = document.getElementById('heroSummary'); const r = c.getBoundingClientRect();
+        return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + Math.min(18, r.height / 2)), w: Math.round(r.width) }; }""")
+    pg.mouse.move(box['x'], box['y'])
+    pg.mouse.down()
+    pg.wait_for_timeout(250)
+    pressed = pg.evaluate("""() => { const c = document.getElementById('heroSummary'); const s = getComputedStyle(c);
+        return { tf: s.transform, op: s.opacity }; }""")
+    pg.mouse.up()
+    pg.wait_for_timeout(200)
+    ok('E2 요약 카드(오늘 밤)를 눌러도 팝(눌림) 효과가 없다 — transform none · opacity 1',
+       pressed['tf'] in ('none', 'matrix(1, 0, 0, 1, 0, 0)') and abs(float(pressed['op']) - 1) < 0.01,
+       {'pressed': pressed, 'box': box})
+    # 누를 수 있는 카드(도감)는 그대로 눌림 효과가 있다
+    pg.evaluate("() => window.__views.go('catalog')")
+    pg.wait_for_timeout(600)
+    cb = pg.evaluate("""() => { const c = document.querySelector('#catalog .obj-card[data-obj]'); if (!c) return null;
+        c.scrollIntoView({ block: 'center' }); const r = c.getBoundingClientRect();
+        return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + 14) }; }""")
+    if cb:
+        pg.mouse.move(cb['x'], cb['y'])
+        pg.mouse.down()
+        pg.wait_for_timeout(250)
+        tf = pg.evaluate("() => getComputedStyle(document.querySelector('#catalog .obj-card[data-obj]')).transform")
+        pg.mouse.up()
+        pg.wait_for_timeout(200)
+        ok('E3 누를 수 있는 카드(도감)는 눌림 효과가 남아 있다', tf not in ('none', 'matrix(1, 0, 0, 1, 0, 0)'), tf)
+    ok('E4 눌림 효과 점검 콘솔 오류 0', not errs, errs[:3])
+    ctx.close()
 
 
 def main():
