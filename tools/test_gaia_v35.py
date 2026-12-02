@@ -370,7 +370,7 @@ def run_local(br):
     pg.evaluate("() => { const b = document.getElementById('btnMore'); if (b) b.click(); }")
     pg.wait_for_timeout(350)
     v = pg.evaluate("() => { const el = document.getElementById('appVer'); return el ? el.textContent.trim() : null; }")
-    ok('P7 ☰ 더보기 하단 「별너울 v3.72」', v == '별너울 v3.72', {'text': v})
+    ok('P7 ☰ 더보기 하단 「별너울 v3.98」', v == '별너울 v3.98', {'text': v})
     # 더보기 창을 닫고 라이브 화면으로 되돌립니다(스크린샷용)
     pg.evaluate("() => { const b = document.getElementById('btnMore'); if (b) b.click();"
                 " const m = document.querySelector('.more-sheet, #moreSheet, #morePanel'); if (m) m.hidden = true; }")

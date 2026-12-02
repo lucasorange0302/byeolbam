@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""🌌 별너울 v3.96 — 라이브 하늘 이름표 확대(주요 별·성운·성단) · 시야 최대 180°
+"""🌌 별너울 v3.97 — 라이브 하늘 이름표 확대(주요 별·성운·성단) · 시야 최대 180°
 
 남현님 제보(2026-12-02 15:34, IMG_2658 — 남동 157° · 고도 −53° · 시야 69°)
   ① 「별자리 이름은 뜨는데 주요 별 이름이 거의 안 보임」
@@ -284,14 +284,14 @@ def part_g():
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
     rd_ = (ROOT / 'README.md').read_text(encoding='utf-8')
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('G1 APP_RELEASE 39 · APP_PATCH 7 (v3.97)',
-       "const APP_RELEASE = '39'" in app and bool(pm) and pm.group(1) == '7',
+    ok('G1 APP_RELEASE 39 · APP_PATCH 8 (v3.98)',
+       "const APP_RELEASE = '39'" in app and bool(pm) and pm.group(1) == '8',
        {'patch': pm.group(1) if pm else None})
     for name in ('index.html', 'mobile.html', 'desktop.html', '별너울지도.html'):
         html = (ROOT / name).read_text(encoding='utf-8')
-        ok('G2 %s — 「별너울 v3.97」 · v3.95 없음' % name,
-           '별너울 v3.97' in html and '별너울 v3.96' not in html, '')
-    ok('G3 sw.js 캐시 2026-12-03.1', "var VERSION = '2026-12-03.1'" in sw, '')
+        ok('G2 %s — 「별너울 v3.98」 · v3.95 없음' % name,
+           '별너울 v3.98' in html and '별너울 v3.97' not in html, '')
+    ok('G3 sw.js 캐시 2026-12-03.2', "var VERSION = '2026-12-03.2'" in sw, '')
     ok('G4 README 39.5 절', '## 2026-12-02 업데이트 (39.5)' in rd_, '')
     ok('G5 단일 파일판 — 외부 script 0',
        '<script src=' not in (ROOT / '별너울지도.html').read_text(encoding='utf-8'), '')

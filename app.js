@@ -6224,11 +6224,11 @@
     }
   }
 
-  /* 시야 중앙 카드에 넣을 짧은 이름 — Gaia DR3 ID 19자리는 카드 한 줄을 넘칩니다. */
+  /* 시야 중앙 카드에 넣을 짧은 이름 — Gaia ID 19자리는 카드 한 줄을 넘칩니다. */
   function centerShortName(nm) {
     const n = String(nm == null ? '' : nm);
-    const m = n.match(/^Gaia DR3 (\d{6,})$/);
-    if (m) return 'Gaia DR3 …' + m[1].slice(-6);
+    const m = n.match(/^Gaia DR([34]) (\d{6,})$/);
+    if (m) return 'Gaia DR' + m[1] + ' …' + m[2].slice(-6);
     return n.length > 22 ? n.slice(0, 21) + '…' : n;
   }
 
@@ -6555,7 +6555,10 @@
      → #manual 4번 묶음을 「버튼 & 제스처 조작 사전」으로 넓혔습니다. 라이브 12 · 지도 6 · 공통 6,
        버튼은 <kbd> 배지 · 설명은 한 줄. 숫자는 모두 실제 코드 기준(시야 1′~180° · 배속 30분/초 ·
        지도 확대 3.5× · 지도는 회전 없이 확대/이동)으로 맞췄습니다. */
-  const APP_PATCH = '7';
+  /* v3.98 — Gaia DR4 실시간 조회(2026-12-02 공개) — 서버가 `gaiadr4.gaia_source` 를 먼저 묻고,
+     ESA 대기열 429·미러 지연이면 `gaiadr3.gaia_source` 로 자동 폴백합니다. 응답의 `rel` 을 그대로
+       따라 화면·카드 표기를 `Gaia DR4`/`Gaia DR3` 로 구분하고, 12~15등 전천 타일(DR3 원본)은 늘 DR3 입니다. */
+  const APP_PATCH = '8';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -7059,6 +7062,7 @@
         const hit = DEEP.hitPool[1200 + i] || (DEEP.hitPool[1200 + i] = { kind: 'gaia' });
         hit.x = p.x; hit.y = p.y; hit.mag = g.mag; hit.ra = g.ra; hit.dec = g.dec;
         hit.ci = g.bp_rp; hit.name = ''; hit.id = g.id; hit.plx = g.plx;
+        hit.rel = g.rel === 'DR4' ? 'DR4' : 'DR3';   // v3.98 — 표기는 실제 응답의 카탈로그를 따름
         DEEP.liveHits.push(hit);
         gaiaN++;
       }
@@ -7094,12 +7098,15 @@
       if (shownN) ctx.fillText('확장 성도 ' + shownN.toLocaleString('en-US') + '개 · ' + shownLim.toFixed(1) + '등급까지', 12, topY);
       if (fovDeg <= DEEP.liveGaiaFov) {
         ctx.fillStyle = isRed() ? '#ffb08a' : '#ffd479';
-        const txt = meta.busy ? 'Gaia DR3 조회 중…'
-          : gaiaN ? 'Gaia DR3 ' + gaiaN + '개 · ' + deepGaiaMag(fovDeg).toFixed(1) + '등급까지'
-            : deepGaiaMag(fovDeg) <= liveMin + 0.2 ? 'Gaia DR3 — 14~15등은 전천 타일 · 15등 이상은 더 확대하면 이어집니다'
-              : meta.n ? 'Gaia DR3 — 한계 ' + deepGaiaMag(fovDeg).toFixed(1) + '등(확대하면 떠오릅니다)'
-                : 'Gaia DR3 — 이 구역 응답 없음(로컬 확장 성도만)';
+        /* v3.98 — 실제로 답한 카탈로그를 그대로 적습니다(DR4 → 실패 시 DR3). */
+        const gtag = meta.rel === 'DR4' ? 'Gaia DR4' : meta.rel === 'DR3' ? 'Gaia DR3' : 'Gaia';
+        const txt = meta.busy ? gtag + ' 조회 중…'
+          : gaiaN ? gtag + ' ' + gaiaN + '개 · ' + deepGaiaMag(fovDeg).toFixed(1) + '등급까지'
+            : deepGaiaMag(fovDeg) <= liveMin + 0.2 ? gtag + ' — 14~15등은 전천 타일 · 15등 이상은 더 확대하면 이어집니다'
+              : meta.n ? gtag + ' — 한계 ' + deepGaiaMag(fovDeg).toFixed(1) + '등(확대하면 떠오릅니다)'
+                : gtag + ' — 이 구역 응답 없음(로컬 확장 성도만)';
         ctx.fillText(txt, 12, topY + 14);
+        live.deepText = txt;             // 검증용 — 지금 그린 깊이 문구(DR4/DR3 판 표기 확인)
       }
       ctx.restore();
     }
@@ -7116,6 +7123,19 @@
   }
 
   /* 확장 별·Gaia 별 → 정보 창 모양으로 */
+  /* v3.98 — Gaia 판 표기. 응답의 `rel`(실제로 답한 카탈로그)을 그대로 따릅니다.
+     12~15등 전천 타일은 만들 때 쓴 원본이 DR3 이므로 늘 DR3 입니다.
+     DR4 가 막혀 DR3 로 폴백된 데이터를 DR4 라고 적지 않습니다. */
+  function gaiaRel(h) {
+    if (!h || h.local) return 'DR3';
+    return h.rel === 'DR4' ? 'DR4' : 'DR3';
+  }
+  function gaiaName(h) { return 'Gaia ' + gaiaRel(h) + ' ' + (h && h.id != null ? h.id : ''); }
+  function gaiaTotal() {
+    const rel = DeepSky && DeepSky.gaiaMeta ? DeepSky.gaiaMeta().rel : 'DR3';
+    return rel === 'DR4' ? '약 20억 개' : '약 18억 개';
+  }
+
   function deepStarInfo(hit) {
     const c = state.last || computeNight();
     const raH = A.mod(hit.ra, 360) / 15, decD = hit.dec;
@@ -7123,31 +7143,34 @@
     const ni = A.objectNight(raH, decD, state.site.lat, state.site.lon, state.dateStr);
     const isGaia = hit.kind === 'gaia';
     const isTile = isGaia && !!hit.local;
+    const rel = gaiaRel(hit);
     const bv = hit.ci;
     const facts = [];
     if (isGaia) {
-      facts.push(['Gaia DR3 ID', String(hit.id)]);
+      facts.push(['Gaia ' + rel + ' ID', String(hit.id)]);
       if (hit.plx > 0) facts.push(['거리(시차)', nf(1000 / hit.plx, 0) + ' pc · 약 ' + nf(3261.6 / hit.plx, 0) + '광년']);
     }
     if (typeof bv === 'number') {
       facts.push([isGaia ? '색지수 BP−RP' : '색지수 B−V', nf(bv, 2) + (bv > 1.2 ? ' · 붉은 별' : bv < 0.4 ? ' · 푸른 별' : ' · 흰빛 별')]);
     }
-    facts.push(['카탈로그', isGaia ? (isTile ? 'Gaia DR3 (약 18억 개) · 전천 타일 12~15등'
-      : 'Gaia DR3 (약 18억 개) · 실시간 조회')
+    facts.push(['카탈로그', isGaia ? (isTile ? 'Gaia DR3 (' + gaiaTotal() + ') · 전천 타일 12~15등'
+      : 'Gaia ' + rel + ' (' + gaiaTotal() + ') · 실시간 조회')
       : (hit.cat && window.DeepSky ? DeepSky.catalogName(hit.cat) + ' · HYG v4.1 확장 성도(로컬 타일)'
         : 'HYG v4.1 확장 성도 · 로컬 타일')]);
     return {
       kind: 'star',
       key: isGaia ? 'gaia:' + hit.id : 'deep:' + raH.toFixed(3) + '/' + decD.toFixed(3),
-      name: hit.name || (isGaia ? 'Gaia DR3 ' + hit.id : '확장 성도 별'),
-      sub: (isGaia ? 'Gaia DR3 항성' : '확장 성도 항성') + ' · 적경 ' + fmtRA(raH) + ' · 적위 ' + fmtDec(decD) +
+      name: hit.name || (isGaia ? gaiaName(hit) : '확장 성도 별'),
+      sub: (isGaia ? 'Gaia ' + rel + ' 항성' : '확장 성도 항성') + ' · 적경 ' + fmtRA(raH) + ' · 적위 ' + fmtDec(decD) +
         ' · ' + nf(hit.mag, 2) + '등',
       note: hit.name
-        ? 'Gaia DR3 / HYG 원본 카탈로그의 이름 있는 별입니다. 확장 성도·Gaia는 퀴즈와 기본 도감(2,571종)에 섞이지 않습니다.'
+        ? 'Gaia ' + rel + ' / HYG 원본 카탈로그의 이름 있는 별입니다. 확장 성도·Gaia는 퀴즈와 기본 도감(2,571종)에 섞이지 않습니다.'
         : (isGaia
           ? (isTile
             ? 'Gaia DR3 12~15등 전천 타일에서 바로 꺼낸 별입니다. 확대하면 네트워크 없이 0초로 그려집니다.'
-            : 'Gaia DR3에서 방금 받아 온 별입니다. 1.2° 이하 초고배율에서 지금 본 시야의 중심 구역을 실시간으로 조회한 결과입니다.')
+            : (rel === 'DR4'
+              ? 'Gaia DR4에서 방금 받아 온 별입니다. 1.2° 이하 초고배율에서 지금 본 시야의 중심 구역을 실시간으로 조회한 결과입니다.'
+              : 'Gaia DR3에서 방금 받아 온 별입니다 — DR4가 응답하지 않아 서버가 DR3 카탈로그로 답했습니다. 1.2° 이하 초고배율에서 지금 본 시야의 중심 구역을 실시간으로 조회한 결과입니다.'))
           : 'HYG 원본 카탈로그의 5~12등급 별입니다. 화면에 걸치는 타일만 받아 그립니다.'),
       mag: hit.mag, raH: raH, decD: decD, alt: hor.alt, az: hor.az, ni: ni,
       deep: true,
@@ -7194,15 +7217,16 @@
 
   function deepStarCard(o, isGaia) {
     const raH = A.mod(o.ra, 360) / 15;
-    const nm = o.name || (isGaia ? 'Gaia DR3 ' + o.id : '확장 별');
+    const rel = gaiaRel(o);
+    const nm = o.name || (isGaia ? gaiaName(o) : '확장 별');
     const key = isGaia
-      ? ' data-deep-gaia="' + esc(String(o.id)) + '" data-ra="' + o.ra + '" data-dec="' + o.dec + '" data-mag="' + o.mag + '" data-bprp="' + (o.bp_rp == null ? '' : o.bp_rp) + '" data-plx="' + (o.plx == null ? '' : o.plx) + '"'
+      ? ' data-deep-gaia="' + esc(String(o.id)) + '" data-deep-rel="' + rel + '" data-ra="' + o.ra + '" data-dec="' + o.dec + '" data-mag="' + o.mag + '" data-bprp="' + (o.bp_rp == null ? '' : o.bp_rp) + '" data-plx="' + (o.plx == null ? '' : o.plx) + '"'
       : ' data-deep-star="1" data-ra="' + o.ra + '" data-dec="' + o.dec + '" data-mag="' + o.mag +
         '" data-name="' + esc(o.name || '') + '" data-cat="' + esc(o.cat || '') + '" data-ci="' + (o.ci == null ? '' : o.ci) + '"';
     return '<button class="deep-card" type="button"' + key + '>' +
       '<b>' + esc(nm) + '</b>' +
       '<small>' + fmtRA(raH) + ' · ' + fmtDec(o.dec) + ' · ' + nf(o.mag, 2) + '등</small>' +
-      '<small><span class="deep-tag' + (isGaia ? ' gaia' : '') + '">' + (isGaia ? 'Gaia DR3' : 'HYG 확장') + '</span></small>' +
+      '<small><span class="deep-tag' + (isGaia ? ' gaia' : '') + '">' + (isGaia ? 'Gaia ' + rel : 'HYG 확장') + '</span></small>' +
       '</button>';
   }
 
@@ -7241,10 +7265,10 @@
     if (!deepOn()) { deepRenderList([], false, '딥스카이 확장이 꺼져 있습니다 — 스위치를 켜면 Gaia를 조회합니다.'); return; }
     const idm = raw.replace(/\s/g, '');
     if (/^\d{6,}$/.test(idm)) {
-      if (box) box.innerHTML = '<p class="deep-status">Gaia DR3 ' + esc(idm) + ' 조회 중…</p>';
+      if (box) box.innerHTML = '<p class="deep-status">Gaia ID ' + esc(idm) + ' 조회 중… (DR3 카탈로그)</p>';
       DeepSky.gaiaById(idm).then(function (res) {
         if (!res.rows.length) {
-          deepRenderList([], true, 'Gaia DR3 ' + idm + ' 를 찾지 못했습니다. 네트워크·응답 상태를 확인해 주세요.');
+          deepRenderList([], true, 'Gaia DR3 에서 ' + idm + ' 를 찾지 못했습니다. DR4 에만 있는 별이거나 번호가 다를 수 있습니다 — 네트워크·응답 상태도 확인해 주세요.');
           return;
         }
         deepRenderList(res.rows, true, 'Gaia DR3 ID 조회 결과');
@@ -7260,7 +7284,7 @@
           deepRenderList([], true, '이 좌표에서 Gaia 응답이 없습니다 — 로컬 확장 성도(' + DeepSky.stats().tilesHeld + '칸)만 있습니다.');
           return;
         }
-        deepRenderList(res.rows, true, 'Gaia DR3 반경 1.5° · ' + res.rows.length + '개' + (res.endpoint ? ' · ' + res.endpoint : ''));
+        deepRenderList(res.rows, true, 'Gaia ' + (res.rel === 'DR4' ? 'DR4' : 'DR3') + ' 반경 1.5° · ' + res.rows.length + '개' + (res.endpoint ? ' · ' + res.endpoint : ''));
       });
       return;
     }
@@ -7324,7 +7348,8 @@
         const bp = b.getAttribute('data-bprp'), plx = b.getAttribute('data-plx');
         openSkyCard(deepStarInfo({
           kind: 'gaia', id: b.getAttribute('data-deep-gaia'), ra: ra, dec: dec, mag: mag,
-          ci: bp === '' ? null : Number(bp), plx: plx === '' ? null : Number(plx), name: ''
+          ci: bp === '' ? null : Number(bp), plx: plx === '' ? null : Number(plx), name: '',
+          rel: b.getAttribute('data-deep-rel') === 'DR4' ? 'DR4' : 'DR3'
         }));
       } else {
         const ciRaw = b.getAttribute('data-ci');
@@ -8549,7 +8574,7 @@
     /* -- 검증용 — 이번 프레임에 그린 달·해·행성·별의 반지름(px). 비율 검사용. */
     bodies: function () { return live.bodies || null; },
     /* -- 검증용 — 확장 성도: 이번 프레임에 그린 수·색을 아는 별 수. */
-    deepStats: function () { return { shown: live.deepShown || 0, colored: live.deepColorN || 0, limit: live.deepLimit || 0, dup: live.gaiaDup || 0, liveN: live.gaiaLiveN || 0, n15: live.deep15N || 0,
+    deepStats: function () { return { shown: live.deepShown || 0, colored: live.deepColorN || 0, limit: live.deepLimit || 0, dup: live.gaiaDup || 0, liveN: live.gaiaLiveN || 0, n15: live.deep15N || 0, text: live.deepText || '',
       alphaSum: live.deepAlphaSum || 0, maxAlpha: live.deepMaxAlpha || 0, alphaLevels: live.deepAlphaLevels || 0, buckets: live.deepBuckets || 0,
       fovFade: live.deepFovFade || 0, layerA: live.deepLayerA || 0 }; },
     /* -- 검증용 — 지금 라이브 뷰 중심의 적경(도)·적위(도) — 확장 타일이 어느 칸을 받아야 하는지 확인. */

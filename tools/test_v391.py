@@ -374,16 +374,16 @@ def part_e():
        "COMP_AUTO_KEY = 'bw.compassAuto'" in app and 'function setCompassAuto(' in app
        and 'function paintCompassAuto(' in app and 'function paintSensorRaw(' in app, '')
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('E4 APP_RELEASE 39 · APP_PATCH 7 (v3.97)', "const APP_RELEASE = '39'" in app
-       and bool(pm) and pm.group(1) == '7', {'patch': pm.group(1) if pm else None})
-    ok('E5 화면 표기 — 「별너울 v3.97」', '별너울 v3.97' in html and '별너울 v3.96' not in html, '')
-    ok('E6 sw.js 캐시 2026-12-03.1', "var VERSION = '2026-12-03.1'" in sw, '')
+    ok('E4 APP_RELEASE 39 · APP_PATCH 8 (v3.98)', "const APP_RELEASE = '39'" in app
+       and bool(pm) and pm.group(1) == '8', {'patch': pm.group(1) if pm else None})
+    ok('E5 화면 표기 — 「별너울 v3.98」', '별너울 v3.98' in html and '별너울 v3.97' not in html, '')
+    ok('E6 sw.js 캐시 2026-12-03.2', "var VERSION = '2026-12-03.2'" in sw, '')
     ok('E7 README 39.1 절', '## 2026-12-02 업데이트 (39.1)' in rd, '')
     for name, label in (('mobile.html', '모바일판'), ('desktop.html', '데스크톱판'),
                         ('별너울지도.html', '단일 파일판')):
         doc = (ROOT / name).read_text(encoding='utf-8')
         ok('E8 %s — v3.97 · liveOptCard' % label,
-           '별너울 v3.97' in doc and 'liveOptCard' in doc, '')
+           '별너울 v3.98' in doc and 'liveOptCard' in doc, '')
 
 
 # ===================================================================== F 화면·스크린샷
@@ -432,7 +432,7 @@ def part_g(base):
                 ok('G %s %s 응답' % (label, path), False, str(e)[:120])
                 continue
             ok('G %s %s — v3.97 · liveOptCard 서빙' % (label, path),
-               '별너울 v3.97' in body and 'liveOptCard' in body, host + path)
+               '별너울 v3.98' in body and 'liveOptCard' in body, host + path)
         try:
             js = urllib.request.urlopen(host + '/app.js', timeout=30).read().decode('utf-8', 'ignore')
             ok('G %s app.js — 39/1 · compassPullOn·trackCalDrag' % label,

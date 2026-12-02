@@ -18,9 +18,14 @@
      쓰이므로 확대할수록 부드러워집니다.
      이름이 없는 별은 실제 카탈로그 번호(HIP/HD/HR/HYG)로 보여 줍니다.
 
-   2단계 · Gaia DR3 실시간 조회 (약 18억 개 전체 카탈로그)
-     CORS 를 허용하는 VizieR asu-tsv(I/355/gaiadr3)를 먼저 쓰고, 실패하면
-     ESA Gaia TAP(ADQL, JSON) → ARI Heidelberg TAP 순서로 넘어갑니다.
+   2단계 · Gaia 실시간 조회 (초고배율)
+     서버 프록시 `/api/gaia` 가 **DR4(gaiadr4.gaia_source)를 먼저** 묻고, DR4 가 막혀
+     있으면(429 대기열 초과·미러 지연) **DR3(gaiadr3.gaia_source)로 자동 폴백**해
+     응답합니다. 응답의 `rel`(DR4/DR3)이 실제로 답한 카탈로그이고, 화면 표기도 그 값을
+     따릅니다 — 폴백 데이터를 DR4 라고 적지 않습니다.
+     12~15등 전천 타일(로컬 gaia14 · HF g15)은 만들 때 쓴 원본이 DR3 이므로 늘 DR3 입니다.
+     CORS 를 허용하는 VizieR asu-tsv(I/355/gaiadr3)를 직접 부르는 길도 그대로 남겨 두었고,
+     그것이 실패하면 ESA Gaia TAP(ADQL, JSON) → ARI Heidelberg TAP 순서로 넘어갑니다.
      디바운스 420ms · 이전 요청 AbortController 취소 · 구역 LRU 캐시(20) ·
      실패하면 조용히 로컬 타일만 남깁니다(앱은 멈추지 않습니다).
 
@@ -108,6 +113,9 @@
   var API_GAIA_REMOTE = 'https://byeolneoul.vercel.app/api/gaia';
   var GAIA_API_TIMEOUT = 11000;     // 이 시간 안에 답이 없으면 VizieR 로 넘어갑니다(은하수 빽빽한 곳은 상류가 6~9초)
   var GAIA_API_COOLDOWN = 300000;   // 실패한 뒤 5분은 이 경로를 건너뜁니다(404·오프라인)
+  /* v3.98 — 서버가 Gaia DR4 → DR3 순으로 답합니다. 응답에 이 판 번호를 함께 보내
+     CDN 이 v3.97 이전(DR3 만) 응답을 하루 동안 물고 있지 않게 합니다. */
+  var GAIA_API_VER = '398';
   /* 시야 중앙 예열 — 1.2° < fov ≤ 3.5° 에서만, 시선 중앙 반경 0.75° 한 건.
      (세로 폰 0.8° 는 화면 귀통이까지 r 0.49, 가로 1280px 데스크톱은 r 0.68 — 둘 다 덮도록
       0.75 로 잡았습니다. 앱의 실시간 조회 상한 0.7 보다 조금 넉넉합니다.) */
@@ -151,9 +159,9 @@
   var gaiaTried = {};          // key -> 마지막 시도 시각(실패 쿨다운)
   /* 넓은 배경 원뿔 예열 상태 — 화면용 gi 와 분리해, 예열이 지금 보이는 목록을 건드리지 않게. */
   var warm = { timer: null, ctrl: null, busy: false, ra: 0, dec: 0, at: 0, ok: 0 };
-  var gi = { key: null, ctrl: null, timer: null, list: [], ra: 0, dec: 0, r: 0, at: 0, endpoint: '', busy: false, err: null, stale: false };
+  var gi = { key: null, ctrl: null, timer: null, list: [], ra: 0, dec: 0, r: 0, at: 0, endpoint: '', rel: '', busy: false, err: null, stale: false };
   var pre = { timer: null, ctrl: null, busy: false, ra: 0, dec: 0, at: 0, n: 0 };
-  var apiState = { ok: 0, fail: 0, down: 0, lastErr: null };
+  var apiState = { ok: 0, fail: 0, down: 0, lastErr: null, rel: '' };
   var disk = { ready: null, done: false, ok: false, restored: 0, saved: 0, err: null, counted: 0 };
   var stats = { tileReq: 0, tileOk: 0, tileErr: 0, tile15Req: 0, tile15Ok: 0, tile15Err: 0, stars15: 0, gaiaReq: 0, gaiaOk: 0, gaiaFail: 0, stars: 0, stars14: 0, lastEndpoint: '', lastErr: null, gaiaHit: 0, gaiaCover: 0, warmReq: 0, warmOk: 0, preReq: 0, preOk: 0, preSkip: 0, apiReq: 0, apiOk: 0 };
   var subs = [];
@@ -616,7 +624,8 @@
     var hi = clamp(magMax == null ? GAIA_MAG_MAX : magMax, lo + 0.1, GAIA_MAG_MAX);
     return b + '?ra=' + raDeg.toFixed(4) + '&dec=' + decDeg.toFixed(4)
       + '&r=' + rDeg.toFixed(3) + '&max=' + (max || GAIA_MAX)
-      + '&lo=' + lo.toFixed(1) + '&hi=' + hi.toFixed(1);
+      + '&lo=' + lo.toFixed(1) + '&hi=' + hi.toFixed(1)
+      + '&rv=' + GAIA_API_VER;
   }
 
   /** Edge 프록시 원뿔 조회 — null 이면 이 경로를 못 쓴다는 뜻(폴백 신호). */
@@ -634,6 +643,9 @@
       return r.json();
     }).then(function (doc) {
       if (!doc || !doc.stars) throw new Error('API 형식 아님');
+      /* v3.98 — 서버가 실제로 답한 카탈로그를 그대로 따릅니다. `rel` 이 없는 응답은
+         v3.97 이전 서버(= DR3 만)이므로 DR3 입니다. DR3 폴백 데이터를 DR4 로 적지 않습니다. */
+      var rel = doc.rel === 'DR4' ? 'DR4' : 'DR3';
       var rows = [];
       for (var i = 0; i < doc.stars.length; i++) {
         var a = doc.stars[i];
@@ -645,12 +657,13 @@
         rows.push({
           id: String(a[4]), ra: ra, dec: dec, mag: mag,
           bp_rp: a[3] == null || !isFinite(Number(a[3])) ? null : Number(a[3]),
-          plx: null, src: 'edge'
+          plx: null, src: 'edge', rel: rel
         });
       }
       apiState.ok++;
+      apiState.rel = rel;
       stats.apiOk++;
-      return { rows: rows, endpoint: 'edge' };
+      return { rows: rows, endpoint: 'edge', rel: rel };
     }).then(null, function (e) {
       clearTimeout(hard);
       apiState.fail++;
@@ -678,7 +691,8 @@
     var out = new Array(list.length);
     for (var i = 0; i < list.length; i++) {
       var s = list[i];
-      out[i] = [Math.round(s.ra * 1e6) / 1e6, Math.round(s.dec * 1e6) / 1e6, s.mag, s.bp_rp, s.plx, s.id];
+      out[i] = [Math.round(s.ra * 1e6) / 1e6, Math.round(s.dec * 1e6) / 1e6, s.mag, s.bp_rp, s.plx, s.id,
+        s.rel === 'DR4' ? 'DR4' : 'DR3'];
     }
     return out;
   }
@@ -691,7 +705,7 @@
       out.push({
         id: String(a[5]), ra: Number(a[0]), dec: Number(a[1]), mag: Number(a[2]),
         bp_rp: a[3] == null ? null : Number(a[3]), plx: a[4] == null ? null : Number(a[4]),
-        src: 'disk'
+        src: 'disk', rel: a[6] === 'DR4' ? 'DR4' : 'DR3'   // v3.98 이전 저장분(7번째 값 없음)은 DR3
       });
     }
     return out;
@@ -800,30 +814,41 @@
         id: id, ra: ra, dec: dec, mag: mag,
         bp_rp: isFinite(parseFloat(f[4])) ? parseFloat(f[4]) : null,
         plx: isFinite(parseFloat(f[5])) ? parseFloat(f[5]) : null,
-        src: 'vizier'
+        src: 'vizier', rel: 'DR3'          // VizieR I/355 = DR3 전용 경로
       });
     }
     if (!head) throw new Error('VizieR TSV 헤더 없음');
     return rows;
   }
 
-  /** TAP(ADQL) JSON 응답 → 같은 모양 */
+  /** TAP(ADQL) JSON 응답 → 같은 모양
+      Gaia TAP 의 FORMAT=json 은 `data` 가 **행 배열의 배열**이고 열 순서는 `metadata` 에 있습니다.
+      (v3.98 이전엔 d.source_id 처럼 객체로 읽어 0건이 되었습니다 — 배열·객체 둘 다 받게 고쳤습니다.) */
   function parseTapJson(obj, magMin, magMax) {
     const lo = magMin == null ? GAIA_MAG_MIN : magMin;
     const hi = magMax == null ? GAIA_MAG_MAX : magMax;
     var out = [];
+    var meta = (obj && obj.metadata) || [];
+    var col = {};
+    for (var c = 0; c < meta.length; c++) if (meta[c] && meta[c].name != null) col[meta[c].name] = c;
+    function ix(name, dflt) { return col[name] == null ? dflt : col[name]; }
+    var iId = ix('source_id', 0), iRa = ix('ra', 1), iDec = ix('dec', 2),
+      iMag = ix('phot_g_mean_mag', 3), iBp = ix('bp_rp', 4), iPlx = ix('parallax', 5);
     var data = (obj && obj.data) || [];
     for (var i = 0; i < data.length; i++) {
       var d = data[i];
-      var id = String(d.source_id || '');
-      var mag = Number(d.phot_g_mean_mag);
+      if (!d) continue;
+      var v = function (name, j) { return Array.isArray(d) ? d[j] : d[name]; };
+      var id = String(v('source_id', iId) == null ? '' : v('source_id', iId));
+      var mag = Number(v('phot_g_mean_mag', iMag));
       if (!/^\d{6,}$/.test(id) || !isFinite(mag)) continue;
       if (mag < lo || mag > hi) continue;
+      var bp = Number(v('bp_rp', iBp)), plx = Number(v('parallax', iPlx));
       out.push({
-        id: id, ra: Number(d.ra), dec: Number(d.dec), mag: mag,
-        bp_rp: isFinite(Number(d.bp_rp)) ? Number(d.bp_rp) : null,
-        plx: isFinite(Number(d.parallax)) ? Number(d.parallax) : null,
-        src: 'tap'
+        id: id, ra: Number(v('ra', iRa)), dec: Number(v('dec', iDec)), mag: mag,
+        bp_rp: isFinite(bp) ? bp : null,
+        plx: isFinite(plx) ? plx : null,
+        src: 'tap', rel: 'DR3'              // 클라이언트 직접 TAP 은 gaiadr3 만 조회
       });
     }
     return out;
@@ -903,7 +928,7 @@
             for (var k = 0; k < ctrls.length; k++) {
               if (ctrls[k] !== link) { try { ctrls[k].abort(); } catch (e) { } }
             }
-            resolve({ rows: rows, endpoint: job.name });
+            resolve({ rows: rows, endpoint: job.name, rel: 'DR3' });
           }, function (err) {
             if (done) return;
             failed++;
@@ -941,7 +966,7 @@
         return parseTapJson(obj, magMin, magMax);
       }).then(function (rows) {
         epMark(name, true);
-        return { rows: rows, endpoint: name };
+        return { rows: rows, endpoint: name, rel: 'DR3' };
       }, function (err) {
         if (sig && sig.aborted) return { rows: [], endpoint: '' };
         if (!(err && (err.name === 'AbortError' || err.code === 20))) epMark(name, false);
@@ -994,10 +1019,11 @@
       @param noDisk true 면 영구 저장을 생건합니다(되살리는 중인 항목을 다시 쓰지 않게). */
   function putCache(key, rows, ra, dec, r, endpoint, magMax, magMin, noDisk) {
     if (!rows || !rows.length) return;
+    var rel = rows[0].rel === 'DR4' ? 'DR4' : 'DR3';
     gaiaCache[key] = {
       list: rows, ra: ra, dec: dec, r: r, mag: magMax == null ? GAIA_MAG_MAX : magMax,
       lo: magMin == null ? GAIA_MAG_MIN : magMin,
-      at: Date.now(), endpoint: endpoint
+      at: Date.now(), endpoint: endpoint, rel: rel
     };
     gaiaOrder.push(key);
     while (gaiaOrder.length > GAIA_MAX_CACHE) {
@@ -1031,6 +1057,7 @@
     if (!c || !c.list || !c.list.length) return false;
     gi.list = c.list; gi.ra = c.ra; gi.dec = c.dec; gi.r = c.r;
     gi.at = c.at; gi.endpoint = c.endpoint; gi.err = null; gi.stale = false;
+    gi.rel = c.rel === 'DR4' ? 'DR4' : (c.list[0] && c.list[0].rel === 'DR4' ? 'DR4' : 'DR3');
     return true;
   }
 
@@ -1114,6 +1141,7 @@
         stats.lastEndpoint = res.endpoint;
         gi.list = res.rows; gi.ra = raDeg; gi.dec = decDeg; gi.r = rDeg; gi.at = Date.now();
         gi.endpoint = res.endpoint; gi.stale = false;
+        gi.rel = res.rel === 'DR4' ? 'DR4' : 'DR3';
         putCache(key, res.rows, raDeg, decDeg, rDeg, res.endpoint, magMax, magMin);
       } else {
         stats.gaiaFail++;
@@ -1256,13 +1284,13 @@
     function next() {
       if (i >= jobs.length) return Promise.resolve({ rows: [], endpoint: '' });
       var job = jobs[i++];
-      return job().then(function (rows) { return { rows: rows, endpoint: 'id' }; }, function () { return next(); });
+      return job().then(function (rows) { return { rows: rows, endpoint: 'id', rel: 'DR3' }; }, function () { return next(); });
     }
     return next();
   }
 
   function gaiaStars() { return on ? (gi.list || []) : []; }
-  function gaiaMeta() { return { ra: gi.ra, dec: gi.dec, r: gi.r, at: gi.at, endpoint: gi.endpoint, busy: gi.busy, err: gi.err, stale: gi.stale, n: (gi.list || []).length }; }
+  function gaiaMeta() { return { ra: gi.ra, dec: gi.dec, r: gi.r, at: gi.at, endpoint: gi.endpoint, rel: gi.rel, apiRel: apiState.rel, busy: gi.busy, err: gi.err, stale: gi.stale, n: (gi.list || []).length }; }
   /* --------------------------------------------------------- 이름 색인 */
   var namesP = null, namesDoc = null;
   function loadNames() {

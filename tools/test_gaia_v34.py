@@ -279,7 +279,7 @@ def main():
         pg.evaluate("() => { const b = document.getElementById('btnMore'); if (b) b.click(); }")
         pg.wait_for_timeout(300)
         v = pg.evaluate("() => { const el = document.getElementById('appVer'); return el ? el.textContent.trim() : null; }")
-        ok('P5 ☰ 더보기 하단 「별너울 v3.5」', v == '별너울 v3.5', {'text': v})
+        ok('P5 ☰ 더보기 하단 「별너울 v3.98」', v == '별너울 v3.98', {'text': v})
         ok('P6 콘솔 오류 0건', len(errs) == 0, errs[:3])
 
         os.makedirs(os.path.join(ROOT, 'tools', 'out'), exist_ok=True)

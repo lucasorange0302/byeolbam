@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""🎮 별너울 v3.97 — #manual 「버튼 & 제스처 조작 사전」
+"""🎮 별너울 v3.98 — #manual 「버튼 & 제스처 조작 사전」
 
 남현님 요청 「버튼 조작 방법을 더 추가해줘 — 예를 들면 라이브뷰에서 추적 기능을 켜도
 가로축 회전이 된다든가」 → 4번 묶음을 라이브 12 · 지도 6 · 공통 6 = 24가지 사전으로.
@@ -11,7 +11,7 @@
      시간 프리셋 6 · 배속 4 · ⚙ 조작 시트 · ⭐ 카드 · 🛰/🔭 카드 · 방위 버튼 · 민감도 · 별 탭
   C 지도 — 3.5× 확대 · 1× 원래대로 · 별 탭 정보 · 타임랩스 도크
   D 레드라이트 · 320/390/1280 넘침 0 · 라이브 2열/모바일 1열
-  E 버전 — APP_RELEASE 39 · APP_PATCH 7 · 네 판 v3.97 · sw 2026-12-03.1 · README 39.7
+  E 버전 — APP_RELEASE 39 · APP_PATCH 8 · 네 판 v3.97 · sw 2026-12-03.2 · README 39.8
 
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
         python3 tools/test_v397.py
@@ -370,17 +370,17 @@ def part_e():
     views = (ROOT / 'views.js').read_text(encoding='utf-8')
     html = (ROOT / 'index.html').read_text(encoding='utf-8')
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('E1 APP_RELEASE 39 · APP_PATCH 7 (v3.97)',
-       "const APP_RELEASE = '39'" in app and bool(pm) and pm.group(1) == '7',
+    ok('E1 APP_RELEASE 39 · APP_PATCH 8 (v3.98)',
+       "const APP_RELEASE = '39'" in app and bool(pm) and pm.group(1) == '8',
        {'patch': pm.group(1) if pm else None})
     for name in ('index.html', 'mobile.html', 'desktop.html', '별너울지도.html'):
         doc = (ROOT / name).read_text(encoding='utf-8')
-        ok('E2 %s — 「별너울 v3.97」 · v3.96 없음 · 사전 포함 · 옛 팁 문구 없음' % name,
-           '별너울 v3.97' in doc and '별너울 v3.96' not in doc
+        ok('E2 %s — 「별너울 v3.98」 · v3.96 없음 · 사전 포함 · 옛 팁 문구 없음' % name,
+           '별너울 v3.98' in doc and '별너울 v3.97' not in doc
            and 'op-cats' in doc and '버튼 &amp; 제스처 조작 사전' in doc
            and '알아두면 좋은 조작 팁' not in doc, '')
-    ok('E3 sw.js 캐시 2026-12-03.1', "var VERSION = '2026-12-03.1'" in sw, '')
-    ok('E4 README 39.7 절', '## 2026-12-03 업데이트 (39.7)' in rd_, '')
+    ok('E3 sw.js 캐시 2026-12-03.2', "var VERSION = '2026-12-03.2'" in sw, '')
+    ok('E4 README 39.8 절', '## 2026-12-03 업데이트 (39.8)' in rd_, '')
     ok('E5 views.js — 설명서 화면 설명이 「버튼 조작 사전」', '기능 안내 · 버튼 조작 사전' in views, '')
     ok('E6 단일 파일판 — 외부 script 0 · 사전 CSS 인라인 포함',
        '<script src=' not in (ROOT / '별너울지도.html').read_text(encoding='utf-8'), '')
