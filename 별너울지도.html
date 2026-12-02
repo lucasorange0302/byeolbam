@@ -5124,6 +5124,9 @@ body.bd-open { overflow: hidden; }
 .cookie-float-btn:active > span { transform: scale(.9); }
 .cookie-float-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 body.space-lock .cookie-float, body.ms-open .cookie-float, body.bd-open .cookie-float { display: none; }
+/* v3.97 — 사용 설명서는 한 줄씩 읽는 화면입니다. 떠다니는 쿠키가 글자를 가리지 않게
+   이 화면에서만 숨깁니다(모달·사진첩처럼 이미 쓰던 방식과 같은 규칙). */
+html[data-screen="manual"] .cookie-float { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .cookie-float, .cookie-float-btn { transition: none; }
 }

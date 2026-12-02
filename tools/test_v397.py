@@ -124,6 +124,12 @@ def part_a(br, base):
     ok('A11 팁 소제목 「🌙 야외에서 알아 두면 좋은 것」', '야외' in (m['sub'] or ''), m['sub'])
     ok('A12 콘솔 오류 0', not errs, errs[:3])
 
+    ck = pg.evaluate("""() => { const el = document.getElementById('cookieFloat');
+        return {exists: !!el, display: el ? getComputedStyle(el).display : null,
+                screen: document.documentElement.getAttribute('data-screen')}; }""")
+    ok('A13 설명서 화면에서는 떠다니는 쿠키를 숨김 — 한 줄씩 읽는 글자를 가리지 않게',
+       ck['exists'] and ck['display'] == 'none' and ck['screen'] == 'manual', ck)
+
     pg.screenshot(path=str(SHOTS / 'manual-390-top.png'))
     ctx.close()
 
@@ -250,6 +256,13 @@ def part_b(br, base):
     ok('B13 하늘의 별을 누르면 정보 카드(#liveInfo)가 열린다 (사전 「별 터치」)',
        opened, {'labels': len(lab), 'name': lab[0]['name'] if lab else None})
     ok('B14 B 과정 콘솔 오류 0', not errs, errs[:3])
+    pg.evaluate("() => window.__views.go('live')")
+    pg.wait_for_timeout(250)
+    ck = pg.evaluate("""() => { const el = document.getElementById('cookieFloat');
+        return {display: el ? getComputedStyle(el).display : null,
+                screen: document.documentElement.getAttribute('data-screen')}; }""")
+    ok('B15 라이브 화면으로 나오면 떠다니는 쿠키가 다시 보인다 (설명서에서만 숨김)',
+       ck['screen'] == 'live' and ck['display'] != 'none', ck)
     ctx.close()
 
 
