@@ -296,7 +296,7 @@ def part_f(base):
             ok('F %s %s — v3.94 서빙' % (label, path), '별너울 v3.94' in body, host + path)
         try:
             js = urllib.request.urlopen(host + '/app.js', timeout=30).read().decode('utf-8', 'ignore')
-            ok('F %s app.js — 39/3 · conLabels' % label,
+            ok('F %s app.js — 39/4 · conLabels' % label,
                "const APP_RELEASE = '39'" in js and "const APP_PATCH = '4'" in js
                and 'conLabels: function ()' in js, host)
         except Exception as e:
