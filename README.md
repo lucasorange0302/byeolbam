@@ -44,7 +44,9 @@
 - **C** 레드라이트(배지·본문 색) · 320/390/1280 가로 넘침 0 · 1280 라이브 2열 / 390 1열 · 콘솔 오류 0
 - **D** 버전 — APP_RELEASE 39 · APP_PATCH 7 · 네 판 v3.97 · sw `2026-12-03.1` · README 39.7 · 단일 파일판 외부 script 0
 
-**결과: 로컬 58/58 통과 · 회귀 v396 52/52 · v395 34/34 · v394 25/25 · v393 44/44 · v392 64/64 · v391 57/57 · skymap_clean 15/15**
+**결과: 로컬 58/58 · 실서버(Vercel) 58/58 · GitHub Pages 58/58** (배포 커밋 `c1b1a72` · 쿠키 보완 `26afc12`)
+- 회귀: `test_v396` **52/52** · `test_v395` **34/34** · `test_v394` **25/25** · `test_v393` **44/44** · `test_v392` **64/64** · `test_v391` **57/57** · `test_skymap_clean` **15/15** (버전 문자열만 v3.97 로 맞춤)
+- 모바일 390×844 스크린샷: `/workspace/screenshots/v397/live-390-top.png` · `live-390-op.png` · `live-390-op2.png` · `live-390-op3.png` · `live-390-red.png` / 데스크톱 `live-1280-op.png`
 
 ### 바뀐 파일
 - `index.html`(4번 묶음 → 버튼 & 제스처 조작 사전) · `styles.css`(`op-` 규칙) · `views.js`(설명서 화면 설명) · `app.js`(APP_PATCH 7) · `sw.js`(`2026-12-03.1`)
