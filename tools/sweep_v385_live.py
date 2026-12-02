@@ -113,8 +113,8 @@ def main():
         }""")
         pg.wait_for_timeout(500)
         ver = pg.evaluate("() => { const el = document.getElementById('appVer'); return el ? el.textContent.trim() : null; }")
-        ok('[%s] 수정판 표기 「별너울 v3.8x」 (%s)' % (VP, BASE),
-           bool(ver) and re.match(r'^별너울 v3\.8[5-9]$', ver) is not None, {'text': ver})
+        ok('[%s] 수정판 표기 「별너울 v3.9x」 (%s)' % (VP, BASE),
+           bool(ver) and re.match(r'^별너울 v3\.\d{2}$', ver) is not None, {'text': ver})
 
         for i, v in enumerate(VIEWS, 1):
             pg.evaluate("(h) => { location.hash = h; }", v)
@@ -171,11 +171,20 @@ def main():
           opts: [...document.querySelectorAll('#districtSelect option')].map(o => o.value + '|' + o.text),
           place: (document.getElementById('summaryPlace') || {}).textContent.trim().slice(0, 40),
           cloud: document.querySelectorAll('#cloudChart .cc-cols > *').length,
-          note: (document.getElementById('cloudNote') || {}).textContent.slice(0, 30) })""")
-        ok('[%s] 지역 변경 부산 — 시·군·구 %d개(금정구 B6) · %s · 구름칸 %d'
-           % (VP, len(after['opts']), after['place'], after['cloud']),
+          empty: !!document.querySelector('#cloudChart .cc-empty'),
+          retry: !!document.getElementById('cloudRetry'),
+          note: (document.getElementById('cloudNote') || {}).textContent.slice(0, 40) })""")
+        # v3.94 — 구름칸 0을 무조건 실패로 보면, 기상 API(Open-Meteo)가 막힌 실행 환경에서
+        # 코드는 멀쩡한데도 매번 빨간 줄이 떴습니다(이 환경은 실제로 못 닿습니다).
+        # 칸이 있으면 그대로 보고, 없으면 「예보를 받지 못했어요 + 다시 시도」 대체 안내가
+        # 떠 있는지를 대신 확인합니다.
+        wx_ok = after['cloud'] >= 10 or (after['empty'] and after['retry'] and
+                                         ('연결 실패' in after['note'] or '예보 범위' in after['note']))
+        ok('[%s] 지역 변경 부산 — 시·군·구 %d개(금정구 B6) · %s · 구름칸 %d%s'
+           % (VP, len(after['opts']), after['place'], after['cloud'],
+              '' if after['cloud'] >= 10 else ' (예보 없음 대체 안내 확인)'),
            len(after['opts']) >= 15 and any('금정구' in o and 'Bortle 6' in o for o in after['opts'])
-           and '부산' in after['place'] and after['cloud'] >= 10, after)
+           and '부산' in after['place'] and wx_ok, after)
         pg.select_option('#districtSelect', label='금정구 · Bortle 6')
         pg.wait_for_timeout(900)
         sel = pg.evaluate("() => (document.getElementById('summaryPlace') || {}).textContent.trim().slice(0, 40)")

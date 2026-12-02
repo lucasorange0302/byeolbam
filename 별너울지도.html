@@ -630,7 +630,10 @@ body.red #btnNow[aria-pressed="true"] { background: rgba(255, 106, 61, .18); col
   background: rgba(255, 255, 255, .04); border: 1px solid var(--border);
   border-radius: 12px; color: var(--faint); max-width: 440px;
 }
-.search-box input { flex: 1; background: none; border: none; outline: none; color: var(--text); font-size: .92rem; font-family: inherit; }
+/* v3.94 — 좁은 화면(320px)에서 flex 가 아이콘을 눌러 폭 0으로 찌그러뜨려 돋보기가 보이지 않던 문제.
+   아이콘은 줄지 않게 고정하고, 줄어드는 몫은 입력칸이 가져가게 합니다. */
+.search-box > svg { flex: 0 0 auto; }
+.search-box input { flex: 1; min-width: 0; background: none; border: none; outline: none; color: var(--text); font-size: .92rem; font-family: inherit; }
 .search-box:focus-within { border-color: var(--accent); }
 .search-box input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -5760,7 +5763,7 @@ body.au-open .cookie-float { display: none; }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.93</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.94</p>
         </div>
       </div>
     </div>
@@ -20739,7 +20742,12 @@ window.SkyHist = (function () {
           frac 0.34 미만이면 빼고, 화면 밖 이름 자리까지 개수를 잡아먹던 것을 고쳤습니다. 지평선 아래
           하늘을 내려다볼 때도 이름이 뜨고, 개수도 45/32/22 로 늘렸습니다. 전천 지도의 이름 상한도
           (24 → 36, rank 3 10 → 24) 넓혔습니다. */
-  const APP_PATCH = '3';
+  /* v3.94 — 세부 수정판 4 (2026-12-02 12:00 정기 점검):
+       ① 좁은 화면(320px)에서 도감·용어사전 검색칸의 돋보기 아이콘이 flex 에 눌려 폭 0으로 사라지던 문제
+          (`.search-box > svg { flex: 0 0 auto }` + 입력칸 min-width:0).
+       ② 검사 도구 정리 — v3.93 의 C2 가 손으로 고른 7개 이름만 봐서 시각·계절에 따라 실패하던 것,
+          실서버 점검표가 v3.8x 만 받고 기상 API 가 막힌 환경에서 구름칸을 무조건 실패로 보던 것. */
+  const APP_PATCH = '4';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;

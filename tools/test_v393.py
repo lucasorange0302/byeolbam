@@ -15,7 +15,7 @@
      지평선 아래 하늘(큰부리새자리·센타우루스)을 내려다볼 때도 이름이 뜹니다.
   ③ 이름 개수 45/32/22 · 뷰포트 안일 때만 그림 · 겹치면 16·30px 비켜 놓기.
   ④ 전천 지도 이름 상한 24→36 · rank 3 10→24.
-  ⑤ 버전 — APP_RELEASE 39 / APP_PATCH 3 · 네 판 v3.93 · sw 2026-12-02.4 · README 39.3
+  ⑤ 버전 — APP_RELEASE 39 / APP_PATCH 4 · 네 판 v3.94 · sw 2026-12-02.5 · README 39.4 (v3.94 에서 버전 문자열만 맞춤)
 
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
         python3 tools/test_v393.py
@@ -222,13 +222,16 @@ def part_c(br, base):
         const x = +e.getAttribute('x'), y = +e.getAttribute('y');
         return !(vb[0] - 2 <= x && x <= vb[0] + vb[2] + 2 && vb[1] - 2 <= y && y <= vb[1] + vb[3] + 2);
       }).length;
-      const rank3 = ['사냥개자리','작은사자자리','살쾡이자리','육분의자리','공기펌프자리','컵자리','까마귀자리'];
-      return JSON.stringify({n: t.length, rank3: t.filter(x => rank3.includes(x)), out: out});
+      /* v3.94 — 손으로 고른 7개 이름만 보면 하늘에 따라(시각·계절) 그중 몇 개가 뜨는지가 달라져
+         실제 코드는 그대로인데도 검사가 실패했습니다(12:00 실행에서 2개). 데이터의 rank 3 전체와
+         견주도록 바꿉니다. */
+      const r3 = new Set((window.SKY_DATA ? SKY_DATA.constellations : []).filter(c => c.rank === 3).map(c => c.name));
+      return JSON.stringify({n: t.length, rank3: t.filter(x => r3.has(x)), r3total: r3.size, out: out});
     }"""))
     ok('C1 전천 지도 — 별자리 이름 24개 이상 (예전 상한 24 · rank 3 은 10개에서 끊김)',
        info['n'] >= 24, {'n': info['n']})
-    ok('C2 전천 지도 — rank 3(작은 별자리) 이름이 11개 넘게 나온다', len(info['rank3']) >= 3,
-       info['rank3'])
+    ok('C2 전천 지도 — rank 3(작은 별자리) 이름이 여러 개 나온다', len(info['rank3']) >= 4,
+       {'rank3': info['rank3'], 'of': info.get('r3total')})
     ok('C3 전천 지도 — 도형 밖으로 나간 이름 0개', info['out'] == 0, info['out'])
     ok('C4 전천 지도 콘솔 오류 0', not errs, errs[:4])
     pg.screenshot(path=str(SHOTS / 'skymap-390.png'))
@@ -253,15 +256,15 @@ def part_d():
        'const lp = projectVec(lh.e, lh.n, lh.u, 0);' in app and 'if (!lp && !n) return;' in app, '')
 
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('D5 APP_RELEASE 39 · APP_PATCH 3 (v3.93)', "const APP_RELEASE = '39'" in app
-       and bool(pm) and pm.group(1) == '3', {'patch': pm.group(1) if pm else None})
-    ok('D6 화면 표기 — 「별너울 v3.93」', '별너울 v3.93' in html and '별너울 v3.92' not in html, '')
-    ok('D7 sw.js 캐시 2026-12-02.4', "var VERSION = '2026-12-02.4'" in sw, '')
-    ok('D8 README 39.3 절', '## 2026-12-02 업데이트 (39.3)' in rd, '')
+    ok('D5 APP_RELEASE 39 · APP_PATCH 4 (v3.94)', "const APP_RELEASE = '39'" in app
+       and bool(pm) and pm.group(1) == '4', {'patch': pm.group(1) if pm else None})
+    ok('D6 화면 표기 — 「별너울 v3.94」', '별너울 v3.94' in html and '별너울 v3.93' not in html, '')
+    ok('D7 sw.js 캐시 2026-12-02.5', "var VERSION = '2026-12-02.5'" in sw, '')
+    ok('D8 README 39.4 절', '## 2026-12-02 업데이트 (39.4)' in rd, '')
     for name, label in (('mobile.html', '모바일판'), ('desktop.html', '데스크톱판'),
                         ('별너울지도.html', '단일 파일판')):
         doc = (ROOT / name).read_text(encoding='utf-8')
-        ok('D9 %s — v3.93' % label, '별너울 v3.93' in doc, '')
+        ok('D9 %s — v3.94' % label, '별너울 v3.94' in doc, '')
 
 
 # ============================================================== E 화면·스크린샷
@@ -290,11 +293,11 @@ def part_f(base):
             except Exception as e:
                 ok('F %s %s 응답' % (label, path), False, str(e)[:120])
                 continue
-            ok('F %s %s — v3.93 서빙' % (label, path), '별너울 v3.93' in body, host + path)
+            ok('F %s %s — v3.94 서빙' % (label, path), '별너울 v3.94' in body, host + path)
         try:
             js = urllib.request.urlopen(host + '/app.js', timeout=30).read().decode('utf-8', 'ignore')
             ok('F %s app.js — 39/3 · conLabels' % label,
-               "const APP_RELEASE = '39'" in js and "const APP_PATCH = '3'" in js
+               "const APP_RELEASE = '39'" in js and "const APP_PATCH = '4'" in js
                and 'conLabels: function ()' in js, host)
         except Exception as e:
             ok('F %s app.js 응답' % label, False, str(e)[:120])
@@ -307,7 +310,7 @@ def part_f(base):
             ok('F %s data.js 응답' % label, False, str(e)[:120])
         try:
             swb = urllib.request.urlopen(host + '/sw.js', timeout=30).read().decode('utf-8', 'ignore')
-            ok('F %s sw.js — 2026-12-02.4' % label, "var VERSION = '2026-12-02.4'" in swb, host)
+            ok('F %s sw.js — 2026-12-02.5' % label, "var VERSION = '2026-12-02.5'" in swb, host)
         except Exception as e:
             ok('F %s sw.js 응답' % label, False, str(e)[:120])
 

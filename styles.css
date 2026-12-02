@@ -559,7 +559,10 @@ body.red #btnNow[aria-pressed="true"] { background: rgba(255, 106, 61, .18); col
   background: rgba(255, 255, 255, .04); border: 1px solid var(--border);
   border-radius: 12px; color: var(--faint); max-width: 440px;
 }
-.search-box input { flex: 1; background: none; border: none; outline: none; color: var(--text); font-size: .92rem; font-family: inherit; }
+/* v3.94 — 좁은 화면(320px)에서 flex 가 아이콘을 눌러 폭 0으로 찌그러뜨려 돋보기가 보이지 않던 문제.
+   아이콘은 줄지 않게 고정하고, 줄어드는 몫은 입력칸이 가져가게 합니다. */
+.search-box > svg { flex: 0 0 auto; }
+.search-box input { flex: 1; min-width: 0; background: none; border: none; outline: none; color: var(--text); font-size: .92rem; font-family: inherit; }
 .search-box:focus-within { border-color: var(--accent); }
 .search-box input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 .chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
