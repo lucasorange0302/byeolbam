@@ -116,6 +116,14 @@ def tap_json(rows):
     return json.dumps({'metadata': [{'name': n} for n in names], 'data': rows})
 
 
+def tap_csv(rows):
+    """Gaia TAP FORMAT=csv — 헤더 한 줄 + 쉼표 구분. source_id 는 19자리 그대로."""
+    head = 'source_id,ra,dec,phot_g_mean_mag,bp_rp,parallax\n'
+    body = '\n'.join('%d,%.6f,%.6f,%.4f,%s,%.4f' % (
+        r[0], r[1], r[2], r[3], ('' if r[4] is None else '%.3f' % r[4]), r[5]) for r in rows)
+    return head + (body + '\n' if body else '')
+
+
 def dr_rows(n=3, base=6000000000000000000, mag0=15.1):
     return [[base + i, 83.8221 + i * 1e-3, -5.3911 - i * 1e-3, mag0 + i * 0.2, 0.9 + i * 0.1, 0.5]
             for i in range(n)]
@@ -161,7 +169,7 @@ def part_a(br, base):
 
     # ---- A1 DR4 성공(ESA)
     reset()
-    plan(pg, esa={'body': tap_json(dr_rows(3))})
+    plan(pg, esa={'body': tap_csv(dr_rows(3)), 'ctype': 'text/csv'})
     r = call(pg, q(10.0))
     stars = (r['json'] or {}).get('stars') or []
     ok('A1 DR4 성공 — 200 · rel "DR4" · X-Gaia-Release DR4 · src esa-dr4 · 별 3개',
@@ -171,18 +179,31 @@ def part_a(br, base):
        and (r['json'] or {}).get('v') == 1 and len(stars) == 3,
        {'hdrs': {k: r['headers'].get(k) for k in ('X-Gaia-Release', 'X-Gaia-Source', 'Cache-Control')},
         'n': (r['json'] or {}).get('n')})
-    ok('A1b 응답 모양 — 별 배열 [ra, dec, mag, bp_rp, id] 그대로(하위 호환)',
-       len(stars) == 3 and all(len(s) == 5 and isinstance(s[4], str) and len(s[4]) >= 15 for s in stars),
-       stars[:2])
+    ok('A1b 응답 모양 — 별 배열 [ra, dec, mag, bp_rp, id] 그대로 · 19자리 source_id 정밀도 유지',
+       len(stars) == 3 and all(len(s) == 5 and isinstance(s[4], str) and len(s[4]) >= 15 for s in stars)
+       and stars[0][4] == '6000000000000000000' and stars[2][4] == '6000000000000000002', stars)
+    # ARI Heidelberg 는 같은 FORMAT=json 을 **객체 행**으로 돌려줍니다(2026-12-03 실측).
+    reset()
+    plan(pg, esa={'body': json.dumps({'metadata': [{'name': n} for n in
+                                                  ['source_id', 'ra', 'dec', 'phot_g_mean_mag', 'bp_rp', 'parallax']],
+                                      'data': [{'source_id': 3017360902234762752, 'ra': 83.82409, 'dec': -5.419279,
+                                                'phot_g_mean_mag': 15.455227, 'bp_rp': 0.7, 'parallax': 78.5},
+                                               {'source_id': 3017360902234822016, 'ra': 83.83352, 'dec': -5.427127,
+                                                'phot_g_mean_mag': 14.556697, 'bp_rp': None, 'parallax': 2.39}]})})
+    r = call(pg, q(10.5))
+    ob = (r['json'] or {}).get('stars') or []
+    ok('A1d 객체 행(ARI 형식 JSON)도 읽음 — 2개 · null 인 bp_rp 는 null 유지 (19자리는 JSON 숫자라 끝자리가 뭉개짐 → CSV 를 쓰는 이유)',
+       r['code'] == 200 and len(ob) == 2 and ob[1][3] is None and ob[0][4].startswith('3017360902234'),
+       ob)
     esa_q = pg.evaluate("""() => window.__net.hits.filter(h => h[0] === 'esa').map(h => decodeURIComponent(String(h[1]).replace(/\\+/g, ' ')))""")
-    ok('A1c ADQL — gaiadr4.gaia_source · phot_g_mean_mag 구간 · TOP 20',
+    ok('A1c ADQL — gaiadr4.gaia_source · phot_g_mean_mag 구간 · TOP 20 · FORMAT=csv(정밀도)',
        esa_q and 'gaiadr4.gaia_source' in esa_q[0] and 'phot_g_mean_mag >=' in esa_q[0]
-       and 'SELECT TOP 20' in esa_q[0], esa_q[:1])
+       and 'SELECT TOP 20' in esa_q[0] and 'FORMAT=csv' in esa_q[0], esa_q[:1])
 
     # ---- A2 ESA 429 → Heidelberg DR4
     reset()
     plan(pg, esa={'status': 429, 'body': 'maximum number of jobs allowed per user in the queue (50)'},
-         hd_dr4={'body': tap_json(dr_rows(2, 6100000000000000000))})
+         hd_dr4={'body': tap_csv(dr_rows(2, 6100000000000000000)), 'ctype': 'text/csv'})
     r = call(pg, q(11.0))
     ok('A2 ESA 429 → Heidelberg DR4 로 성공 — rel DR4 · src heidelberg-dr4',
        r['code'] == 200 and (r['json'] or {}).get('rel') == 'DR4'
@@ -221,7 +242,7 @@ def part_a(br, base):
 
     # ---- A5 DR3 가 먼저 와도 0.9초 안의 DR4 를 씀
     reset()
-    plan(pg, esa={'delay': 1300, 'body': tap_json(dr_rows(3, 6200000000000000000))},
+    plan(pg, esa={'delay': 1300, 'body': tap_csv(dr_rows(3, 6200000000000000000)), 'ctype': 'text/csv'},
          hd_dr4={'status': 500, 'body': 'err'}, hd_dr3={'status': 500, 'body': 'err'},
          viz_h={'delay': 100, 'body': vizier_tsv(dr_rows(5)), 'ctype': 'text/plain'})
     r = call(pg, q(14.0))
@@ -232,8 +253,8 @@ def part_a(br, base):
 
     # ---- A6 DR4 가 늦으면 DR3 로 먼저 답하고 멈추지 않음
     reset()
-    plan(pg, esa={'delay': 4000, 'body': tap_json(dr_rows(3))},
-         hd_dr4={'delay': 4000, 'body': tap_json(dr_rows(3))},
+    plan(pg, esa={'delay': 4000, 'body': tap_csv(dr_rows(3)), 'ctype': 'text/csv'},
+         hd_dr4={'delay': 4000, 'body': tap_csv(dr_rows(3)), 'ctype': 'text/csv'},
          hd_dr3={'status': 500, 'body': 'err'},
          viz_h={'delay': 100, 'body': vizier_tsv(dr_rows(6)), 'ctype': 'text/plain'})
     r = call(pg, q(15.0))
@@ -243,7 +264,7 @@ def part_a(br, base):
 
     # ---- A7 429 를 받은 상류는 쉼
     reset()
-    plan(pg, esa={'status': 429, 'body': 'busy'}, hd_dr4={'body': tap_json(dr_rows(1))})
+    plan(pg, esa={'status': 429, 'body': 'busy'}, hd_dr4={'body': tap_csv(dr_rows(1)), 'ctype': 'text/csv'})
     call(pg, q(16.0))
     n_esa = cnt('esa')
     call(pg, q(16.5))

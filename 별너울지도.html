@@ -14106,7 +14106,36 @@ window.Astro = (function () {
     return rows;
   }
 
-  /** TAP(ADQL) JSON 응답 → 같은 모양
+  /** TAP CSV 응답 → 같은 모양. `source_id` 19자리 정수를 글자 그대로 보존합니다
+      (JSON 숫자로 받으면 2^53 을 넘어 끝자리가 뭉개집니다). */
+  function parseTapCsv(text, magMin, magMax) {
+    const lo = magMin == null ? GAIA_MAG_MIN : magMin;
+    const hi = magMax == null ? GAIA_MAG_MAX : magMax;
+    var lines = String(text || '').split(/\r?\n/);
+    var out = [], i = 0;
+    if (lines.length && /source_id/i.test(lines[0])) i = 1;
+    function unq(s) { return String(s == null ? '' : s).trim().replace(/^"|"$/g, ''); }
+    for (; i < lines.length; i++) {
+      var ln = lines[i];
+      if (!ln || ln.charAt(0) === '#') continue;
+      var f = ln.split(',');
+      if (f.length < 5) continue;
+      var id = unq(f[0]), mag = Number(unq(f[3]));
+      if (!/^\d{6,}$/.test(id) || !isFinite(mag)) continue;
+      if (mag < lo || mag > hi) continue;
+      var ra = Number(unq(f[1])), dec = Number(unq(f[2]));
+      if (!isFinite(ra) || !isFinite(dec)) continue;
+      var bpRaw = unq(f[4]), bp = bpRaw === '' ? NaN : Number(bpRaw);
+      out.push({
+        id: id, ra: ra, dec: dec, mag: mag,
+        bp_rp: isFinite(bp) ? bp : null, plx: null,
+        src: 'tap', rel: 'DR3'
+      });
+    }
+    return out;
+  }
+
+  /** TAP(ADQL) JSON 응답 → 같은 모양(CSV 를 무시하고 JSON 으로 답하는 서비스용)
       Gaia TAP 의 FORMAT=json 은 `data` 가 **행 배열의 배열**이고 열 순서는 `metadata` 에 있습니다.
       (v3.98 이전엔 d.source_id 처럼 객체로 읽어 0건이 되었습니다 — 배열·객체 둘 다 받게 고쳤습니다.) */
   function parseTapJson(obj, magMin, magMax) {
@@ -14129,6 +14158,7 @@ window.Astro = (function () {
       if (!/^\d{6,}$/.test(id) || !isFinite(mag)) continue;
       if (mag < lo || mag > hi) continue;
       var bp = Number(v('bp_rp', iBp)), plx = Number(v('parallax', iPlx));
+      if (v('bp_rp', iBp) == null) bp = NaN;
       out.push({
         id: id, ra: Number(v('ra', iRa)), dec: Number(v('dec', iDec)), mag: mag,
         bp_rp: isFinite(bp) ? bp : null,
@@ -14155,7 +14185,7 @@ window.Astro = (function () {
     var b = new URLSearchParams();
     b.set('REQUEST', 'doQuery');
     b.set('LANG', 'ADQL');
-    b.set('FORMAT', 'json');
+    b.set('FORMAT', 'csv');     // source_id 정밀도 보존(TAP JSON 숫자는 끝자리가 뭉개짐)
     b.set('QUERY', query);
     return b.toString();
   }
@@ -14246,9 +14276,14 @@ window.Astro = (function () {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.text();
       }).then(function (txt) {
-        var obj;
-        try { obj = JSON.parse(txt); } catch (e) { throw new Error('JSON 아님'); }
-        return parseTapJson(obj, magMin, magMax);
+        var t = String(txt || '').trim();
+        if (t.charAt(0) === '{') {
+          var obj;
+          try { obj = JSON.parse(txt); } catch (e) { throw new Error('JSON 아님'); }
+          return parseTapJson(obj, magMin, magMax);
+        }
+        if (t.charAt(0) === '<') throw new Error('TAP HTML 응답');
+        return parseTapCsv(txt, magMin, magMax);
       }).then(function (rows) {
         epMark(name, true);
         return { rows: rows, endpoint: name, rel: 'DR3' };
@@ -14562,7 +14597,12 @@ window.Astro = (function () {
       jobs.push(function () {
         var w = withTimeout(t.url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: tapBody(adql(0, 0, 0, 1, clean)) });
         return w.done.then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-          .then(function (txt) { return parseTapJson(JSON.parse(txt)); });
+          .then(function (txt) {
+            var t = String(txt || '').trim();
+            if (t.charAt(0) === '{') return parseTapJson(JSON.parse(txt));
+            if (t.charAt(0) === '<') throw new Error('TAP HTML 응답');
+            return parseTapCsv(txt);
+          });
       });
     });
     var i = 0;

@@ -96,12 +96,78 @@ function looksNoTable(txt) {
   return /gaiadr4|gaiadr3/i.test(s) && /not\s*found|does\s*not\s*exist|unknown\s+table|invalid\s+table|no\s+such\s+table|schema/i.test(s);
 }
 
-/* TAP(ADQL JSON) — Heidelberg / ESA 공통 형식. 실패하면 상태 코드를 붙여 던집니다. */
+/* TAP 응답 → 별 배열 — **CSV 우선**(source_id 19자리 정수 정밀도 보존),
+   JSON 으로만 답하는 서비스도 있어 둘 다 받습니다. */
+function parseTapCsv(txt, lo, hi) {
+  const lines = String(txt || '').split(/\r?\n/);
+  const out = [];
+  let i = 0;
+  if (lines.length && /source_id/i.test(lines[0])) i = 1;      // 헤더줄
+  const unq = (s) => String(s == null ? '' : s).trim().replace(/^"|"$/g, '');
+  for (; i < lines.length; i++) {
+    const ln = lines[i];
+    if (!ln || ln.charAt(0) === '#') continue;
+    const f = ln.split(',');
+    if (f.length < 5) continue;
+    const id = unq(f[0]);
+    const mag = Number(unq(f[3]));
+    if (!/^\d{6,}$/.test(id) || !Number.isFinite(mag)) continue;
+    if (mag < lo || mag > hi) continue;
+    const ra = Number(unq(f[1])), dec = Number(unq(f[2]));
+    if (!Number.isFinite(ra) || !Number.isFinite(dec)) continue;
+    const bpRaw = unq(f[4]);
+    const bp = bpRaw === '' ? NaN : Number(bpRaw);
+    out.push([
+      Math.round(ra * 1e6) / 1e6,
+      Math.round(dec * 1e6) / 1e6,
+      Math.round(mag * 1e4) / 1e4,
+      Number.isFinite(bp) ? Math.round(bp * 1e3) / 1e3 : null,
+      id
+    ]);
+  }
+  return out;
+}
+
+/** TAP(ADQL `data` 행) — 행 배열·객체 행 둘 다. source_id 가 JSON 숫자면 2^53 을 넘어
+    마지막 자리가 뭉개지므로(19자리) 원래는 CSV 로 받습니다. */
+function parseTapJson(obj, lo, hi) {
+  const meta = (obj && obj.metadata) || [];
+  const col = {};
+  for (let i = 0; i < meta.length; i++) if (meta[i] && meta[i].name != null) col[meta[i].name] = i;
+  const ix = (name, dflt) => (col[name] == null ? dflt : col[name]);
+  const iId = ix('source_id', 0), iRa = ix('ra', 1), iDec = ix('dec', 2),
+    iMag = ix('phot_g_mean_mag', 3), iBp = ix('bp_rp', 4);
+  const picks = (d, name, i) => (Array.isArray(d) ? d[i] : d[name]);
+  const data = (obj && obj.data) || [];
+  const out = [];
+  for (let i = 0; i < data.length; i++) {
+    const d = data[i];
+    if (!d) continue;
+    const rawId = picks(d, 'source_id', iId);
+    const id = String(rawId == null ? '' : rawId);
+    const rawMag = picks(d, 'phot_g_mean_mag', iMag);
+    const mag = rawMag == null ? NaN : Number(rawMag);
+    if (!/^\d{6,}$/.test(id) || !Number.isFinite(mag)) continue;
+    if (mag < lo || mag > hi) continue;
+    const rawBp = picks(d, 'bp_rp', iBp);
+    const bp = rawBp == null ? NaN : Number(rawBp);
+    out.push([
+      Math.round(Number(picks(d, 'ra', iRa)) * 1e6) / 1e6,
+      Math.round(Number(picks(d, 'dec', iDec)) * 1e6) / 1e6,
+      Math.round(mag * 1e4) / 1e4,
+      Number.isFinite(bp) ? Math.round(bp * 1e3) / 1e3 : null,
+      id
+    ]);
+  }
+  return out;
+}
+
+/* TAP(ADQL) — Heidelberg / ESA 공통. FORMAT=csv 로 받아 source_id 를 글자 그대로 보존합니다. */
 async function fromTap(job, rel, ra, dec, r, max, lo, hi, signal) {
   const body = new URLSearchParams();
   body.set('REQUEST', 'doQuery');
   body.set('LANG', 'ADQL');
-  body.set('FORMAT', 'json');
+  body.set('FORMAT', 'csv');
   body.set('QUERY', adql(rel, ra, dec, r, max, lo, hi));
   const res = await fetch(job.url, {
     method: 'POST',
@@ -118,38 +184,18 @@ async function fromTap(job, rel, ra, dec, r, max, lo, hi, signal) {
     throw err;
   }
   const txt = await res.text();
-  let obj;
-  try { obj = JSON.parse(txt); } catch (e) { throw new Error('JSON 아님'); }
-  /* Gaia TAP 의 FORMAT=json 은 `data` 가 **행 배열의 배열**이고, 열 이름·순서는
-     `metadata` 에 있습니다({metadata:[{name:'source_id'},…], data:[[…],[…]]}).
-     (v3.98 이전 코드는 d.source_id 처럼 객체로 읽어 TAP 응답을 늘 0건으로 버렸습니다.)
-     객체 행을 주는 서비스도 있어 둘 다 받습니다. */
-  const meta = (obj && obj.metadata) || [];
-  const col = {};
-  for (let i = 0; i < meta.length; i++) if (meta[i] && meta[i].name != null) col[meta[i].name] = i;
-  const ix = (name, dflt) => (col[name] == null ? dflt : col[name]);
-  const iId = ix('source_id', 0), iRa = ix('ra', 1), iDec = ix('dec', 2),
-    iMag = ix('phot_g_mean_mag', 3), iBp = ix('bp_rp', 4);
-  const picks = (d, name, i) => (Array.isArray(d) ? d[i] : d[name]);
-  const data = (obj && obj.data) || [];
-  const out = [];
-  for (let i = 0; i < data.length; i++) {
-    const d = data[i];
-    if (!d) continue;
-    const id = String(picks(d, 'source_id', iId) == null ? '' : picks(d, 'source_id', iId));
-    const mag = Number(picks(d, 'phot_g_mean_mag', iMag));
-    if (!/^\d{6,}$/.test(id) || !Number.isFinite(mag)) continue;
-    if (mag < lo || mag > hi) continue;
-    const bp = Number(picks(d, 'bp_rp', iBp));
-    out.push([
-      Math.round(Number(picks(d, 'ra', iRa)) * 1e6) / 1e6,
-      Math.round(Number(picks(d, 'dec', iDec)) * 1e6) / 1e6,
-      Math.round(mag * 1e4) / 1e4,
-      Number.isFinite(bp) ? Math.round(bp * 1e3) / 1e3 : null,
-      id
-    ]);
+  const t = txt.trim();
+  let rows;
+  if (t.charAt(0) === '{') {                 // CSV 를 무시하고 JSON 으로 답한 서비스
+    let obj;
+    try { obj = JSON.parse(txt); } catch (e) { throw new Error('JSON 아님'); }
+    rows = parseTapJson(obj, lo, hi);
+  } else if (/^\s*</.test(t)) {
+    throw new Error('TAP HTML 응답');
+  } else {
+    rows = parseTapCsv(txt, lo, hi);
   }
-  return { rows: out, src: job.id, rel: rel };
+  return { rows: rows, src: job.id, rel: rel };
 }
 
 /* VizieR asu-tsv — DR3 전용. 클라이언트가 쓰던 형식 그대로(파서 공유) */
