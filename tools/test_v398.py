@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""🌌 별너울 v3.98 — Gaia DR4 실시간 조회 + DR3 자동 폴백
+"""🌌 별너울 v3.99 — Gaia DR4 실시간 조회 + DR3 자동 폴백
 
 배경 — 2026-12-02 12:00 CET 에 Gaia DR4(`gaiadr4.gaia_source`, 약 20억 별)가 공개됐습니다.
 공개 직후라 ESA TAP 은 익명 대기열(50건)이 차 있으면 HTTP 429 를 곧바로 주고,
@@ -21,7 +21,7 @@
   B 클라이언트(390px 실브라우저) — rel DR4 응답이면 HUD·카드가 「Gaia DR4」
   C 클라이언트 — rel DR3(폴백) 응답이면 HUD·카드가 「Gaia DR3」, DR4 로 적지 않음
   D 타일 — 12~15등 전천 타일(DR3 원본)은 DR4 응답 속에서도 DR3 로 표기
-  E 버전·빌드 — APP_RELEASE 39 · APP_PATCH 8 · 네 판 v3.98 · sw 2026-12-03.2
+  E 버전·빌드 — APP_RELEASE 39 · APP_PATCH 9 · 네 판 v3.99 · sw 2026-12-03.3
 
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
         python3 tools/test_v398.py
@@ -404,9 +404,9 @@ def part_b(br, base):
       return DeepSky.starsIn(c.ra, c.dec, 1.2, DeepSky.tileMag)
         .filter(s => s.mag > 14.0).slice(0, 3).map(s => ({ name: s.name, id: s.id }));
     }""")
-    ok('D1 14~15등 전천 타일 별 이름 — 「Gaia DR3 …」(DR4 응답 속에서도)',
-       tiles and all((x['name'] or '').startswith('Gaia DR3 ') for x in tiles), tiles)
-    ok('D2 타일 층이 그려진 3° 화면 — 실시간(DR4)과 타일(DR3)이 섞여도 rel 이 서로 새지 않음',
+    ok('D1 14~15등 전천 타일 별 이름 — 「Gaia DR4 …」(v3.99 — 타일도 DR4 판)',
+       tiles and all((x['name'] or '').startswith('Gaia DR4 ') for x in tiles), tiles)
+    ok('D2 타일 층이 그려진 3° 화면 — 실시간(DR4)과 타일(DR4)이 섞여도 rel 이 서로 새지 않음',
        s3['localN'] >= 1 and 'local' in s3['rels']
        and all(f['rel'] == 'DR4' for f in s3['first']),
        {'localN': s3['localN'], 'liveN': s3['liveN'], 'rels': s3['rels']})
@@ -443,14 +443,14 @@ def part_e():
     deep = (ROOT / 'deep.js').read_text(encoding='utf-8')
     rd_ = (ROOT / 'README.md').read_text(encoding='utf-8')
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('E1 APP_RELEASE 39 · APP_PATCH 8 (v3.98)',
-       "const APP_RELEASE = '39'" in app and pm and pm.group(1) == '8', pm.group(1) if pm else None)
+    ok('E1 APP_RELEASE 39 · APP_PATCH 9 (v3.99)',
+       "const APP_RELEASE = '39'" in app and pm and pm.group(1) == '9', pm.group(1) if pm else None)
     for name in ('index.html', 'mobile.html', 'desktop.html', '별너울지도.html'):
         doc = (ROOT / name).read_text(encoding='utf-8')
-        ok('E2 %s — 「별너울 v3.98」 · v3.97 없음' % name,
-           '별너울 v3.98' in doc and '별너울 v3.97' not in doc, '')
-    ok('E3 sw.js 캐시 2026-12-03.2', "var VERSION = '2026-12-03.2'" in sw, '')
-    ok('E4 README 39.8 절', '## 2026-12-03 업데이트 (39.8)' in rd_, '')
+        ok('E2 %s — 「별너울 v3.99」 · v3.97 없음' % name,
+           '별너울 v3.99' in doc and '별너울 v3.98' not in doc, '')
+    ok('E3 sw.js 캐시 2026-12-03.3', "var VERSION = '2026-12-03.3'" in sw, '')
+    ok('E4 README 39.9 절', '## 2026-12-03 업데이트 (39.9)' in rd_, '')
     ok('E5 api/gaia.js — DR4 먼저 · DR3 폴백 · rel · X-Gaia-Release',
        'gaiadr4.gaia_source' in api and 'gaiadr3.gaia_source' in api
        and 'rel: rel' in api and 'X-Gaia-Release' in api, '')
@@ -495,9 +495,9 @@ def run_server(br, base):
     pg.goto(base.rstrip('/') + '/mobile.html', wait_until='load')
     pg.wait_for_timeout(1200)
     v = pg.evaluate("() => { const el = document.getElementById('appVer'); return el ? el.textContent.trim() : null; }")
-    ok('실서버 mobile.html — 「별너울 v3.98」', v == '별너울 v3.98', v)
+    ok('실서버 mobile.html — 「별너울 v3.99」', v == '별너울 v3.99', v)
     swb = pg.evaluate("async () => (await fetch('sw.js?x=' + Date.now())).text()")
-    ok('실서버 sw.js — 2026-12-03.2', "var VERSION = '2026-12-03.2'" in swb, '')
+    ok('실서버 sw.js — 2026-12-03.3', "var VERSION = '2026-12-03.3'" in swb, '')
     ctx.close()
 
 
@@ -522,7 +522,7 @@ def main():
     print()
     total = len(T.RES)
     good = sum(1 for r in T.RES if r['ok'])
-    print('== v3.98 %d/%d 통과 ==' % (good, total))
+    print('== v3.99 %d/%d 통과 ==' % (good, total))
     bad = [r['name'] for r in T.RES if not r['ok']]
     for b in bad:
         print('FAILED:', b)

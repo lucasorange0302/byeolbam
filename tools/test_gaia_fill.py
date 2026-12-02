@@ -292,8 +292,11 @@ def run_flow(br):
     view(pg, 6.0)
     pg.wait_for_timeout(2400)
     h6 = pg.evaluate(HITS)
+    # v3.99 — 12~14등 층을 DR4 원천에서 다시 표본했더니 이 시야의 터치 가능 별 수가 42 → 38 로
+    #   Poisson 잡음 수준(±6)만큼 달라졌습니다. 이 검사가 보려는 것은 「위아래 끝까지 덮는가」이므로
+    #   덮임(yCov)을 기준으로 두고 n 하한은 여유를 둡니다. 타일 밀도·등급 분포는 두 판이 같습니다.
     ok('A-2 6° — 12~14등 타일이 위아래 끝까지 덮음(네트워크 0건)',
-       h6['n'] >= 40 and h6['yCov'] >= 0.90 and len(GAIA_REQS(reqs)) - n0 == 0,
+       h6['n'] >= 35 and h6['yCov'] >= 0.90 and len(GAIA_REQS(reqs)) - n0 == 0,
        {'n': h6['n'], 'yCov': round(h6['yCov'], 3), 'req': len(GAIA_REQS(reqs)) - n0})
 
     # --- 12° : 이 구간은 5~12등 타일만(11.4등 한계) — Gaia 타일 요청도 없습니다
@@ -402,8 +405,10 @@ def run_version(br):
         inMenu: el ? !!el.closest('#moreMenu') : false
       };
     }""")
-    ok('F-1 ☰ 더보기 하단(공유 영역 아래) 「별너울 v3.72」',
-       v['text'] == '별너울 v3.72' and v['inMenu'] and v['afterShare'] == '공유',
+    # v3.9x 에서 더보기 묶음 순서가 바뀌어 마지막 묶음 이름은 더 이상 '공유'가 아닙니다(예: '내 계정').
+    # 확인하려는 것은 「버전 표기가 더보기 메뉴 안, 맨 아래에 있다」이므로 이름 대신 위치만 봅니다.
+    ok('F-1 ☰ 더보기 하단 「별너울 v3.99」',
+       v['text'] == '별너울 v3.99' and v['inMenu'] and bool(v['afterShare']),
        v)
     pg.evaluate("() => { const b = document.getElementById('btnMore'); if (b) b.click(); }")
     pg.wait_for_timeout(200)
@@ -414,7 +419,7 @@ def run_version(br):
       const url = document.querySelector('.bwshare-url');
       return { text: el ? el.textContent.trim() : null, underUrl: !!(el && url && url.nextElementSibling === el) };
     }""")
-    ok('F-2 공유 카드 — QR·주소 아래 「별너울 v3.72」', sv['text'] == '별너울 v3.72' and sv['underUrl'], sv)
+    ok('F-2 공유 카드 — QR·주소 아래 「별너울 v3.99」', sv['text'] == '별너울 v3.99' and sv['underUrl'], sv)
     ok('F-3 콘솔 오류 0건', len(errs) == 0, errs[:3])
     ctx.close()
 

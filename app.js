@@ -5951,7 +5951,7 @@
       }
     }
 
-    /* 🌌 딥스카이 확장 — 로컬 확장 성도(11.6만, 5~12등) + 12~14등 Gaia 타일(150만)·Gaia DR3 실시간.
+    /* 🌌 딥스카이 확장 — 로컬 확장 성도(11.6만, 5~12등) + 12~14등 Gaia DR4 타일(150만)·Gaia 실시간.
        OFF면 그리지도, 요청하지도 않습니다. */
     drawDeepLive(ctx, c, fovDeg, W, H, project, inBox, pal, projectVec, HF);
     live.deepCount = DEEP.liveHits.length;
@@ -6444,8 +6444,8 @@
 
   /* ======================================================================
      🌌 딥스카이 확장 (하이브리드 카탈로그)                    2026-11-28
-     · 1단계 — 로컬 확장 성도 11.6만(5~12등, 144칸) + Gaia DR3 12~14등(150만, 288칸) + 14~15등(HF 2,006만, 3,405칸)을 화면 구역만 지연 로딩
-     · 2단계 — 더 깊게 확대하면 Gaia DR3(약 18억 개)를 실시간 조회
+     · 1단계 — 로컬 확장 성도 11.6만(5~12등, 144칸) + Gaia DR4 12~14등(150만, 288칸) + 14~15등(HF 1,993만, 3,405칸)을 화면 구역만 지연 로딩
+     · 2단계 — 더 깊게 확대하면 Gaia DR4(약 20억 개, 막히면 DR3 약 18억 개)를 실시간 조회
      · 상단 「딥스카이 확장 ON/OFF」 하나로 두 단계를 함께 끕니다(네트워크 요청 0건).
      · 이 별들은 D.catalog · SPACE_CATALOG 에 들어가지 않으므로 퀴즈·기본 도감과 분리됩니다.
      ====================================================================== */
@@ -6557,8 +6557,12 @@
        지도 확대 3.5× · 지도는 회전 없이 확대/이동)으로 맞췄습니다. */
   /* v3.98 — Gaia DR4 실시간 조회(2026-12-02 공개) — 서버가 `gaiadr4.gaia_source` 를 먼저 묻고,
      ESA 대기열 429·미러 지연이면 `gaiadr3.gaia_source` 로 자동 폴백합니다. 응답의 `rel` 을 그대로
-       따라 화면·카드 표기를 `Gaia DR4`/`Gaia DR3` 로 구분하고, 12~15등 전천 타일(DR3 원본)은 늘 DR3 입니다. */
-  const APP_PATCH = '8';
+       따라 화면·카드 표기를 `Gaia DR4`/`Gaia DR3` 로 구분합니다. (v3.99 — 12~15등 전천 타일도
+       DR4 공개본에서 다시 만들어 타일 별은 늘 DR4 입니다.) */
+  /* v3.99 — 12~15등 전천 타일을 2026-12-03 Gaia DR4 공개본에서 다시 추출(로컬 gaia14 288칸 150만 ·
+     HF g15 3,405칸 1,993만). 타일 별 source_id·표기가 모두 DR4 이고, 12~14등 층은 원천 1,371만 개의
+     균일 표본(10.94%)으로 지금과 같은 별 수·용량을 유지합니다. */
+  const APP_PATCH = '9';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -6710,7 +6714,7 @@
       });
     document.body.classList.toggle('deep-off', !on);
     const note = $('#deepMenuNote');
-    if (note) note.textContent = on ? '확장 성도 12~15등 2,006만 + Gaia 실시간' : '꺼짐 · 기본 별만 (데이터 절약)';
+    if (note) note.textContent = on ? '확장 성도 12~15등 1,993만 + Gaia 실시간' : '꺼짐 · 기본 별만 (데이터 절약)';
     const st = $('#deepStatus');
     if (st) st.textContent = deepStatusText();
     liveDirty = true; kickLive();
@@ -6981,6 +6985,7 @@
           hit.kind = isG14 ? 'gaia' : 'deepstar';
           hit.x = p.x; hit.y = p.y; hit.mag = s.mag; hit.ra = s.ra; hit.dec = s.dec;
           hit.ci = s.ci; hit.name = s.name; hit.tile = s.tile;
+          hit.rel = isG14 ? s.rel : null;
           hit.id = isG14 ? s.id : null; hit.plx = null; hit.local = isG14;
           DEEP.liveHits.push(hit);
           hitN++;
@@ -7010,7 +7015,7 @@
       live.deepBuckets = Object.keys(buckets).length;
     }
 
-    /* 2단계 — Gaia DR3 실시간(중앙 정밀 구역) — 로컬 한계(12등)보다 어두운 별을 이어서 */
+    /* 2단계 — Gaia 실시간(중앙 정밀 구역, DR4 우선·DR3 폴백) — 로컬 한계(12등)보다 어두운 별을 이어서 */
     let gaiaN = 0;
     if (fovDeg <= DEEP.liveGaiaFov) {
       /* 조회 반경 = 화면 네 귀통이를 덮는 각반경(세로 폰에서 fov의 약 0.55배).
@@ -7124,10 +7129,11 @@
 
   /* 확장 별·Gaia 별 → 정보 창 모양으로 */
   /* v3.98 — Gaia 판 표기. 응답의 `rel`(실제로 답한 카탈로그)을 그대로 따릅니다.
-     12~15등 전천 타일은 만들 때 쓴 원본이 DR3 이므로 늘 DR3 입니다.
-     DR4 가 막혀 DR3 로 폴백된 데이터를 DR4 라고 적지 않습니다. */
+     v3.99 — 12~15등 전천 타일도 2026-12-03 DR4 공개본에서 다시 만들었으므로 늘 DR4 입니다.
+     DR4 가 막혀 DR3 로 폴백된 **실시간** 데이터를 DR4 라고 적지 않습니다. */
   function gaiaRel(h) {
-    if (!h || h.local) return 'DR3';
+    /* 타일 별은 그 타일을 만든 목록 파일의 판(DR4/DR3)을 그대로 씁니다 — 타일을 되돌려도 표기가 사실대로. */
+    if (!h || h.local) return (h && h.rel) || 'DR4';
     return h.rel === 'DR4' ? 'DR4' : 'DR3';
   }
   function gaiaName(h) { return 'Gaia ' + gaiaRel(h) + ' ' + (h && h.id != null ? h.id : ''); }
@@ -7152,7 +7158,7 @@
     if (typeof bv === 'number') {
       facts.push([isGaia ? '색지수 BP−RP' : '색지수 B−V', nf(bv, 2) + (bv > 1.2 ? ' · 붉은 별' : bv < 0.4 ? ' · 푸른 별' : ' · 흰빛 별')]);
     }
-    facts.push(['카탈로그', isGaia ? (isTile ? 'Gaia DR3 (' + gaiaTotal('DR3') + ') · 전천 타일 12~15등'
+    facts.push(['카탈로그', isGaia ? (isTile ? 'Gaia DR4 (' + gaiaTotal('DR4') + ') · 전천 타일 12~15등'
       : 'Gaia ' + rel + ' (' + gaiaTotal(rel) + ') · 실시간 조회')
       : (hit.cat && window.DeepSky ? DeepSky.catalogName(hit.cat) + ' · HYG v4.1 확장 성도(로컬 타일)'
         : 'HYG v4.1 확장 성도 · 로컬 타일')]);
@@ -7162,11 +7168,13 @@
       name: hit.name || (isGaia ? gaiaName(hit) : '확장 성도 별'),
       sub: (isGaia ? 'Gaia ' + rel + ' 항성' : '확장 성도 항성') + ' · 적경 ' + fmtRA(raH) + ' · 적위 ' + fmtDec(decD) +
         ' · ' + nf(hit.mag, 2) + '등',
-      note: hit.name
+      /* v3.99 — 타일에서 온 Gaia 별은 이름이 곧 「Gaia DR4 <id>」 라서, 예전에는 HYG 이름 있는 별로
+         잘못 적혔습니다. 합성 이름이면 이름 없는 별로 봅니다. */
+      note: hit.name && !(isGaia && hit.name === gaiaName(hit))
         ? 'Gaia ' + rel + ' / HYG 원본 카탈로그의 이름 있는 별입니다. 확장 성도·Gaia는 퀴즈와 기본 도감(2,571종)에 섞이지 않습니다.'
         : (isGaia
           ? (isTile
-            ? 'Gaia DR3 12~15등 전천 타일에서 바로 꺼낸 별입니다. 확대하면 네트워크 없이 0초로 그려집니다.'
+            ? 'Gaia DR4 12~15등 전천 타일에서 바로 꺼낸 별입니다. 확대하면 네트워크 없이 0초로 그려집니다.'
             : (rel === 'DR4'
               ? 'Gaia DR4에서 방금 받아 온 별입니다. 1.2° 이하 초고배율에서 지금 본 시야의 중심 구역을 실시간으로 조회한 결과입니다.'
               : 'Gaia DR3에서 방금 받아 온 별입니다 — DR4가 응답하지 않아 서버가 DR3 카탈로그로 답했습니다. 1.2° 이하 초고배율에서 지금 본 시야의 중심 구역을 실시간으로 조회한 결과입니다.'))

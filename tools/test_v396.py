@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""📘 별너울 v3.98 — 앱 사용 설명 페이지(#manual)
+"""📘 별너울 v3.99 — 앱 사용 설명 페이지(#manual)
 
 남현님 요청 「기능이 너무 많다 · 간단하게 · 가독성 높게」
   → ☰ 더보기 맨 위에 「📘 별너울 사용 설명서」 한 항목,
@@ -12,7 +12,7 @@
   C 바로가기 — 15개 화면 링크가 모두 그 화면으로 감 · 쿠키/AI 카드 · 더보기 카드
   D 레드라이트 — body.red 토큰 색 · 가로 넘침 0
   E 화면 크기 — 320·390·1280 가로 넘침 0 · 화면 밖 카드 0 · 본문 13px 이상
-  F 버전 — APP_RELEASE 39 · APP_PATCH 8 · 네 판 v3.97 · sw 2026-12-03.2 · 단일 파일판
+  F 버전 — APP_RELEASE 39 · APP_PATCH 9 · 네 판 v3.97 · sw 2026-12-03.3 · 단일 파일판
   G 콘솔 오류 0 (A~E 에서 함께 확인)
 
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
@@ -334,16 +334,16 @@ def part_f():
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
     rd_ = (ROOT / 'README.md').read_text(encoding='utf-8')
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('F1 APP_RELEASE 39 · APP_PATCH 8 (v3.98)',
-       "const APP_RELEASE = '39'" in app and bool(pm) and pm.group(1) == '8',
+    ok('F1 APP_RELEASE 39 · APP_PATCH 9 (v3.99)',
+       "const APP_RELEASE = '39'" in app and bool(pm) and pm.group(1) == '9',
        {'patch': pm.group(1) if pm else None})
     for name in ('index.html', 'mobile.html', 'desktop.html', '별너울지도.html'):
         html = (ROOT / name).read_text(encoding='utf-8')
-        ok('F2 %s — 「별너울 v3.98」 · v3.96 없음 · #manual 포함' % name,
-           '별너울 v3.98' in html and '별너울 v3.97' not in html
+        ok('F2 %s — 「별너울 v3.99」 · v3.96 없음 · #manual 포함' % name,
+           '별너울 v3.99' in html and '별너울 v3.98' not in html
            and 'id="manual"' in html and 'data-view="manual"' in html, '')
-    ok('F3 sw.js 캐시 2026-12-03.2', "var VERSION = '2026-12-03.2'" in sw, '')
-    ok('F4 README 39.8 절', '## 2026-12-03 업데이트 (39.8)' in rd_, '')
+    ok('F3 sw.js 캐시 2026-12-03.3', "var VERSION = '2026-12-03.3'" in sw, '')
+    ok('F4 README 39.9 절', '## 2026-12-03 업데이트 (39.9)' in rd_, '')
     ok('F5 단일 파일판 — 외부 script 0',
        '<script src=' not in (ROOT / '별너울지도.html').read_text(encoding='utf-8'), '')
     views = (ROOT / 'views.js').read_text(encoding='utf-8')

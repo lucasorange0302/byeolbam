@@ -23,7 +23,8 @@
      있으면(429 대기열 초과·미러 지연) **DR3(gaiadr3.gaia_source)로 자동 폴백**해
      응답합니다. 응답의 `rel`(DR4/DR3)이 실제로 답한 카탈로그이고, 화면 표기도 그 값을
      따릅니다 — 폴백 데이터를 DR4 라고 적지 않습니다.
-     12~15등 전천 타일(로컬 gaia14 · HF g15)은 만들 때 쓴 원본이 DR3 이므로 늘 DR3 입니다.
+     12~15등 전천 타일(로컬 gaia14 · HF g15)은 2026-12-03 Gaia DR4 공개본에서 다시 뽑아
+     만들었으므로 늘 DR4 입니다(타일 별 source_id 도 DR4 번호).
      CORS 를 허용하는 VizieR asu-tsv(I/355/gaiadr3)를 직접 부르는 길도 그대로 남겨 두었고,
      그것이 실패하면 ESA Gaia TAP(ADQL, JSON) → ARI Heidelberg TAP 순서로 넘어갑니다.
      디바운스 420ms · 이전 요청 AbortController 취소 · 구역 LRU 캐시(20) ·
@@ -33,6 +34,10 @@
      · 넓은 배경 원뿔(r 5°·11.5~15등)을 fov ≤ 12°에서 미리 받아 둡니다(warmGaia).
      · 지금 화면을 **완전히 덮는** 캐시가 있으면 네트워크 없이 0ms로 그 캐시를 씁니다.
      · 1순위 VizieR 미러가 1.2초 조용하면 2순위도 병렬로 띄워 먼저 답한 쪽을 씁니다.
+
+   2026-12-03 (v3.99) — 12~15등 전천 타일을 Gaia DR4 공개본에서 다시 만들었습니다
+     · 로컬 `assets/data/gaia14/` 288칸 150만(원천 1,371만의 균일 표본) · HF `g15/` 3,405칸 1,993만
+       별 모두 DR4 `source_id` 이고, 타일 별 표기도 `Gaia DR4 …` 로 바뀝니다.
 
    2026-11-29 (v3.5) — 14.0~15.0등 Gaia DR3 타일 2,006만 별을 12~14등과 실시간 사이에 잇습니다
      · Hugging Face 공개 저장소(`lucasorange0302/byeolneoul-gaia` 의 `g15/`) 타일 3,405칸(428MB)을
@@ -57,16 +62,16 @@
      돌려주지 못하게 합니다. 타일을 새로 만들면 이 값을 올리세요. */
   var TILE_VER = '20261128.18';
   var TILE_Q = '?v=' + TILE_VER;
-  /* 🌌 12~14등 Gaia DR3 전천 타일 — 2026-11-29(v3.2) 새 단계.
-     24 × 12 = 288칸(15°×15°), 12.0 < G ≤ 14.0 의 별 150만 개를 미리 담아 두고
-     화면에 걸치는 칸만 받습니다. 이 아래(14등보다 어두운 별)만 실시간 Gaia 조회가 맡습니다. */
+  /* 🌌 12~14등 Gaia DR4 전천 타일 — 2026-12-03(v3.99) DR4 판으로 다시 만들었습니다.
+     24 × 12 = 288칸(15°×15°), 12.0 < G ≤ 14.0 의 별 150만 개(원천 1,371만 개의 균일 표본)를
+     미리 담아 두고 화면에 걸치는 칸만 받습니다. 이 아래(14등보다 어두운 별)만 실시간 Gaia 조회가 맡습니다. */
   var TILE14_DIR = 'assets/data/gaia14/';
-  var TILE14_VER = '20261129.02';
+  var TILE14_VER = '20261203.01';
   var TILE14_Q = '?v=' + TILE14_VER;
-  /* 🌌 14~15등 Gaia DR3 전천 타일 — 2026-11-29(v3.5). Hugging Face 공개 저장소에서
+  /* 🌌 14~15등 Gaia DR4 전천 타일 — 2026-12-03(v3.99). Hugging Face 공개 저장소에서
      시야에 걸치는 칸만 받습니다(HF CDN 이 CORS 를 열어 두고 오래 캐시합니다). */
   var TILE15_DIR = 'https://huggingface.co/datasets/lucasorange0302/byeolneoul-gaia/resolve/main/g15/';
-  var TILE15_VER = '20261129.02';   // 타일을 새로 만들면 올리기
+  var TILE15_VER = '20261203.01';   // 타일을 새로 만들면 올리기
   var TILE15_Q = '?v=' + TILE15_VER;
   var TILE15_MAG = 15;              // 이 층의 한계 등급
   var TILE15_RMAX = 3.6;            // 이 반경(도) 이하에서만 14~15등 타일을 받습니다(데스크톱 576×324 카드 3° = 3.54°)
@@ -74,7 +79,7 @@
   var TILE15_HELD = 32;             // 메모리에 들고 있을 칸 수(LRU — 지금 시야의 칸은 지킵니다)
   var TILE15_COOL = 60000;          // 목록을 못 받았을 때 다시 시도하기까지(ms)
   var TILE_MAG = 12;           // 1단계 타일 한계 등급(HYG 5~12등, 11만 6천여 개)
-  var TILE14_MAG = 14;         // 2단계 타일 한계 등급(Gaia DR3 12~14등, 약 150만 개)
+  var TILE14_MAG = 14;         // 2단계 타일 한계 등급(Gaia DR4 12~14등, 약 150만 개)
   var LIVE_LOCAL_FOV = 60;     // 라이브 뷰: 이 시야(도) 이하에서 로컬 타일을 그립니다
   /* 2026-11-29(v3.2) — 실시간 Gaia 는 **1.2° 이하 초고배율 전용**으로 좁혔습니다.
      예전 20°(그리고 넓은 배경 원뿔 12°)에서는 7~8초 걸리는 넓은 원뿔 조회가 2°~12°
@@ -232,7 +237,7 @@
     return out;
   }
 
-  /* ---------------------------------------------- 12~14등 타일 (Gaia DR3)
+  /* ---------------------------------------------- 12~14등 타일 (Gaia DR4)
      파일: {k,ra0,ra1,d0,d1,n,enc:'b16',s:'<base64>'}
      별 하나 16바이트 — ra(3, 0.0001°) dec(3, +90° 뒤 0.0001°) mag(1, 0.01등)
      bp_rp(1, 0.02등·255=색없음) source_id(8, uint64 LE). */
@@ -241,7 +246,7 @@
     if (m14p) return m14p;
     m14p = fetch(TILE14_DIR + 'manifest.json' + TILE14_Q, { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error('manifest14 ' + r.status); return r.json(); })
-      .then(function (m) { m14 = m; m14err = null; return m; })
+      .then(function (m) { m14 = m; m14err = null; tileRelOf(m); return m; })
       .catch(function (e) { m14p = null; m14err = String(e && e.message || e); throw e; });
     return m14p;
   }
@@ -272,8 +277,19 @@
     return s;
   }
 
-  function decode14(doc) {
+  /* v3.99 — 타일 이름표의 판은 **목록 파일**이 알려 줍니다(`source: "Gaia DR4 …"`).
+     그래야 타일을 DR3 판으로 되돌려도 화면이 거짓 표기하지 않습니다. */
+  function tileRelOf(man) {
+    if (!man) return 'DR4';
+    if (man._rel) return man._rel;
+    man._rel = String(man.source || '').indexOf('DR4') >= 0 ? 'DR4'
+      : String(man.source || '').indexOf('DR3') >= 0 ? 'DR3' : 'DR4';
+    return man._rel;
+  }
+
+  function decode14(doc, rel) {
     if (doc._s) return doc._s;
+    rel = rel || doc.rel || 'DR4';
     var mo = doc.mo == null ? 12 : Number(doc.mo);   // 이 층의 등급 기준(12~14등은 12, 14~15등은 14)
     var str = atob(String(doc.s || '')), n = (str.length / 16) | 0, out = new Array(n);
     for (var i = 0; i < n; i++) {
@@ -283,7 +299,7 @@
       var mg = mo + str.charCodeAt(o + 6) / 100;
       var b = str.charCodeAt(o + 7);
       var id = u64str(str, o + 8);
-      out[i] = [ra, dc, mg, b === 255 ? null : b / 50 - 1, 'Gaia DR3 ' + id, 'g:' + id, id];
+      out[i] = [ra, dc, mg, b === 255 ? null : b / 50 - 1, 'Gaia ' + rel + ' ' + id, 'g:' + id, id];
     }
     doc._s = out;
     return out;
@@ -296,7 +312,8 @@
     fetch(TILE14_DIR + key + '.json' + TILE14_Q, { cache: 'default' })
       .then(function (r) { if (!r.ok) throw new Error(key + ' ' + r.status); return r.json(); })
       .then(function (doc) {
-        doc.s = decode14(doc);
+        doc.rel = tileRelOf(m14);
+        doc.s = decode14(doc, doc.rel);
         tiles14[key] = doc;
         stats.tileOk++;
         stats.stars += doc.s.length;
@@ -329,7 +346,7 @@
     for (var i = 0; i < need.length && i < 8; i++) loadTile14(need[i].k);
   }
 
-  /* ------------------------------------------------ 14~15등 타일 (HF · Gaia DR3)
+  /* ------------------------------------------------ 14~15등 타일 (HF · Gaia DR4)
      파일: {k,lv,ra0,ra1,d0,d1,n,mo:14,enc:'b16',s:'<base64>'} — 별 하나 16바이트 형식은
      12~14등과 같습니다. 칸이 7.5°~0.94° 로 달라 한 번에 100KB~300KB 씩 옵니다(중간값 109KB).
      목록(manifest.json)은 318KB 라 **필요할 때 한 번만** 받습니다. */
@@ -349,7 +366,7 @@
       .then(function (r) { if (!r.ok) throw new Error('manifest15 ' + r.status); return r.json(); })
       .then(function (m) {
         if (!m || !m.tiles || !m.tiles.length) throw new Error('manifest15 형식 아님');
-        m15 = m; m15err = null; m15failAt = 0;
+        m15 = m; m15err = null; m15failAt = 0; tileRelOf(m);
         return m;
       })
       .catch(function (e) {
@@ -368,7 +385,8 @@
     fetch(TILE15_DIR + key + '.json' + TILE15_Q, { cache: 'default' })
       .then(function (r) { if (!r.ok) throw new Error(key + ' ' + r.status); return r.json(); })
       .then(function (doc) {
-        doc.s = decode14(doc);
+        doc.rel = tileRelOf(m15);
+        doc.s = decode14(doc, doc.rel);
         tiles15[key] = doc;
         stats.tile15Ok++;
         stats.stars15 += doc.s.length;
@@ -499,10 +517,11 @@
         var a = dRa * cosD;
         if (a * a + dDec * dDec > radiusDeg * radiusDeg) continue;
         out.push({ ra: s[0], dec: s[1], mag: s[2], ci: s[3],
-                   name: s[4] || catalogName(s[5]) || '확장 성도 별', cat: s[5] || '', tile: near[i].k });
+                   name: s[4] || catalogName(s[5]) || '확장 성도 별', cat: s[5] || '', tile: near[i].k,
+                   rel: doc.rel });
       }
     }
-    /* 12~14등 층 — 이 층의 별만 화면에 그릴 때 'Gaia DR3' 로 열리게 id 를 함께 넘깁니다. */
+    /* 12~14등 층 — 이 층의 별만 화면에 그릴 때 'Gaia DR4' 로 열리게 id 를 함께 넘깁니다. */
     if (lim > TILE_MAG + 0.2 && m14) {
       var near2 = tilesNear(raDeg, decDeg, radiusDeg, m14);
       for (var k = 0; k < near2.length; k++) {
@@ -519,7 +538,7 @@
           var ax = gRa * cos2;
           if (ax * ax + gDec * gDec > radiusDeg * radiusDeg) continue;
           out.push({ ra: t[0], dec: t[1], mag: t[2], ci: t[3], name: t[4], cat: t[5],
-                     id: t[6], tile: near2[k].k, gaia: true });
+                     id: t[6], tile: near2[k].k, gaia: true, rel: doc2.rel });
         }
       }
     }
@@ -1414,6 +1433,8 @@
     /* 지금 실시간 Gaia 조회의 등급 하한(14~15등 타일이 있으면 15.0). */
     liveMagMin: liveMagMin,
     tiles15: function () { return Object.keys(tiles15); },
+    /* 타일 목록 파일이 알려 준 판 — 검증·표기용(DR4 판이면 DR4) */
+    tileRel: function () { return { t14: tileRelOf(m14), t15: tileRelOf(m15) }; },
     recenterGaia: function () { gi.key = null; },
     tileMag: TILE15_MAG,
     tileMag14: TILE14_MAG,
