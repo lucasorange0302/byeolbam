@@ -149,6 +149,12 @@
           <span class="tool-label">더보기</span>
         </button>
         <div class="more-menu" id="moreMenu" role="menu" aria-label="전체 목차" hidden>
+          <div class="more-group more-group-lead" role="group" aria-label="사용 설명서">
+            <a href="#manual" class="more-item more-item-lead" role="menuitem" id="moreManualLink">
+              <span class="mi-ico" aria-hidden="true">📘</span>
+              <span class="mi-txt"><b>별너울 사용 설명서</b><small>한눈에 보는 기능 안내 · 30초 시작</small></span>
+            </a>
+          </div>
           <div class="more-core" role="group" aria-label="주요 메뉴">
             <a href="#today" role="menuitem">오늘 밤</a>
             <a href="#skymap" role="menuitem">전천 지도</a>
@@ -267,7 +273,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.95</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.96</p>
         </div>
       </div>
     </div>
@@ -1528,6 +1534,172 @@
       <p class="section-sub">천문학 발견·망원경·천체 현상과 로켓 발사·우주탐사 소식을 한곳에 모았습니다. 기사를 누르면 요약과 원문 링크가 열리고, 인터넷이 끊겨도 검증된 한국어 소식을 볼 수 있습니다.</p>
     </div>
     <div id="newsApp"></div>
+  </div>
+</section>
+
+<!-- ===================== 16. 사용 설명서 ===================== -->
+<section class="section section-alt" id="manual" data-view="manual">
+  <div class="wrap">
+    <div class="section-head mn-head">
+      <p class="eyebrow">📘 별너울 사용 설명서</p>
+      <h2>기능이 많아도, <span class="grad">30초</span>면 시작합니다</h2>
+      <p class="section-sub">세 단계로 오늘 밤 하늘을 열고, 아래 카드에서 필요한 기능만 누르면 그 화면으로 바로 갑니다. 외울 것은 없습니다.</p>
+    </div>
+
+    <div class="mn-block">
+      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">1</span>30초 시작하기</h3>
+      <div class="mn-steps">
+        <a class="mn-step" href="#today">
+          <span class="mn-step-top"><span class="mn-no" aria-hidden="true">①</span><span class="mn-ico" aria-hidden="true">🌙</span></span>
+          <b>오늘 밤</b>
+          <span class="mn-desc">오늘 별 보기 좋은 시간·구름·추천 천체를 확인하세요.</span>
+          <span class="mn-go" aria-hidden="true">확인하기 →</span>
+        </a>
+        <a class="mn-step" href="#live">
+          <span class="mn-step-top"><span class="mn-no" aria-hidden="true">②</span><span class="mn-ico" aria-hidden="true">🧭</span></span>
+          <b>라이브</b>
+          <span class="mn-desc">폰을 하늘로 비추면 별·성운·별자리를 바로 찾아 줍니다.</span>
+          <span class="mn-meta"><span class="mn-chip">최대 180° 시야</span><span class="mn-chip">시간 감기</span></span>
+          <span class="mn-go" aria-hidden="true">하늘 열기 →</span>
+        </a>
+        <a class="mn-step" href="#skymap">
+          <span class="mn-step-top"><span class="mn-no" aria-hidden="true">③</span><span class="mn-ico" aria-hidden="true">🗺</span></span>
+          <b>지도 · 도감</b>
+          <span class="mn-desc">밤하늘 전체 한 장, 그리고 천체마다 상세 정보와 난이도.</span>
+          <span class="mn-go" aria-hidden="true">둘러보기 →</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="mn-block">
+      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">2</span>하단 5개 탭 한눈에 <small>누르면 바로 그 화면</small></h3>
+      <div class="mn-tabs">
+        <a class="mn-tab" href="#today">
+          <span class="mn-tab-ico" aria-hidden="true">🌙</span>
+          <span class="mn-tab-txt"><b>오늘 밤</b><small>관측 지수 · 구름 · 추천 천체</small></span>
+          <span class="mn-tab-go" aria-hidden="true">→</span>
+        </a>
+        <a class="mn-tab" href="#skymap">
+          <span class="mn-tab-ico" aria-hidden="true">🗺</span>
+          <span class="mn-tab-txt"><b>지도</b><small>밤하늘 전체를 한 장으로</small></span>
+          <span class="mn-tab-go" aria-hidden="true">→</span>
+        </a>
+        <a class="mn-tab" href="#live">
+          <span class="mn-tab-ico" aria-hidden="true">🧭</span>
+          <span class="mn-tab-txt"><b>라이브</b><small>폰을 든 채로 별 찾기</small></span>
+          <span class="mn-tab-go" aria-hidden="true">→</span>
+        </a>
+        <a class="mn-tab" href="#catalog">
+          <span class="mn-tab-ico" aria-hidden="true">🔭</span>
+          <span class="mn-tab-txt"><b>도감</b><small>천체 2,571 · 별자리 88</small></span>
+          <span class="mn-tab-go" aria-hidden="true">→</span>
+        </a>
+        <button class="mn-tab" type="button" data-manual-more>
+          <span class="mn-tab-ico" aria-hidden="true">☰</span>
+          <span class="mn-tab-txt"><b>더보기</b><small>달력·명소·학습관·설정까지</small></span>
+          <span class="mn-tab-go" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mn-block">
+      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">3</span>더보기 주요 기능 <small>4묶음 · 한 줄씩</small></h3>
+      <div class="mn-cats">
+        <div class="mn-cat">
+          <p class="mn-cat-head"><span aria-hidden="true">🔭</span> 관측 준비</p>
+          <a class="mn-row" href="#calendar">
+            <span class="mn-row-ico" aria-hidden="true">📅</span>
+            <span class="mn-row-txt"><b>관측 달력</b><small>2026~2027 천문 일정 · 유성우·식 D-Day</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+          <a class="mn-row" href="#sites">
+            <span class="mn-row-ico" aria-hidden="true">🏕️</span>
+            <span class="mn-row-txt"><b>관측 명소 34곳</b><small>광공해 등급 · 공식 사이트 · 예약 안내</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+          <a class="mn-row" href="#lab">
+            <span class="mn-row-ico" aria-hidden="true">🧮</span>
+            <span class="mn-row-txt"><b>촬영 · 광학 계산기</b><small>노출 · 화각 · 배율 · 한계등급</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+          <a class="mn-row" href="#live">
+            <span class="mn-row-ico" aria-hidden="true">🔭</span>
+            <span class="mn-row-txt"><b>화각 · 위성 · 이벤트</b><small>라이브 오른쪽 🔭 · 🛰 버튼과 ⚙ 조작</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="mn-cat">
+          <p class="mn-cat-head"><span aria-hidden="true">📸</span> 사진 · 소통</p>
+          <a class="mn-row" href="#mysky">
+            <span class="mn-row-ico" aria-hidden="true">📸</span>
+            <span class="mn-row-txt"><b>내가 찍은 하늘</b><small>내 사진으로 채우는 사진첩</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+          <a class="mn-row" href="#board">
+            <span class="mn-row-ico" aria-hidden="true">💬</span>
+            <span class="mn-row-txt"><b>공유 게시판</b><small>관측 후기 · 질문 · 장비 이야기</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+          <a class="mn-row" href="#spacearchive">
+            <span class="mn-row-ico" aria-hidden="true">🛰️</span>
+            <span class="mn-row-txt"><b>NASA 자료관</b><small>세계 우주기관의 실제 사진 1만 장</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+          <a class="mn-row" href="#records">
+            <span class="mn-row-ico" aria-hidden="true">🏆</span>
+            <span class="mn-row-txt"><b>천체 기록관</b><small>제일 큰 · 밝은 · 먼 것 28종</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="mn-cat">
+          <p class="mn-cat-head"><span aria-hidden="true">📖</span> 배우기 · 소식</p>
+          <a class="mn-row" href="#learn">
+            <span class="mn-row-ico" aria-hidden="true">🎓</span>
+            <span class="mn-row-txt"><b>천문 학습관</b><small>교육과정 실험 · Q&amp;A · 천문학사</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+          <a class="mn-row" href="#guide">
+            <span class="mn-row-ico" aria-hidden="true">📖</span>
+            <span class="mn-row-txt"><b>초보자 가이드 · 용어사전</b><small>첫 관측 7단계 · 용어 89개</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+          <a class="mn-row" href="#news">
+            <span class="mn-row-ico" aria-hidden="true">📰</span>
+            <span class="mn-row-txt"><b>우주 뉴스</b><small>관측 · 로켓 발사 소식</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="mn-cat">
+          <p class="mn-cat-head"><span aria-hidden="true">✨</span> 편의 기능</p>
+          <button class="mn-row" type="button" data-open="cookie">
+            <span class="mn-row-ico" aria-hidden="true">🍪</span>
+            <span class="mn-row-txt"><b>우주 쿠키</b><small>하루 한 조각 우주 상식</small></span>
+            <span class="mn-row-go" aria-hidden="true">열기</span>
+          </button>
+          <button class="mn-row" type="button" data-open="ai">
+            <span class="mn-row-ico" aria-hidden="true">🤖</span>
+            <span class="mn-row-txt"><b>AI 도우미</b><small>이 사이트의 하늘 정보로 답합니다</small></span>
+            <span class="mn-row-go" aria-hidden="true">열기</span>
+          </button>
+          <a class="mn-row" href="#mypage">
+            <span class="mn-row-ico" aria-hidden="true">👤</span>
+            <span class="mn-row-txt"><b>로그인 · 마이페이지</b><small>글쓰기 로그인 · 즐겨찾기 · 내 활동</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mn-block">
+      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">4</span>알아두면 좋은 조작 팁</h3>
+      <ul class="mn-tips">
+        <li><span aria-hidden="true">🔍</span><span><b>시야와 시간</b> — 라이브 추적 중 <kbd>＋</kbd>/<kbd>−</kbd>로 시야를 최대 180°까지 넓히고, <kbd>🕒</kbd>로 시간을 앞·뒤로 감습니다.</span></li>
+        <li><span aria-hidden="true">⭐</span><span><b>즐겨찾기</b> — <kbd>⭐</kbd>로 담아 두면 라이브 하늘의 ⭐ 목록에서 한 번에 조준합니다.</span></li>
+        <li><span aria-hidden="true">🔴</span><span><b>야간 눈 보호</b> — 오른쪽 위 <kbd>레드</kbd>를 켜면 모든 화면이 붉게 바뀝니다. <kbd>더보기 → 📲 앱</kbd>으로 홈 화면에 추가할 수 있습니다.</span></li>
+        <li><span aria-hidden="true">🍪</span><span><b>우주 쿠키</b> — 떠다니는 쿠키가 거슬리면 <kbd>더보기 → 빠른 실행</kbd>에서 숨기거나 다시 켭니다.</span></li>
+      </ul>
+      <p class="mn-foot">설명이 부족한 곳이 있으면 <b>더보기 → 💬 사용자 피드백</b>으로 알려 주세요. 바로 고칩니다.</p>
+    </div>
   </div>
 </section>
 

@@ -144,8 +144,15 @@ def part_a(br, base):
     dso = [x['name'] for x in r['dso']]
     ok('A1 남쪽 하늘(고도 −53°, 69°) — 주요 별 이름 4개 이상 (v3.94 에서는 0개)',
        len(names) >= 4, names)
+    # 실행 시각(LST)에 따라 두 은하가 제보 화면(157°·−53°·69°) 밖으로 나갈 수 있습니다(22시 무렵 소마젤란은하).
+    # 두 은하가 함께 보이는 쪽(적경 3h · 적위 −71°, 둘은 하늘에서 약 22° 떨어짐)으로 시선을 옮겨 확인합니다.
+    pair = ('대마젤란은하', '소마젤란은하')
+    if not all(n in dso for n in pair):
+        pg.evaluate(SET_RADEC, [3.0, -71.0, 69])
+        pg.wait_for_timeout(300)
+        dso = [x['name'] for x in rd(pg)['dso']]
     ok('A2 남쪽 하늘 — 성운·성단·은하 이름에 대마젤란은하·소마젤란은하 포함 (v3.94 에서는 0개)',
-       '대마젤란은하' in dso and '소마젤란은하' in dso, dso)
+       all(n in dso for n in pair), dso)
     ok('A3 남쪽 하늘 — 별자리 이름도 그대로 10개 이상', len(r['cons']) >= 10,
        [c['name'] for c in r['cons']][:8])
     ok('A4 남쪽 하늘 — 이름표가 모두 화면 안(여백 16·24px)', not labels_inside(r), labels_inside(r))
@@ -277,14 +284,14 @@ def part_g():
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
     rd_ = (ROOT / 'README.md').read_text(encoding='utf-8')
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('G1 APP_RELEASE 39 · APP_PATCH 5 (v3.95)',
-       "const APP_RELEASE = '39'" in app and bool(pm) and pm.group(1) == '5',
+    ok('G1 APP_RELEASE 39 · APP_PATCH 6 (v3.96)',
+       "const APP_RELEASE = '39'" in app and bool(pm) and pm.group(1) == '6',
        {'patch': pm.group(1) if pm else None})
     for name in ('index.html', 'mobile.html', 'desktop.html', '별너울지도.html'):
         html = (ROOT / name).read_text(encoding='utf-8')
-        ok('G2 %s — 「별너울 v3.95」 · v3.94 없음' % name,
-           '별너울 v3.95' in html and '별너울 v3.94' not in html, '')
-    ok('G3 sw.js 캐시 2026-12-02.6', "var VERSION = '2026-12-02.6'" in sw, '')
+        ok('G2 %s — 「별너울 v3.96」 · v3.95 없음' % name,
+           '별너울 v3.96' in html and '별너울 v3.95' not in html, '')
+    ok('G3 sw.js 캐시 2026-12-02.7', "var VERSION = '2026-12-02.7'" in sw, '')
     ok('G4 README 39.5 절', '## 2026-12-02 업데이트 (39.5)' in rd_, '')
     ok('G5 단일 파일판 — 외부 script 0',
        '<script src=' not in (ROOT / '별너울지도.html').read_text(encoding='utf-8'), '')

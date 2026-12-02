@@ -6549,7 +6549,9 @@
           (`.search-box > svg { flex: 0 0 auto }` + 입력칸 min-width:0).
        ② 검사 도구 정리 — v3.93 의 C2 가 손으로 고른 7개 이름만 봐서 시각·계절에 따라 실패하던 것,
           실서버 점검표가 v3.8x 만 받고 기상 API 가 막힌 환경에서 구름칸을 무조건 실패로 보던 것. */
-  const APP_PATCH = '5';
+  /* v3.96 — 사용 설명서(#manual): 「기능이 너무 많다」 → ☰ 더보기 맨 위 📘 한 항목 + 30초 시작·탭 5개·
+     더보기 4묶음·조작 팁 4줄로 정리한 안내 화면(카드/칩 위주, 긴 문단 없음). */
+  const APP_PATCH = '6';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;

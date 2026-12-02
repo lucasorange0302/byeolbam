@@ -5228,3 +5228,159 @@ body.au-open .cookie-float { display: none; }
 }
 .bd-cmt.is-pending { border-color: rgba(255, 178, 80, .35); background: rgba(255, 178, 80, .05); }
 .ms-badge-pend { background: rgba(255, 178, 80, .9) !important; color: #23160a !important; }
+
+/* =========================================================================
+   📘 별너울 사용 설명서 (#manual) — v3.96
+   남현님 요청 「기능이 너무 많다 · 간단하게 · 가독성 높게」
+   → 긴 문단 없이 넓은 여백 · 한 줄 설명 · 카드/칩 위주. 모든 색은 토큰이라
+     레드라이트(body.red)에서도 그대로 붉게 바뀝니다.
+   ========================================================================= */
+.mn-head { max-width: 720px; }
+.mn-block { margin: 0 0 38px; }
+.mn-block:last-child { margin-bottom: 0; }
+.mn-h {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  margin: 0 0 14px; font-size: 1rem; font-weight: 800; letter-spacing: -.01em;
+}
+.mn-h-no {
+  flex: 0 0 auto; width: 22px; height: 22px; display: inline-grid; place-items: center;
+  border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+  font-size: .74rem; font-weight: 800;
+}
+.mn-h small { font-size: .74rem; font-weight: 600; color: var(--faint); }
+
+/* ---------------------------------------------------------- 30초 시작하기 */
+.mn-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mn-step {
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+  padding: 18px 18px 15px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--panel);
+  color: var(--text); text-decoration: none;
+  transition: border-color .18s, background .18s, transform .18s;
+}
+.mn-step-top { display: flex; align-items: center; gap: 8px; }
+.mn-no { font-size: .8rem; font-weight: 800; color: var(--accent); }
+.mn-ico { font-size: 1.55rem; line-height: 1; }
+.mn-step > b { font-size: 1.04rem; font-weight: 800; }
+.mn-desc { color: var(--muted); font-size: .87rem; line-height: 1.6; }
+.mn-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.mn-chip {
+  padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border-hi);
+  background: rgba(255, 255, 255, .05); color: var(--muted);
+  font-size: .7rem; font-weight: 700; white-space: nowrap;
+}
+.mn-go { margin-top: auto; padding-top: 8px; font-size: .8rem; font-weight: 800; color: var(--accent); }
+
+/* -------------------------------------------------- 하단 5개 탭 한눈에 */
+.mn-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+/* 좁아지면 3열 → 2열 → 1열. 2열일 때는 마지막 「더보기」가 한 줄을 다 써서 혼자 남지 않게. */
+@media (max-width: 1080px) { .mn-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .mn-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mn-tab:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 359px) {
+  .mn-tabs { grid-template-columns: minmax(0, 1fr); }
+  .mn-tab:last-child { grid-column: auto; }
+}
+.mn-tab {
+  display: flex; align-items: center; gap: 10px; min-width: 0; width: 100%;
+  padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
+  background: rgba(255, 255, 255, .03); color: var(--text);
+  font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+  transition: border-color .18s, background .18s;
+}
+.mn-tab-ico {
+  flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center;
+  border-radius: 9px; background: var(--accent-soft); font-size: 15px;
+}
+.mn-tab-txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.mn-tab-txt b { font-size: .92rem; font-weight: 800; }
+.mn-tab-txt small { font-size: .76rem; color: var(--muted); line-height: 1.45; }
+.mn-tab-go { flex: 0 0 auto; margin-left: auto; color: var(--faint); font-size: .84rem; }
+
+/* ------------------------------------------------- 더보기 주요 기능 4묶음 */
+.mn-cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mn-cat {
+  min-width: 0; padding: 14px 14px 10px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--panel);
+}
+.mn-cat-head {
+  display: flex; align-items: center; gap: 7px; margin: 0 0 8px;
+  font-size: .82rem; font-weight: 800; color: var(--accent);
+}
+.mn-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0;
+  padding: 8px; border: 0; border-radius: 12px; background: none;
+  color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+  transition: background .16s;
+}
+.mn-row-ico {
+  flex: 0 0 auto; width: 26px; height: 26px; display: grid; place-items: center;
+  border-radius: 8px; background: rgba(255, 255, 255, .06); font-size: 13px;
+}
+.mn-row-txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.mn-row-txt b { font-size: .9rem; font-weight: 700; }
+.mn-row-txt small { font-size: .76rem; color: var(--muted); line-height: 1.45; }
+.mn-row-go { flex: 0 0 auto; margin-left: auto; color: var(--faint); font-size: .75rem; white-space: nowrap; }
+
+/* ----------------------------------------------------------- 조작 팁 4줄 */
+.mn-tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mn-tips li {
+  display: flex; align-items: flex-start; gap: 10px; min-width: 0;
+  padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+  background: rgba(255, 255, 255, .03);
+  color: var(--muted); font-size: .85rem; line-height: 1.65;
+}
+.mn-tips li > span:first-child { flex: 0 0 auto; font-size: .95rem; line-height: 1.5; }
+.mn-tips b { color: var(--text); font-weight: 700; }
+.mn-tips kbd {
+  display: inline-block; margin: 0 1px; padding: 0 5px; border-radius: 5px;
+  border: 1px solid var(--border-hi); background: rgba(255, 255, 255, .07);
+  font: inherit; font-size: .8em; font-weight: 700; color: var(--text);
+}
+.mn-foot {
+  margin: 14px 0 0; font-size: .78rem; line-height: 1.6; color: var(--faint);
+}
+.mn-foot b { color: var(--accent); font-weight: 700; }
+
+@media (hover: hover) and (pointer: fine) {
+  .mn-step:hover, .mn-tab:hover { border-color: var(--accent); background: var(--panel-hi); text-decoration: none; }
+  .mn-step:hover { transform: translateY(-2px); }
+  .mn-row:hover { background: rgba(255, 255, 255, .06); text-decoration: none; }
+}
+
+@media (max-width: 720px) {
+  .mn-steps { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .mn-step { padding: 15px 15px 13px; }
+  .mn-cats { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .mn-block { margin-bottom: 30px; }
+}
+@media (max-width: 359px) {
+  .mn-tabs { gap: 8px; }
+  .mn-tips li { font-size: .82rem; padding: 11px 12px; }
+}
+
+/* 레드라이트 — 흰색 반투명 바탕만 붉게 */
+body.red .mn-tab,
+body.red .mn-tips li { background: rgba(255, 106, 61, .07); }
+body.red .mn-chip,
+body.red .mn-row-ico,
+body.red .mn-tips kbd { background: rgba(255, 106, 61, .14); }
+@media (hover: hover) and (pointer: fine) {
+  body.red .mn-row:hover { background: rgba(255, 106, 61, .12); }
+}
+
+/* ☰ 더보기 맨 위 — 📘 사용 설명서 (가장 눈에 띄는 첫 항목) */
+.more-group-lead { padding: 6px 2px 10px; border-top: 0; }
+.more-item-lead {
+  padding: 10px; border: 1px solid rgba(255, 212, 121, .34);
+  background: var(--accent-soft);
+}
+.more-item-lead .mi-txt b { color: var(--accent); }
+.more-item-lead .mi-ico { background: rgba(255, 212, 121, .16); }
+body.red .more-item-lead { border-color: var(--border-hi); background: rgba(255, 106, 61, .12); }
+body.red .more-item-lead .mi-txt b { color: var(--accent); }
+body.red .more-item-lead .mi-ico { background: rgba(255, 106, 61, .16); }
+/* 좁은 화면(≤560px)은 메뉴 항목의 설명을 숨기지만, 설명서 항목의 「30초 시작」 문구는 남깁니다. */
+.more-item-lead .mi-txt small { display: block; line-height: 1.35; }

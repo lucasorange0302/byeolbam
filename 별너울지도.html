@@ -5300,6 +5300,162 @@ body.au-open .cookie-float { display: none; }
 .bd-cmt.is-pending { border-color: rgba(255, 178, 80, .35); background: rgba(255, 178, 80, .05); }
 .ms-badge-pend { background: rgba(255, 178, 80, .9) !important; color: #23160a !important; }
 
+/* =========================================================================
+   📘 별너울 사용 설명서 (#manual) — v3.96
+   남현님 요청 「기능이 너무 많다 · 간단하게 · 가독성 높게」
+   → 긴 문단 없이 넓은 여백 · 한 줄 설명 · 카드/칩 위주. 모든 색은 토큰이라
+     레드라이트(body.red)에서도 그대로 붉게 바뀝니다.
+   ========================================================================= */
+.mn-head { max-width: 720px; }
+.mn-block { margin: 0 0 38px; }
+.mn-block:last-child { margin-bottom: 0; }
+.mn-h {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  margin: 0 0 14px; font-size: 1rem; font-weight: 800; letter-spacing: -.01em;
+}
+.mn-h-no {
+  flex: 0 0 auto; width: 22px; height: 22px; display: inline-grid; place-items: center;
+  border-radius: 50%; background: var(--accent-soft); color: var(--accent);
+  font-size: .74rem; font-weight: 800;
+}
+.mn-h small { font-size: .74rem; font-weight: 600; color: var(--faint); }
+
+/* ---------------------------------------------------------- 30초 시작하기 */
+.mn-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.mn-step {
+  display: flex; flex-direction: column; gap: 6px; min-width: 0;
+  padding: 18px 18px 15px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--panel);
+  color: var(--text); text-decoration: none;
+  transition: border-color .18s, background .18s, transform .18s;
+}
+.mn-step-top { display: flex; align-items: center; gap: 8px; }
+.mn-no { font-size: .8rem; font-weight: 800; color: var(--accent); }
+.mn-ico { font-size: 1.55rem; line-height: 1; }
+.mn-step > b { font-size: 1.04rem; font-weight: 800; }
+.mn-desc { color: var(--muted); font-size: .87rem; line-height: 1.6; }
+.mn-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.mn-chip {
+  padding: 2px 9px; border-radius: 999px; border: 1px solid var(--border-hi);
+  background: rgba(255, 255, 255, .05); color: var(--muted);
+  font-size: .7rem; font-weight: 700; white-space: nowrap;
+}
+.mn-go { margin-top: auto; padding-top: 8px; font-size: .8rem; font-weight: 800; color: var(--accent); }
+
+/* -------------------------------------------------- 하단 5개 탭 한눈에 */
+.mn-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+/* 좁아지면 3열 → 2열 → 1열. 2열일 때는 마지막 「더보기」가 한 줄을 다 써서 혼자 남지 않게. */
+@media (max-width: 1080px) { .mn-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) {
+  .mn-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mn-tab:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 359px) {
+  .mn-tabs { grid-template-columns: minmax(0, 1fr); }
+  .mn-tab:last-child { grid-column: auto; }
+}
+.mn-tab {
+  display: flex; align-items: center; gap: 10px; min-width: 0; width: 100%;
+  padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border);
+  background: rgba(255, 255, 255, .03); color: var(--text);
+  font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+  transition: border-color .18s, background .18s;
+}
+.mn-tab-ico {
+  flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center;
+  border-radius: 9px; background: var(--accent-soft); font-size: 15px;
+}
+.mn-tab-txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.mn-tab-txt b { font-size: .92rem; font-weight: 800; }
+.mn-tab-txt small { font-size: .76rem; color: var(--muted); line-height: 1.45; }
+.mn-tab-go { flex: 0 0 auto; margin-left: auto; color: var(--faint); font-size: .84rem; }
+
+/* ------------------------------------------------- 더보기 주요 기능 4묶음 */
+.mn-cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.mn-cat {
+  min-width: 0; padding: 14px 14px 10px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--panel);
+}
+.mn-cat-head {
+  display: flex; align-items: center; gap: 7px; margin: 0 0 8px;
+  font-size: .82rem; font-weight: 800; color: var(--accent);
+}
+.mn-row {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-width: 0;
+  padding: 8px; border: 0; border-radius: 12px; background: none;
+  color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer;
+  transition: background .16s;
+}
+.mn-row-ico {
+  flex: 0 0 auto; width: 26px; height: 26px; display: grid; place-items: center;
+  border-radius: 8px; background: rgba(255, 255, 255, .06); font-size: 13px;
+}
+.mn-row-txt { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.mn-row-txt b { font-size: .9rem; font-weight: 700; }
+.mn-row-txt small { font-size: .76rem; color: var(--muted); line-height: 1.45; }
+.mn-row-go { flex: 0 0 auto; margin-left: auto; color: var(--faint); font-size: .75rem; white-space: nowrap; }
+
+/* ----------------------------------------------------------- 조작 팁 4줄 */
+.mn-tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mn-tips li {
+  display: flex; align-items: flex-start; gap: 10px; min-width: 0;
+  padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border);
+  background: rgba(255, 255, 255, .03);
+  color: var(--muted); font-size: .85rem; line-height: 1.65;
+}
+.mn-tips li > span:first-child { flex: 0 0 auto; font-size: .95rem; line-height: 1.5; }
+.mn-tips b { color: var(--text); font-weight: 700; }
+.mn-tips kbd {
+  display: inline-block; margin: 0 1px; padding: 0 5px; border-radius: 5px;
+  border: 1px solid var(--border-hi); background: rgba(255, 255, 255, .07);
+  font: inherit; font-size: .8em; font-weight: 700; color: var(--text);
+}
+.mn-foot {
+  margin: 14px 0 0; font-size: .78rem; line-height: 1.6; color: var(--faint);
+}
+.mn-foot b { color: var(--accent); font-weight: 700; }
+
+@media (hover: hover) and (pointer: fine) {
+  .mn-step:hover, .mn-tab:hover { border-color: var(--accent); background: var(--panel-hi); text-decoration: none; }
+  .mn-step:hover { transform: translateY(-2px); }
+  .mn-row:hover { background: rgba(255, 255, 255, .06); text-decoration: none; }
+}
+
+@media (max-width: 720px) {
+  .mn-steps { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .mn-step { padding: 15px 15px 13px; }
+  .mn-cats { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .mn-block { margin-bottom: 30px; }
+}
+@media (max-width: 359px) {
+  .mn-tabs { gap: 8px; }
+  .mn-tips li { font-size: .82rem; padding: 11px 12px; }
+}
+
+/* 레드라이트 — 흰색 반투명 바탕만 붉게 */
+body.red .mn-tab,
+body.red .mn-tips li { background: rgba(255, 106, 61, .07); }
+body.red .mn-chip,
+body.red .mn-row-ico,
+body.red .mn-tips kbd { background: rgba(255, 106, 61, .14); }
+@media (hover: hover) and (pointer: fine) {
+  body.red .mn-row:hover { background: rgba(255, 106, 61, .12); }
+}
+
+/* ☰ 더보기 맨 위 — 📘 사용 설명서 (가장 눈에 띄는 첫 항목) */
+.more-group-lead { padding: 6px 2px 10px; border-top: 0; }
+.more-item-lead {
+  padding: 10px; border: 1px solid rgba(255, 212, 121, .34);
+  background: var(--accent-soft);
+}
+.more-item-lead .mi-txt b { color: var(--accent); }
+.more-item-lead .mi-ico { background: rgba(255, 212, 121, .16); }
+body.red .more-item-lead { border-color: var(--border-hi); background: rgba(255, 106, 61, .12); }
+body.red .more-item-lead .mi-txt b { color: var(--accent); }
+body.red .more-item-lead .mi-ico { background: rgba(255, 106, 61, .16); }
+/* 좁은 화면(≤560px)은 메뉴 항목의 설명을 숨기지만, 설명서 항목의 「30초 시작」 문구는 남깁니다. */
+.more-item-lead .mi-txt small { display: block; line-height: 1.35; }
+
 </style>
 <!-- 홈 화면 설치(PWA) -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -5645,6 +5801,12 @@ body.au-open .cookie-float { display: none; }
           <span class="tool-label">더보기</span>
         </button>
         <div class="more-menu" id="moreMenu" role="menu" aria-label="전체 목차" hidden>
+          <div class="more-group more-group-lead" role="group" aria-label="사용 설명서">
+            <a href="#manual" class="more-item more-item-lead" role="menuitem" id="moreManualLink">
+              <span class="mi-ico" aria-hidden="true">📘</span>
+              <span class="mi-txt"><b>별너울 사용 설명서</b><small>한눈에 보는 기능 안내 · 30초 시작</small></span>
+            </a>
+          </div>
           <div class="more-core" role="group" aria-label="주요 메뉴">
             <a href="#today" role="menuitem">오늘 밤</a>
             <a href="#skymap" role="menuitem">전천 지도</a>
@@ -5763,7 +5925,7 @@ body.au-open .cookie-float { display: none; }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.95</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.96</p>
         </div>
       </div>
     </div>
@@ -7024,6 +7186,172 @@ body.au-open .cookie-float { display: none; }
       <p class="section-sub">천문학 발견·망원경·천체 현상과 로켓 발사·우주탐사 소식을 한곳에 모았습니다. 기사를 누르면 요약과 원문 링크가 열리고, 인터넷이 끊겨도 검증된 한국어 소식을 볼 수 있습니다.</p>
     </div>
     <div id="newsApp"></div>
+  </div>
+</section>
+
+<!-- ===================== 16. 사용 설명서 ===================== -->
+<section class="section section-alt" id="manual" data-view="manual">
+  <div class="wrap">
+    <div class="section-head mn-head">
+      <p class="eyebrow">📘 별너울 사용 설명서</p>
+      <h2>기능이 많아도, <span class="grad">30초</span>면 시작합니다</h2>
+      <p class="section-sub">세 단계로 오늘 밤 하늘을 열고, 아래 카드에서 필요한 기능만 누르면 그 화면으로 바로 갑니다. 외울 것은 없습니다.</p>
+    </div>
+
+    <div class="mn-block">
+      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">1</span>30초 시작하기</h3>
+      <div class="mn-steps">
+        <a class="mn-step" href="#today">
+          <span class="mn-step-top"><span class="mn-no" aria-hidden="true">①</span><span class="mn-ico" aria-hidden="true">🌙</span></span>
+          <b>오늘 밤</b>
+          <span class="mn-desc">오늘 별 보기 좋은 시간·구름·추천 천체를 확인하세요.</span>
+          <span class="mn-go" aria-hidden="true">확인하기 →</span>
+        </a>
+        <a class="mn-step" href="#live">
+          <span class="mn-step-top"><span class="mn-no" aria-hidden="true">②</span><span class="mn-ico" aria-hidden="true">🧭</span></span>
+          <b>라이브</b>
+          <span class="mn-desc">폰을 하늘로 비추면 별·성운·별자리를 바로 찾아 줍니다.</span>
+          <span class="mn-meta"><span class="mn-chip">최대 180° 시야</span><span class="mn-chip">시간 감기</span></span>
+          <span class="mn-go" aria-hidden="true">하늘 열기 →</span>
+        </a>
+        <a class="mn-step" href="#skymap">
+          <span class="mn-step-top"><span class="mn-no" aria-hidden="true">③</span><span class="mn-ico" aria-hidden="true">🗺</span></span>
+          <b>지도 · 도감</b>
+          <span class="mn-desc">밤하늘 전체 한 장, 그리고 천체마다 상세 정보와 난이도.</span>
+          <span class="mn-go" aria-hidden="true">둘러보기 →</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="mn-block">
+      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">2</span>하단 5개 탭 한눈에 <small>누르면 바로 그 화면</small></h3>
+      <div class="mn-tabs">
+        <a class="mn-tab" href="#today">
+          <span class="mn-tab-ico" aria-hidden="true">🌙</span>
+          <span class="mn-tab-txt"><b>오늘 밤</b><small>관측 지수 · 구름 · 추천 천체</small></span>
+          <span class="mn-tab-go" aria-hidden="true">→</span>
+        </a>
+        <a class="mn-tab" href="#skymap">
+          <span class="mn-tab-ico" aria-hidden="true">🗺</span>
+          <span class="mn-tab-txt"><b>지도</b><small>밤하늘 전체를 한 장으로</small></span>
+          <span class="mn-tab-go" aria-hidden="true">→</span>
+        </a>
+        <a class="mn-tab" href="#live">
+          <span class="mn-tab-ico" aria-hidden="true">🧭</span>
+          <span class="mn-tab-txt"><b>라이브</b><small>폰을 든 채로 별 찾기</small></span>
+          <span class="mn-tab-go" aria-hidden="true">→</span>
+        </a>
+        <a class="mn-tab" href="#catalog">
+          <span class="mn-tab-ico" aria-hidden="true">🔭</span>
+          <span class="mn-tab-txt"><b>도감</b><small>천체 2,571 · 별자리 88</small></span>
+          <span class="mn-tab-go" aria-hidden="true">→</span>
+        </a>
+        <button class="mn-tab" type="button" data-manual-more>
+          <span class="mn-tab-ico" aria-hidden="true">☰</span>
+          <span class="mn-tab-txt"><b>더보기</b><small>달력·명소·학습관·설정까지</small></span>
+          <span class="mn-tab-go" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mn-block">
+      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">3</span>더보기 주요 기능 <small>4묶음 · 한 줄씩</small></h3>
+      <div class="mn-cats">
+        <div class="mn-cat">
+          <p class="mn-cat-head"><span aria-hidden="true">🔭</span> 관측 준비</p>
+          <a class="mn-row" href="#calendar">
+            <span class="mn-row-ico" aria-hidden="true">📅</span>
+            <span class="mn-row-txt"><b>관측 달력</b><small>2026~2027 천문 일정 · 유성우·식 D-Day</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+          <a class="mn-row" href="#sites">
+            <span class="mn-row-ico" aria-hidden="true">🏕️</span>
+            <span class="mn-row-txt"><b>관측 명소 34곳</b><small>광공해 등급 · 공식 사이트 · 예약 안내</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+          <a class="mn-row" href="#lab">
+            <span class="mn-row-ico" aria-hidden="true">🧮</span>
+            <span class="mn-row-txt"><b>촬영 · 광학 계산기</b><small>노출 · 화각 · 배율 · 한계등급</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+          <a class="mn-row" href="#live">
+            <span class="mn-row-ico" aria-hidden="true">🔭</span>
+            <span class="mn-row-txt"><b>화각 · 위성 · 이벤트</b><small>라이브 오른쪽 🔭 · 🛰 버튼과 ⚙ 조작</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="mn-cat">
+          <p class="mn-cat-head"><span aria-hidden="true">📸</span> 사진 · 소통</p>
+          <a class="mn-row" href="#mysky">
+            <span class="mn-row-ico" aria-hidden="true">📸</span>
+            <span class="mn-row-txt"><b>내가 찍은 하늘</b><small>내 사진으로 채우는 사진첩</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+          <a class="mn-row" href="#board">
+            <span class="mn-row-ico" aria-hidden="true">💬</span>
+            <span class="mn-row-txt"><b>공유 게시판</b><small>관측 후기 · 질문 · 장비 이야기</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+          <a class="mn-row" href="#spacearchive">
+            <span class="mn-row-ico" aria-hidden="true">🛰️</span>
+            <span class="mn-row-txt"><b>NASA 자료관</b><small>세계 우주기관의 실제 사진 1만 장</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+          <a class="mn-row" href="#records">
+            <span class="mn-row-ico" aria-hidden="true">🏆</span>
+            <span class="mn-row-txt"><b>천체 기록관</b><small>제일 큰 · 밝은 · 먼 것 28종</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="mn-cat">
+          <p class="mn-cat-head"><span aria-hidden="true">📖</span> 배우기 · 소식</p>
+          <a class="mn-row" href="#learn">
+            <span class="mn-row-ico" aria-hidden="true">🎓</span>
+            <span class="mn-row-txt"><b>천문 학습관</b><small>교육과정 실험 · Q&amp;A · 천문학사</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+          <a class="mn-row" href="#guide">
+            <span class="mn-row-ico" aria-hidden="true">📖</span>
+            <span class="mn-row-txt"><b>초보자 가이드 · 용어사전</b><small>첫 관측 7단계 · 용어 89개</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+          <a class="mn-row" href="#news">
+            <span class="mn-row-ico" aria-hidden="true">📰</span>
+            <span class="mn-row-txt"><b>우주 뉴스</b><small>관측 · 로켓 발사 소식</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <div class="mn-cat">
+          <p class="mn-cat-head"><span aria-hidden="true">✨</span> 편의 기능</p>
+          <button class="mn-row" type="button" data-open="cookie">
+            <span class="mn-row-ico" aria-hidden="true">🍪</span>
+            <span class="mn-row-txt"><b>우주 쿠키</b><small>하루 한 조각 우주 상식</small></span>
+            <span class="mn-row-go" aria-hidden="true">열기</span>
+          </button>
+          <button class="mn-row" type="button" data-open="ai">
+            <span class="mn-row-ico" aria-hidden="true">🤖</span>
+            <span class="mn-row-txt"><b>AI 도우미</b><small>이 사이트의 하늘 정보로 답합니다</small></span>
+            <span class="mn-row-go" aria-hidden="true">열기</span>
+          </button>
+          <a class="mn-row" href="#mypage">
+            <span class="mn-row-ico" aria-hidden="true">👤</span>
+            <span class="mn-row-txt"><b>로그인 · 마이페이지</b><small>글쓰기 로그인 · 즐겨찾기 · 내 활동</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mn-block">
+      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">4</span>알아두면 좋은 조작 팁</h3>
+      <ul class="mn-tips">
+        <li><span aria-hidden="true">🔍</span><span><b>시야와 시간</b> — 라이브 추적 중 <kbd>＋</kbd>/<kbd>−</kbd>로 시야를 최대 180°까지 넓히고, <kbd>🕒</kbd>로 시간을 앞·뒤로 감습니다.</span></li>
+        <li><span aria-hidden="true">⭐</span><span><b>즐겨찾기</b> — <kbd>⭐</kbd>로 담아 두면 라이브 하늘의 ⭐ 목록에서 한 번에 조준합니다.</span></li>
+        <li><span aria-hidden="true">🔴</span><span><b>야간 눈 보호</b> — 오른쪽 위 <kbd>레드</kbd>를 켜면 모든 화면이 붉게 바뀝니다. <kbd>더보기 → 📲 앱</kbd>으로 홈 화면에 추가할 수 있습니다.</span></li>
+        <li><span aria-hidden="true">🍪</span><span><b>우주 쿠키</b> — 떠다니는 쿠키가 거슬리면 <kbd>더보기 → 빠른 실행</kbd>에서 숨기거나 다시 켭니다.</span></li>
+      </ul>
+      <p class="mn-foot">설명이 부족한 곳이 있으면 <b>더보기 → 💬 사용자 피드백</b>으로 알려 주세요. 바로 고칩니다.</p>
+    </div>
   </div>
 </section>
 
@@ -20883,7 +21211,9 @@ window.SkyHist = (function () {
           (`.search-box > svg { flex: 0 0 auto }` + 입력칸 min-width:0).
        ② 검사 도구 정리 — v3.93 의 C2 가 손으로 고른 7개 이름만 봐서 시각·계절에 따라 실패하던 것,
           실서버 점검표가 v3.8x 만 받고 기상 API 가 막힌 환경에서 구름칸을 무조건 실패로 보던 것. */
-  const APP_PATCH = '5';
+  /* v3.96 — 사용 설명서(#manual): 「기능이 너무 많다」 → ☰ 더보기 맨 위 📘 한 항목 + 30초 시작·탭 5개·
+     더보기 4묶음·조작 팁 4줄로 정리한 안내 화면(카드/칩 위주, 긴 문단 없음). */
+  const APP_PATCH = '6';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -42512,7 +42842,7 @@ window.LabSims = (function () {
    ========================================================================= */
 (function () {
   var VIEWS = ['live', 'today', 'skymap', 'catalog', 'spacearchive', 'mysky', 'board', 'mypage', 'calendar',
-    'sites', 'lab', 'guide', 'science', 'learn', 'records', 'news', 'plan'];
+    'sites', 'lab', 'guide', 'science', 'learn', 'records', 'news', 'plan', 'manual'];
   var META = {
     live: ['🧭', '라이브 하늘', '지금 이 방향의 하늘'],
     today: ['🌙', '오늘 밤', '관측 지수 · 구름 · 행성'],
@@ -42530,13 +42860,15 @@ window.LabSims = (function () {
     learn: ['🎓', '학습관', '교육과정 · 실험 · 천문학사'],
     records: ['🏆', '최고 기록관', '제일 큰 것 · 제일 밝은 것'],
     news: ['📰', '뉴스', '천문학 · 우주탐사'],
-    plan: ['✅', '체크리스트', '관측 준비 · 로그']
+    plan: ['✅', '체크리스트', '관측 준비 · 로그'],
+    manual: ['📘', '사용 설명서', '기능 안내 · 30초 시작']
   };
   var MAP = {
     today: 'today', live: 'live', skymap: 'skymap', catalog: 'catalog',
     constellations: 'catalog', spacearchive: 'spacearchive', mysky: 'mysky', board: 'board', mypage: 'mypage', calendar: 'calendar',
     sites: 'sites', lab: 'lab', guide: 'guide', glossary: 'guide',
-    science: 'science', learn: 'learn', records: 'records', news: 'news', plan: 'plan', plan_: 'plan'
+    science: 'science', learn: 'learn', records: 'records', news: 'news', plan: 'plan', plan_: 'plan',
+    manual: 'manual'
   };
   var DEFAULT = 'live';
 
@@ -42734,6 +43066,30 @@ window.LabSims = (function () {
       if (view) show(view.getAttribute('data-view'), target, true);
     }
   }, true);
+
+  /* ------------------------------------------- 📘 사용 설명서 카드 (v3.96)
+     설명서 안의 「우주 쿠키 · AI 도우미」는 그 자리에서 창을 열고,
+     「더보기」 카드는 머리말의 ☰ 메뉴를 그대로 엽니다(메뉴는 SkyHist 가 기록을 맡습니다). */
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    var m = e.target.closest('#manual [data-manual-more]');
+    if (m) {
+      e.preventDefault();
+      /* app.js 의 「바깥을 누르면 메뉴 닫기」 감시가 **같은 클릭**을 보고 방금 연 메뉴를 닫아 버립니다.
+         (설명서 카드는 메뉴 바깥 요소라서요.) 그래서 이 클릭은 여기서 멈춥니다. */
+      e.stopImmediatePropagation();
+      var b = document.getElementById('btnMore');
+      if (b) b.click();
+      return;
+    }
+    var act = e.target.closest('#manual [data-open]');
+    if (!act) return;
+    var k = act.getAttribute('data-open');
+    if (!window.SpaceUI) return;
+    e.preventDefault();
+    if (k === 'cookie') window.SpaceUI.openCookie();
+    else if (k === 'ai') window.SpaceUI.openAI();
+  });
 
   /* --------------------------------------------------- 데스크톱 좌측 레일 */
   function buildSideRail() {

@@ -67,7 +67,11 @@
       '  <span class="mi-ico" aria-hidden="true">🔄</span>' +
       '  <span class="mi-txt"><b>자동 선택</b><small>지금 화면에 맞는 판으로</small></span>' +
       '</a>';
-    menu.insertBefore(g, menu.firstChild);
+    /* v3.96 — 📘 사용 설명서(.more-group-lead)가 있으면 그 **바로 아래**에 둡니다.
+       설명서를 메뉴 맨 위 첫 항목으로 두려는 것이니, 판 선택이 그 위를 막지 않게 합니다. */
+    var lead = menu.querySelector('.more-group-lead');
+    if (lead && lead.parentNode === menu) menu.insertBefore(g, lead.nextSibling);
+    else menu.insertBefore(g, menu.firstChild);
 
     g.addEventListener('click', function (ev) {
       var a = ev.target.closest('[data-ver]');

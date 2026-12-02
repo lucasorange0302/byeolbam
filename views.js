@@ -7,7 +7,7 @@
    ========================================================================= */
 (function () {
   var VIEWS = ['live', 'today', 'skymap', 'catalog', 'spacearchive', 'mysky', 'board', 'mypage', 'calendar',
-    'sites', 'lab', 'guide', 'science', 'learn', 'records', 'news', 'plan'];
+    'sites', 'lab', 'guide', 'science', 'learn', 'records', 'news', 'plan', 'manual'];
   var META = {
     live: ['🧭', '라이브 하늘', '지금 이 방향의 하늘'],
     today: ['🌙', '오늘 밤', '관측 지수 · 구름 · 행성'],
@@ -25,13 +25,15 @@
     learn: ['🎓', '학습관', '교육과정 · 실험 · 천문학사'],
     records: ['🏆', '최고 기록관', '제일 큰 것 · 제일 밝은 것'],
     news: ['📰', '뉴스', '천문학 · 우주탐사'],
-    plan: ['✅', '체크리스트', '관측 준비 · 로그']
+    plan: ['✅', '체크리스트', '관측 준비 · 로그'],
+    manual: ['📘', '사용 설명서', '기능 안내 · 30초 시작']
   };
   var MAP = {
     today: 'today', live: 'live', skymap: 'skymap', catalog: 'catalog',
     constellations: 'catalog', spacearchive: 'spacearchive', mysky: 'mysky', board: 'board', mypage: 'mypage', calendar: 'calendar',
     sites: 'sites', lab: 'lab', guide: 'guide', glossary: 'guide',
-    science: 'science', learn: 'learn', records: 'records', news: 'news', plan: 'plan', plan_: 'plan'
+    science: 'science', learn: 'learn', records: 'records', news: 'news', plan: 'plan', plan_: 'plan',
+    manual: 'manual'
   };
   var DEFAULT = 'live';
 
@@ -229,6 +231,30 @@
       if (view) show(view.getAttribute('data-view'), target, true);
     }
   }, true);
+
+  /* ------------------------------------------- 📘 사용 설명서 카드 (v3.96)
+     설명서 안의 「우주 쿠키 · AI 도우미」는 그 자리에서 창을 열고,
+     「더보기」 카드는 머리말의 ☰ 메뉴를 그대로 엽니다(메뉴는 SkyHist 가 기록을 맡습니다). */
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest) return;
+    var m = e.target.closest('#manual [data-manual-more]');
+    if (m) {
+      e.preventDefault();
+      /* app.js 의 「바깥을 누르면 메뉴 닫기」 감시가 **같은 클릭**을 보고 방금 연 메뉴를 닫아 버립니다.
+         (설명서 카드는 메뉴 바깥 요소라서요.) 그래서 이 클릭은 여기서 멈춥니다. */
+      e.stopImmediatePropagation();
+      var b = document.getElementById('btnMore');
+      if (b) b.click();
+      return;
+    }
+    var act = e.target.closest('#manual [data-open]');
+    if (!act) return;
+    var k = act.getAttribute('data-open');
+    if (!window.SpaceUI) return;
+    e.preventDefault();
+    if (k === 'cookie') window.SpaceUI.openCookie();
+    else if (k === 'ai') window.SpaceUI.openAI();
+  });
 
   /* --------------------------------------------------- 데스크톱 좌측 레일 */
   function buildSideRail() {
