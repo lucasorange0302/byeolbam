@@ -277,7 +277,7 @@ def part_c():
        and 'track.compGood = true' in app and '!track.compGood' in app and 'iosOk' in app, '')
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
     ok('C4 APP_RELEASE 39 · APP_PATCH 3 (v3.93)', "const APP_RELEASE = '39'" in app
-       and bool(pm) and pm.group(1) == '3', {'patch': pm.group(1) if pm else None})
+       and bool(pm) and pm.group(1) == '7', {'patch': pm.group(1) if pm else None})
     ok('C5 화면 표기 — 「별너울 v3.92」 (세부 0 도 두 자리)',
        "'0');" in app and '별너울 v3.93' in html and '별너울 v3.89' not in html, '')
     ok('C6 sw.js 캐시 2026-12-02.4', "var VERSION = '2026-12-02.4'" in sw, '')

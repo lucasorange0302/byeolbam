@@ -5339,6 +5339,54 @@ body.au-open .cookie-float { display: none; }
   border: 1px solid var(--border-hi); background: rgba(255, 255, 255, .07);
   font: inherit; font-size: .8em; font-weight: 700; color: var(--text);
 }
+/* --------------------------------- 🎛 버튼 & 제스처 조작 사전 (v3.97)
+   남현님 요청 「버튼 조작 방법을 더 추가해줘 — 라이브뷰에서 추적을 켜도 가로축 회전이 된다든가」
+   → 버튼은 <kbd> 배지, 설명은 한 줄. 카드 안에서 항목마다 가는 줄로 나눕니다.
+   모든 색은 토큰이라 레드라이트에서도 그대로 붉게 바뀝니다. */
+.op-legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.op-legend-item {
+  display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+  padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border);
+  background: rgba(255, 255, 255, .04); color: var(--muted);
+  font-size: .78rem; line-height: 1.45;
+}
+.op-legend-item b { color: var(--text); font-weight: 800; }
+.op-g { font-size: .95rem; line-height: 1; }
+
+.op-cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+/* 라이브 뷰는 항목이 12개라 한 줄을 다 쓰고, 안에서 2열로 나눕니다(6행). */
+.op-cat-live { grid-column: 1 / -1; }
+.op-cat-live .op-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
+.op-cat-live .op-item:nth-child(-n+2) { border-top: 0; }
+.op-cat {
+  min-width: 0; padding: 14px 14px 6px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--panel);
+}
+.op-cat-head {
+  display: flex; align-items: center; gap: 7px; margin: 0 0 4px;
+  font-size: .84rem; font-weight: 800; color: var(--accent);
+}
+.op-cat-n {
+  margin-left: auto; padding: 1px 8px; border-radius: 999px;
+  border: 1px solid var(--border-hi); background: rgba(255, 255, 255, .05);
+  color: var(--faint); font-size: .68rem; font-weight: 700;
+}
+.op-list { list-style: none; margin: 0; padding: 0; }
+.op-item { padding: 10px 2px 11px; border-top: 1px solid var(--border); }
+.op-item:first-child { border-top: 0; }
+.op-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 5px; }
+.op-keys kbd {
+  display: inline-block; padding: 1px 7px; border-radius: 6px;
+  border: 1px solid var(--border-hi); background: rgba(255, 255, 255, .07);
+  color: var(--text); font: inherit; font-size: .72rem; font-weight: 800;
+  white-space: nowrap;
+}
+.op-and { color: var(--faint); font-size: .7rem; font-weight: 700; }
+.op-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.op-txt b { font-size: .87rem; font-weight: 800; color: var(--text); }
+.op-txt > span { font-size: .78rem; line-height: 1.55; color: var(--muted); }
+.op-sub { margin: 18px 0 8px; font-size: .8rem; font-weight: 800; color: var(--accent); }
+
 .mn-foot {
   margin: 14px 0 0; font-size: .78rem; line-height: 1.6; color: var(--faint);
 }
@@ -5354,6 +5402,9 @@ body.au-open .cookie-float { display: none; }
   .mn-steps { grid-template-columns: minmax(0, 1fr); gap: 10px; }
   .mn-step { padding: 15px 15px 13px; }
   .mn-cats { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .op-cats { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .op-cat-live .op-list { grid-template-columns: minmax(0, 1fr); }
+  .op-cat-live .op-item:nth-child(2) { border-top: 1px solid var(--border); }
   .mn-block { margin-bottom: 30px; }
 }
 @media (max-width: 359px) {
@@ -5366,7 +5417,10 @@ body.red .mn-tab,
 body.red .mn-tips li { background: rgba(255, 106, 61, .07); }
 body.red .mn-chip,
 body.red .mn-row-ico,
-body.red .mn-tips kbd { background: rgba(255, 106, 61, .14); }
+body.red .mn-tips kbd,
+body.red .op-keys kbd { background: rgba(255, 106, 61, .14); }
+body.red .op-legend-item,
+body.red .op-cat-n { background: rgba(255, 106, 61, .08); }
 @media (hover: hover) and (pointer: fine) {
   body.red .mn-row:hover { background: rgba(255, 106, 61, .12); }
 }

@@ -26,7 +26,7 @@
     records: ['🏆', '최고 기록관', '제일 큰 것 · 제일 밝은 것'],
     news: ['📰', '뉴스', '천문학 · 우주탐사'],
     plan: ['✅', '체크리스트', '관측 준비 · 로그'],
-    manual: ['📘', '사용 설명서', '기능 안내 · 30초 시작']
+    manual: ['📘', '사용 설명서', '기능 안내 · 버튼 조작 사전']
   };
   var MAP = {
     today: 'today', live: 'live', skymap: 'skymap', catalog: 'catalog',

@@ -331,16 +331,16 @@ def part_e():
        and '.live-comp-hint' in css and 'transition: opacity' in css, '')
 
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('E7 APP_RELEASE 39 · APP_PATCH 6 (v3.96)', "const APP_RELEASE = '39'" in app
-       and bool(pm) and pm.group(1) == '6', {'patch': pm.group(1) if pm else None})
-    ok('E8 화면 표기 — 「별너울 v3.96」', '별너울 v3.96' in html and '별너울 v3.95' not in html, '')
-    ok('E9 sw.js 캐시 2026-12-02.7', "var VERSION = '2026-12-02.7'" in sw, '')
+    ok('E7 APP_RELEASE 39 · APP_PATCH 7 (v3.97)', "const APP_RELEASE = '39'" in app
+       and bool(pm) and pm.group(1) == '7', {'patch': pm.group(1) if pm else None})
+    ok('E8 화면 표기 — 「별너울 v3.97」', '별너울 v3.97' in html and '별너울 v3.96' not in html, '')
+    ok('E9 sw.js 캐시 2026-12-03.1', "var VERSION = '2026-12-03.1'" in sw, '')
     ok('E10 README 39.2 절', '## 2026-12-02 업데이트 (39.2)' in rd, '')
     for name, label in (('mobile.html', '모바일판'), ('desktop.html', '데스크톱판'),
                         ('별너울지도.html', '단일 파일판')):
         doc = (ROOT / name).read_text(encoding='utf-8')
-        ok('E11 %s — v3.96 · liveMagDecl · liveCompHint' % label,
-           '별너울 v3.96' in doc and 'liveMagDecl' in doc and 'liveCompHint' in doc, '')
+        ok('E11 %s — v3.97 · liveMagDecl · liveCompHint' % label,
+           '별너울 v3.97' in doc and 'liveMagDecl' in doc and 'liveCompHint' in doc, '')
 
 
 # ===================================================================== F 화면·스크린샷
@@ -409,18 +409,18 @@ def part_g(base):
             except Exception as e:
                 ok('G %s %s 응답' % (label, path), False, str(e)[:120])
                 continue
-            ok('G %s %s — v3.96 · liveMagDecl · liveCompHint 서빙' % (label, path),
-               '별너울 v3.96' in body and 'liveMagDecl' in body and 'liveCompHint' in body, host + path)
+            ok('G %s %s — v3.97 · liveMagDecl · liveCompHint 서빙' % (label, path),
+               '별너울 v3.97' in body and 'liveMagDecl' in body and 'liveCompHint' in body, host + path)
         try:
             js = urllib.request.urlopen(host + '/app.js', timeout=30).read().decode('utf-8', 'ignore')
             ok('G %s app.js — 39/2 · magDeclination·accWatchSample' % label,
-               "const APP_RELEASE = '39'" in js and "const APP_PATCH = '6'" in js
+               "const APP_RELEASE = '39'" in js and "const APP_PATCH = '7'" in js
                and 'function magDeclination(lat, lon)' in js and 'function accWatchSample(' in js, host)
         except Exception as e:
             ok('G %s app.js 응답' % label, False, str(e)[:120])
         try:
             swb = urllib.request.urlopen(host + '/sw.js', timeout=30).read().decode('utf-8', 'ignore')
-            ok('G %s sw.js — 2026-12-02.7' % label, "var VERSION = '2026-12-02.7'" in swb, host)
+            ok('G %s sw.js — 2026-12-03.1' % label, "var VERSION = '2026-12-03.1'" in swb, host)
         except Exception as e:
             ok('G %s sw.js 응답' % label, False, str(e)[:120])
 
