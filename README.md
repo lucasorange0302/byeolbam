@@ -36,11 +36,22 @@
 - **E 버전** — 39.8 · 네 판 v3.98 · sw `2026-12-03.2` · 단일 파일판 인라인 유지
 
 **결과: 로컬 37/37 통과** · 스크린샷 `screenshots/v398/gaia-dr4-390-card.png` · `gaia-dr4-390-live.png` · `gaia-dr3-fallback-390-card.png`
-- 회귀: `test_gaia_v34` **7/7** · `test_gaia_v35` **8/8** (버전 문자열만 v3.98 로 맞춤)
+- 회귀: `test_gaia_v34` **7/7** · `test_gaia_v35` **8/8** (버전 문자열만 v3.98 로 맞춤) · `test_v397` **58/58** · `test_v396` **52/52** · `test_v394` **25/25** · `test_v393` **44/44** · `test_v392` **64/64** · `test_skymap_clean` **15/15** · `test_v395` **33/34**(A2 는 이 시각 남쪽 하늘이 지평선 아래라 실패 — **같은 시각 v3.97 배포본에서도 똑같이 실패**해 회귀 아님을 확인)
+
+### 🚀 배포 뒤 실서버 확인 (2026-12-03 07:10 KST)
+- Vercel `byeolneoul.vercel.app` · Pages `lucasorange0302.github.io/byeolbam` 모두 **「별너울 v3.98」 · sw `2026-12-03.2`** 서빙.
+- `/api/gaia` → **502 `upstream` · `Cache-Control: no-store` · `x-vercel-cache: MISS` · 9.2초**(새 9초 상한이 동작). 반복 호출에도 캐시되지 않음 — **상류가 회복되면 바로 다시 살아납니다.**(예전 `vercel.json` 의 `/api/gaia` 헤더가 `cdn-cache-control: s-maxage=86400` 을 덮어써 **실패 응답이 CDN 에 하루 박힐 수 있던 것**을 없앴습니다.
+- 실서버 라이브 화면(390px, 0.3°): HUD 는 **「Gaia — 이 구역 응답 없음(로컬 확장 성도만)」** — 판을 지어내지 않습니다. 콘솔 오류 0.
+- **상류 상태(같은 시각, 사실)**
+  · ESA TAP → 계속 **429** (익명 큐 50건 초과).
+  · ARI Heidelberg TAP → **DR4 `gaiadr4.gaia_source` 는 응답함**(200, 실제 DR4 행 3건 확인 · 컬럼 `source_id·ra·dec·phot_g_mean_mag·bp_rp·parallax` 일치) **다만 25~32초**라 6.5초 상한을 넘고, 번갈아 **503 "TAP service too busy"**. 같은 서버에 `gaiadr3.gaia_source` 는 지금 **"Incorrect ADQL: Unknown table"** 로 400 — 미러의 DR3 창구가 이번 공개로 바뀐 것으로 보입니다(확인 필요).
+  · VizieR(Harvard/CDS) → **"Too many requests were received from your IP"** — 서버(Vercel) 공용 IP 가 속도 제한에 걸렸습니다. 사용자 브라우저는 각자 IP 로 직접 부르므로 이 제한과 별개입니다(클라이언트가 1.2초 뒤 VizieR 로 직접 넘어가는 길은 그대로).
 
 ### ⚠️ 남은 것 / 확인이 필요한 것
-- **실서버 `/api/gaia` 의 DR4 실응답은 아직 못 봤습니다.** 검증하는 동안 ESA 는 계속 429였고, ARI Heidelberg·VizieR 미러는 이 작업 환경에서 TCP 연결이 막혀(포트 443 타임아웃) 직접 확인할 수 없었습니다. 배포 뒤 실서버 로그·응답 헤더(`X-Gaia-Release`)로 확인해야 합니다.
-- DR4 의 위치 기준 시점은 **J2017.5**(DR3 는 J2016.0)입니다. 지금은 위치를 그대로 그리므로 고유운동이 큰 별은 두 판 사이에 1~2년치만큼 어긋나 보일 수 있습니다(1′ 시야에서 눈에 띔). 필요하면 `pmra/pmdec` 로 현재 시점까지 옮기는 보정을 다음 판에 넣습니다.
+- **DR4 실응답이 프로덕션에서 아직 안 나옵니다.** DR4 자체는 살아 있으나(Heidelberg 200 확인) (a) ESA 는 429, (b) Heidelberg 는 25~32초로 클라이언트 11초 예산을 넘습니다. ESA 대기열이 풀리면 `/api/gaia` 가 곧바로 `X-Gaia-Release: DR4` 를 돌려줄 것으로 봅니다(코드·시험 완료). 그때까지는 DR3 폴백(또는 502)입니다.
+- **DR3 상류가 지금 전멸**입니다(Heidelberg 표 이름 오류·VizieR IP 제한·ESA 429). 서버 쪽 DR3 대안(예: ESA `gaiadr3` 를 DR4 와 같은 큐로)은 ESA 가 풀려야 의미가 있어 넣지 않았습니다.
+- DR4 의 위치 기준 시점은 **J2017.5**(DR3 는 J2016.0)입니다. 고유운동이 큰 별은 1~2년치만큼 어긋나 보일 수 있습니다(1′ 시야). 필요하면 `pmra/pmdec` 로 현재 시점까지 옮기는 보정을 다음 판에 넣습니다.
+- DR4 `source_id` 는 DR3 와 독립적으로 다시 매길 수 있습니다(문서 명시). Gaia ID 검색은 아직 **DR3 카탈로그**입니다.
 - DR4 `source_id` 는 DR3 와 독립적으로 다시 매길 수 있습니다(문서 명시). ID 로 찾은 별과 화면의 별이 같은 천체가 아닐 수 있습니다.
 
 ## 2026-12-03 업데이트 (39.7) — 🎮 버튼 & 제스처 조작 사전 · 라이브 12 · 지도 6 · 공통 6 · 「v3.97」
