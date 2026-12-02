@@ -5763,7 +5763,7 @@ body.au-open .cookie-float { display: none; }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.94</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.95</p>
         </div>
       </div>
     </div>
@@ -6203,7 +6203,7 @@ body.au-open .cookie-float { display: none; }
           <label class="live-field"><span>고도 <b id="liveAltVal">30°</b></span>
             <input type="range" id="liveAlt" min="-90" max="90" step="1" value="30"></label>
           <label class="live-field"><span>시야 <b id="liveFovVal2">65°</b></span>
-            <input type="range" id="liveFov" min="0" max="1000" step="1" value="65" aria-label="시야 배율 (왼쪽 넓게 115°, 오른쪽 1′까지)"></label>
+            <input type="range" id="liveFov" min="0" max="1000" step="1" value="65" aria-label="시야 배율 (왼쪽 넓게 180°, 오른쪽 1′까지)"></label>
         </div>
 
         <div class="live-actions">
@@ -17545,7 +17545,10 @@ window.SkyHist = (function () {
 
   // 시야(화각) 범위 — 두 손가락 핀치와 ＋/－ 버튼이 함께 지키는 한계.
   //   아래 끝은 1′ (1각분 = 1/60°) — 달·행성 표면을 보는 배율까지 들어갑니다.
-  const LIVE_FOV_MIN = 1 / 60, LIVE_FOV_MAX = 115;
+  //   위 끝은 v3.95 에서 115° → 180° — 하늘 반구를 한 화면에 담는 "최대한 넓게"(남현님 요청).
+  //   입체 투영은 kS = (H/2)/tan(fov/4) 이므로 fov 180° 에서 tan(45°) = 1 → kS = H/2,
+  //   화면 중심에서 90° 떨어진 곳이 정확히 화면 위·아래 가장자리에 옵니다(반구 전체 투영).
+  const LIVE_FOV_MIN = 1 / 60, LIVE_FOV_MAX = 180;
   /* 시야 → 슬라이더(0~1000, 로그). 선형 슬라이더로는 1° 아래가 뭉개져서
      시야가 절반(2배 확대)이 될 때마다 같은 폭으로 움직이는 로그 눈금을 씁니다. */
   const FOV_SLIDER_MAX = 1000;
@@ -18162,7 +18165,7 @@ window.SkyHist = (function () {
      liveDraw(하늘)와 조준 유도(유도등·조준 링)가 같은 화면 좌표를 쓰도록 한 곳에 모았습니다. */
   function liveProjector() {
     const W = live.w, H = live.h, cx = W / 2, cy = H / 2;
-    const fovDeg = clamp(live.fov, LIVE_FOV_MIN, 130);
+    const fovDeg = clamp(live.fov, LIVE_FOV_MIN, LIVE_FOV_MAX);
     const fov = fovDeg * RAD;
     /* v3.71 — 센서 추적 중에는 (방위·고도·롤) 오일러를 거치지 않고 기기 자세(q)에서 바로
        기준틀을 만듭니다(liveBasis → quatBasis). 천정·천저를 지나도 짐벌락이 없어 화면이
@@ -19579,11 +19582,12 @@ window.SkyHist = (function () {
     live.draws = (live.draws || 0) + 1;      // 검증용 — 관성 중 프레임당 한 번 그리는지 세는 카운터
     const W = live.w, H = live.h, cx = W / 2, cy = H / 2;
     live.hits = [];                       // 프레임마다 새로 계산 (누적 방지)
+    live.mwAnchor = null;                 // v3.95 — 「은하수」 이름표 자리(별·성운 이름을 그린 뒤에 씁니다)
     const c = state.last || computeNight();
     const jd = c.jd;
     const lat = state.site.lat, lon = state.site.lon;
     const pal = livePalette();
-    const fovDeg = clamp(live.fov, LIVE_FOV_MIN, 130);
+    const fovDeg = clamp(live.fov, LIVE_FOV_MIN, LIVE_FOV_MAX);
     const fov = fovDeg * RAD;
     /* 지평선 아래로도 이만큼은 그립니다 — 반투명 땅 너머로 별·별자리·태양이 이어져 보이게.
        발밑(-85°)까지 내려다볼 수 있게 되었으므로 -90°(천저)까지 그립니다.
@@ -19869,10 +19873,10 @@ window.SkyHist = (function () {
         fade: mwFade, red: isRed(),
         fineBoost: fovDeg < 25 ? 1.12 : 1
       });
-      if (live.labels && anchor) {
-        drawLabel('은하수', anchor.x + 8, anchor.y - 9,
-          isRed() ? 'rgba(255,186,152,.84)' : 'rgba(218,230,255,.82)', '600 10px system-ui, sans-serif');
-      }
+      /* v3.95 — 「은하수」 이름표는 별·성운 이름을 다 그린 뒤로 미뤘습니다.
+         (은하수가 지나는 오리온·백조에서는 «은하수»가 베텔게우스·데네브 이름 자리를 먼저
+          차지해, 밝은 별 이름이 사라지는 일이 있었습니다. 일반 라벨이 고유 이름에 양보합니다.) */
+      if (live.labels && anchor) live.mwAnchor = { x: anchor.x + 8, y: anchor.y - 9 };
     })();
 
     /* 별 — 배경에 묻히지 않게 크기·밝기를 올렸습니다.
@@ -19882,6 +19886,7 @@ window.SkyHist = (function () {
     const starByName = {};
     const labelStars = ['시리우스', '베텔게우스', '리겔', '베가', '데네브', '알타이르', '카펠라', '폴룩스', '아르크투루스',
       '안타레스', '스피카', '레굴루스', '폴라리스', '알데바란', '프로키온', '포말하우트', '카스토르', '미라크', '카노푸스', '아케르나르'];
+    const STAR_LABEL_OFF = [[5, 13], [5, -7], [10, 19]];   // 별 이름 자리 후보(오른쪽 아래 → 위 → 더 아래)
     const starBuckets = {};
     /* 별자리 별도 '시야 중앙' 후보 — v3.62 제보 "별자리 별을 화면 중앙에 두면 안 떠".
        기본 성도 별(D.stars)은 live.hits 에만 넣고 inView 에는 넣지 않아, 중앙 카드가
@@ -20078,8 +20083,10 @@ window.SkyHist = (function () {
          · 화면 일부만 걸친 별자리(frac < 0.34)도 이름이 사라졌습니다 → 제한 삭제.
          · 화면 밖 이름 자리도 그리기를 시도해 개수(drawn)를 잡아먹었습니다 →
            실제 뷰포트 안(여백 16·24px)일 때만 부르고 그때만 셉니다.
-         · 이름 개수도 넓은 시야에서 늘렸습니다(겹침은 drawLabel 이 스스로 거릅니다). */
-    if (live.labels && fovDeg <= 125) {
+         · 이름 개수도 넓은 시야에서 늘렸습니다(겹침은 drawLabel 이 스스로 거릅니다).
+       v3.95 — 시야 상한이 180° 로 넓어져 이름 숨김 기준(125°)을 없앴습니다.
+         반구 전체를 담아도 1·2등급 큰 별자리 이름은 그대로 남습니다(개수 22개, 겹침은 drawLabel). */
+    if (live.labels) {
       const maxLabels = fovDeg <= 45 ? 45 : fovDeg <= 80 ? 32 : 22;
       const ranked = conCand.slice().sort(function (a, b) {
         return a.con.rank - b.con.rank || b.frac - a.frac ||
@@ -20111,29 +20118,66 @@ window.SkyHist = (function () {
       ctx.textAlign = 'left';
     }
 
-    /* 별 이름 */
+    /* 별 이름 — v3.95 에서 이름표를 크게 넓혔습니다.
+       · 가장 중요한 20개(labelStars)는 늘 먼저(화면 안일 때만) 그립니다.
+       · 그 밖에 **지금 화면 안에 있는** 밝은 별 중 한국어 고유 이름이 있는 별을 밝은 순으로 더 그립니다.
+         (2026-12-02 남현님 화면 — 고도 −53° 남쪽 하늘에서 별자리 이름만 뜨고 리길 센타우루스·
+          아비오르·미아플라시두스 같은 밝은 별이 점으로만 보이던 문제)
+       · 시야가 좁을수록 더 어두운 별·바이어 표기(α Cen 등)까지 허용합니다(starLabelRule).
+       · 화면 밖·겹침은 drawLabel 이 스스로 거르므로 이름이 겹쳐 지저분해지지 않습니다. */
+    live.starLabels = [];               // 검증용 — 이번 프레임에 캔버스에 실제로 쓴 별 이름
+    const starLabelDone = Object.create(null);   // 이번 프레임에 이미 붙인 별 이름(중복 방지)
     if (live.labels) {
       ctx.font = '600 11px system-ui, sans-serif';
       ctx.textAlign = 'left';
+      const putStarLabel = function (nm, p, mag, fixed) {
+        if (!p) return false;
+        if (starLabelDone[nm]) return false;          // 같은 별을 고정 목록·추가 후보에서 두 번 그리지 않게
+        /* 실제 뷰포트 안(여백 16·24px)일 때만 — 화면 밖 시도가 다른 이름 자리를 잡아먹지 않게.
+           기본 자리(오른쪽 아래)가 격자 고도 이름(「30°」)·별자리 이름과 겹치면
+           위·아래로 한 번씩 비켜 놓아 봅니다 — 밝은 별 이름이 쉽게 사라지지 않게. */
+        for (let k = 0; k < STAR_LABEL_OFF.length; k++) {
+          const lx = p.x + STAR_LABEL_OFF[k][0], ly = p.y + STAR_LABEL_OFF[k][1];
+          if (!(lx >= 16 && lx <= W - 16 && ly >= 24 && ly <= H - 24)) continue;
+          ctx.globalAlpha = fixed ? 0.9 : 0.84;
+          const done = drawLabel(nm, lx, ly, pal.star);
+          ctx.globalAlpha = 1;
+          if (done) {
+            starLabelDone[nm] = 1;
+            live.starLabels.push({ name: nm, mag: mag, x: lx, y: ly, fixed: !!fixed });
+            return true;
+          }
+        }
+        return false;
+      };
       labelStars.forEach(function (nm) {
-        const p = starByName[nm];
-        if (!p) return;
-        ctx.globalAlpha = 0.9;
-        drawLabel(nm, p.x + 5, p.y + 13, pal.star);
-        ctx.globalAlpha = 1;
+        putStarLabel(nm, starByName[nm], null, true);
       });
+      const rule = starLabelRule(fovDeg);
+      if (rule) {
+        const pool = starLabelPool();
+        let added = 0;
+        for (let i = 0; i < pool.length && added < rule.max; i++) {
+          const cand = pool[i];
+          if (cand.mag > rule.mag) break;             // 풀이 밝은 순이라 더 볼 필요 없음
+          if (!cand.named && !rule.bayer) continue;   // 바이어 표기는 좁게 확대했을 때만
+          if (putStarLabel(cand.name, starPts[cand.idx], cand.mag, false)) added++;
+        }
+      }
     }
 
     /* 딥스카이 */
     const inView = [];
+    live.dsoLabels = [];                // 검증용 — 이번 프레임에 캔버스에 실제로 쓴 성운·성단·은하 이름
     /* 기본 성도 별(별자리 연결선 별 포함)을 중앙 후보에 합칩니다 — v3.62 */
     for (let i = 0; i < starCand.length; i++) inView.push(starCand[i]);
     if (live.deep) {
       /* 필터·이름표는 매 프레임 새로 만들지 않고 한 번만 — 프레임마다 배열을 만들면
-         GC 가 끊겨 "조금씩 끊기는" 원인이 됩니다. */
+         GC 가 끊겨 "조금씩 끊기는" 원인이 됩니다.
+         v3.95 — 지평선 아래(hv.u < 0)라도 카메라 앞이면 그립니다. 고도 −53° 로 발밑 남쪽
+         하늘을 내려다볼 때 대표 도감의 오리온 대성운·안드로메다 은하 등이 통째로 사라졌습니다. */
       dsoRepList().forEach(function (o) {
         const hv = horOfRaDec(o.raH * 15, o.decD, HF);
-        if (hv.u < 0) return;
         const p = projectVec(hv.e, hv.n, hv.u, 12);
         if (!p) return;
         const r = o.mag <= 4 ? 4.4 : o.mag <= 6 ? 3.4 : 2.6;
@@ -20149,8 +20193,15 @@ window.SkyHist = (function () {
         ctx.stroke();
         ctx.globalAlpha = 1;
         if (live.labels && fovDeg <= 95 && o.mag <= 6.5) {
+          /* v3.95 — 「오리온 대성운」을 「오리온」으로 줄여 버리던 규칙을 고쳤습니다(뜻이 사라짐).
+             성단 이름만 「… 성단」을 띄어 쓴 표기에서 덜어 냅니다(플레이아데스 성단 → 플레이아데스). */
+          const nm = o.name.replace(' 성단', '');
+          const lx = p.x + 7, ly = p.y + 12;
           ctx.globalAlpha = 0.85;
-          drawLabel(o.name.replace(' 성단', '').replace(' 대성운', ''), p.x + 7, p.y + 12, pal.dso, '600 10px system-ui, sans-serif');
+          if (lx >= 16 && lx <= W - 16 && ly >= 24 && ly <= H - 24 &&
+            drawLabel(nm, lx, ly, pal.dso, '600 10px system-ui, sans-serif')) {
+            live.dsoLabels.push({ name: nm, id: o.id, mag: o.mag, x: lx, y: ly, layer: 'rep' });
+          }
           ctx.globalAlpha = 1;
         }
         live.hits.push({ x: p.x, y: p.y, kind: 'dso', key: o.id, name: o.name, mag: o.mag });
@@ -20160,20 +20211,34 @@ window.SkyHist = (function () {
     }
 
     /* 🔭 확대할수록 더 어두운 딥스카이 — 스텔라리움처럼 단계적으로 나타납니다.
-       기본 시야(65°)는 대표 도감만, 확대할수록 전체 도감(2,571종)의 은하·성운·성단이 더해집니다.
-       · fov ≤ 48° → 8.5등급까지 / ≤ 28° → 10.5등급 / ≤ 14° → 12.5등급 */
-    const dsoLayer = fovDeg <= 14 ? 3 : fovDeg <= 28 ? 2 : fovDeg <= 48 ? 1 : 0;
+       · fov ≤ 48° → 8.5등급까지 / ≤ 28° → 10.5등급 / ≤ 14° → 12.5등급
+       v3.95 — 48° < fov ≤ 85° 에도 **한 단계(0.5)** 를 열었습니다. 기본·약간 넓은 시야
+       (65~69°)에서 대표 성운·성단·은하가 아예 안 나오던 문제. 이 단계는 밝기 5.5등급까지 중
+       한국어 이름이 있는 주요 천체만 마커 20개·이름 12개까지 그립니다(막은 하늘을 위해).
+       지평선 아래(고도 −53° 발밑 남쪽 하늘)에서도 카메라 앞이면 그립니다. */
+    const dsoLayer = fovDeg <= 14 ? 3 : fovDeg <= 28 ? 2 : fovDeg <= 48 ? 1 : fovDeg <= 85 ? 0.5 : 0;
     if (dsoLayer > 0) {
-      const lim = dsoLayer === 3 ? 12.5 : dsoLayer === 2 ? 10.5 : 8.5;
-      const seen = dsoSeenNames();
+      const wideOnly = dsoLayer < 1;
+      const lim = dsoLayer === 3 ? 12.5 : dsoLayer === 2 ? 10.5 : dsoLayer === 1 ? 8.5 : 5.5;
+      /* 대표 도감(52종)은 live.deep 이 켜젔을 때만 그 블록에서 그리므로, 꺼져 있으면 같은 천체를
+         여기서 그려야 합니다(이름이 띄어쓰기만 다른 경우가 많아 중복 겹침은 drawLabel 이 거릅니다). */
+      const seen = live.deep ? dsoSeenNames() : null;
       const col = isRed() ? 'rgba(255,150,120,.85)' : 'rgba(126,224,192,.78)';
-      dsoIndex().forEach(function (it) {
-        if (it.m > lim) return;
-        if (seen[it.name]) return;                      // 대표 도감과 같은 천체는 라벨 중복 방지
+      const wideMarkCap = 20, wideLabelCap = 12;
+      let marked = 0, labelled = 0;
+      /* dsoIndex 는 등급 오름차순이라 한계 등급을 넘는 순간 더 볼 필요가 없습니다
+         (예전 forEach 는 2,025종을 매 프레임 끝까지 훑었습니다 — 프레임 시간 절약). */
+      const idxList = dsoIndex();
+      for (let ii = 0; ii < idxList.length; ii++) {
+        const it = idxList[ii];
+        if (it.m > lim) break;
+        if (seen && seen[it.name]) continue;              // 대표 도감과 같은 천체는 라벨 중복 방지
+        if (wideOnly && (!it.ko || marked >= wideMarkCap)) continue;
         const hv = horOfRaDec(it.raH * 15, it.dec, HF);
-        if (hv.u < 0) return;
         const p = projectVec(hv.e, hv.n, hv.u, -3);
-        if (!p) return;
+        if (!p) continue;
+        if (wideOnly && !(p.x >= 0 && p.x <= W && p.y >= 0 && p.y <= H)) continue;
+        marked++;
         const r = dsoLayer === 3 ? 3.2 : 2.6;
         ctx.save();
         ctx.globalAlpha = 0.8;
@@ -20195,15 +20260,29 @@ window.SkyHist = (function () {
           ctx.strokeRect(p.x - r, p.y - r, r * 2, r * 2);
         }
         ctx.restore();
-        if (live.labels && fovDeg <= 62) {
+        if (live.labels && fovDeg <= 80 && (!wideOnly || labelled < wideLabelCap)) {
+          const lx = p.x + 6, ly = p.y + 4;
           ctx.globalAlpha = 0.88;
-          drawLabel(it.name, p.x + 6, p.y + 4, col, '600 10px system-ui, sans-serif');
+          if (lx >= 16 && lx <= W - 16 && ly >= 24 && ly <= H - 24 &&
+            drawLabel(it.name, lx, ly, col, '600 10px system-ui, sans-serif')) {
+            labelled++;
+            live.dsoLabels.push({ name: it.name, id: it.id, mag: it.m, x: lx, y: ly, layer: wideOnly ? 'wide' : 'zoom' });
+          }
           ctx.globalAlpha = 1;
         }
         live.hits.push({ x: p.x, y: p.y, kind: 'wide', key: it.id, name: it.name, mag: it.m });
         inView.push({ kind: 'wide', key: it.id, name: it.name, alt: Math.asin(clamp(hv.u, -1, 1)) / RAD,
           az: A.mod(Math.atan2(hv.e, hv.n) / RAD, 360), d: Math.hypot(p.x - cx, p.y - cy) });
-      });
+      }
+    }
+
+    /* 🌌 「은하수」 이름표 마지막 순서 — 별·성운·성단 이름이 먼저 자리를 잡은 뒤에 그립니다. */
+    if (live.labels && live.mwAnchor) {
+      const ma = live.mwAnchor;
+      if (ma.x >= 16 && ma.x <= W - 16 && ma.y >= 24 && ma.y <= H - 24) {
+        drawLabel('은하수', ma.x, ma.y,
+          isRed() ? 'rgba(255,186,152,.84)' : 'rgba(218,230,255,.82)', '600 10px system-ui, sans-serif');
+      }
     }
 
     /* 🌌 딥스카이 확장 — 로컬 확장 성도(11.6만, 5~12등) + 12~14등 Gaia 타일(150만)·Gaia DR3 실시간.
@@ -20507,6 +20586,38 @@ window.SkyHist = (function () {
     return con ? con.name + ' ' + n : n;
   }
 
+  /* v3.95 — 라이브 하늘 「별 이름」 후보 규칙과 후보 목록.
+     넓은 시야(180~110°)에서는 맨눈에 바로 보이는 2.3등성까지 20개,
+     55° 이하 3.2등성 30개, 25° 이하 4.0등성 40개(이때만 바이어 표기 α Cen 등도 허용).
+     180°에서는 1.6등성 12개만 — 반구 전체를 담아도 큰 별 이름이 남게. */
+  function starLabelRule(fovDeg) {
+    if (fovDeg <= 25) return { mag: 4.0, max: 40, bayer: true };
+    if (fovDeg <= 55) return { mag: 3.2, max: 30, bayer: false };
+    if (fovDeg <= 110) return { mag: 2.3, max: 20, bayer: false };
+    return { mag: 1.6, max: 12, bayer: false };
+  }
+  /* 밝은 별 후보 — 한국어 고유 이름이 있는 별(417개)과 바이어 그리스 문자 표기(α Cen 등)만.
+     등급 오름차순으로 한 번만 정렬해 두고 프레임마다 화면 안 여부만 봅니다. */
+  let starLabelPoolCache = null, starLabelPoolN = -1;
+  function starLabelPool() {
+    const arr = D.stars;
+    if (starLabelPoolCache && starLabelPoolN === arr.length) return starLabelPoolCache;
+    const BAYER = /^[\u03b1-\u03c9\u0391-\u03a9]\d?\s/;
+    const out = [];
+    for (let i = 0; i < arr.length; i++) {
+      const st = arr[i];
+      const nm = String(st[0] == null ? '' : st[0]);
+      const mag = st[3];
+      if (!nm || !(mag <= 4.0)) continue;
+      const named = starProperName(nm);
+      if (!named && !BAYER.test(nm)) continue;      // 플램스티드 숫자·HIP 번호는 이름표로 쓰지 않음
+      out.push({ idx: i, name: nm, mag: mag, named: named });
+    }
+    out.sort(function (a, b) { return a.mag - b.mag; });
+    starLabelPoolCache = out; starLabelPoolN = arr.length;
+    return out;
+  }
+
   /* 터치 판정 반경 — 화면에 그려진 별의 크기(등급)에 맞춰 줄입니다(밝은 별은 기존 32px 그대로). */
   function liveHitRadius(h) {
     if (h.kind === 'gaia') return 18;        // Gaia는 촘촘해서 터치 판정을 좁게
@@ -20617,24 +20728,49 @@ window.SkyHist = (function () {
     dsoSeenCache = seen; dsoSeenN = cat.length;
     return seen;
   }
+  /* v3.95 — 남반구 대표 천체의 한국어 이름과, 목록에 아예 없는 대표 천체.
+     OpenNGC 기반 목록은 NGC 번호만 있어(ko: 'NGC0292') 이름표가 「NGC0292」로 나왔습니다.
+     남현님이 발밑 남쪽 하늘을 내려다본 화면(고도 −53°)에서 이 이름들이 보이지 않던 문제. */
+  const DSO_KO_NAME = {
+    NGC0292: '소마젤란은하', NGC0104: '47 투칸 구상성단', NGC3372: '에타 카리나 성운',
+    NGC2070: '타란툴라 성운', NGC5139: '오메가 센타우리',
+    /* 대표 도감(D.catalog)과 같은 띄어쓰기 — 확장을 꺼 둔 화면에서도 이름이 같게 보입니다. */
+    M42: '오리온 대성운', M45: '플레이아데스 성단'
+  };
+  /* 목록에 없는 대표 천체 — 좌표·등급은 널리 쓰이는 값(J2000).
+     대마젤란은하는 OpenNGC 목록에 은하 자체가 없고 그 안의 타란툴라·NGC1850 같은 천체만 있습니다. */
+  const DSO_LANDMARKS = [
+    { i: 'LMC', ko: '대마젤란은하', t: 'G', ra: 80.894, dec: -69.756, m: 0.9, c: 'Dor', landmark: true }
+  ];
+  function dsoLandmark(key) {
+    for (let i = 0; i < DSO_LANDMARKS.length; i++) if (DSO_LANDMARKS[i].i === key) return DSO_LANDMARKS[i];
+    return null;
+  }
   function dsoIndex() {
     if (dsoIdxCache) return dsoIdxCache;
     const items = (window.SPACE_CATALOG && window.SPACE_CATALOG.items) || [];
     const out = [];
-    items.forEach(function (it) {
-      if (it.k !== 'd') return;
-      if (typeof it.ra !== 'number' || typeof it.dec !== 'number') return;
-      if (typeof it.m !== 'number' || it.m > 12.5) return;
-      if (it.dec < -28) return;                       // 한국에서 뜨지 않는 남쪽 하늘은 빠짐
+    const add = function (it) {
       const t = String(it.t || '');
       const k = /^GCl/.test(t) ? 'gcl' : /^OCl|^\*Ass/.test(t) ? 'ocl'
         : /^G(Group|Pair|Trpl|Cluster)?$/.test(t) ? 'gal'
           : /Neb|HII|PN|SNR|RfN|EmN|DrkN|Cl\+N/.test(t) ? 'neb' : '';
       if (!k) return;
       const ko = String(it.ko || '');
-      const name = /[가-힣]/.test(ko) ? ko : (it.M || it.i);
-      out.push({ id: String(it.i), name: name, k: k, raH: A.mod(it.ra, 360) / 15, dec: it.dec, m: it.m });
+      const name = DSO_KO_NAME[it.i] || (/[가-힣]/.test(ko) ? ko : (it.M || it.i));
+      out.push({ id: String(it.i), name: name, k: k, raH: A.mod(it.ra, 360) / 15, dec: it.dec, m: it.m,
+        ko: /[가-힣]/.test(name), landmark: !!it.landmark });
+    };
+    items.forEach(function (it) {
+      if (it.k !== 'd') return;
+      if (typeof it.ra !== 'number' || typeof it.dec !== 'number') return;
+      if (typeof it.m !== 'number' || it.m > 12.5) return;
+      /* v3.95 — 예전에는 적위 −28° 아래를 통째로 뺏습니다("한국에서 뜨지 않는 남쪽 하늘").
+         그래서 대·소마젤란은하·타란툴라 성운·에타 카리나 성운·오메가 센타우리 같은
+         남반구 대표 천체가 이름조차 못 붙었습니다. 지금은 넣어 두고 그릴 때 판단합니다. */
+      add(it);
     });
+    DSO_LANDMARKS.forEach(add);
     out.sort(function (a, b) { return a.m - b.m; });
     dsoIdxCache = out;
     return out;
@@ -20747,7 +20883,7 @@ window.SkyHist = (function () {
           (`.search-box > svg { flex: 0 0 auto }` + 입력칸 min-width:0).
        ② 검사 도구 정리 — v3.93 의 C2 가 손으로 고른 7개 이름만 봐서 시각·계절에 따라 실패하던 것,
           실서버 점검표가 v3.8x 만 받고 기상 API 가 막힌 환경에서 구름칸을 무조건 실패로 보던 것. */
-  const APP_PATCH = '4';
+  const APP_PATCH = '5';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -21078,7 +21214,7 @@ window.SkyHist = (function () {
      그만큼 별이 얇게 퍼져 축소했을 때 가운데만 남는 원인이 됐습니다. */
   function liveSkyRadius(fovDeg) {
     const W = Math.max(1, live.w || 1), H = Math.max(1, live.h || 1);
-    const t = (Math.hypot(W, H) / H) * Math.tan(clamp(fovDeg, LIVE_FOV_MIN, 130) * RAD / 4);
+    const t = (Math.hypot(W, H) / H) * Math.tan(clamp(fovDeg, LIVE_FOV_MIN, LIVE_FOV_MAX) * RAD / 4);
     return 2 * Math.atan(t) / RAD * 1.1 + 0.01;
   }
 
@@ -21537,7 +21673,9 @@ window.SkyHist = (function () {
   /** 전체 도감 항목 하나를 라이브 정보 창·상세 카드용으로 변환합니다. */
   function wideInfo(key) {
     const items = (window.SPACE_CATALOG && window.SPACE_CATALOG.items) || [];
-    const it = items.find(function (x) { return String(x.i) === String(key); });
+    /* v3.95 — 목록에 없는 대표 천체(대마젤란은하)도 정보 창이 열리도록 같은 형식으로 내려 줍니다.
+       이때 wideId 는 null — 「도감에서 보기」는 전체 도감 검색 대신 상세 카드로 이어집니다. */
+    const it = items.find(function (x) { return String(x.i) === String(key); }) || dsoLandmark(key);
     if (!it || typeof it.ra !== 'number' || typeof it.dec !== 'number') return null;
     const c = state.last || computeNight();
     const raH = A.mod(it.ra, 360) / 15;
@@ -21545,15 +21683,17 @@ window.SkyHist = (function () {
     const ni = A.objectNight(raH, it.dec, state.site.lat, state.site.lon, state.dateStr);
     const con = it.c ? (D.constellations.find(function (x) { return x.abbr === it.c; }) || null) : null;
     const ko = String(it.ko || '');
-    const nm = /[가-힣]/.test(ko) ? ko : (it.M || it.i);
+    const nm = DSO_KO_NAME[it.i] || (/[가-힣]/.test(ko) ? ko : (it.M || it.i));
     const bits = [it.i];
     if (it.M && it.M !== it.i) bits.push(it.M);
     if (it.en && it.en !== it.i) bits.push(it.en);
     return {
       kind: 'wide', key: key, name: nm,
-      sub: '전체 도감 · ' + bits.join(' / ') + (con ? ' · ' + con.name : '') + (typeof it.m === 'number' ? ' · ' + nf(it.m, 1) + '등' : ''),
-      note: (it.x ? it.x + ' ' : '') + '전체 도감(2,571종) 항목입니다. 확대할수록 라이브 하늘에 이 천체가 보입니다.',
-      objId: null, wideId: it.i, mag: typeof it.m === 'number' ? it.m : null,
+      sub: (it.landmark ? '남반구 대표 천체 · ' : '전체 도감 · ') + bits.join(' / ') + (con ? ' · ' + con.name : '') + (typeof it.m === 'number' ? ' · ' + nf(it.m, 1) + '등' : ''),
+      note: it.landmark
+        ? (it.x ? it.x + ' ' : '') + '우리 은하의 위성은하로, 맨눈으로도 희미한 빛 덩어리로 보입니다. 남반구 하늘에서 대표적인 관측 대상.'
+        : (it.x ? it.x + ' ' : '') + '전체 도감(2,571종) 항목입니다. 확대할수록 라이브 하늘에 이 천체가 보입니다.',
+      objId: null, wideId: it.landmark ? null : it.i, mag: typeof it.m === 'number' ? it.m : null,
       raH: raH, decD: it.dec, alt: hor.alt, az: hor.az, ni: ni
     };
   }
@@ -22718,6 +22858,13 @@ window.SkyHist = (function () {
     /* -- 검증용 — v3.93: 이번 프레임에 캔버스에 **실제로 쓴** 별자리 이름(약자·이름·좌표·rank).
        화면 밖·겹침으로 건너뛴 이름은 들어가지 않습니다. */
     conLabels: function () { return (live.conLabels || []).map(function (o) { return { abbr: o.abbr, name: o.name, x: o.x, y: o.y, rank: o.rank }; }); },
+    /* -- 검증용 — v3.95: 이번 프레임에 캔버스에 실제로 쓴 별 이름(고정 20개 + 추가 후보). */
+    starLabels: function () { return (live.starLabels || []).map(function (o) { return { name: o.name, mag: o.mag, x: o.x, y: o.y, fixed: !!o.fixed }; }); },
+    /* -- 검증용 — v3.95: 이번 프레임에 캔버스에 실제로 쓴 성운·성단·은하 이름(layer: rep/zoom/wide). */
+    dsoLabels: function () { return (live.dsoLabels || []).map(function (o) { return { name: o.name, id: o.id, mag: o.mag, x: o.x, y: o.y, layer: o.layer }; }); },
+    /* -- 검증용 — v3.95: 시야 범위(1′~180°)와 시야에 따른 별 이름 후보 규칙. */
+    fovRange: function () { return { min: LIVE_FOV_MIN, max: LIVE_FOV_MAX }; },
+    starLabelRule: function (fov) { return starLabelRule(fov == null ? live.fov : fov); },
     /* -- 검증용 — 조준 목표가 기본 캔버스에 없어 마커로 그렸는지. */
     aimMarker: function () { return { on: aim.on, kind: aim.kind, key: aim.key, name: aim.name, marker: aim.on && aim.raH != null && !aimTargetOnCanvas() }; },
     grid: function () { return { on: live.grid, a: live.gridA, last: live.gridLast }; },

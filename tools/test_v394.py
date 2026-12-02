@@ -103,13 +103,13 @@ def part_d():
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
     rd = (ROOT / 'README.md').read_text(encoding='utf-8')
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('D1 APP_RELEASE 39 · APP_PATCH 4 (v3.94)', "const APP_RELEASE = '39'" in app
-       and bool(pm) and pm.group(1) == '4', {'patch': pm.group(1) if pm else None})
+    ok('D1 APP_RELEASE 39 · APP_PATCH 5 (v3.95)', "const APP_RELEASE = '39'" in app
+       and bool(pm) and pm.group(1) == '5', {'patch': pm.group(1) if pm else None})
     for name in ('index.html', 'mobile.html', 'desktop.html', '별너울지도.html'):
         html = (ROOT / name).read_text(encoding='utf-8')
-        ok('D2 %s — 「별너울 v3.94」 · v3.93 없음' % name,
-           '별너울 v3.94' in html and '별너울 v3.93' not in html, '')
-    ok('D3 sw.js 캐시 2026-12-02.5', "var VERSION = '2026-12-02.5'" in sw, '')
+        ok('D2 %s — 「별너울 v3.95」 · v3.94 없음' % name,
+           '별너울 v3.95' in html and '별너울 v3.94' not in html, '')
+    ok('D3 sw.js 캐시 2026-12-02.6', "var VERSION = '2026-12-02.6'" in sw, '')
     ok('D4 README 39.4 절', '## 2026-12-02 업데이트 (39.4)' in rd, '')
     ok('D5 단일 파일판 — 외부 script/link 0',
        '<script src=' not in (ROOT / '별너울지도.html').read_text(encoding='utf-8'), '')

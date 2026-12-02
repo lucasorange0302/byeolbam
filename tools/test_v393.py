@@ -15,7 +15,7 @@
      지평선 아래 하늘(큰부리새자리·센타우루스)을 내려다볼 때도 이름이 뜹니다.
   ③ 이름 개수 45/32/22 · 뷰포트 안일 때만 그림 · 겹치면 16·30px 비켜 놓기.
   ④ 전천 지도 이름 상한 24→36 · rank 3 10→24.
-  ⑤ 버전 — APP_RELEASE 39 / APP_PATCH 4 · 네 판 v3.94 · sw 2026-12-02.5 · README 39.4 (v3.94 에서 버전 문자열만 맞춤)
+  ⑤ 버전 — APP_RELEASE 39 / APP_PATCH 5 · 네 판 v3.95 · sw 2026-12-02.6 · README 39.5 (이후 판에서 버전 문자열만 맞춤)
 
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
         python3 tools/test_v393.py
@@ -214,6 +214,9 @@ def part_b(br, base):
 # ============================================================== C 전천 지도 이름
 def part_c(br, base):
     ctx, pg, errs = T.open_page(br, base, 'mobile.html', '#skymap', viewport=(390, 844))
+    # v3.95 — 이름 개수는 하늘(시각)에 따라 달라집니다. 밤 22:00 시각으로 고정해 매번 같은 하늘을 잽니다.
+    pg.evaluate("() => OneulBam.setViewDate('2026-12-02', '22:00')")
+    pg.wait_for_timeout(1200)
     info = json.loads(pg.evaluate("""() => {
       const t = [...document.querySelectorAll('#skyMap .sky-con-name')].map(e => e.textContent);
       const svg = document.querySelector('#skyMap');
@@ -256,15 +259,15 @@ def part_d():
        'const lp = projectVec(lh.e, lh.n, lh.u, 0);' in app and 'if (!lp && !n) return;' in app, '')
 
     pm = re.search(r"const APP_PATCH = '(\d*)'", app)
-    ok('D5 APP_RELEASE 39 · APP_PATCH 4 (v3.94)', "const APP_RELEASE = '39'" in app
-       and bool(pm) and pm.group(1) == '4', {'patch': pm.group(1) if pm else None})
-    ok('D6 화면 표기 — 「별너울 v3.94」', '별너울 v3.94' in html and '별너울 v3.93' not in html, '')
-    ok('D7 sw.js 캐시 2026-12-02.5', "var VERSION = '2026-12-02.5'" in sw, '')
+    ok('D5 APP_RELEASE 39 · APP_PATCH 5 (v3.95)', "const APP_RELEASE = '39'" in app
+       and bool(pm) and pm.group(1) == '5', {'patch': pm.group(1) if pm else None})
+    ok('D6 화면 표기 — 「별너울 v3.95」', '별너울 v3.95' in html and '별너울 v3.94' not in html, '')
+    ok('D7 sw.js 캐시 2026-12-02.6', "var VERSION = '2026-12-02.6'" in sw, '')
     ok('D8 README 39.4 절', '## 2026-12-02 업데이트 (39.4)' in rd, '')
     for name, label in (('mobile.html', '모바일판'), ('desktop.html', '데스크톱판'),
                         ('별너울지도.html', '단일 파일판')):
         doc = (ROOT / name).read_text(encoding='utf-8')
-        ok('D9 %s — v3.94' % label, '별너울 v3.94' in doc, '')
+        ok('D9 %s — v3.95' % label, '별너울 v3.95' in doc, '')
 
 
 # ============================================================== E 화면·스크린샷
@@ -293,11 +296,11 @@ def part_f(base):
             except Exception as e:
                 ok('F %s %s 응답' % (label, path), False, str(e)[:120])
                 continue
-            ok('F %s %s — v3.94 서빙' % (label, path), '별너울 v3.94' in body, host + path)
+            ok('F %s %s — v3.95 서빙' % (label, path), '별너울 v3.95' in body, host + path)
         try:
             js = urllib.request.urlopen(host + '/app.js', timeout=30).read().decode('utf-8', 'ignore')
             ok('F %s app.js — 39/4 · conLabels' % label,
-               "const APP_RELEASE = '39'" in js and "const APP_PATCH = '4'" in js
+               "const APP_RELEASE = '39'" in js and "const APP_PATCH = '5'" in js
                and 'conLabels: function ()' in js, host)
         except Exception as e:
             ok('F %s app.js 응답' % label, False, str(e)[:120])
@@ -310,7 +313,7 @@ def part_f(base):
             ok('F %s data.js 응답' % label, False, str(e)[:120])
         try:
             swb = urllib.request.urlopen(host + '/sw.js', timeout=30).read().decode('utf-8', 'ignore')
-            ok('F %s sw.js — 2026-12-02.5' % label, "var VERSION = '2026-12-02.5'" in swb, host)
+            ok('F %s sw.js — 2026-12-02.6' % label, "var VERSION = '2026-12-02.6'" in swb, host)
         except Exception as e:
             ok('F %s sw.js 응답' % label, False, str(e)[:120])
 
