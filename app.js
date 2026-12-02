@@ -7131,9 +7131,8 @@
     return h.rel === 'DR4' ? 'DR4' : 'DR3';
   }
   function gaiaName(h) { return 'Gaia ' + gaiaRel(h) + ' ' + (h && h.id != null ? h.id : ''); }
-  function gaiaTotal() {
-    const rel = DeepSky && DeepSky.gaiaMeta ? DeepSky.gaiaMeta().rel : 'DR3';
-    return rel === 'DR4' ? '약 20억 개' : '약 18억 개';
+  function gaiaTotal(rel) {
+    return (rel || (DeepSky && DeepSky.gaiaMeta ? DeepSky.gaiaMeta().rel : 'DR3')) === 'DR4' ? '약 20억 개' : '약 18억 개';
   }
 
   function deepStarInfo(hit) {
@@ -7153,8 +7152,8 @@
     if (typeof bv === 'number') {
       facts.push([isGaia ? '색지수 BP−RP' : '색지수 B−V', nf(bv, 2) + (bv > 1.2 ? ' · 붉은 별' : bv < 0.4 ? ' · 푸른 별' : ' · 흰빛 별')]);
     }
-    facts.push(['카탈로그', isGaia ? (isTile ? 'Gaia DR3 (' + gaiaTotal() + ') · 전천 타일 12~15등'
-      : 'Gaia ' + rel + ' (' + gaiaTotal() + ') · 실시간 조회')
+    facts.push(['카탈로그', isGaia ? (isTile ? 'Gaia DR3 (' + gaiaTotal('DR3') + ') · 전천 타일 12~15등'
+      : 'Gaia ' + rel + ' (' + gaiaTotal(rel) + ') · 실시간 조회')
       : (hit.cat && window.DeepSky ? DeepSky.catalogName(hit.cat) + ' · HYG v4.1 확장 성도(로컬 타일)'
         : 'HYG v4.1 확장 성도 · 로컬 타일')]);
     return {
