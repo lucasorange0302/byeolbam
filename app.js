@@ -3544,7 +3544,7 @@
     const poleCross = Math.abs(d.alt) > 78 && Math.abs(dAz) > 60;
     let sAz = poleCross ? dAz : clamp(dAz * k, -cap, cap);
     let sAlt = clamp(dAlt * k, -cap, cap);
-    /* 화면에 보이지 않는 크기(0.004° — 시야 115°에서도 0.03px)는 0 으로 두어
+    /* 화면에 보이지 않는 크기(0.004° — 시야 180°에서도 0.04px)는 0 으로 두어
        정지 중 쓸데없는 재그리기를 줄입니다(배터리·프레임 균일성). */
     if (Math.abs(sAz) < 0.004) sAz = 0;
     if (Math.abs(sAlt) < 0.004) sAlt = 0;
@@ -9206,7 +9206,7 @@
     bindRange('#liveAz', function (v) { live.az = v; live.targetAz = v; });
     bindRange('#liveAlt', function (v) { live.alt = v; live.targetAlt = v; });
     bindRange('#liveFov', function (v) { live.fov = sliderToFov(v); });
-    /* ＋/－ 는 비율로 — 115°에서 1′까지 끊김 없이 이어집니다(넓은 시야는 보폭을 조금 크게). */
+    /* ＋/－ 는 비율로 — 180°에서 1′까지 끊김 없이 이어집니다(넓은 시야는 보폭을 조금 크게). */
     $('#liveZoomIn').addEventListener('click', function () {
       inertCancel();
       live.fov = clamp(live.fov * (live.fov > 20 ? 0.78 : 0.82), LIVE_FOV_MIN, LIVE_FOV_MAX);
