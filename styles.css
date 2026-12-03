@@ -213,7 +213,16 @@ body.red .nav-link.is-active { color: #1a0402; }
 /* 시·도 → 시·군·구 2단계 선택 */
 .control-row-region .field-prov { flex: 0 0 196px; }
 .control-row-region .field-dist { flex: 1 1 232px; max-width: 280px; }
-.control-row-region #btnGeo { flex: 0 0 auto; }
+.control-row-region #btnGeo { flex: 0 0 auto; white-space: nowrap; }
+/* v3.100 — 「내 위치 · 자동」: 위치 권한이 허용되어 앱을 열 때마다 조용히 갱신 중 */
+.control-row-region #btnGeo.is-on {
+  color: var(--accent-2); border-color: rgba(126, 224, 192, .45); background: var(--accent-2-soft);
+}
+.control-row-region #btnGeo.is-on #geoLabel::before {
+  content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 5px;
+  border-radius: 50%; background: currentColor; vertical-align: 1px;
+}
+body.red .control-row-region #btnGeo.is-on { color: #ffb08a; border-color: rgba(255, 120, 80, .5); background: rgba(255, 106, 61, .14); }
 .control-row-region .field-date { flex: 0 0 176px; }
 .control-row-region .field-time { flex: 1 1 168px; max-width: 220px; }
 .control-row-region .field select { min-width: 0; width: 100%; }

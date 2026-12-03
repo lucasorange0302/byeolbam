@@ -334,9 +334,9 @@
           <span class="field-label">시·군·구</span>
           <select id="districtSelect" aria-label="시·군·구 선택"></select>
         </label>
-        <button class="btn btn-ghost" id="btnGeo" title="브라우저 위치 권한을 허용하면 현재 위치로 계산합니다">
+        <button class="btn btn-ghost" id="btnGeo" aria-pressed="false" title="위치를 허용하면 현재 위치로 계산하고, 다음부터는 앱을 열 때마다 자동으로 갱신합니다. (아이폰은 「허용」을 고르세요 — 「한 번 허용」은 다시 묻습니다)">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>
-          내 위치
+          <span id="geoLabel">내 위치</span>
         </button>
         <label class="field field-date">
           <span class="field-label">날짜</span>

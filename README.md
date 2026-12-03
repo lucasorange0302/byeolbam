@@ -1,3 +1,42 @@
+## 2026-12-03 업데이트 (39.10) — 📍 위치 한 번 허용하면 계속 · 「내 위치 · 자동」 · 「v3.100」
+
+**「별너울에서 위치 허용 한 번 하면 계속 허용 상태로 만들어」** — 지금까지 `내 위치` 는 누른 그 순간에만
+`getCurrentPosition` 을 불렀습니다. 앱을 다시 열거나 다른 동네에 도착해도 좌표는 그대로였습니다.
+이번 판은 **한 번 허용한 위치를 기억하고, 앱을 열 때마다 조용히 다시 잡습니다.**
+
+### ① 어떻게 동작하나 (사실)
+
+| 언제 | 하는 일 |
+|---|---|
+| `내 위치` 성공 | `ob.site`(gps=true) + `ob.gpsAuto=true` + `ob.gpsFix`(마지막 성공 시각) 저장 → 버튼이 **「내 위치 · 자동」**(초록 점·테두리, `aria-pressed=true`) |
+| 앱 시작(`init`) | `navigator.permissions.query({name:'geolocation'})` 가 **`granted`** 일 때만, 팝업 없이 `getCurrentPosition({enableHighAccuracy:false, timeout:8000, maximumAge:180000})` |
+| 앱 복귀(`visibilitychange`) | 같지만 **최소 3분 간격** (`ob.gpsFix`·마지막 호출 시각으로 제한) |
+| 좌표가 의미 있게 변함 | **100m 이상 이동 또는 시·군·구 변경**일 때만 `renderAll · syncRegionSelects · refreshPresetAfterSiteChange · refreshDeclination` — 토스트 없음 |
+| 시·도/시·군·구/명소/위경도 직접 입력 | `ob.gpsAuto=false` → 버튼이 「내 위치」로 복귀(수동 선택을 덮지 않음) |
+| 권한 `denied` | 앱 시작 시 `gpsAuto=false` · 버튼에 차단 안내 · `perm.onchange` 로 즉시 동기화 |
+
+- `prompt` 인 브라우저(데스크톱 Chrome·Firefox)에서는 **앱을 열 때 자동 호출하지 않습니다** — 매번 뜨는 권한 창을 막기 위해서입니다.
+
+### ② 아이폰(iOS Safari·WebKit) 예외 — 왜 필요한가
+- iOS WebKit 은 위치를 허용한 뒤에도 `navigator.permissions.query({name:'geolocation'})` 가 **늘 `prompt`** 를 돌려줍니다
+  (WebKit 버그 [275268](https://bugs.webkit.org/show_bug.cgi?id=275268) · MDN browser-compat-data [#27585](https://github.com/mdn/browser-compat-data/issues/27585), iOS 18.5 실측).
+- 그래서 iOS 에서는 **지난번에 실제로 좌표를 받은 기록(`ob.gpsFix`)이 있으면** 앱을 열 때 한 번만 조용히 시도합니다.
+  - 허용 상태면 팝업 없이 그대로 지나갑니다.
+  - 정말 거부였으면 오류 코드 1로 돌아와 **자동을 즉시 내립니다**(반복 팝업 없음).
+- 툴팁에 **「아이폰은 「허용」을 고르세요 — 「한 번 허용」은 다시 묻습니다」** 를 적어 두었습니다.
+
+### ③ 화면·버전
+- `#btnGeo` 라벨 `내 위치` ↔ **`내 위치 · 자동`**(`#geoLabel`), 활성 스타일은 민트색 점·테두리, 레드라이트 모드에서는 주황 계열.
+- 320px 에서도 잘림 없음(버튼 안쪽 127px · 글자 83px) · 390·1280 가로 넘침 0.
+- `APP_PATCH` 9 → **10** · `appVersionLabel()` 이 세부 번호를 두 자리로 이어 붙이도록 확장 (**v3.99 다음 v3.100**, `build.py` 표기 동일) · `sw.js` 캐시 **`2026-12-03.4`** · 네 판 재생성.
+
+### ④ 검증 — `tools/test_v3100.py` (로컬 **40/40 PASS**)
+- A 버튼 → `gpsAuto`·`gps`·`aria-pressed`·「내 위치 · 자동」 · B 앱 시작 자동 1회(`maximumAge 180000`·저정밀)·부산 좌표 반영
+- C `prompt` → 자동 호출 **0회** · D 시·도/시·군·구 · E 직접 좌표 → `gpsAuto=false` · F 3분 게이트(3분 전 0회 / 후 1회)
+- G `denied` → 자동 해제·차단 안내 · J 아이폰 `prompt` 고정 + 지난 기록 → 1회 시도·좌표 반영
+- H 버전 `v3.100`·`sw 2026-12-03.4`·네 판 마크업 · I 주요 7화면 콘솔 오류 0·320/390/1280 넘침 0
+- 화면: `screenshots/v3100/a-btngeo-auto.png` · `a-mobile-auto.png` · `b-mobile-start-auto.png` · `i-320-auto.png` · `i-desktop-auto.png`
+
 ## 2026-12-03 업데이트 (39.9) — 🌌 12~15등 전천 타일을 Gaia DR4 로 다시 추출 · 「v3.99」
 
 **오늘 아침 v3.98 이 실시간 조회를 DR4 로 올렸지만, 지도에 깔려 있는 12~15등 전천 타일은 여전히 DR3 판이었습니다.**

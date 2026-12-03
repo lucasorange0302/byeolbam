@@ -284,7 +284,16 @@ body.red .nav-link.is-active { color: #1a0402; }
 /* 시·도 → 시·군·구 2단계 선택 */
 .control-row-region .field-prov { flex: 0 0 196px; }
 .control-row-region .field-dist { flex: 1 1 232px; max-width: 280px; }
-.control-row-region #btnGeo { flex: 0 0 auto; }
+.control-row-region #btnGeo { flex: 0 0 auto; white-space: nowrap; }
+/* v3.100 — 「내 위치 · 자동」: 위치 권한이 허용되어 앱을 열 때마다 조용히 갱신 중 */
+.control-row-region #btnGeo.is-on {
+  color: var(--accent-2); border-color: rgba(126, 224, 192, .45); background: var(--accent-2-soft);
+}
+.control-row-region #btnGeo.is-on #geoLabel::before {
+  content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 5px;
+  border-radius: 50%; background: currentColor; vertical-align: 1px;
+}
+body.red .control-row-region #btnGeo.is-on { color: #ffb08a; border-color: rgba(255, 120, 80, .5); background: rgba(255, 106, 61, .14); }
 .control-row-region .field-date { flex: 0 0 176px; }
 .control-row-region .field-time { flex: 1 1 168px; max-width: 220px; }
 .control-row-region .field select { min-width: 0; width: 100%; }
@@ -6043,9 +6052,9 @@ body.red .more-item-lead .mi-ico { background: rgba(255, 106, 61, .16); }
           <span class="field-label">시·군·구</span>
           <select id="districtSelect" aria-label="시·군·구 선택"></select>
         </label>
-        <button class="btn btn-ghost" id="btnGeo" title="브라우저 위치 권한을 허용하면 현재 위치로 계산합니다">
+        <button class="btn btn-ghost" id="btnGeo" aria-pressed="false" title="위치를 허용하면 현재 위치로 계산하고, 다음부터는 앱을 열 때마다 자동으로 갱신합니다. (아이폰은 「허용」을 고르세요 — 「한 번 허용」은 다시 묻습니다)">
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>
-          내 위치
+          <span id="geoLabel">내 위치</span>
         </button>
         <label class="field field-date">
           <span class="field-label">날짜</span>
@@ -21495,13 +21504,14 @@ window.SkyHist = (function () {
   /* v3.99 — 12~15등 전천 타일을 2026-12-03 Gaia DR4 공개본에서 다시 추출(로컬 gaia14 288칸 150만 ·
      HF g15 3,405칸 1,993만). 타일 별 source_id·표기가 모두 DR4 이고, 12~14등 층은 원천 1,371만 개의
      균일 표본(10.94%)으로 지금과 같은 별 수·용량을 유지합니다. */
-  const APP_PATCH = '9';
+  const APP_PATCH = '10';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
-    /* 39+0 → v3.90 · 39+1 → v3.91 · 36+2 → v3.62 · 38+9 → v3.89
-       (세부 번호가 0 인 큰 묶음도 「v3.90」처럼 두 자리로 찍습니다) */
-    return '별너울 v' + Math.floor(n / 10) + '.' + (n % 10) + (p ? String(p) : '0');
+    /* 39+0 → v3.90 · 39+1 → v3.91 · 36+2 → v3.62 · 38+9 → v3.89 · 39+10 → v3.100
+       (세부 번호가 0 인 큰 묶음도 「v3.90」처럼 두 자리로 찍습니다.
+        세부 10 부터는 「v3.100」처럼 한 자리 더 이어집니다 — v3.99 다음이 v3.100) */
+    return '별너울 v' + Math.floor(n / 10) + '.' + String((n % 10) * 10 + p);
   }
   function applyAppVersion() {
     const txt = appVersionLabel();
@@ -25792,7 +25802,156 @@ window.SkyHist = (function () {
     }
   }
 
+  /* =====================================================================
+     📍 내 위치 — 한 번 허용하면 계속 (v3.100)
+     ---------------------------------------------------------------------
+     예전 #btnGeo 는 누른 그 순간에만 getCurrentPosition 을 불렀습니다. 앱을 다시 열거나
+     다른 동네에 도착해도 좌표는 그대로였죠. 이제 GPS 로 잡은 관측지에는 「자동」 표시
+     (ob.gpsAuto)를 남겨 두고, 브라우저가 **이미 허용한 상태(granted)** 일 때만 팝업 없이
+     조용히 다시 잡습니다.
+       · prompt·권한 API 미지원 → 앱을 열 때 자동 호출하지 않음(매번 뜨는 창 방지)
+       · iOS WebKit 은 허용 뒤에도 prompt 라서, 지난번 실제 좌표 기록(gpsFix)이 있으면 1회만 시도
+       · denied → 자동을 내리고 버튼에 차단 안내
+       · 시·도/시·군·구/명소/위경도를 직접 고르면 자동을 끔(수동 선택을 덮지 않음)
+       · 100m 넘게 움직였거나 시·군·구가 바뀔 때만 화면을 다시 그림(토스트 없음)
+     ===================================================================== */
+  const Geo = (function () {
+    const KEY = 'gpsAuto';
+    const GAP = 3 * 60 * 1000;     // 재활성화 자동 갱신 최소 간격
+    const MOVE_KM = 0.1;           // 이만큼 움직였을 때만 다시 계산
+    let permState = null;          // 'granted' | 'prompt' | 'denied' | null(미지원)
+    let sessionFix = false;        // 이 화면 세션에서 실제로 위치를 받아 본 적
+    let lastAt = 0;
+    let busy = false;
+    /* iOS Safari(WebKit)는 위치를 허용한 뒤에도 permissions.query 가 늘 'prompt' 만 돌려줍니다
+       (WebKit 버그 275268 · iOS 18.5 실측 제보). 그래서 iOS 에서는 '지난번에 실제로 위치를
+       받은 적이 있으면' 한 번만 조용히 시도합니다 — 허용 상태면 팝업 없이 지나가고,
+       정말 거부였으면 오류(코드 1)로 돌아와 자동을 바로 내립니다(반복 팝업 없음). */
+    const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent || '') ||
+      (/Macintosh/.test(navigator.userAgent || '') && (navigator.maxTouchPoints || 0) > 1);
+
+    function autoOn() { return store.get(KEY, false) === true; }
+
+    /* '지금 자동 갱신이 실제로 도는 상태인가' — iOS 는 늘 prompt 로 답하므로
+       지난번 위치 기록(gpsFix)이 있으면 허용으로 봅니다. 거부되었으면 auto 가 먼저 내려갑니다. */
+    function grantedish() {
+      if (permState === 'granted') return true;
+      return permState === 'prompt' && IOS && Number(store.get('gpsFix', 0)) > 0;
+    }
+
+    function paint() {
+      const b = $('#btnGeo');
+      if (!b) return;
+      const active = autoOn() && grantedish();
+      b.classList.toggle('is-on', active);
+      b.setAttribute('aria-pressed', String(active));
+      const lab = $('#geoLabel');
+      if (lab) lab.textContent = active ? '내 위치 · 자동' : '내 위치';
+      if (permState === 'denied') {
+        b.title = '브라우저가 이 사이트의 위치를 막고 있습니다 — 주소창의 사이트 설정에서 위치를 허용해 주세요.';
+      } else if (active) {
+        b.title = '위치 권한이 허용되어 있습니다 — 별너울을 열 때마다 조용히 현재 위치로 갱신합니다. 누르면 지금 위치로 다시 잡습니다.';
+      } else {
+        b.title = '위치를 허용하면 현재 위치로 계산하고, 다음부터는 앱을 열 때마다 자동으로 갱신합니다. (아이폰은 「허용」을 고르세요 — 「한 번 허용」은 다시 묻습니다)';
+      }
+    }
+
+    function setAuto(v) {
+      store.set(KEY, !!v);
+      paint();
+    }
+    function off() { if (autoOn()) setAuto(false); }
+
+    /* 브라우저 권한 상태를 한 번 읽고, 바뀌면 바로 UI·자동 상태를 맞춥니다. */
+    function watchPerm() {
+      if (!navigator.permissions || typeof navigator.permissions.query !== 'function') {
+        permState = null; paint();
+        return Promise.resolve(null);
+      }
+      return navigator.permissions.query({ name: 'geolocation' }).then(function (p) {
+        permState = p.state;
+        try {
+          p.onchange = function () {
+            permState = p.state;
+            if (permState === 'denied') setAuto(false);
+            else paint();
+            if (permState === 'granted' && autoOn()) refresh('granted');
+          };
+        } catch (e) { /* 구형 브라우저 — 상태 폴링 없이 */ }
+        if (permState === 'denied') setAuto(false); else paint();
+        return permState;
+      }).catch(function () {
+        // 권한 이름을 지원하지 않는 브라우저 — 자동 호출은 하지 않습니다(팝업 방지)
+        permState = null; paint();
+        return null;
+      });
+    }
+
+    /* 조용한 위치 갱신 — 허용된 경우에만, 3분에 한 번. */
+    function refresh(from) {
+      if (!autoOn() || !navigator.geolocation) return;
+      // 앱 시작(boot)은 반드시 granted. 권한 API 가 없는 브라우저는
+      // 이 화면 세션에서 이미 위치를 받아 본 뒤(visible)에만 부릅니다.
+      // iOS 는 'prompt' 가 곧 허용일 수 있어, 예전에 한 번이라도 실제 좌표를 받았으면 시도합니다.
+      const allowed = grantedish() ||
+        (permState == null && sessionFix && from !== 'boot');
+      if (!allowed) return;
+      const now = Date.now();
+      if (now - lastAt < GAP || busy) return;
+      busy = true; lastAt = now;
+      navigator.geolocation.getCurrentPosition(function (pos) {
+        busy = false; sessionFix = true;
+        apply(pos);
+      }, function (err) {
+        busy = false;
+        if (err && err.code === 1) setAuto(false);   // 권한이 실제로 거부됨 — 자동을 내립니다
+      }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 180000 });
+    }
+
+    /* 좌표를 조용히 반영 — 의미 있게 움직였을 때만 화면을 다시 그립니다. */
+    function apply(pos) {
+      if (!pos || !pos.coords) return;
+      const lat = pos.coords.latitude, lon = pos.coords.longitude;
+      if (!isFinite(lat) || !isFinite(lon)) return;
+      const cur = state.site || {};
+      const near = nearestRegion(lat, lon);
+      const km = (isFinite(cur.lat) && isFinite(cur.lon)) ? kmBetween(cur.lat, cur.lon, lat, lon) : Infinity;
+      const movedDistrict = !!(near && (cur.region !== near.prov.id || cur.district !== near.dist.name));
+      if (cur.gps && km < MOVE_KM && !movedDistrict) return;   // 손떨림·정지 상태 — 화면 그대로
+      const prevDecl = siteDeclination();
+      state.site = {
+        name: near ? near.dist.name + ' 근처 · 내 위치' : '내 위치',
+        lat: lat, lon: lon,
+        bortle: near ? near.dist.bortle : (cur.bortle || 6),
+        region: near ? near.prov.id : undefined,
+        district: near ? near.dist.name : undefined,
+        gps: true
+      };
+      store.set('site', state.site);
+      store.set('gpsFix', Date.now());
+      renderAll();
+      syncRegionSelects();
+      refreshPresetAfterSiteChange();
+      refreshDeclination(prevDecl);
+    }
+
+    return {
+      init: function () {
+        paint();
+        // 권한 상태를 읽은 뒤에 부릅니다. 실제로 부를지는 refresh 의 허용 규칙이 정합니다.
+        watchPerm().then(function () { refresh('boot'); });
+      },
+      visible: function () { refresh('visible'); },
+      on: function () { setAuto(true); },
+      off: off,
+      /* 버튼으로 방금 위치를 받았을 때 — 세션 표시와 쿨다운 기준 시각을 맞춥니다. */
+      stamp: function () { sessionFix = true; lastAt = Date.now(); store.set('gpsFix', Date.now()); },
+      paint: paint
+    };
+  })();
+
   function applySite(site, note) {
+    Geo.off();                                // v3.100 — 수동 관측지를 고르면 자동 추적은 꺼집니다
     const prevDecl = siteDeclination();       // v3.92 — 관측지 변경 전 편각
     state.site = site;
     store.set('site', site);
@@ -25905,6 +26064,7 @@ window.SkyHist = (function () {
       const prevDecl = siteDeclination();     // v3.92 — 관측지 변경 전 편각
       state.site = { name: '사용자 지정', lat: lat, lon: lon, bortle: 5 };
       store.set('site', state.site);
+      Geo.off();                              // v3.100 — 직접 입력한 좌표를 자동 갱신이 덮지 않게
       renderAll();
       syncRegionSelects();
       refreshPresetAfterSiteChange();
@@ -25928,14 +26088,17 @@ window.SkyHist = (function () {
           gps: true
         };
         store.set('site', state.site);
+        Geo.stamp();                          // v3.100 — 허용된 권한을 기억하고 자동 추적을 켭니다
+        Geo.on();
         renderAll();
         syncRegionSelects();
         refreshPresetAfterSiteChange();
         refreshDeclination(prevDecl);
         toast(near
-          ? '가장 가까운 시·군·구는 ' + near.prov.short + ' ' + near.dist.name + '입니다. GPS 좌표로 계산했습니다.'
-          : '현재 위치로 계산했습니다.');
+          ? near.prov.short + ' ' + near.dist.name + ' 근처로 잡았습니다. 앞으로 앱을 열 때마다 자동으로 갱신합니다.'
+          : '현재 위치로 계산했습니다. 앞으로 앱을 열 때마다 자동으로 갱신합니다.');
       }, function (err) {
+        if (err && err.code === 1) Geo.off();   // v3.100 — 거부되면 자동 추적을 내립니다
         toast('위치를 가져오지 못했습니다(' + (err && err.code === 1 ? '권한 거부' : '시간 초과') + '). 위경도를 직접 입력하거나 관측지를 고르세요.');
       }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
     });
@@ -26632,7 +26795,8 @@ window.SkyHist = (function () {
     initExtra();
     wireDeep();          // 🌌 딥스카이 확장 토글·확장 도감 탭
     deepSyncUi();
-    applyAppVersion();   // ☰ 더보기 하단·공유 카드의 「별너울 v.30」
+    applyAppVersion();   // ☰ 더보기 하단·공유 카드의 「별너울 v3.100」
+    Geo.init();          // 📍 허용된 위치 권한이면 조용히 현재 위치로 (v3.100)
     // '지금' 시각을 분 단위로 따라갑니다(탭으로 돌아오면 바로 한 번).
     setInterval(tickLiveClock, 5000);
     document.addEventListener('visibilitychange', function () {
@@ -26643,6 +26807,7 @@ window.SkyHist = (function () {
         return;
       }
       tickLiveClock();
+      Geo.visible();         // 📍 3분 넘게 지났으면 허용된 위치로 조용히 갱신 (v3.100)
       // 화면을 다시 열면 센서 표본이 끊긴 사이의 회전이 사라졌습니다 — 지금 폰이 향한 방향으로 즉시 재정렬.
       trackRealign('visible');
       liveResize();          // 백그라운드에서 화면을 돌렸으면 캔버스 크기도 새로

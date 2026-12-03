@@ -111,5 +111,5 @@ assert _m_ver, 'sw.js VERSION 을 찾지 못했습니다'
 assert _m_rel, 'app.js APP_RELEASE 를 찾지 못했습니다'
 _n = int(_m_rel.group(1))
 _p = int(_m_pat.group(1)) if _m_pat and _m_pat.group(1) else 0
-print('수정판 v%d.%d%s (%d번째%s) · 서비스 워커 캐시 %s' % (
-    _n // 10, _n % 10, str(_p) if _p else '0', _n, '· 세부 %d' % _p if _p else '', _m_ver.group(1)))
+print('수정판 v%d.%d (%d번째%s) · 서비스 워커 캐시 %s' % (
+    _n // 10, (_n % 10) * 10 + _p, _n, '· 세부 %d' % _p if _p else '', _m_ver.group(1)))
