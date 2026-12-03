@@ -37,6 +37,12 @@
 - H 버전 `v3.100`·`sw 2026-12-03.4`·네 판 마크업 · I 주요 7화면 콘솔 오류 0·320/390/1280 넘침 0
 - 화면: `screenshots/v3100/a-btngeo-auto.png` · `a-mobile-auto.png` · `b-mobile-start-auto.png` · `i-320-auto.png` · `i-desktop-auto.png`
 
+### ⑤ 실서버 검증 (2026-12-03 23:5x KST · 커밋 `6577627`)
+- `https://byeolneoul.vercel.app` · `https://lucasorange0302.github.io/byeolbam` 두 곳 모두 **42/42 PASS**
+  (위 A~J 전부 + L 실서버: 「내 위치 · 자동」·`ob.gpsAuto=true`·버전 `v3.100`·콘솔 오류 0).
+- 양쪽 `sw.js` 캐시 **`2026-12-03.4`** 확인.
+- 실기기(아이폰) 확인은 남아 있습니다 — iOS 는 위치 권한 창에서 **「허용」** 을 골라야 다음 실행부터 이어집니다(「한 번 허용」은 다시 묻습니다).
+
 ## 2026-12-03 업데이트 (39.9) — 🌌 12~15등 전천 타일을 Gaia DR4 로 다시 추출 · 「v3.99」
 
 **오늘 아침 v3.98 이 실시간 조회를 DR4 로 올렸지만, 지도에 깔려 있는 12~15등 전천 타일은 여전히 DR3 판이었습니다.**
