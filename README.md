@@ -5,7 +5,8 @@
 ### ① 딥스카이 확장 패널이 아직 DR3 로 적혀 있었습니다 (문구)
 - v3.98 부터 실시간 Gaia 조회는 **DR4(`gaiadr4.gaia_source`) 먼저, 막히면 DR3** 로 동작하고 화면 카드도 실제 응답의 판을 적습니다. 그런데 패널 안내(2단계·검색칸·출처)와 Gaia ID 조회 상태문구는 「ESA Gaia DR3(약 18억 개)」로 남아 있었습니다.
 - `index.html` — 도감 「확장」 탭 개수 `11만 + 18억` → **`11만 + 20억`** · 「딥스카이 확장」 툴팁 · 2단계 설명 `ESA Gaia DR4(약 20억 개) … DR4가 응답하지 않으면 DR3(약 18억 개)로 자동 전환` · 검색칸 `Gaia DR4 ID` · 안내 `Gaia ID·좌표` · 출처 `ESA/Gaia/DPAC — DR4 gaiadr4.gaia_source · DR3 VizieR I/355/gaiadr3`
-- `app.js` `deepShowSearch()` — 「조회 중… (DR4 카탈로그 · 막히면 DR3)」 · 「Gaia DR4·DR3 에서 … 찾지 못했습니다」 · 결과 제목은 **응답의 판**(`res.rel`)을 그대로(`Gaia DR4 ID 조회 결과`) · 이름 검색 실패 안내 `Gaia ID나 좌표`
+- 2단계 설명에 **「Gaia ID로 찾을 때는 DR3 카탈로그를 씁니다」** 를 덧붙였습니다 — 실시간 원뿔 조회는 DR4(서버 `/api/gaia`)지만, **ID 한 개 조회는 VizieR `I/355/gaiadr3`(DR3)** 만 쓰기 때문입니다(사실과 문구를 맞춤).
+- `app.js` `deepShowSearch()` — 상태·결과 문구는 실제 경로대로 **DR3 카탈로그** 유지, 이름 검색 실패 안내만 `Gaia ID나 좌표` 로 일반화.
 
 ### ② 정적 수정판 표기가 v3.99 로 남아 있던 것 (`index.html` 295행)
 - 스크립트(`applyAppVersion`)가 v3.100 으로 덮어써서 평소에는 보이지 않지만, 스크립트가 늦게 뜨거나 실행되지 않으면 **한 판 전 번호**가 보였습니다.
@@ -16,7 +17,11 @@
 - `tools/sweep_v399_live.py` 의 수정판 표기 정규식 `v3\.\d{2}` → `v3\.\d{2,3}` (v3.100 부터 오탐).
 - `tools/test_v3100.py` H-1·H-2 가 버전·캐시를 `app.js`·`sw.js` 원본에서 읽어 비교하도록(매 배포 손보지 않게).
 
-### ④ 검증
+### ④ 함께 확인한 것 — 클라이언트 직접 TAP 경로는 지금도 죽어 있습니다 (고치지 않음)
+- `deep.js` 의 마지막 폴백(`TAP` → `gaia.ari.uni-heidelberg.de`)은 ① 표 `gaiadr3.gaia_source` 가 Heidelberg 에서 사라졌고(HTTP 400 `Unknown table`), ② **CORS 가 열려 있지 않습니다** — 실서버 출처에서 `fetch` 하면 `TypeError: Failed to fetch`.
+- 그래서 지금은 `/api/gaia`(Vercel) 와 VizieR 미러가 실제로 쓰이고, TAP 폴백은 도달해도 실패합니다. 표를 `gaiadr4` 로 바꿔도 CORS 때문에 브라우저에서는 살아나지 않습니다 — **서버(`/api/gaia`)로 넘기거나 VizieR DR4 미러를 찾는 것이 다음 과제**입니다. 이번 판은 문구만 맞추고 코드 경로는 손대지 않았습니다.
+
+### ⑤ 검증
 - `tools/test_v3100.py` 로컬 **40/40 PASS**, 지오로케이션 A~J 그대로.
 - 실서버 전 화면(`tools/sweep_v399_live.py`): Vercel 390 **41/41** · 1280 **39/39** · GitHub Pages 390 **41/41** (콘솔 오류 0 · 가로 넘침 0 · 깨진 이미지 0 · 4xx/5xx 0).
 

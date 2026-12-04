@@ -7275,13 +7275,13 @@
     if (!deepOn()) { deepRenderList([], false, '딥스카이 확장이 꺼져 있습니다 — 스위치를 켜면 Gaia를 조회합니다.'); return; }
     const idm = raw.replace(/\s/g, '');
     if (/^\d{6,}$/.test(idm)) {
-      if (box) box.innerHTML = '<p class="deep-status">Gaia ID ' + esc(idm) + ' 조회 중… (DR4 카탈로그 · 막히면 DR3)</p>';
+      if (box) box.innerHTML = '<p class="deep-status">Gaia ID ' + esc(idm) + ' 조회 중… (DR3 카탈로그)</p>';
       DeepSky.gaiaById(idm).then(function (res) {
         if (!res.rows.length) {
-          deepRenderList([], true, 'Gaia DR4·DR3 에서 ' + idm + ' 를 찾지 못했습니다. 번호가 다르거나 아직 공개되지 않은 별일 수 있습니다 — 네트워크·응답 상태도 확인해 주세요.');
+          deepRenderList([], true, 'Gaia DR3 카탈로그에서 ' + idm + ' 를 찾지 못했습니다. 번호가 다르거나 아직 공개되지 않은 별일 수 있습니다 — 네트워크·응답 상태도 확인해 주세요.');
           return;
         }
-        deepRenderList(res.rows, true, 'Gaia ' + (res.rel === 'DR4' ? 'DR4' : 'DR3') + ' ID 조회 결과');
+        deepRenderList(res.rows, true, 'Gaia DR3 ID 조회 결과');
       }, function () { deepRenderList([], true, 'Gaia 조회에 실패했습니다(네트워크).'); });
       return;
     }
