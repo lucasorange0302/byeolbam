@@ -6562,7 +6562,9 @@
   /* v3.99 — 12~15등 전천 타일을 2026-12-03 Gaia DR4 공개본에서 다시 추출(로컬 gaia14 288칸 150만 ·
      HF g15 3,405칸 1,993만). 타일 별 source_id·표기가 모두 DR4 이고, 12~14등 층은 원천 1,371만 개의
      균일 표본(10.94%)으로 지금과 같은 별 수·용량을 유지합니다. */
-  const APP_PATCH = '10';
+  /* v3.101 — 문구 정정: 딥스카이 패널·Gaia ID 조회 안내가 아직 DR3 라고 적혀 있던 것을
+     실제 동작(DR4 우선 · 막히면 DR3)에 맞췄습니다. 화면 코드·데이터는 그대로입니다. */
+  const APP_PATCH = '11';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -7273,13 +7275,13 @@
     if (!deepOn()) { deepRenderList([], false, '딥스카이 확장이 꺼져 있습니다 — 스위치를 켜면 Gaia를 조회합니다.'); return; }
     const idm = raw.replace(/\s/g, '');
     if (/^\d{6,}$/.test(idm)) {
-      if (box) box.innerHTML = '<p class="deep-status">Gaia ID ' + esc(idm) + ' 조회 중… (DR3 카탈로그)</p>';
+      if (box) box.innerHTML = '<p class="deep-status">Gaia ID ' + esc(idm) + ' 조회 중… (DR4 카탈로그 · 막히면 DR3)</p>';
       DeepSky.gaiaById(idm).then(function (res) {
         if (!res.rows.length) {
-          deepRenderList([], true, 'Gaia DR3 에서 ' + idm + ' 를 찾지 못했습니다. DR4 에만 있는 별이거나 번호가 다를 수 있습니다 — 네트워크·응답 상태도 확인해 주세요.');
+          deepRenderList([], true, 'Gaia DR4·DR3 에서 ' + idm + ' 를 찾지 못했습니다. 번호가 다르거나 아직 공개되지 않은 별일 수 있습니다 — 네트워크·응답 상태도 확인해 주세요.');
           return;
         }
-        deepRenderList(res.rows, true, 'Gaia DR3 ID 조회 결과');
+        deepRenderList(res.rows, true, 'Gaia ' + (res.rel === 'DR4' ? 'DR4' : 'DR3') + ' ID 조회 결과');
       }, function () { deepRenderList([], true, 'Gaia 조회에 실패했습니다(네트워크).'); });
       return;
     }
@@ -7298,7 +7300,7 @@
     }
     if (box) box.innerHTML = '<p class="deep-status">이름으로 찾는 중…</p>';
     DeepSky.searchNames(raw, 24).then(function (items) {
-      if (!items.length) { deepRenderList([], false, '이름이 맞는 확장 별이 없습니다. Gaia DR3 ID나 좌표를 넣어 보세요.'); return; }
+      if (!items.length) { deepRenderList([], false, '이름이 맞는 확장 별이 없습니다. Gaia ID나 좌표를 넣어 보세요.'); return; }
       deepRenderList(items.map(function (it) { return { ra: it.ra, dec: it.dec, mag: it.m, name: it.n }; }), false,
         '"' + raw + '" 이름 검색 · 확장 성도 ' + items.length + '개 (퀴즈에는 나오지 않습니다)');
     });

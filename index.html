@@ -150,7 +150,7 @@
         <button class="icon-btn icon-btn-sm" id="fsDown" aria-label="글자 작게" title="글자 작게">A−</button>
         <button class="icon-btn icon-btn-sm" id="fsUp" aria-label="글자 크게" title="글자 크게">A+</button>
       </div>
-      <button class="icon-btn deep-toggle" id="deepExtBtn" aria-pressed="true" title="딥스카이 확장 — 확대할 때 어두운 별 11만 6천여 개와 Gaia DR3 실시간 조회를 켜고 끕니다 (데이터·배터리 절약)">
+      <button class="icon-btn deep-toggle" id="deepExtBtn" aria-pressed="true" title="딥스카이 확장 — 확대할 때 어두운 별 11만 6천여 개와 Gaia DR4 실시간 조회를 켜고 끕니다 (데이터·배터리 절약)">
         <span class="dt-dot" aria-hidden="true"></span>
         <span class="tool-label">딥스카이 <b class="dt-state" id="deepExtState">ON</b></span>
       </button>
@@ -292,7 +292,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.99</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.101</p>
         </div>
       </div>
     </div>
@@ -892,17 +892,17 @@
         </div>
         <p class="cat-panel-lead">
           <b>1단계</b> 하늘 전체를 30°×15° 144칸으로 나눠 <b>화면에 걸치는 칸만</b> 받아 옵니다 — HYG 원본에서 5~12등급 별 <b>11만 6,006개</b>. 확대할수록 6.4등부터 12등까지 <b>2배마다 1.45등씩</b> 매끄럽게 더 어두운 별이 떠오릅니다. 이름이 없는 별은 <b>HIP·HD·HR·HYG</b> 실제 카탈로그 번호로 보입니다.
-          <b>2단계</b> 라이브 시야 20° 아래로 더 좁히거나(14~18등) 아래에서 Gaia DR3 ID·좌표를 넣으면 <b>ESA Gaia DR3(약 18억 개)</b>를 실시간으로 조회합니다.
+          <b>2단계</b> 라이브 시야 20° 아래로 더 좁히거나(14~18등) 아래에서 Gaia ID·좌표를 넣으면 <b>ESA Gaia DR4(약 20억 개)</b>를 실시간으로 조회합니다. DR4가 응답하지 않으면 DR3(약 18억 개)로 자동 전환합니다.
           이 탭의 별은 <b>퀴즈·기본 도감(2,571종)·별자리 88</b>과 완전히 분리되어 있어 퀴즈에는 나오지 않습니다.
         </p>
         <div class="deep-search">
-          <input type="search" id="deepQuery" placeholder="Gaia DR3 ID  또는  좌표 ‘RA Dec’ (예: 3209521209381041024 / 83.8 -5.4)" aria-label="Gaia DR3 ID 또는 좌표 검색">
+          <input type="search" id="deepQuery" placeholder="Gaia DR4 ID  또는  좌표 ‘RA Dec’ (예: 3209521209381041024 / 83.8 -5.4)" aria-label="Gaia DR4 ID 또는 좌표 검색">
           <button class="btn btn-primary btn-sm" id="deepGo" type="button">Gaia 조회</button>
         </div>
         <div class="chip-row deep-regions" id="deepRegions" role="group" aria-label="하늘 구역 바로 보기"></div>
-        <div class="deep-result" id="deepResult"><p class="muted">구역을 고르거나 Gaia DR3 ID·좌표를 넣어 보세요.</p></div>
+        <div class="deep-result" id="deepResult"><p class="muted">구역을 고르거나 Gaia ID·좌표를 넣어 보세요.</p></div>
         <p class="panel-foot deep-foot">
-          출처 — 확장 성도: HYG Database v4.1 (CC BY-SA 2.5) · Gaia: ESA/Gaia/DPAC, VizieR I/355/gaiadr3 (CC BY-NC).
+          출처 — 확장 성도: HYG Database v4.1 (CC BY-SA 2.5) · Gaia: ESA/Gaia/DPAC — DR4 gaiadr4.gaia_source · DR3 VizieR I/355/gaiadr3 (CC BY-NC).
           Gaia 조회는 네트워크가 필요하고, 오프라인이거나 응답이 없으면 <b>로컬 확장 성도만</b> 조용히 보여 줍니다.
         </p>
       </div>

@@ -8,6 +8,24 @@ import re, os
 import pathlib
 BASE = str(pathlib.Path(__file__).resolve().parent)
 html = open(os.path.join(BASE, 'index.html'), encoding='utf-8').read()
+
+# 0) 수정판 표기 자동 동기화 — app.js 의 APP_RELEASE·APP_PATCH 가 유일한 출처입니다.
+#    (v3.101 — index.html 정적 기본값이 v3.99 로 남아 스크립트 계산값(v3.100)과 어긋나던 것을 막습니다.
+#     스크립트가 늦게 뜨거나 실행되지 않을 때도 지금 판이 맞게 보입니다.)
+_app_src = open(os.path.join(BASE, 'app.js'), encoding='utf-8').read()
+_m_rel0 = re.search(r"const APP_RELEASE = '(\d+)'", _app_src)
+_m_pat0 = re.search(r"const APP_PATCH = '(\d*)'", _app_src)
+assert _m_rel0 and _m_pat0, 'app.js 버전 상수를 찾지 못했습니다'
+_n0 = int(_m_rel0.group(1))
+_p0 = int(_m_pat0.group(1)) if _m_pat0.group(1) else 0
+_ver_label = '별너울 v%d.%d' % (_n0 // 10, (_n0 % 10) * 10 + _p0)
+_ver_pat = re.compile(r'(<p class="more-ver" id="appVer" data-app-version title="[^"]*">)별너울 v[\d.]+(</p>)')
+html, _nsub = _ver_pat.subn(lambda m: m.group(1) + _ver_label + m.group(2), html)
+assert _nsub == 1, 'index.html 의 정적 수정판 표기를 찾지 못했습니다(1곳이어야 함: %d)' % _nsub
+_index_now = open(os.path.join(BASE, 'index.html'), encoding='utf-8').read()
+if _index_now != html:
+    open(os.path.join(BASE, 'index.html'), 'w', encoding='utf-8').write(html)
+    print('index.html 정적 수정판 표기 →', _ver_label)
 css = open(os.path.join(BASE, 'styles.css'), encoding='utf-8').read()
 js_files = ['data.js', 'data-extra.js', 'regions-kr.js', 'data-catalog.js', 'space-data.js', 'catalog-photos.js', 'photo-sets.js', 'photo-ui.js', 'gallery.js', 'sky-weather.js', 'astro.js', 'splash.js', 'dial.js', 'deep.js', 'hist.js', 'app.js', 'satellite.min.js', 'data-sat.js', 'sat.js', 'fov.js', 'events.js', 'space-ui.js', 'auth.js', 'favorites.js', 'live-fav.js', 'mypage.js', 'mysky.js', 'board.js', 'learn-figs.js', 'learn-plus.js', 'learn-qna.js', 'learn.js', 'lab-sims.js', 'quiz.js', 'records.js', 'news.js', 'feedback.js', 'views.js', 'pwa.js']
 
