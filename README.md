@@ -4,7 +4,7 @@
 
 ### ① 딥스카이 확장 패널이 아직 DR3 로 적혀 있었습니다 (문구)
 - v3.98 부터 실시간 Gaia 조회는 **DR4(`gaiadr4.gaia_source`) 먼저, 막히면 DR3** 로 동작하고 화면 카드도 실제 응답의 판을 적습니다. 그런데 패널 안내(2단계·검색칸·출처)와 Gaia ID 조회 상태문구는 「ESA Gaia DR3(약 18억 개)」로 남아 있었습니다.
-- `index.html` — 「딥스카이 확장」 툴팁 · 2단계 설명 `ESA Gaia DR4(약 20억 개) … DR4가 응답하지 않으면 DR3(약 18억 개)로 자동 전환` · 검색칸 `Gaia DR4 ID` · 안내 `Gaia ID·좌표` · 출처 `ESA/Gaia/DPAC — DR4 gaiadr4.gaia_source · DR3 VizieR I/355/gaiadr3`
+- `index.html` — 도감 「확장」 탭 개수 `11만 + 18억` → **`11만 + 20억`** · 「딥스카이 확장」 툴팁 · 2단계 설명 `ESA Gaia DR4(약 20억 개) … DR4가 응답하지 않으면 DR3(약 18억 개)로 자동 전환` · 검색칸 `Gaia DR4 ID` · 안내 `Gaia ID·좌표` · 출처 `ESA/Gaia/DPAC — DR4 gaiadr4.gaia_source · DR3 VizieR I/355/gaiadr3`
 - `app.js` `deepShowSearch()` — 「조회 중… (DR4 카탈로그 · 막히면 DR3)」 · 「Gaia DR4·DR3 에서 … 찾지 못했습니다」 · 결과 제목은 **응답의 판**(`res.rel`)을 그대로(`Gaia DR4 ID 조회 결과`) · 이름 검색 실패 안내 `Gaia ID나 좌표`
 
 ### ② 정적 수정판 표기가 v3.99 로 남아 있던 것 (`index.html` 295행)
