@@ -31,8 +31,13 @@ ROOT = T.ROOT
 ok = T.ok
 BASE_ARG = sys.argv[1].rstrip('/') if len(sys.argv) > 1 else None
 
-VER = '별너울 v3.102'
-SWV = '2026-12-05.1'
+# 버전은 원본에서 읽습니다 — 배포마다 이 검사를 손보지 않게 (v3.103 에서 바꿈).
+_app = (ROOT / 'app.js').read_text(encoding='utf-8')
+_sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
+_n = int(re.search(r"const APP_RELEASE = '(\d+)'", _app).group(1))
+_p = int(re.search(r"const APP_PATCH = '(\d*)'", _app).group(1) or 0)
+VER = '별너울 v%d.%d' % (_n // 10, (_n % 10) * 10 + _p)
+SWV = re.search(r"var VERSION = '([^']+)'", _sw).group(1)
 
 
 def read_manual(pg):
@@ -137,7 +142,7 @@ with sync_playwright() as pw:
     # ---------------------------------------------------------------- C 버전·캐시
     app = (ROOT / 'app.js').read_text(encoding='utf-8')
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    ok('C1 app.js — APP_PATCH 12', bool(re.search(r"const APP_PATCH = '12'", app)), '')
+    ok('C1 app.js — APP_PATCH %d' % _p, bool(re.search(r"const APP_PATCH = '%d'" % _p, app)), '')
     ok('C2 sw.js — VERSION %s' % SWV, ("var VERSION = '%s'" % SWV) in sw, '')
     for name in ('index.html', 'mobile.html', 'desktop.html', '별너울지도.html'):
         doc = (ROOT / name).read_text(encoding='utf-8')

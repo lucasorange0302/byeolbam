@@ -1630,6 +1630,14 @@
     lines.push('관측지수: ' + c.score + '/100, 완전한 어둠 ' + (c.darkHours ? c.darkHours.toFixed(1) : '?') + '시간');
     var pl = (c.planets || []).filter(function (p) { return p.hor && p.hor.alt > 0; }).sort(function (a, b) { return b.hor.alt - a.hor.alt; }).slice(0, 5);
     lines.push('지평선 위 행성: ' + (pl.length ? pl.map(function (p) { return p.name + ' 고도 ' + p.hor.alt.toFixed(0) + '° 방위 ' + p.hor.az.toFixed(0) + '° 등급 ' + (p.mag != null ? p.mag.toFixed(1) : '?'); }).join(' / ') : '없음'));
+    /* v3.103 — 지평선 아래 행성도 함께 넘깁니다. 예전엔 위에 뜬 행성만 넣어서, 낮에 "토성 지금 어디"
+       같은 질문에 "사이트 데이터에 토성 위치가 없다"고 답했습니다(실제로는 앱이 알고 있음). */
+    var down = (c.planets || []).filter(function (p) { return !p.hor || p.hor.alt <= 0; })
+      .sort(function (a, b) { return (b.hor ? b.hor.alt : -99) - (a.hor ? a.hor.alt : -99); }).slice(0, 5);
+    lines.push('지평선 아래 행성: ' + (down.length ? down.map(function (p) {
+      var hi = (p.nightInfo && isFinite(p.nightInfo.maxAlt)) ? ' 오늘 최고 ' + Math.round(p.nightInfo.maxAlt) + '°' : '';
+      return p.name + ' 고도 ' + (p.hor ? Math.round(p.hor.alt) : '?') + '°' + hi;
+    }).join(' / ') : '없음'));
     var picks = [];
     ['M42', 'M31', 'M45', 'M13', 'M8', 'M27', 'M57', 'M81'].forEach(function (id) {
       var o = SC.items.find(function (x) { return x.i === id; });
@@ -1712,7 +1720,7 @@
   var AI_SYSTEM = [
     '너는 대한민국 천체관측 사이트 "별너울"의 AI 천문 도우미다.',
     '규칙:',
-    '1. 아래 [사이트 데이터]는 방문자가 지금 화면에서 보고 있는 하늘의 실제 계산값이다. 날짜·시각·위치·관측지수·구름·달·행성 수치를 우선 사용한다.',
+    '1. 아래 [사이트 데이터]는 방문자가 지금 화면에서 보고 있는 하늘의 실제 계산값이다. 날짜·시각·위치·관측지수·구름·달·행성 수치를 우선 사용한다. "지평선 아래 행성"은 지금은 보이지 않는다는 뜻이니 그렇게 밝히고, 함께 적힌 오늘 최고 고도를 알려 준다.',
     '2. 한국어로 친절하고 정확하게, 3~6문장으로 간결하게 답한다. 중학생도 이해할 수 있는 말로 쓴다.',
     '3. 확실하지 않거나 사이트 데이터에 없는 값은 추측하지 말고 "확인할 수 없다"고 말한다.',
     '4. 마크다운 제목(#)·표·코드블록은 쓰지 않는다. 목록이 필요하면 "- " 로 짧게 쓴다.',
