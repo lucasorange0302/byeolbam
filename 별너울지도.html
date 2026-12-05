@@ -5991,7 +5991,7 @@ body.red .more-item-lead .mi-ico { background: rgba(255, 106, 61, .16); }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.101</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">별너울 v3.102</p>
         </div>
       </div>
     </div>
@@ -7409,7 +7409,7 @@ body.red .more-item-lead .mi-ico { background: rgba(255, 106, 61, .16); }
     </div>
 
     <div class="mn-block">
-      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">4</span>버튼 &amp; 제스처 조작 사전 <small>라이브 12 · 지도 6 · 공통 6</small></h3>
+      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">4</span>버튼 &amp; 제스처 조작 사전 <small>라이브 12 · 지도 6 · 공통 7</small></h3>
 
       <div class="op-legend" role="list" aria-label="제스처 한눈에">
         <span class="op-legend-item" role="listitem"><span class="op-g" aria-hidden="true">👆</span><b>한 손가락</b> 둘러보기 · 방위 보정</span>
@@ -7504,11 +7504,15 @@ body.red .more-item-lead .mi-ico { background: rgba(255, 106, 61, .16); }
         </div>
 
         <div class="op-cat">
-          <p class="op-cat-head"><span aria-hidden="true">✨</span>공통 · 편의 <span class="op-cat-n">6</span></p>
+          <p class="op-cat-head"><span aria-hidden="true">✨</span>공통 · 편의 <span class="op-cat-n">7</span></p>
           <ul class="op-list">
             <li class="op-item">
               <span class="op-keys"><kbd>◀ 뒤로 가기</kbd></span>
               <span class="op-txt"><b>창부터 닫기</b><span>폰·브라우저의 뒤로 가기로 모달·서랍·조작 시트·상세 카드를 먼저 닫습니다.</span></span>
+            </li>
+            <li class="op-item">
+              <span class="op-keys"><kbd>📍 내 위치</kbd></span>
+              <span class="op-txt"><b>위치 자동 갱신</b><span>한 번 허용하면 「내 위치 · 자동」으로 켤 때마다 지금 있는 곳에서 다시 계산합니다. 아이폰은 「허용」을 고르세요.</span></span>
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>🔴 레드</kbd><kbd>R</kbd></span>
@@ -21506,7 +21510,9 @@ window.SkyHist = (function () {
      균일 표본(10.94%)으로 지금과 같은 별 수·용량을 유지합니다. */
   /* v3.101 — 문구 정정: 딥스카이 패널·Gaia ID 조회 안내가 아직 DR3 라고 적혀 있던 것을
      실제 동작(DR4 우선 · 막히면 DR3)에 맞췄습니다. 화면 코드·데이터는 그대로입니다. */
-  const APP_PATCH = '11';
+  /* v3.102 — #manual 「공통 · 편의」에 📍 내 위치 항목 추가(6 → 7). v3.100 의 「내 위치 · 자동」과
+     iOS 가 「한 번 허용」 뒤에도 다시 묻는 동작을 설명서에서 바로 확인할 수 있게 했습니다. */
+  const APP_PATCH = '12';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;

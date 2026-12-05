@@ -6564,7 +6564,9 @@
      균일 표본(10.94%)으로 지금과 같은 별 수·용량을 유지합니다. */
   /* v3.101 — 문구 정정: 딥스카이 패널·Gaia ID 조회 안내가 아직 DR3 라고 적혀 있던 것을
      실제 동작(DR4 우선 · 막히면 DR3)에 맞췄습니다. 화면 코드·데이터는 그대로입니다. */
-  const APP_PATCH = '11';
+  /* v3.102 — #manual 「공통 · 편의」에 📍 내 위치 항목 추가(6 → 7). v3.100 의 「내 위치 · 자동」과
+     iOS 가 「한 번 허용」 뒤에도 다시 묻는 동작을 설명서에서 바로 확인할 수 있게 했습니다. */
+  const APP_PATCH = '12';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;

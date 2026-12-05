@@ -274,11 +274,17 @@ navigator.geolocation.getCurrentPosition = function (s, e, o) {
         pg, errs = open_page(ctx, base)
         ver = pg.evaluate("""() => { const l = document.querySelectorAll('[data-app-version]');
           return l.length ? [...l].map(x => x.textContent) : []; }""")
-        ok('H-1 네 판 버전 표기 v3.100', bool(ver) and all(v == '별너울 v3.100' for v in ver), ver[:4])
+        _app = (ROOT / 'app.js').read_text(encoding='utf-8')
+        _n = int(re.search(r"const APP_RELEASE = '(\d+)'", _app).group(1))
+        _p = int(re.search(r"const APP_PATCH = '(\d*)'", _app).group(1) or 0)
+        want = '별너울 v%d.%d' % (_n // 10, (_n % 10) * 10 + _p)
+        ok('H-1 네 판 버전 표기 %s' % want, bool(ver) and all(v == want for v in ver), ver[:4])
         if base.startswith('http://127.0.0.1') or 'localhost' in base:
             sw = urllib.request.urlopen(base + '/sw.js', timeout=10).read().decode('utf-8')
             m = re.search(r"var VERSION = '([^']+)'", sw)
-            ok('H-2 sw.js 캐시 2026-12-03.4', bool(m and m.group(1) == '2026-12-03.4'), m.group(1) if m else None)
+            src_sw = re.search(r"var VERSION = '([^']+)'", (ROOT / 'sw.js').read_text(encoding='utf-8'))
+            ok('H-2 sw.js 캐시 %s' % (src_sw.group(1) if src_sw else '?'),
+               bool(m and src_sw and m.group(1) == src_sw.group(1)), m.group(1) if m else None)
             for path in ('index.html', 'mobile.html', 'desktop.html'):
                 body = urllib.request.urlopen(base + '/' + path, timeout=10).read().decode('utf-8')
                 assert 'id="geoLabel"' in body, path
@@ -344,7 +350,11 @@ def live_check(base):
            {'label': st['label'], 'pressed': st['pressed']})
         ok('L-2 실서버 — ob.gpsAuto=true', st['auto'] is True, st['auto'])
         ver = pg.evaluate("() => [...document.querySelectorAll('[data-app-version]')].map(x => x.textContent).slice(0,1)")
-        ok('L-3 실서버 — 버전 v3.100', ver and ver[0] == '별너울 v3.100', ver)
+        _app = (ROOT / 'app.js').read_text(encoding='utf-8')
+        _n = int(re.search(r"const APP_RELEASE = '(\d+)'", _app).group(1))
+        _p = int(re.search(r"const APP_PATCH = '(\d*)'", _app).group(1) or 0)
+        want = '별너울 v%d.%d' % (_n // 10, (_n % 10) * 10 + _p)
+        ok('L-3 실서버 — 버전 %s' % want, bool(ver) and ver[0] == want, ver)
         ok('L-4 실서버 — 콘솔 오류 0', not errs, errs[:3])
         ctx.close()
         br.close()
