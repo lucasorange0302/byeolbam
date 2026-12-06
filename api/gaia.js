@@ -28,10 +28,22 @@
      다시 묻지 않게 하는 일은 클라이언트 캐시가 맡고, 여기서는 주소가 같으면
      캐시가 맞습니다(클라이언트가 `rv=` 로 판을 구분해 보냅니다).
    · 상류 장애는 캐시하지 않습니다(no-store) — 잠깐의 실패가 하루를 막지 않게.
+
+   v3.104 — 폴백(DR3) 응답의 캐시를 10분으로 줄였습니다
+     · DR4 원뿔 조회는 등급 순 정렬(ORDER BY phot_g_mean_mag) 때문에 무거워,
+       2026-12-06 실측에서 TOP 400 은 Heidelberg 40초 초과·ESA 7.8초였습니다.
+       그동안 Harvard VizieR DR3 가 먼저 답해 `rel:DR3` 로 응답하는 일이 흔했고,
+       그 응답이 s-maxage=86400 으로 CDN 에 하루 박혔습니다.
+     · 이제 DR4 만 하루, DR3 폴백은 10분(swr 1시간) 캐시 → 잠시 느렸던 구역도
+       다음 조회에서 DR4 를 다시 시도합니다. 응답 본문·`rel` 표기는 그대로입니다.
    ========================================================================= */
 'use strict';
 
 const CACHE_OK = 'public, s-maxage=86400, stale-while-revalidate=604800';
+/* v3.104 — DR3 폴백은 하루 동안 굳히지 않습니다. 상류가 몇 초 느린 순간에 DR3 가 답하면
+   그 구역은 24시간 DR3 로 남아, DR4 가 회복된 뒤에도 방문자는 계속 DR3 를 봤습니다.
+   폴백만 10분 캐시 → 다음 조회에서 DR4 를 다시 시도합니다. */
+const CACHE_DR3 = 'public, s-maxage=600, stale-while-revalidate=3600';
 
 /* --------------------------------------------------------------- 상류 목록 */
 const ESA_TAP = 'https://gea.esac.esa.int/tap-server/tap/sync';
@@ -378,6 +390,7 @@ module.exports = async function handler(req, res) {
       return;
     }
     const rel = got.rel === 'DR4' ? 'DR4' : 'DR3';
+    const cache = rel === 'DR4' ? CACHE_OK : CACHE_DR3;
     send(200, {
       v: 1,
       rel: rel,
@@ -390,9 +403,9 @@ module.exports = async function handler(req, res) {
       src: got.src,
       stars: got.rows
     }, {
-      'Cache-Control': CACHE_OK,
-      'CDN-Cache-Control': CACHE_OK,
-      'Vercel-CDN-Cache-Control': CACHE_OK,
+      'Cache-Control': cache,
+      'CDN-Cache-Control': cache,
+      'Vercel-CDN-Cache-Control': cache,
       'X-Gaia-Release': rel,
       'X-Gaia-Source': got.src
     });
