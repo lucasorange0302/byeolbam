@@ -1609,7 +1609,15 @@
     if (!log) return;
     log.innerHTML = '<div class="ai-msg bot"><div class="ai-bubble">안녕하세요! 별너울의 <strong>AI 천문 도우미</strong>입니다.<br>' +
       '이 사이트의 <strong>오늘 밤 하늘 정보</strong>(관측지·시각·달·행성·도감)를 알고 답하고, AI 답변은 <strong>하루 15회까지 무료</strong>입니다. 무료 AI가 붐빈 때는 내장 도우미가 대신 답합니다. ⚙️에서 Gemini·OpenAI 키를 넣으면 더 자유로운 질문도 가능합니다.<br>' +
-      '지금 상태: ' + esc(contextLine()) + '</div></div>';
+      '지금 상태: <span id="aiCtxLine">' + esc(contextLine()) + '</span></div></div>';
+  }
+
+  /* v3.105 — 「지금 상태」 줄은 인사말을 만들 때(페이지 시작 직후) 한 번 찍히고 끝이었습니다.
+     구름·강수 자료는 조금 뒤에 도착해 관측지수가 바뀌는데(예: 73 → 6), 화면은 73 그대로,
+     AI 에게는 6 이 가서 "AI 가 숫자를 틀렸다"처럼 보였습니다. 열 때·물을 때마다 다시 찍습니다. */
+  function refreshCtxLine() {
+    var el = document.getElementById('aiCtxLine');
+    if (el) el.textContent = contextLine();
   }
 
   function contextLine() {
@@ -1654,6 +1662,7 @@
     var inp = $('#aiInput');
     var q = (inp.value || '').trim();
     if (!q || AI.busy) return;
+    refreshCtxLine();               // v3.105 — 답에 쓰이는 문맥과 화면 표시를 같은 시점 값으로
     inp.value = ''; inp.style.height = 'auto';
     addMsg('user', esc(q));
     AI.busy = true;
@@ -2150,6 +2159,7 @@
     var d = $('#aiDrawer');
     if (!d) return;
     d.hidden = false;
+    refreshCtxLine();               // v3.105 — 늦게 도착한 구름·강수로 바뀐 관측지수를 다시 찍습니다
     document.body.classList.add('space-lock');
     if (window.SkyHist) SkyHist.open('aiDrawer', spaceClose);
     setTimeout(function () { var i = $('#aiInput'); if (i) i.focus(); }, 60);

@@ -42,8 +42,13 @@ from playwright.sync_api import sync_playwright
 ROOT = T.ROOT
 ok = T.ok
 BASE_ARG = sys.argv[1].rstrip('/') if len(sys.argv) > 1 else None
-VER = '별너울 v3.104'
-SWV = '2026-12-06.1'
+# 버전은 원본에서 읽습니다 — 매 배포마다 이 파일을 고치지 않게(2026-12-06).
+_APP = (ROOT / 'app.js').read_text(encoding='utf-8')
+_SW = (ROOT / 'sw.js').read_text(encoding='utf-8')
+_REL = int(re.search(r"const APP_RELEASE = '(\d+)'", _APP).group(1))
+_PAT = int(re.search(r"const APP_PATCH = '(\d+)'", _APP).group(1))
+VER = '별너울 v%d.%d' % (_REL // 10, (_REL % 10) * 10 + _PAT)
+SWV = re.search(r"var VERSION = '([^']+)'", _SW).group(1)
 CAPTURED = []
 API_HITS = []
 
@@ -173,7 +178,7 @@ with sync_playwright() as pw:
     app = (ROOT / 'app.js').read_text(encoding='utf-8')
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
     deep = (ROOT / 'deep.js').read_text(encoding='utf-8')
-    ok('D1 app.js — APP_PATCH 14', bool(re.search(r"const APP_PATCH = '14'", app)), '')
+    ok('D1 app.js — APP_PATCH 14 이상 (DR3 캐시 수정 이후)', bool(re.search(r"const APP_PATCH = '(1[4-9]|[2-9]\d)'", app)), re.search(r"const APP_PATCH = '\d+'", app).group(0))
     ok('D2 sw.js — VERSION %s' % SWV, ("var VERSION = '%s'" % SWV) in sw, '')
     ok('D3 deep.js — GAIA_API_VER 3104', "var GAIA_API_VER = '3104'" in deep, '')
     for name in ('index.html', 'mobile.html', 'desktop.html', '별너울지도.html'):
