@@ -1636,6 +1636,12 @@
     lines.push('날짜·시각: ' + st.dateStr + ' ' + (st.timeStr || new Date().toTimeString().slice(0, 5)) + ' KST');
     lines.push('달: ' + c.phase.name + ', 조명률 ' + Math.round(c.phase.illum * 100) + '%, 삭부터 ' + c.phase.age.toFixed(1) + '일');
     lines.push('관측지수: ' + c.score + '/100, 완전한 어둠 ' + (c.darkHours ? c.darkHours.toFixed(1) : '?') + '시간');
+    /* v3.106 — 구름·비는 앱이 이미 계산해 두고도 AI 문맥에 없었습니다. 그래서 "오늘 구름 어때?"
+       에 "사이트 데이터에 없다"고 답했습니다(관측지수 6/100 의 근거가 구름 86%·비인데도). */
+    var cloudWhen = (c.cloudAt != null && c.cloud != null && c.cloudAt === c.cloud) ? '선택한 시각' : '관측 시간대';
+    lines.push('구름·비(' + cloudWhen + '): ' + (c.cloud == null ? '자료 없음' : '구름 ' + Math.round(c.cloud) + '%')
+      + (c.rain ? ' · 시간당 최대 강수 ' + (Number(c.rain.mmMax) || 0).toFixed(1) + 'mm · 강수확률 '
+        + Math.round(Number(c.rain.prob) || 0) + '%' : ''));
     var pl = (c.planets || []).filter(function (p) { return p.hor && p.hor.alt > 0; }).sort(function (a, b) { return b.hor.alt - a.hor.alt; }).slice(0, 5);
     lines.push('지평선 위 행성: ' + (pl.length ? pl.map(function (p) { return p.name + ' 고도 ' + p.hor.alt.toFixed(0) + '° 방위 ' + p.hor.az.toFixed(0) + '° 등급 ' + (p.mag != null ? p.mag.toFixed(1) : '?'); }).join(' / ') : '없음'));
     /* v3.103 — 지평선 아래 행성도 함께 넘깁니다. 예전엔 위에 뜬 행성만 넣어서, 낮에 "토성 지금 어디"
