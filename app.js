@@ -6577,7 +6577,13 @@
      있었습니다. AI 에는 6 이 가니까 "AI 가 숫자를 틀렸다"로 보였던 것. 열 때·보낼 때마다 다시 찍습니다. */
   /* v3.106 — AI 문맥에 「구름·비」 줄 추가. 앱은 구름 86%·비를 알고 관측지수 6/100 을 냈는데,
      문맥에는 그 줄이 없어 AI 가 "구름 정보는 사이트 데이터에 없다"고 답했습니다. */
-  const APP_PATCH = '16';
+  /* v3.107 — ① 딥스카이 「Gaia ID」 조회가 **14등보다 밝은 별을 모두 "없다"고 답하던 것**.
+     원뿔 조회용 기본 등급 범위(14.0~20.8등)가 ID 조회 파서에도 그대로 걸려, 입력칸 예시
+     3209521209381041024(G 13.82등, 실제 DR3 별)조차 늘 "찾지 못했습니다"였습니다.
+     ② 라이브 타임랩스 눈금 양 끝 표기 「일몰 16:58」·「일출 07:49」는 일몰·일출이 아니라
+     거기서 15분씩 넉넉히 잡은 창의 끝이라, 같은 앱의 「일출 / 일몰 07:34 / 17:13」과
+     어긋났습니다 → 「일몰 전」·「일출 후」로 사실대로. */
+  const APP_PATCH = '17';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -7291,7 +7297,7 @@
       if (box) box.innerHTML = '<p class="deep-status">Gaia ID ' + esc(idm) + ' 조회 중… (DR3 카탈로그)</p>';
       DeepSky.gaiaById(idm).then(function (res) {
         if (!res.rows.length) {
-          deepRenderList([], true, 'Gaia DR3 카탈로그에서 ' + idm + ' 를 찾지 못했습니다. 번호가 다르거나 아직 공개되지 않은 별일 수 있습니다 — 네트워크·응답 상태도 확인해 주세요.');
+          deepRenderList([], true, 'Gaia DR3 카탈로그에서 ' + idm + ' 를 찾지 못했습니다. 번호가 다르거나, DR4에서만 새로 생겨 아직 DR3 목록에 없는 별일 수 있습니다 — 네트워크·응답 상태도 확인해 주세요.');
           return;
         }
         deepRenderList(res.rows, true, 'Gaia DR3 ID 조회 결과');
@@ -9447,6 +9453,10 @@
 
   function updateTmBar() {
     const w = nightWindow();
+    /* v3.107 — 눈금 양 끝은 실제 일몰·일출에서 15분씩 넉넉히 잡은 **창의 끝**입니다(타임랩스가
+       해 지는 장면부터 시작하도록). 그런데 그 끝 시각을 「일몰 16:58」처럼 일몰 시각이라고
+       적어 두어서, 같은 앱의 오늘 밤 카드 「일출 / 일몰 07:34 / 17:13」과 15분씩 어긋났습니다.
+       이제 표기에 「일몰 전」·「일출 후」를 붙여, 그 시각이 무엇인지 사실대로 적습니다. */
     const baseJd = state.simJd != null ? state.simJd : (state.last ? state.last.jd : null);
     const sim = state.simJd != null;
     const clockTxt = (state.tmDir < 0 ? '◀ ' : '') + (baseJd != null ? A.fmtClock(baseJd) : '--:--')
@@ -9456,8 +9466,8 @@
       const clock = dock.querySelector('[data-tm-clock]');
       if (clock) clock.textContent = clockTxt;
       const sLbl = dock.querySelector('[data-tm-start]'), eLbl = dock.querySelector('[data-tm-end]');
-      if (sLbl) sLbl.textContent = '일몰 ' + A.fmtClock(w.start);
-      if (eLbl) eLbl.textContent = '일출 ' + A.fmtClock(w.end);
+      if (sLbl) sLbl.textContent = '일몰 전 ' + A.fmtClock(w.start);
+      if (eLbl) eLbl.textContent = '일출 후 ' + A.fmtClock(w.end);
       const slider = dock.querySelector('[data-tm-slider]');
       if (slider && document.activeElement !== slider) {
         slider.value = String(Math.round(frac * 1000));

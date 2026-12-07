@@ -1319,13 +1319,18 @@
     var clean = String(id).replace(/[^0-9]/g, '');
     if (!/^\d{6,}$/.test(clean)) return Promise.resolve({ rows: [], endpoint: '' });
     stats.gaiaReq++;
+    /* v3.107 — ID 조회는 **등급으로 거르지 않습니다**. 예전에는 파서의 기본 등급 범위
+       (14.0~20.8등, 원뿔 조회용 한계)가 그대로 걸려서, 14등보다 밝은 별은 카탈로그에
+       멀쩡히 있어도 "찾지 못했습니다"로 답했습니다. 예: 입력칸 예시 3209521209381041024
+       (G 13.82등)는 실제 DR3 별인데도 늘 없다고 나왔습니다. */
+    var BY_ID_LO = 0, BY_ID_HI = 30;
     var jobs = VIZIER.filter(function (base) { return epUsable(base.replace(/^https?:\/\//, '')); }).map(function (base) {
       return function () {
         var url = base + '/viz-bin/asu-tsv?-source=I/355/gaiadr3'
           + '&-out=Source,RA_ICRS,DE_ICRS,Gmag,BP-RP,Plx&-out.form=%7C&Source=' + clean;
         var w = withTimeout(url);
         return w.done.then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-          .then(function (txt) { return parseVizier(txt); });
+          .then(function (txt) { return parseVizier(txt, BY_ID_LO, BY_ID_HI); });
       };
     });
     TAP.forEach(function (t) {
@@ -1335,9 +1340,9 @@
         return w.done.then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
           .then(function (txt) {
             var t = String(txt || '').trim();
-            if (t.charAt(0) === '{') return parseTapJson(JSON.parse(txt));
+            if (t.charAt(0) === '{') return parseTapJson(JSON.parse(txt), BY_ID_LO, BY_ID_HI);
             if (t.charAt(0) === '<') throw new Error('TAP HTML 응답');
-            return parseTapCsv(txt);
+            return parseTapCsv(txt, BY_ID_LO, BY_ID_HI);
           });
       });
     });
