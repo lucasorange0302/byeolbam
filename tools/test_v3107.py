@@ -20,6 +20,7 @@ import json
 import pathlib
 import re
 import sys
+import urllib.parse
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import test_v38 as T
@@ -166,7 +167,7 @@ def live_check(base):
             req = None
         if req is None:
             import urllib.request
-            req = urllib.request.urlopen(base + '/' + path, timeout=30).read().decode('utf-8', 'ignore')
+            req = urllib.request.urlopen(base + '/' + urllib.parse.quote(path), timeout=30).read().decode('utf-8', 'ignore')
         ok('L1 실서버 %s — %s' % (path, want), want in req, len(req))
     # L2 — 실서버 좌표(원뿔) 조회가 14등 아래를 그대로 받는다 (로컬은 /api/gaia 가 없어 제외)
     with sync_playwright() as pw:
