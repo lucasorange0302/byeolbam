@@ -6589,7 +6589,9 @@
      · 저장소 이름도 byeolbam → parallax 로 옮겨 주소가
        https://lucasorange0302.github.io/parallax/ 가 되었습니다. 공유 카드·QR·공유 문구의
        주소도 그곳으로 맞추고, QR 격자는 그 주소로 새로 구웠습니다(29×29 · 버전 3 · 오류정정 L).
-     · 옛 주소(별너울지도.html · 별밤지도.html)는 이름만 바뀐 안내판으로 남겨 404 가 나지 않게 했습니다. */
+     · 옛 주소(별너울지도.html · 별밤지도.html)는 이름만 바뀐 안내판으로 남겨 404 가 나지 않게 했습니다.
+     · 같은 판에서 대표 주소를 https://parallax-kr.vercel.app/ 로 옮겼습니다(공유 카드·QR·og:url·
+       og:image·sat/gaia 프록시·PWA 설치 안내). 옛 vercel 주소(byeolneoul)는 예비로 그대로 둡니다. */
   const APP_PATCH = '18';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
@@ -10538,48 +10540,45 @@
   }
 
   /* ------------------------------------------------- 앱 공유 (더보기 메뉴) */
-  const SHARE_URL = 'https://byeolneoul.vercel.app/';
+  const SHARE_URL = 'https://parallax-kr.vercel.app/';
   /* =====================================================  🔗 PARALLAX 공유 카드
      「더보기 → 패럴랙스 공유하기」 — 링크 복사 버튼 아래에 QR 을 함께 둡니다
      (사람에게 들고 다니며 바로 보여 주고 공유하기 위해).
      · 외부 CDN·QR 라이브러리 없이 동작하도록, 미리 구워 둔 **모듈 격자**를 내장했습니다.
-       https://byeolneoul.vercel.app · 29×29(버전 3) · 오류정정 M — 온라인 디코더로 확인.
-     · 저장소 이름(byeolbam → parallax)을 바꾸면 주소가 https://lucasorange0302.github.io/parallax/
-       가 되므로, 그때 주소·QR 격자를 한 번 더 맞춰 올립니다(새 주소 QR 은 미리 구워 확인해 두었습니다).
+       https://parallax-kr.vercel.app · 25×25(버전 2) · 오류정정 L — 온라인 디코더로 확인.
+     · v3.108 이름 변경 뒤 주소를 옮겼습니다 — 대표 주소 https://parallax-kr.vercel.app/ (옛
+       https://byeolneoul.vercel.app/ 은 예비로 살려 둠), 저장소·Pages 는 https://lucasorange0302.github.io/parallax/.
+       주소가 30바이트로 짧아져 QR 은 29×29(버전 3) → 25×25(버전 2)로 작아졌습니다(디코드 확인).
      · 다크 모드·레드라이트 모드에서도 폰 기본 카메라가 읽도록 항상 **흰 바탕 + 검정 모듈**,
        표준 조용한 여백 4모듈 + 카드 안쪽 여백 12px 을 둡니다. */
-  const QR_URL = 'https://byeolneoul.vercel.app';
-  const QR_N = 29, QR_QUIET = 4;
+  const QR_URL = 'https://parallax-kr.vercel.app';
+  const QR_N = 25, QR_QUIET = 4;
   const QR_ROWS = [
-    '0x1fc8377f',
-    '0x104f0c41',
-    '0x1751525d',
-    '0x175f195d',
-    '0x1755e75d',
-    '0x105cf141',
-    '0x1fd5557f',
-    '0x001ea100',
-    '0x17cb687c',
-    '0x10bc3ff1',
-    '0x18420060',
-    '0x021c57aa',
-    '0x1f5e1d0c',
-    '0x052ceff1',
-    '0x0262f87c',
-    '0x1604a7f2',
-    '0x17c46a0c',
-    '0x1d3336f5',
-    '0x177e0434',
-    '0x16b05102',
-    '0x13da1bf7',
-    '0x0014e11f',
-    '0x1fccf75c',
-    '0x1051a710',
-    '0x175c69f5',
-    '0x1757322c',
-    '0x175506fe',
-    '0x104ad74a',
-    '0x1fd0c654'
+    '0x01fde97f',
+    '0x01042d41',
+    '0x01754c5d',
+    '0x01758c5d',
+    '0x0175925d',
+    '0x01049141',
+    '0x01fd557f',
+    '0x0000a400',
+    '0x01e5029d',
+    '0x01c0a922',
+    '0x01772990',
+    '0x01e939ac',
+    '0x0004bef7',
+    '0x00334371',
+    '0x00d64516',
+    '0x015a4331',
+    '0x01af8bff',
+    '0x00013915',
+    '0x01fc0557',
+    '0x01043313',
+    '0x017485fb',
+    '0x017526df',
+    '0x0175bfd6',
+    '0x0105a814',
+    '0x01fd9cff'
   ];
   /** 모듈 격자 → 선명한 SVG(가로로 이어진 검정 칸은 한 subpath 로 묶습니다). */
   function qrSvgMarkup(size) {

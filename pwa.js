@@ -133,7 +133,7 @@
       title: 'Safari에서 홈 화면에 추가',
       lead: '아이폰·아이패드는 Safari의 공유 버튼으로 설치합니다. 설치하면 주소창 없이 앱처럼 열립니다.',
       steps: [
-        'Safari로 <b>byeolneoul.vercel.app</b> 을 엽니다. (크롬·네이버 앱 안에서는 홈 화면 추가가 안 됩니다.)',
+        'Safari로 <b>parallax-kr.vercel.app</b> 을 엽니다. (크롬·네이버 앱 안에서는 홈 화면 추가가 안 됩니다.)',
         '화면 아래(또는 위) 가운데의 <b>공유 버튼 □↑</b> 을 누릅니다.',
         '목록을 내려 <b>‘홈 화면에 추가’</b> 를 누릅니다.',
         '오른쪽 위 <b>‘추가’</b> 를 누르면 홈 화면에 <b>패럴랙스</b> 아이콘이 생깁니다.'
@@ -238,7 +238,7 @@
       return;
     }
     if (!isHttp) {
-      toast('지금은 앱 설치를 시작할 수 없습니다. byeolneoul.vercel.app 주소로 열어 주세요.');
+      toast('지금은 앱 설치를 시작할 수 없습니다. parallax-kr.vercel.app 주소로 열어 주세요.');
       return;
     }
     if (deferred) {

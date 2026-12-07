@@ -113,9 +113,9 @@
   /* ---------------------------------------------- v3.4 · Edge 캐시 프록시
      `/api/gaia` — 서버가 Heidelberg TAP(빠름·CORS 없음)과 Harvard VizieR 을 경쟁시켜
      답하고, Vercel Edge CDN 에 하루 캐시합니다. GitHub Pages 처럼 /api 가 없는 곳에서는
-     대표 주소(byeolneoul.vercel.app)의 같은 함수를 부릅니다(함수가 CORS 를 열어 둡니다). */
+     대표 주소(parallax-kr.vercel.app)의 같은 함수를 부릅니다(함수가 CORS 를 열어 둡니다). */
   var API_GAIA = '/api/gaia';
-  var API_GAIA_REMOTE = 'https://byeolneoul.vercel.app/api/gaia';
+  var API_GAIA_REMOTE = 'https://parallax-kr.vercel.app/api/gaia';
   var GAIA_API_TIMEOUT = 11000;     // 이 시간 안에 답이 없으면 VizieR 로 넘어갑니다(은하수 빽빽한 곳은 상류가 6~9초)
   var GAIA_API_COOLDOWN = 300000;   // 실패한 뒤 5분은 이 경로를 건너뜁니다(404·오프라인)
   /* v3.98 — 서버가 Gaia DR4 → DR3 순으로 답합니다. 응답에 이 판 번호를 함께 보내

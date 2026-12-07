@@ -102,8 +102,8 @@ window.SatSky = (function () {
     var host = String(location.hostname || '');
     var urls;
     if (host === 'localhost' || host === '127.0.0.1') urls = ['api/sat'];
-    else if (!host || /(^|\.)github\.io$/.test(host)) urls = ['https://byeolneoul.vercel.app/api/sat'];  // file:// · GitHub Pages
-    else urls = ['api/sat', 'https://byeolneoul.vercel.app/api/sat'];
+    else if (!host || /(^|\.)github\.io$/.test(host)) urls = ['https://parallax-kr.vercel.app/api/sat'];  // file:// · GitHub Pages
+    else urls = ['api/sat', 'https://parallax-kr.vercel.app/api/sat'];
     var i = 0;
     function tryNext() {
       if (i >= urls.length) return Promise.resolve(false);

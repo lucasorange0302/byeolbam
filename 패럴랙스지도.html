@@ -12,13 +12,13 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="PARALLAX — 대한민국 천체관측 가이드">
 <meta property="og:description" content="오늘 밤 달·행성·별자리와 관측 가능 시간, 촬영 계산기, 전국 별보기 명소, 천문 학습관과 우주 뉴스까지 한곳에서. 설치 없이 브라우저에서 바로 열립니다.">
-<meta property="og:image" content="https://byeolneoul.vercel.app/assets/space/jwst-carina-cosmic-cliffs.jpg">
+<meta property="og:image" content="https://parallax-kr.vercel.app/assets/space/jwst-carina-cosmic-cliffs.jpg">
 <meta property="og:image:alt" content="제임스 웹 우주망원경이 촬영한 용골자리 성운">
-<meta property="og:url" content="https://byeolneoul.vercel.app/">
+<meta property="og:url" content="https://parallax-kr.vercel.app/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PARALLAX — 대한민국 천체관측 가이드">
 <meta name="twitter:description" content="오늘 밤 하늘을 10초 만에. 달·행성·별자리, 관측 명소, 촬영 계산기, 천문 학습관.">
-<meta name="twitter:image" content="https://byeolneoul.vercel.app/assets/space/jwst-carina-cosmic-cliffs.jpg">
+<meta name="twitter:image" content="https://parallax-kr.vercel.app/assets/space/jwst-carina-cosmic-cliffs.jpg">
 <title>PARALLAX — 대한민국 천체관측 가이드</title>
 <style id="bwSplashStyle">
 /* PARALLAX 도입화면 — 첫 페인트부터 보이도록 머리에 직접 넣습니다 */
@@ -13411,9 +13411,9 @@ window.Astro = (function () {
   /* ---------------------------------------------- v3.4 · Edge 캐시 프록시
      `/api/gaia` — 서버가 Heidelberg TAP(빠름·CORS 없음)과 Harvard VizieR 을 경쟁시켜
      답하고, Vercel Edge CDN 에 하루 캐시합니다. GitHub Pages 처럼 /api 가 없는 곳에서는
-     대표 주소(byeolneoul.vercel.app)의 같은 함수를 부릅니다(함수가 CORS 를 열어 둡니다). */
+     대표 주소(parallax-kr.vercel.app)의 같은 함수를 부릅니다(함수가 CORS 를 열어 둡니다). */
   var API_GAIA = '/api/gaia';
-  var API_GAIA_REMOTE = 'https://byeolneoul.vercel.app/api/gaia';
+  var API_GAIA_REMOTE = 'https://parallax-kr.vercel.app/api/gaia';
   var GAIA_API_TIMEOUT = 11000;     // 이 시간 안에 답이 없으면 VizieR 로 넘어갑니다(은하수 빽빽한 곳은 상류가 6~9초)
   var GAIA_API_COOLDOWN = 300000;   // 실패한 뒤 5분은 이 경로를 건너뜁니다(404·오프라인)
   /* v3.98 — 서버가 Gaia DR4 → DR3 순으로 답합니다. 응답에 이 판 번호를 함께 보내
@@ -21542,7 +21542,9 @@ window.SkyHist = (function () {
      · 저장소 이름도 byeolbam → parallax 로 옮겨 주소가
        https://lucasorange0302.github.io/parallax/ 가 되었습니다. 공유 카드·QR·공유 문구의
        주소도 그곳으로 맞추고, QR 격자는 그 주소로 새로 구웠습니다(29×29 · 버전 3 · 오류정정 L).
-     · 옛 주소(별너울지도.html · 별밤지도.html)는 이름만 바뀐 안내판으로 남겨 404 가 나지 않게 했습니다. */
+     · 옛 주소(별너울지도.html · 별밤지도.html)는 이름만 바뀐 안내판으로 남겨 404 가 나지 않게 했습니다.
+     · 같은 판에서 대표 주소를 https://parallax-kr.vercel.app/ 로 옮겼습니다(공유 카드·QR·og:url·
+       og:image·sat/gaia 프록시·PWA 설치 안내). 옛 vercel 주소(byeolneoul)는 예비로 그대로 둡니다. */
   const APP_PATCH = '18';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
@@ -25491,48 +25493,45 @@ window.SkyHist = (function () {
   }
 
   /* ------------------------------------------------- 앱 공유 (더보기 메뉴) */
-  const SHARE_URL = 'https://byeolneoul.vercel.app/';
+  const SHARE_URL = 'https://parallax-kr.vercel.app/';
   /* =====================================================  🔗 PARALLAX 공유 카드
      「더보기 → 패럴랙스 공유하기」 — 링크 복사 버튼 아래에 QR 을 함께 둡니다
      (사람에게 들고 다니며 바로 보여 주고 공유하기 위해).
      · 외부 CDN·QR 라이브러리 없이 동작하도록, 미리 구워 둔 **모듈 격자**를 내장했습니다.
-       https://byeolneoul.vercel.app · 29×29(버전 3) · 오류정정 M — 온라인 디코더로 확인.
-     · 저장소 이름(byeolbam → parallax)을 바꾸면 주소가 https://lucasorange0302.github.io/parallax/
-       가 되므로, 그때 주소·QR 격자를 한 번 더 맞춰 올립니다(새 주소 QR 은 미리 구워 확인해 두었습니다).
+       https://parallax-kr.vercel.app · 25×25(버전 2) · 오류정정 L — 온라인 디코더로 확인.
+     · v3.108 이름 변경 뒤 주소를 옮겼습니다 — 대표 주소 https://parallax-kr.vercel.app/ (옛
+       https://byeolneoul.vercel.app/ 은 예비로 살려 둠), 저장소·Pages 는 https://lucasorange0302.github.io/parallax/.
+       주소가 30바이트로 짧아져 QR 은 29×29(버전 3) → 25×25(버전 2)로 작아졌습니다(디코드 확인).
      · 다크 모드·레드라이트 모드에서도 폰 기본 카메라가 읽도록 항상 **흰 바탕 + 검정 모듈**,
        표준 조용한 여백 4모듈 + 카드 안쪽 여백 12px 을 둡니다. */
-  const QR_URL = 'https://byeolneoul.vercel.app';
-  const QR_N = 29, QR_QUIET = 4;
+  const QR_URL = 'https://parallax-kr.vercel.app';
+  const QR_N = 25, QR_QUIET = 4;
   const QR_ROWS = [
-    '0x1fc8377f',
-    '0x104f0c41',
-    '0x1751525d',
-    '0x175f195d',
-    '0x1755e75d',
-    '0x105cf141',
-    '0x1fd5557f',
-    '0x001ea100',
-    '0x17cb687c',
-    '0x10bc3ff1',
-    '0x18420060',
-    '0x021c57aa',
-    '0x1f5e1d0c',
-    '0x052ceff1',
-    '0x0262f87c',
-    '0x1604a7f2',
-    '0x17c46a0c',
-    '0x1d3336f5',
-    '0x177e0434',
-    '0x16b05102',
-    '0x13da1bf7',
-    '0x0014e11f',
-    '0x1fccf75c',
-    '0x1051a710',
-    '0x175c69f5',
-    '0x1757322c',
-    '0x175506fe',
-    '0x104ad74a',
-    '0x1fd0c654'
+    '0x01fde97f',
+    '0x01042d41',
+    '0x01754c5d',
+    '0x01758c5d',
+    '0x0175925d',
+    '0x01049141',
+    '0x01fd557f',
+    '0x0000a400',
+    '0x01e5029d',
+    '0x01c0a922',
+    '0x01772990',
+    '0x01e939ac',
+    '0x0004bef7',
+    '0x00334371',
+    '0x00d64516',
+    '0x015a4331',
+    '0x01af8bff',
+    '0x00013915',
+    '0x01fc0557',
+    '0x01043313',
+    '0x017485fb',
+    '0x017526df',
+    '0x0175bfd6',
+    '0x0105a814',
+    '0x01fd9cff'
   ];
   /** 모듈 격자 → 선명한 SVG(가로로 이어진 검정 칸은 한 subpath 로 묶습니다). */
   function qrSvgMarkup(size) {
@@ -27150,8 +27149,8 @@ window.SatSky = (function () {
     var host = String(location.hostname || '');
     var urls;
     if (host === 'localhost' || host === '127.0.0.1') urls = ['api/sat'];
-    else if (!host || /(^|\.)github\.io$/.test(host)) urls = ['https://byeolneoul.vercel.app/api/sat'];  // file:// · GitHub Pages
-    else urls = ['api/sat', 'https://byeolneoul.vercel.app/api/sat'];
+    else if (!host || /(^|\.)github\.io$/.test(host)) urls = ['https://parallax-kr.vercel.app/api/sat'];  // file:// · GitHub Pages
+    else urls = ['api/sat', 'https://parallax-kr.vercel.app/api/sat'];
     var i = 0;
     function tryNext() {
       if (i >= urls.length) return Promise.resolve(false);
@@ -43897,7 +43896,7 @@ window.LabSims = (function () {
       title: 'Safari에서 홈 화면에 추가',
       lead: '아이폰·아이패드는 Safari의 공유 버튼으로 설치합니다. 설치하면 주소창 없이 앱처럼 열립니다.',
       steps: [
-        'Safari로 <b>byeolneoul.vercel.app</b> 을 엽니다. (크롬·네이버 앱 안에서는 홈 화면 추가가 안 됩니다.)',
+        'Safari로 <b>parallax-kr.vercel.app</b> 을 엽니다. (크롬·네이버 앱 안에서는 홈 화면 추가가 안 됩니다.)',
         '화면 아래(또는 위) 가운데의 <b>공유 버튼 □↑</b> 을 누릅니다.',
         '목록을 내려 <b>‘홈 화면에 추가’</b> 를 누릅니다.',
         '오른쪽 위 <b>‘추가’</b> 를 누르면 홈 화면에 <b>패럴랙스</b> 아이콘이 생깁니다.'
@@ -44002,7 +44001,7 @@ window.LabSims = (function () {
       return;
     }
     if (!isHttp) {
-      toast('지금은 앱 설치를 시작할 수 없습니다. byeolneoul.vercel.app 주소로 열어 주세요.');
+      toast('지금은 앱 설치를 시작할 수 없습니다. parallax-kr.vercel.app 주소로 열어 주세요.');
       return;
     }
     if (deferred) {

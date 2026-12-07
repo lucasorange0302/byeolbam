@@ -8,11 +8,13 @@ https://lucasorange0302.github.io/parallax/ 로 옮겨집니다. 그때
     python3 tools/set_share_url.py https://lucasorange0302.github.io/parallax/
     python3 build.py
 
-를 실행하면 ① `app.js` 의 SHARE_URL · QR_URL, ② 공유 카드 QR 격자(29×29 · 버전 3 · 오류정정 L),
+를 실행하면 ① `app.js` 의 SHARE_URL · QR_URL, ② 공유 카드 QR 격자(`QR_N`×`QR_N` · 오류정정 L),
 ③ `index.html` 의 og:url · og:image, ④ README 의 v3.108 주소 문단이 새 주소로 바뀝니다.
 
 QR 은 OpenCV 인코더로 굽고, 같은 격자를 다시 그려 디코더로 읽어 주소가 맞는지 확인한 뒤에만
-파일에 씁니다. 29모듈(버전 3)에 들어가지 않는 주소는 오류를 내고 멈춥니다.
+파일에 씁니다. OpenCV 는 주소가 짧으면 더 작은 판(버전)을 고르므로, 격자 크기는 주소에 맞춰
+정해지고 `app.js` 의 `QR_N` 도 함께 고칩니다 — 예전 29모듈(버전 3)은 41바이트 주소까지,
+지금 `https://parallax-kr.vercel.app`(30바이트)은 25모듈(버전 2)이 됩니다.
 """
 import pathlib
 import re
@@ -22,7 +24,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def qr_rows(url):
-    """URL → 29×29 모듈 격자(0/1) → app.js 에 넣을 32비트 행 문자열 29개."""
+    """URL → n×n 모듈 격자(0/1) → app.js 에 넣을 행 문자열 n개. n 도 함께 돌려줍니다."""
     import cv2
     import numpy as np
 
@@ -33,9 +35,8 @@ def qr_rows(url):
     q = enc.encode(url)
     g = (q == 0).astype(np.uint8)
     n = g.shape[0] - 4               # OpenCV 는 조용한 여백 2모듈을 붙여 내보냄
-    if n != 29:
-        raise SystemExit('이 주소는 29모듈(버전 3) QR 로 만들 수 없습니다 — 모듈 %d개. '
-                         '주소를 줄이거나 QR_N 을 함께 고쳐야 합니다.' % n)
+    if n < 21 or (n - 17) % 4:
+        raise SystemExit('QR 격자 크기가 이상합니다 — 모듈 %d개.' % n)
     core = g[2:2 + n, 2:2 + n]
     rows = []
     for y in range(n):
@@ -56,7 +57,7 @@ def qr_rows(url):
     got = cv2.QRCodeDetector().detectAndDecode(img)[0]
     if got != url:
         raise SystemExit('QR 확인 실패 — 디코더가 %r 을 읽었습니다(기대 %r).' % (got, url))
-    return rows
+    return rows, n
 
 
 def main():
@@ -67,7 +68,8 @@ def main():
         raise SystemExit('https:// 로 시작하는 주소만 넣으세요.')
     share = url if url.endswith('/') else url + '/'
     qr_url = share.rstrip('/')
-    rows = qr_rows(qr_url)
+    rows, qr_n = qr_rows(qr_url)
+    qr_ver = (qr_n - 17) // 4
 
     app_path = ROOT / 'app.js'
     app = app_path.read_text(encoding='utf-8')
@@ -80,10 +82,15 @@ def main():
              "".join("    '0x%s'%s\n" % (r, ',' if i < len(rows) - 1 else '') for i, r in enumerate(rows)) +
              "  ];\n")
     app = app[:m.start()] + block + app[m.end():]
-    app = re.sub(r"(       )\S+( · 29×29\(버전 3\) · 오류정정 )[LM]",
-                 lambda mm: mm.group(1) + qr_url + mm.group(2) + 'L', app, count=1)
+    app, _nq = re.subn(r"const QR_N = \d+, QR_QUIET = 4;",
+                       'const QR_N = %d, QR_QUIET = 4;' % qr_n, app, count=1)
+    assert _nq == 1, 'app.js 에서 QR_N 을 찾지 못했습니다.'
+    app = re.sub(r"(       )\S+( · )\d+×\d+\(버전 \d+\)( · 오류정정 )[LM]",
+                 lambda mm: mm.group(1) + qr_url + mm.group(2) + '%d×%d(버전 %d)' % (qr_n, qr_n, qr_ver)
+                            + mm.group(3) + 'L', app, count=1)
     app_path.write_text(app, encoding='utf-8')
-    print('app.js  — SHARE_URL %s · QR_URL %s · QR 29×29 (디코드 확인)' % (share, qr_url))
+    print('app.js  — SHARE_URL %s · QR_URL %s · QR %d×%d(버전 %d) (디코드 확인)'
+          % (share, qr_url, qr_n, qr_n, qr_ver))
 
     idx_path = ROOT / 'index.html'
     idx = idx_path.read_text(encoding='utf-8')
