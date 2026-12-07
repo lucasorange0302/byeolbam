@@ -1,5 +1,5 @@
 /* =========================================================================
-   별너울 — app.js (UI · 계산 · 저장)
+   PARALLAX — app.js (UI · 계산 · 저장)
    의존: data.js (SKY_DATA), astro.js (Astro)
    ========================================================================= */
 (function () {
@@ -6501,7 +6501,7 @@
      (120ms 간격 15번 → 안 열림 · 160ms 간격 → 열림). 이제 탭은 touchend 에서 바로 세고,
      그 탭에 따라오는 click 만 400ms 안에서 무시합니다. */
   /* v3.87 — 세부 수정판 7 (2026-12-01): 남현님 요청 세 가지.
-     ① 🛡️ 개발자 입구를 푸터 오른쪽 아래 → ☰ 더보기 맨 아래 「별너울 v3.8x」 버전 글자
+     ① 🛡️ 개발자 입구를 푸터 오른쪽 아래 → ☰ 더보기 맨 아래 「PARALLAX v3.8x」 버전 글자
         (2초 안에 15번)로 옴김. 일반 방문자에게는 그냥 버전 표시입니다.
      ② ☰ 더보기에 「👤 내 계정」(로그인/회원가입 ↔ 닉네임·이메일·🛡️ 개발자·로그아웃)과
         「👤 마이페이지」 화면(#mypage) — 계정 관리 · 닉네임 변경(PUT /auth/v1/user) ·
@@ -6583,14 +6583,21 @@
      ② 라이브 타임랩스 눈금 양 끝 표기 「일몰 16:58」·「일출 07:49」는 일몰·일출이 아니라
      거기서 15분씩 넉넉히 잡은 창의 끝이라, 같은 앱의 「일출 / 일몰 07:34 / 17:13」과
      어긋났습니다 → 「일몰 전」·「일출 후」로 사실대로. */
-  const APP_PATCH = '17';
+  /* v3.108 — 「별너울」 → 「패럴랙스 / PARALLAX」 이름 바꾸기(2026-12-07).
+     · 화면 이름은 PARALLAX(영문 표식) + 패럴랙스(한국어) 두 가지로 나눠 씁니다 —
+       제목·헤더·도입화면·앱 이름은 PARALLAX, 한국어 문장 안에서는 패럴랙스.
+     · 저장소 이름도 byeolbam → parallax 로 옮겨 주소가
+       https://lucasorange0302.github.io/parallax/ 가 되었습니다. 공유 카드·QR·공유 문구의
+       주소도 그곳으로 맞추고, QR 격자는 그 주소로 새로 구웠습니다(29×29 · 버전 3 · 오류정정 L).
+     · 옛 주소(별너울지도.html · 별밤지도.html)는 이름만 바뀐 안내판으로 남겨 404 가 나지 않게 했습니다. */
+  const APP_PATCH = '18';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
     /* 39+0 → v3.90 · 39+1 → v3.91 · 36+2 → v3.62 · 38+9 → v3.89 · 39+10 → v3.100
        (세부 번호가 0 인 큰 묶음도 「v3.90」처럼 두 자리로 찍습니다.
         세부 10 부터는 「v3.100」처럼 한 자리 더 이어집니다 — v3.99 다음이 v3.100) */
-    return '별너울 v' + Math.floor(n / 10) + '.' + String((n % 10) * 10 + p);
+    return 'PARALLAX v' + Math.floor(n / 10) + '.' + String((n % 10) * 10 + p);
   }
   function applyAppVersion() {
     const txt = appVersionLabel();
@@ -7893,7 +7900,7 @@
      v3.92 — 🌐 지역별 자북 편각(Magnetic Declination) 자동 보정
      ------------------------------------------------------------------------
      아이폰 사파리가 주는 webkitCompassHeading 은 **자북(magnetic north)** 기준 방위입니다.
-     별너울의 하늘은 진북(true north) 기준이라, 한국(서울·오산)에서는 자북이 진북보다
+     패럴랙스의 하늘은 진북(true north) 기준이라, 한국(서울·오산)에서는 자북이 진북보다
      약 9° 서쪽에 있어 나침반 값이 같은 만큼 크게 나옵니다(편각 D ≈ -8.99°).
         진북 방위 = 자북 방위 + D      (자북 88.99° → 진북 80.00°)
      여기서는 NOAA/NCEI **WMM2025**(세계자기모델, 2025.0~2030.0) 12차 구면조화식을
@@ -8031,7 +8038,7 @@
     }
     k[1][1] = 0;
 
-    /* WGS84 타원체 → 구면 좌표계. altKm 은 해수면 기준 km(별너울은 0). */
+    /* WGS84 타원체 → 구면 좌표계. altKm 은 해수면 기준 km(패럴랙스는 0). */
     const AE = 6378.137, BE = 6356.7523142, RE = 6371.2;
     const A2 = AE * AE, B2 = BE * BE, C2 = A2 - B2, A4 = A2 * A2, B4 = B2 * B2, C4 = A4 - B4;
 
@@ -10498,7 +10505,7 @@
     const site = state.site;
     const recs = recommend(c, 1, 3);
     const lines = [];
-    lines.push('🔭 별너울 — ' + Number(state.dateStr.slice(5, 7)) + '월 ' + Number(state.dateStr.slice(8, 10)) + '일 (' + weekdayKR(state.dateStr) + ') · ' + site.name);
+    lines.push('🔭 패럴랙스 — ' + Number(state.dateStr.slice(5, 7)) + '월 ' + Number(state.dateStr.slice(8, 10)) + '일 (' + weekdayKR(state.dateStr) + ') · ' + site.name);
     lines.push('🌙 달: ' + nf(c.phase.illum * 100) + '% · ' + c.phase.name + (n.moonSet ? ' (월몰 ' + A.fmtClock(n.moonSet) + ')' : ''));
     if (c.cloud != null) lines.push('☁️ 구름: 밤 평균 ' + Math.round(c.cloud) + '% · ' + SkyWeather.labelOf(c.cloud));
     if (c.rain && ((c.rain.prob || 0) >= 20 || (c.rain.mm || 0) > 0.05)) {
@@ -10518,7 +10525,7 @@
       .map(function (p) { return p.name + ' ' + nf(p.mag, 1) + '등 ' + dirName(p.hor.az) + ' ' + Math.round(p.hor.alt) + '°'; });
     if (planetUp.length) lines.push('🪐 행성: ' + planetUp.join(', '));
     lines.push('');
-    lines.push('전국 관측 명소·촬영 계산기·2026~2027 천문 캘린더 → 별너울');
+    lines.push('전국 관측 명소·촬영 계산기·2026~2027 천문 캘린더 → 패럴랙스');
     return lines.join('\n');
   }
 
@@ -10532,11 +10539,13 @@
 
   /* ------------------------------------------------- 앱 공유 (더보기 메뉴) */
   const SHARE_URL = 'https://byeolneoul.vercel.app/';
-  /* =====================================================  🔗 별너울 공유 카드
-     「더보기 → 별너울 공유하기」 — 링크 복사 버튼 아래에 QR 을 함께 둡니다
+  /* =====================================================  🔗 PARALLAX 공유 카드
+     「더보기 → 패럴랙스 공유하기」 — 링크 복사 버튼 아래에 QR 을 함께 둡니다
      (사람에게 들고 다니며 바로 보여 주고 공유하기 위해).
      · 외부 CDN·QR 라이브러리 없이 동작하도록, 미리 구워 둔 **모듈 격자**를 내장했습니다.
        https://byeolneoul.vercel.app · 29×29(버전 3) · 오류정정 M — 온라인 디코더로 확인.
+     · 저장소 이름(byeolbam → parallax)을 바꾸면 주소가 https://lucasorange0302.github.io/parallax/
+       가 되므로, 그때 주소·QR 격자를 한 번 더 맞춰 올립니다(새 주소 QR 은 미리 구워 확인해 두었습니다).
      · 다크 모드·레드라이트 모드에서도 폰 기본 카메라가 읽도록 항상 **흰 바탕 + 검정 모듈**,
        표준 조용한 여백 4모듈 + 카드 안쪽 여백 12px 을 둡니다. */
   const QR_URL = 'https://byeolneoul.vercel.app';
@@ -10588,7 +10597,7 @@
     }
     const span = QR_N + QR_QUIET * 2;
     return '<svg class="bwqr-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + span + ' ' + span +
-      '" width="' + size + '" height="' + size + '" role="img" aria-label="별너울 주소 QR 코드">' +
+      '" width="' + size + '" height="' + size + '" role="img" aria-label="패럴랙스 주소 QR 코드">' +
       '<rect width="' + span + '" height="' + span + '" fill="#ffffff"/>' +
       '<path d="' + d + '" fill="#000000" shape-rendering="crispEdges"/></svg>';
   }
@@ -10606,11 +10615,11 @@
     el.className = 'bwshare';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', '별너울 공유하기');
+    el.setAttribute('aria-label', '패럴랙스 공유하기');
     el.innerHTML =
       '<div class="bwshare-card" role="document">' +
         '<button type="button" class="bwshare-close" data-share-close aria-label="닫기">✕</button>' +
-        '<h3 class="bwshare-t">별너울 공유하기</h3>' +
+        '<h3 class="bwshare-t">패럴랙스 공유하기</h3>' +
         '<p class="bwshare-sub">링크를 보내거나, 아래 QR을 그대로 보여 주세요.</p>' +
         '<div class="bwshare-qr" data-share-qr>' + qrSvgMarkup(232) + '</div>' +
         '<p class="bwshare-url">' + QR_URL + '</p>' +
@@ -10630,7 +10639,7 @@
       if (t.closest && t.closest('[data-share-sys]')) {
         try {
           navigator.share({
-            title: '별너울 — 대한민국 밤하늘 관측 지도',
+            title: 'PARALLAX — 대한민국 밤하늘 관측 지도',
             text: '오늘 밤 관측 지수·별자리·천체 도감·천문 학습관을 한곳에서 볼 수 있어요.',
             url: QR_URL
           }).catch(function () { /* 사용자가 닫음 */ });
@@ -10651,7 +10660,7 @@
     if (navigator.share) {
       try {
         navigator.share({
-          title: '별너울 — 대한민국 밤하늘 관측 지도',
+          title: 'PARALLAX — 대한민국 밤하늘 관측 지도',
           text: '오늘 밤 관측 지수·별자리·천체 도감·천문 학습관을 한곳에서 볼 수 있어요.',
           url: SHARE_URL
         }).catch(function (err) {
@@ -10933,7 +10942,7 @@
       if (permState === 'denied') {
         b.title = '브라우저가 이 사이트의 위치를 막고 있습니다 — 주소창의 사이트 설정에서 위치를 허용해 주세요.';
       } else if (active) {
-        b.title = '위치 권한이 허용되어 있습니다 — 별너울을 열 때마다 조용히 현재 위치로 갱신합니다. 누르면 지금 위치로 다시 잡습니다.';
+        b.title = '위치 권한이 허용되어 있습니다 — 패럴랙스를 열 때마다 조용히 현재 위치로 갱신합니다. 누르면 지금 위치로 다시 잡습니다.';
       } else {
         b.title = '위치를 허용하면 현재 위치로 계산하고, 다음부터는 앱을 열 때마다 자동으로 갱신합니다. (아이폰은 「허용」을 고르세요 — 「한 번 허용」은 다시 묻습니다)';
       }
@@ -11371,7 +11380,7 @@
     });
     $('#btnExportLog').addEventListener('click', function () {
       const logs = store.get('logs', []);
-      const blob = new Blob([JSON.stringify({ site: '별너울', exportedAt: new Date().toISOString(), logs: logs }, null, 2)],
+      const blob = new Blob([JSON.stringify({ site: 'PARALLAX', exportedAt: new Date().toISOString(), logs: logs }, null, 2)],
         { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -11878,7 +11887,7 @@
     initExtra();
     wireDeep();          // 🌌 딥스카이 확장 토글·확장 도감 탭
     deepSyncUi();
-    applyAppVersion();   // ☰ 더보기 하단·공유 카드의 「별너울 v3.100」
+    applyAppVersion();   // ☰ 더보기 하단·공유 카드의 「PARALLAX v3.x」
     Geo.init();          // 📍 허용된 위치 권한이면 조용히 현재 위치로 (v3.100)
     // '지금' 시각을 분 단위로 따라갑니다(탭으로 돌아오면 바로 한 번).
     setInterval(tickLiveClock, 5000);

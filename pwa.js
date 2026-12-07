@@ -1,5 +1,5 @@
 /* =========================================================================
-   별너울 — 홈 화면 설치(PWA) 연결
+   패럴랙스 — 홈 화면 설치(PWA) 연결
    · https/http 에서만 서비스 워커를 등록합니다(file:// 로 연 단일 파일판은 설치 개념이 없음).
    · ☰ 더보기 메뉴의 [📲 앱으로 설치] 버튼 하나로 세 갈래를 처리합니다.
        1) 이미 앱(standalone)으로 실행 중   → "앱으로 실행 중" 표시
@@ -76,7 +76,7 @@
         });
       }).catch(function (err) {
         // 등록 실패(사생활 보호 모드·구형 브라우저)는 사이트 동작에 영향이 없습니다.
-        if (window.console && console.info) console.info('[별너울] 오프라인 캐시를 켜지 못했습니다:', err && err.message);
+        if (window.console && console.info) console.info('[패럴랙스] 오프라인 캐시를 켜지 못했습니다:', err && err.message);
       });
     });
   }
@@ -109,7 +109,7 @@
     }
     // 2) 방금 설치(지금 탭은 브라우저 탭)
     if (installed) {
-      label('설치됨', '홈 화면의 별너울 아이콘으로 여세요', '설치됨');
+      label('설치됨', '홈 화면의 패럴랙스 아이콘으로 여세요', '설치됨');
       return;
     }
     // 3) 설치 프롬프트를 잡아 둔 경우
@@ -136,7 +136,7 @@
         'Safari로 <b>byeolneoul.vercel.app</b> 을 엽니다. (크롬·네이버 앱 안에서는 홈 화면 추가가 안 됩니다.)',
         '화면 아래(또는 위) 가운데의 <b>공유 버튼 □↑</b> 을 누릅니다.',
         '목록을 내려 <b>‘홈 화면에 추가’</b> 를 누릅니다.',
-        '오른쪽 위 <b>‘추가’</b> 를 누르면 홈 화면에 <b>별너울</b> 아이콘이 생깁니다.'
+        '오른쪽 위 <b>‘추가’</b> 를 누르면 홈 화면에 <b>패럴랙스</b> 아이콘이 생깁니다.'
       ]
     },
     android: {
@@ -145,7 +145,7 @@
       steps: [
         'Chrome 오른쪽 위 <b>⋮</b> 메뉴를 누릅니다.',
         '<b>‘앱 설치’</b> 또는 <b>‘홈 화면에 추가’</b> 를 누릅니다.',
-        '<b>‘설치’</b> 를 눌러 확인하면 앱 서랍과 홈 화면에 <b>별너울</b> 이 생깁니다.'
+        '<b>‘설치’</b> 를 눌러 확인하면 앱 서랍과 홈 화면에 <b>패럴랙스</b> 이 생깁니다.'
       ]
     },
     samsung: {
@@ -154,7 +154,7 @@
       steps: [
         '오른쪽 아래 <b>≡</b> 메뉴를 누릅니다.',
         '<b>‘페이지 추가’ → ‘홈 화면’</b> 을 고릅니다.',
-        '<b>‘추가’</b> 를 누르면 홈 화면에 <b>별너울</b> 아이콘이 생깁니다.'
+        '<b>‘추가’</b> 를 누르면 홈 화면에 <b>패럴랙스</b> 아이콘이 생깁니다.'
       ]
     },
     desktop: {
@@ -172,7 +172,7 @@
       steps: [
         '브라우저의 <b>메뉴</b>를 엽니다.',
         '<b>‘홈 화면에 추가’</b> 를 고릅니다.',
-        '<b>‘추가’</b> 를 누르면 홈 화면에 <b>별너울</b> 아이콘이 생깁니다.'
+        '<b>‘추가’</b> 를 누르면 홈 화면에 <b>패럴랙스</b> 아이콘이 생깁니다.'
       ]
     }
   };
@@ -188,7 +188,7 @@
       '<div class="pwa-sheet-card" role="dialog" aria-modal="true" aria-labelledby="pwaSheetTitle">' +
       '  <button type="button" class="pwa-sheet-x" data-pwa-close aria-label="닫기">×</button>' +
       '  <p class="pwa-sheet-kicker"><span aria-hidden="true">📲</span> 앱으로 설치</p>' +
-      '  <h2 id="pwaSheetTitle">홈 화면에 별너울을 두세요</h2>' +
+      '  <h2 id="pwaSheetTitle">홈 화면에 패럴랙스을 두세요</h2>' +
       '  <p class="pwa-sheet-lead" id="pwaSheetLead"></p>' +
       '  <ol class="pwa-steps" id="pwaSteps"></ol>' +
       '  <p class="pwa-sheet-foot">설치해도 즐겨찾기와 같습니다. 저장한 관측 기록은 이 기기에 그대로 남고, 앱을 지우면 함께 지워집니다.</p>' +
@@ -234,7 +234,7 @@
       return;
     }
     if (installed) {
-      toast('이미 설치했습니다 — 홈 화면의 별너울 아이콘으로 열 수 있습니다.');
+      toast('이미 설치했습니다 — 홈 화면의 패럴랙스 아이콘으로 열 수 있습니다.');
       return;
     }
     if (!isHttp) {
@@ -251,7 +251,7 @@
             if (choice && choice.outcome === 'accepted') {
               installed = true;
               refresh();
-              toast('설치를 시작했습니다. 홈 화면의 별너울 아이콘으로 열 수 있습니다.');
+              toast('설치를 시작했습니다. 홈 화면의 패럴랙스 아이콘으로 열 수 있습니다.');
             } else {
               refresh();
               toast('설치를 취소했습니다. 언제든 ☰ 더보기 → 앱으로 설치로 다시 할 수 있습니다.');
@@ -289,7 +289,7 @@
     deferred = null;
     installed = true;
     refresh();
-    toast('별너울을 설치했습니다. 홈 화면에서 바로 열 수 있습니다.');
+    toast('패럴랙스을 설치했습니다. 홈 화면에서 바로 열 수 있습니다.');
   });
 
   try {

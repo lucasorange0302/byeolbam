@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "별너울 · 한국 밤하늘 관측",
-  "short_name": "별너울",
-  "description": "오늘 밤 달·행성·별자리, 어두운 시간, 촬영 설정까지 한 번에 계산하는 대한민국 천체관측 가이드.",
+  "name": "PARALLAX · 패럴랙스 천체관측",
+  "short_name": "PARALLAX",
+  "description": "패럴랙스(PARALLAX) — 오늘 밤 달·행성·별자리, 어두운 시간, 촬영 설정까지 한 번에 계산하는 대한민국 천체관측 가이드.",
   "lang": "ko-KR",
   "dir": "ltr",
   "start_url": "./index.html",

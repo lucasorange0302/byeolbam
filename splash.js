@@ -1,5 +1,5 @@
 /* =========================================================================
-   splash.js — 별너울 도입화면 (2026-11-27)
+   splash.js — PARALLAX 도입화면 (2026-11-27)
    · 첫 화면: 밤하늘 별빛 + '너울' 별자리 선이 그려지고 로고가 떠오릅니다.
    · 약 2.8초 뒤 스스로 사라지고(페이드아웃), 화면을 누르면 바로 건너뜁니다.
    · 처음 온 사람에게는 한 장짜리 환영 안내를 한 번만 보여 줍니다.
@@ -221,7 +221,7 @@
       '<div class="bww-back" data-bww-close="1"></div>' +
       '<div class="bww-card">' +
       '  <button type="button" class="bww-x" data-bww-close="1" aria-label="닫기">×</button>' +
-      '  <p class="bww-eyebrow">별너울에 처음 오셨네요</p>' +
+      '  <p class="bww-eyebrow">패럴랙스에 처음 오셨네요</p>' +
       '  <h2 id="bwwTitle">오늘 밤 하늘, 여기서 시작하세요</h2>' +
       '  <p class="bww-sub">지금 이 자리에서 보이는 하늘을 계산해 두었습니다.</p>' +
       '  <ul class="bww-list">' +

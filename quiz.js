@@ -1,5 +1,5 @@
 /* =========================================================================
-   별너울 — 도감 퀴즈 (quiz.js)
+   PARALLAX — 도감 퀴즈 (quiz.js)
    · 문제는 도감(SKY_DATA.catalog · SPACE_CATALOG 2,571종)과 별자리 88종의
      실제 값에서 자동으로 만들어집니다. 따로 외운 정답표가 없습니다.
    · **문제 범위(대표 도감 / 도감+88별자리 / 전체 도감)** 와
@@ -1045,7 +1045,7 @@
   ];
   var BAD_JAMO = ['ㅅㅂ', 'ㅆㅂ', 'ㅂㅅ', 'ㅈㄹ', 'ㄷㅊ', 'ㅁㅊ'];
   var RESERVED = ['관리자', '운영자', '어드민', 'admin', 'administrator', 'official', '공식', 'system'];
-  var RESERVED_EXACT = ['별너울', 'byeolneoul'];   // 사이트 이름 그대로만 막습니다(‘별너울러버’ 같은 애칭은 허용)
+  var RESERVED_EXACT = ['패럴랙스', 'parallax', '별너울', 'byeolneoul'];   // 사이트 이름·옛 이름 그대로만 막습니다(‘패럴랙스러버’ 같은 애칭은 허용)
 
   function normNick(s) {
     var t = String(s == null ? '' : s).toLowerCase();

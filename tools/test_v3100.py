@@ -277,7 +277,7 @@ navigator.geolocation.getCurrentPosition = function (s, e, o) {
         _app = (ROOT / 'app.js').read_text(encoding='utf-8')
         _n = int(re.search(r"const APP_RELEASE = '(\d+)'", _app).group(1))
         _p = int(re.search(r"const APP_PATCH = '(\d*)'", _app).group(1) or 0)
-        want = '별너울 v%d.%d' % (_n // 10, (_n % 10) * 10 + _p)
+        want = 'PARALLAX v%d.%d' % (_n // 10, (_n % 10) * 10 + _p)
         ok('H-1 네 판 버전 표기 %s' % want, bool(ver) and all(v == want for v in ver), ver[:4])
         if base.startswith('http://127.0.0.1') or 'localhost' in base:
             sw = urllib.request.urlopen(base + '/sw.js', timeout=10).read().decode('utf-8')
@@ -353,7 +353,7 @@ def live_check(base):
         _app = (ROOT / 'app.js').read_text(encoding='utf-8')
         _n = int(re.search(r"const APP_RELEASE = '(\d+)'", _app).group(1))
         _p = int(re.search(r"const APP_PATCH = '(\d*)'", _app).group(1) or 0)
-        want = '별너울 v%d.%d' % (_n // 10, (_n % 10) * 10 + _p)
+        want = 'PARALLAX v%d.%d' % (_n // 10, (_n % 10) * 10 + _p)
         ok('L-3 실서버 — 버전 %s' % want, bool(ver) and ver[0] == want, ver)
         ok('L-4 실서버 — 콘솔 오류 0', not errs, errs[:3])
         ctx.close()

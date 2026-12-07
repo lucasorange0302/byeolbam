@@ -68,7 +68,7 @@
       '<div class="sd-backdrop" data-fb-close="1"></div>' +
       '<div class="sd-panel fb-panel">' +
       '  <header class="sd-head">' +
-      '    <div><p class="sd-eyebrow">별너울 의견함</p><h3 id="fbTitle">💬 사용자 피드백</h3></div>' +
+      '    <div><p class="sd-eyebrow">패럴랙스 의견함</p><h3 id="fbTitle">💬 사용자 피드백</h3></div>' +
       '    <button class="sd-close" type="button" data-fb-close="1" aria-label="닫기">×</button>' +
       '  </header>' +
       '  <div class="fb-body" id="fbBody">' +
@@ -225,7 +225,7 @@
 
   function formatOne(p) {
     var cat = (CATS.filter(function (c) { return c[0] === p.category; })[0] || ['', '기타'])[1];
-    return '[별너울 의견] ' + p.at + '\n' +
+    return '[패럴랙스 의견] ' + p.at + '\n' +
       '종류: ' + cat + '\n' +
       '화면: ' + (p.screen_label || p.screen) + (p.context ? ' · ' + p.context : '') + '\n' +
       '내용: ' + p.message + '\n' +
@@ -289,7 +289,7 @@
       var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = '별너울-의견-' + nowText().replace(/[: ]/g, '') + '.txt';
+      a.download = '패럴랙스-의견-' + nowText().replace(/[: ]/g, '') + '.txt';
       document.body.appendChild(a);
       a.click();
       setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);

@@ -47,7 +47,7 @@ _APP = (ROOT / 'app.js').read_text(encoding='utf-8')
 _SW = (ROOT / 'sw.js').read_text(encoding='utf-8')
 _REL = int(re.search(r"const APP_RELEASE = '(\d+)'", _APP).group(1))
 _PAT = int(re.search(r"const APP_PATCH = '(\d+)'", _APP).group(1))
-VER = '별너울 v%d.%d' % (_REL // 10, (_REL % 10) * 10 + _PAT)
+VER = 'PARALLAX v%d.%d' % (_REL // 10, (_REL % 10) * 10 + _PAT)
 SWV = re.search(r"var VERSION = '([^']+)'", _SW).group(1)
 CAPTURED = []
 API_HITS = []
@@ -181,10 +181,10 @@ with sync_playwright() as pw:
     ok('D1 app.js — APP_PATCH 14 이상 (DR3 캐시 수정 이후)', bool(re.search(r"const APP_PATCH = '(1[4-9]|[2-9]\d)'", app)), re.search(r"const APP_PATCH = '\d+'", app).group(0))
     ok('D2 sw.js — VERSION %s' % SWV, ("var VERSION = '%s'" % SWV) in sw, '')
     ok('D3 deep.js — GAIA_API_VER 3104', "var GAIA_API_VER = '3104'" in deep, '')
-    for name in ('index.html', 'mobile.html', 'desktop.html', '별너울지도.html'):
+    for name in ('index.html', 'mobile.html', 'desktop.html', '패럴랙스지도.html'):
         doc = (ROOT / name).read_text(encoding='utf-8')
         ok('D4 %s — %s' % (name, VER),
-           VER in doc and (name != '별너울지도.html' or "GAIA_API_VER = '3104'" in doc
+           VER in doc and (name != '패럴랙스지도.html' or "GAIA_API_VER = '3104'" in doc
                            or 'rv=' in doc), '')
 
     # ---------------------------------------------------------------- E · 실서버

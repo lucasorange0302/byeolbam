@@ -1,3 +1,33 @@
+## 2026-12-07 업데이트 (39.18) — 🔭 「별너울」 → 「패럴랙스 / PARALLAX」 이름과 주소 · 「v3.108」
+
+남현님이 학교에서 **연주시차(annual parallax)** 를 배우며 "만들었으니 패럴랙스로 하자"고 했고, 이어 **"주소 바꿔줘 그냥"** 이라고 했습니다. 화면의 이름과 사이트 주소를 함께 옮겼습니다.
+
+### 이름 — 두 가지를 나눠 씁니다
+- **PARALLAX** — 제목(`<title>`)·헤더 로고·도입화면 큰 글자·앱 이름(manifest `short_name`·홈 화면 아이콘 이름)·공유 카드 제목·버전 표기(`PARALLAX v3.108`). 영문 표식이 필요한 자리입니다.
+- **패럴랙스** — 한국어 문장 안(설명서·피드백·AI 도우미 인사·게시판 안내·사진 워터마크의 한국어 줄). 처음 나오는 자리는 `패럴랙스(PARALLAX)`로 병기합니다.
+- 도입화면은 `PARALLAX` 아래 `패럴랙스 · 대한민국 천체관측 가이드`, 헤더는 `PARALLAX` / `패럴랙스 · 대한민국 천체관측 가이드`, 푸터는 `PARALLAX` / `패럴랙스 · 대한민국 천체관측 가이드 · 설치 없이 브라우저에서 바로` 입니다.
+- 도입화면 큰 글자는 `PARALLAX`(8글자)가 320~390px 폭에서도 한 줄에 들어가도록 크기·자간을 다시 잡았습니다(`clamp(2.5rem, 12vw, 4.4rem)`).
+- AI 도우미 지시문(브라우저 직접 호출·`/api/ask` 두 곳)은 `패럴랙스(PARALLAX)`로, 응답 배지는 `패럴랙스 AI` 로 바꿨습니다.
+
+### 주소 — 저장소 이름은 앱 권한 때문에 대기, 지금은 살아 있는 주소 그대로
+- 목표는 저장소 `lucasorange0302/byeolbam` → **`lucasorange0302/parallax`** 와 Pages 주소 **https://lucasorange0302.github.io/parallax/** 입니다.
+- 그런데 **GitHub 연결 앱에 Administration 권한이 없어 `gh repo rename` 이 `HTTP 403: Resource not accessible by integration` 으로 막혔습니다**(저장소 권한은 admin:true 이지만 앱의 권한 범위 문제). 저장소 이름 변경은 **남현님이 GitHub → Settings → Repository name 에서 `parallax` 로 바꾸고 Rename** 을 눌러야 됩니다.
+- 이름을 바꾸기 전에 `/parallax/` 주소로 공유 카드·QR 을 걸어 두면 **링크가 404 가 되므로**, 이번 판은 공유 카드·QR·`og:url`·`og:image` 를 **지금 살아 있는 `https://byeolneoul.vercel.app`** 그대로 두었습니다. 이름을 바꾸신 뒤 주소·QR 격자만 새 주소로 맞춰 한 번 더 올리면 됩니다 — **새 주소 QR(29×29 · 버전 3 · 오류정정 L)은 미리 구워 디코더로 읽히는 것까지 확인해 두었습니다**(주소 41바이트는 오류정정 M 에서 버전 4 가 되어 격자 크기가 달라집니다).
+- **Vercel `https://byeolneoul.vercel.app`** 은 그대로 살아 있습니다. 저장소 이름이 바뀌어도 Vercel 프로젝트의 Git 연결이 계속 배포하는지는 이 이름 변경 뒤 확인합니다. Vercel 주소까지 `parallax-…vercel.app` 로 바꾸려면 Vercel 웹 대시보드 → Project → Settings → **Domains** 에서 해야 합니다(`vercel` CLI 는 이 작업 환경에 없습니다).
+- 단일 파일판 이름은 `별너울지도.html` → **`패럴랙스지도.html`** 로 옮겼습니다. 옛 이름 `별너울지도.html`·`별밤지도.html` 은 **새 파일로 넘기는 안내판(meta refresh, 1KB 미만)** 만 남겨 예전에 저장해 둔 링크가 404 가 되지 않게 했습니다(옛 3MB 파일을 두 벌로 커밋하지 않으려는 선택 — 저장소 추적 용량이 이미 83MB 입니다).
+
+### 바꾼 파일 (표시 문구)
+- `index.html` — 제목·설명·og/twitter·앱 이름·도입화면·헤더·더보기(설명서/공유)·설명서 머리글·오프라인 안내·푸터. `mobile.html`·`desktop.html`·`패럴랙스지도.html` 은 `build.py` 가 다시 만듭니다.
+- `manifest.webmanifest` — `PARALLAX · 패럴랙스 천체관측` / `PARALLAX` / 설명문.
+- `splash.js`(환영 안내)·`feedback.js`(의견함·내려받기 파일 이름)·`pwa.js`(홈 화면 설치 안내)·`auth.js`(계정 화면)·`mysky.js`(예시 사진·워터마크·파일 이름)·`mypage.js`·`learn-qna.js`·`learn.js`·`space-ui.js`·`api/ask.js`·`sw.js`(오프라인 화면).
+- `quiz.js` — 닉네임 예약어에 `패럴랙스`·`parallax` 를 더했습니다(옛 이름 `별너울`·`byeolneoul` 도 그대로 막습니다).
+
+### 검증
+- `tools/test_v3107.py`(기존) + `test_v3106`·`v3105`·`v3104`·`v3102`·`v3100`·`audit_v399_flows`·`sweep_v399_live` 회귀, 그리고 이번 판 자체 점검(화면에 `별너울` 0 · `PARALLAX`·`패럴랙스` 표기, 390/1280 넘침 0, 콘솔 오류 0).
+- 배포 뒤 **두 주소**(`https://byeolneoul.vercel.app` · `https://lucasorange0302.github.io/parallax/`)에서 `PARALLAX v3.108`·`sw 2026-12-07.2` 를 확인합니다.
+
+---
+
 ## 2026-12-07 업데이트 (39.17) — 🌌 「Gaia ID」 조회가 14등보다 밝은 별을 모두 "없다"고 답하던 것 · 「v3.107」
 
 2026-12-07 낮 점검에서 찾은 것입니다. 딥스카이 확장 탭의 **Gaia ID 입력칸은 그 칸의 placeholder 예시조차 찾지 못하고 있었습니다.**

@@ -1,5 +1,5 @@
 /* =========================================================================
-   별너울 — styles.css
+   PARALLAX — styles.css
    다크 천문 테마 + 레드라이트(야간 관측) 모드 + 반응형
    ========================================================================= */
 
@@ -963,7 +963,7 @@ body.red .modal-card { background: linear-gradient(170deg, #1f0603, #0c0100); }
   .nav-link { padding: 6px 11px; font-size: .82rem; border-radius: 99px; }
   .header-tools { margin-left: auto; }
   /* v3.87 — 좁은 화면(단일 파일판 포함)에서는 하단 우주 도크(z 90) 위에 메뉴를 띄우고,
-     맨 아래 「별너울 v3.8x」 버전 글자가 도크에 가리지 않도록 높이를 줄입니다. */
+     맨 아래 「PARALLAX v3.8x」 버전 글자가 도크에 가리지 않도록 높이를 줄입니다. */
   .more-menu { position: fixed; left: 10px; right: 10px; top: 94px; width: auto; z-index: 130; max-height: calc(100dvh - 112px - 72px); }
   .more-core { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 4px 4px 10px; }
   .more-core a { text-align: center; padding: 9px 4px; border-radius: 10px; background: rgba(255,255,255,.05); font-size: .78rem; font-weight: 700; color: var(--text); text-decoration: none; white-space: nowrap; }
@@ -4314,7 +4314,7 @@ body.red .deep-card { background: rgba(20, 4, 2, .8); }
 .catalog-wide-hits .deep-list { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 @media (max-width: 430px) { .catalog-wide-hits .deep-list { grid-template-columns: 1fr 1fr; } }
 
-/* ---------------------------------------- 🔗 별너울 공유 카드 (링크 복사 + QR)
+/* ---------------------------------------- 🔗 PARALLAX 공유 카드 (링크 복사 + QR)
    QR 은 다크 모드·레드라이트에서도 카메라가 읽도록 항상 흰 바탕 + 검정 모듈입니다. */
 .bwshare {
   position: fixed; inset: 0; z-index: 9998;
@@ -5144,7 +5144,7 @@ body.au-open .cookie-float { display: none; }
   border-radius: 9px; padding: 7px 10px;
 }
 
-/* v3.87 — 개발자 입구는 푸터에서 ☰ 더보기 맨 아래 「별너울 v3.8x」 버전 글자로 옴겼습니다.
+/* v3.87 — 개발자 입구는 푸터에서 ☰ 더보기 맨 아래 「PARALLAX v3.8x」 버전 글자로 옴겼습니다.
    · 글자를 빠르게 15번 누르는 동안에는 텍스트가 선택되거나(길게 누르기) 확대·콜아웃이 뜨지 않게,
    · 누르는 손가락이 '링크'로 보이는 커서·밑줄도 없이 그냥 버전 표시처럼 보입니다. */
 .site-footer { position: relative; }
@@ -5242,7 +5242,7 @@ body.au-open .cookie-float { display: none; }
 .ms-badge-pend { background: rgba(255, 178, 80, .9) !important; color: #23160a !important; }
 
 /* =========================================================================
-   📘 별너울 사용 설명서 (#manual) — v3.96
+   📘 패럴랙스 사용 설명서 (#manual) — v3.96
    남현님 요청 「기능이 너무 많다 · 간단하게 · 가독성 높게」
    → 긴 문단 없이 넓은 여백 · 한 줄 설명 · 카드/칩 위주. 모든 색은 토큰이라
      레드라이트(body.red)에서도 그대로 붉게 바뀝니다.

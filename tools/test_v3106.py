@@ -35,7 +35,7 @@ _APP = (ROOT / 'app.js').read_text(encoding='utf-8')
 _SW = (ROOT / 'sw.js').read_text(encoding='utf-8')
 _REL = int(re.search(r"const APP_RELEASE = '(\d+)'", _APP).group(1))
 _PAT = int(re.search(r"const APP_PATCH = '(\d+)'", _APP).group(1))
-VER = '별너울 v%d.%d' % (_REL // 10, (_REL % 10) * 10 + _PAT)
+VER = 'PARALLAX v%d.%d' % (_REL // 10, (_REL % 10) * 10 + _PAT)
 SWV = re.search(r"var VERSION = '([^']+)'", _SW).group(1)
 CAPTURED = []
 
@@ -104,10 +104,10 @@ with sync_playwright() as pw:
     ok('E1 콘솔 오류 0', not errs, errs[:2])
     ctx.close()
 
-    for name in ('index.html', 'mobile.html', 'desktop.html', '별너울지도.html'):
+    for name in ('index.html', 'mobile.html', 'desktop.html', '패럴랙스지도.html'):
         doc = (ROOT / name).read_text(encoding='utf-8')
-        ok('E2 %s — %s%s' % (name, VER, ' · 구름·비 줄' if name == '별너울지도.html' else ''),
-           VER in doc and (name != '별너울지도.html' or '구름·비(' in doc), '')
+        ok('E2 %s — %s%s' % (name, VER, ' · 구름·비 줄' if name == '패럴랙스지도.html' else ''),
+           VER in doc and (name != '패럴랙스지도.html' or '구름·비(' in doc), '')
 
     if BASE_ARG:
         import urllib.request

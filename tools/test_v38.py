@@ -525,11 +525,11 @@ def test_version(base):
     ok('F2 sw.js VERSION 2026-12-01.3 이상',
        bool(re.search(r"var VERSION = '2026-12-01\.(\d+)'", sw))
        and int(re.search(r"var VERSION = '2026-12-01\.(\d+)'", sw).group(1)) >= 3, '')
-    pages = ['index.html', 'mobile.html', 'desktop.html', '별너울지도.html']
-    bad = [f for f in pages if not re.search(r'별너울 v3\.\d+', (ROOT / f).read_text(encoding='utf-8'))]
-    ok('F3 네 판 모두 「별너울 v3.x」 표기', not bad, {'bad': bad})
+    pages = ['index.html', 'mobile.html', 'desktop.html', '패럴랙스지도.html']
+    bad = [f for f in pages if not re.search(r'PARALLAX v3\.\d+', (ROOT / f).read_text(encoding='utf-8'))]
+    ok('F3 네 판 모두 「PARALLAX v3.x」 표기', not bad, {'bad': bad})
     ok('F4 단일 파일판에 새 모듈 5종이 모두 들어 있음',
-       all(k in (ROOT / '별너울지도.html').read_text(encoding='utf-8')
+       all(k in (ROOT / '패럴랙스지도.html').read_text(encoding='utf-8')
            for k in ['window.SatSky', 'window.FovGuide', 'window.DDay', 'window.LabSims', 'window.SkyBoard']))
     ok('F5 README 에 v3.83 기록', 'v3.83' in (ROOT / 'README.md').read_text(encoding='utf-8'))
     ok('F6 build.py 가 새 JS 6종을 인라인 목록에 넣음',
@@ -542,7 +542,7 @@ def test_version(base):
     ok('F8 viewport 에 maximum-scale=1.0 · user-scalable=no', want)
     ok('F9 모바일판·데스크톱판 viewport 도 확대 금지 속성 유지',
        all('user-scalable=no' in (ROOT / f).read_text(encoding='utf-8')
-           for f in ['mobile.html', '별너울지도.html']))
+           for f in ['mobile.html', '패럴랙스지도.html']))
     css = (ROOT / 'styles.css').read_text(encoding='utf-8')
     left_vh = [ln.strip()[:70] for ln in css.split('\n')
                if re.search(r'\d(?:\.\d+)?vh\b', ln) and 'dvh' not in ln and 'svh' not in ln]
@@ -648,7 +648,7 @@ def test_live():
             with urllib.request.urlopen(base + '/', timeout=25) as r:
                 st = r.status
                 html = r.read().decode('utf-8', 'replace')
-            ok('H2 %s / HTTP 200 · 「별너울 v3.x」' % name, st == 200 and bool(re.search(r'별너울 v3\.\d+', html)),
+            ok('H2 %s / HTTP 200 · 「PARALLAX v3.x」' % name, st == 200 and bool(re.search(r'PARALLAX v3\.\d+', html)),
                {'status': st})
         except Exception as e:
             ok('H2 %s /' % name, False, str(e)[:120])

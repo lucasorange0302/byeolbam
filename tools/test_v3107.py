@@ -9,7 +9,7 @@
   C  ID 조회 — 없는 번호는 여전히 "찾지 못했습니다"
   D  회귀 — 원뿔(좌표) 조회는 14등 아래를 그대로 받는다(등급 하한 유지)
   E  타임랩스 눈금 — 「일몰 전」·「일출 후」 표기이고, 그 시각 +15분이 오늘 밤 카드의 일몰·일출과 같다
-  F  버전·캐시 — 네 판 「별너울 v3.107」 · sw.js 2026-12-07.1 · build.py 동기화
+  F  버전·캐시 — 네 판 「PARALLAX v3.108」 · sw.js 2026-12-07.2 · build.py 동기화
   G  문서 — README 에 v3.107 항목 · deep.js BY_ID_LO/BY_ID_HI · app.js 새 문구
 
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \
@@ -139,12 +139,12 @@ def run(base):
         ok('G1 콘솔 오류 0 (Gaia ID 조회 포함)', len(errs) == 0, errs[:6])
 
         # F — 파일 판
-        for page in ('mobile.html', 'desktop.html', '별너울지도.html', 'index.html'):
+        for page in ('mobile.html', 'desktop.html', '패럴랙스지도.html', 'index.html'):
             src = (ROOT / page).read_text(encoding='utf-8', errors='ignore')
-            ok('F1 %s — 「별너울 v3.107」' % page, '별너울 v3.107' in src,
-               re.findall(r'별너울 v3\.\d+', src)[:2])
+            ok('F1 %s — 「PARALLAX v3.108」' % page, 'PARALLAX v3.108' in src,
+               re.findall(r'PARALLAX v3\.\d+', src)[:2])
         sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-        ok('F2 sw.js VERSION 2026-12-07.1', "VERSION = '2026-12-07.1'" in sw, re.findall(r"VERSION = '[^']+'", sw))
+        ok('F2 sw.js VERSION 2026-12-07.2', "VERSION = '2026-12-07.2'" in sw, re.findall(r"VERSION = '[^']+'", sw))
         deep = (ROOT / 'deep.js').read_text(encoding='utf-8')
         ok('F3 deep.js — ID 조회가 0~30등 범위로 파싱', 'BY_ID_LO = 0, BY_ID_HI = 30' in deep
            and deep.count('BY_ID_LO, BY_ID_HI') == 3, deep.count('BY_ID_LO, BY_ID_HI'))
@@ -152,15 +152,15 @@ def run(base):
         ok('F4 app.js — 「일몰 전」·「일출 후」 표기', "sLbl.textContent = '일몰 전 '" in app
            and "eLbl.textContent = '일출 후 '" in app, '')
         readme = (ROOT / 'README.md').read_text(encoding='utf-8')
-        ok('F5 README — v3.107 항목', 'v3.107' in readme, readme[:60])
+        ok('F5 README — v3.108 항목', 'v3.108' in readme, readme[:60])
 
         br.close()
 
 
 def live_check(base):
     """실서버 판 — 네 판·sw·새 코드가 서빙되는지."""
-    for path, want in (('mobile.html', '별너울 v3.107'), ('desktop.html', '별너울 v3.107'),
-                       ('별너울지도.html', '별너울 v3.107'), ('sw.js', "VERSION = '2026-12-07.1'")):
+    for path, want in (('mobile.html', 'PARALLAX v3.108'), ('desktop.html', 'PARALLAX v3.108'),
+                       ('패럴랙스지도.html', 'PARALLAX v3.108'), ('sw.js', "VERSION = '2026-12-07.2'")):
         try:
             req = T.fetch(base + '/' + path) if hasattr(T, 'fetch') else None
         except Exception:

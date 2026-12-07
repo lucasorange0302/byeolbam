@@ -1,5 +1,5 @@
 /* =========================================================================
-   별너울 서비스 워커 (2026-11-29)
+   PARALLAX 서비스 워커 (2026-11-29)
    · 같은 출처(이 사이트 자신)의 정적 파일만 다룹니다.
    · open-meteo.com · images-api.nasa.gov · skyview.gsfc.nasa.gov 등
      외부 API·CDN 요청은 여기서 가로채지 않고 브라우저에 그대로 넘깁니다.
@@ -9,7 +9,7 @@
    배포할 때마다 아래 VERSION 을 올리세요. 올리면 install 에서 코어 캐시를 새로 받습니다.
    ========================================================================= */
 
-var VERSION = '2026-12-07.1';
+var VERSION = '2026-12-07.2';
 var CORE_CACHE = 'byeolneoul-core-' + VERSION;
 var ASSET_CACHE = 'byeolneoul-assets-v1';
 var DATA_CACHE = 'byeolneoul-data-' + VERSION;   // 도감·쿠키 JSON 청크(지연 로딩)
@@ -214,7 +214,7 @@ function offlinePage() {
   return new Response(
     '<!DOCTYPE html><html lang="ko"><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">' +
-    '<title>별너울 — 오프라인</title>' +
+    '<title>PARALLAX — 오프라인</title>' +
     '<body style="margin:0;background:#070b14;color:#eef2fb;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;min-height:100dvh;text-align:center;padding:24px">' +
     '<div><p style="font-size:1.4rem;margin:0 0 8px">연결이 끊겼습니다</p>' +
     '<p style="color:#9aa6c0;margin:0 0 18px;line-height:1.6">이 화면은 아직 저장되지 않았습니다.<br>인터넷에 연결한 뒤 다시 열어 주세요.</p>' +

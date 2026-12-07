@@ -1532,7 +1532,7 @@
     $('#aiKey').value = AI.provider === 'local' ? '' : aiKey(AI.provider);
     syncAIPanels();
     $('#aiStatus').textContent = AI.provider === 'local'
-      ? '기본 도우미 — 별너울의 하늘 정보를 근거로 서버 AI가 답합니다(하루 15회). 연결 테스트로 확인할 수 있어요.'
+      ? '기본 도우미 — 패럴랙스의 하늘 정보를 근거로 서버 AI가 답합니다(하루 15회). 연결 테스트로 확인할 수 있어요.'
       : '키를 저장하면 질문이 선택한 AI 서비스로 전달됩니다.';
   }
   function defaultModel(p) {
@@ -1545,9 +1545,9 @@
     var badge = $('#aiBadge');
     if (!badge) return;
     var on = AI.provider !== 'local' && !!aiKey(AI.provider);
-    /* v3.72 — 키 없이도 서버(/api/ask)의 실제 AI 가 답하면 '별너울 AI' 로 표시합니다. */
+    /* v3.72 — 키 없이도 서버(/api/ask)의 실제 AI 가 답하면 '패럴랙스 AI' 로 표시합니다. */
     var lbl = on ? (AI.provider === 'gemini' ? 'Gemini 연결됨' : AI.provider === 'openai' ? 'OpenAI 연결됨' : '커스텀 연결됨')
-      : (AI.server === 'ok' ? '별너울 AI' : AI.server === 'limit' ? '오늘 한도 초과' : '기본 도우미');
+      : (AI.server === 'ok' ? '패럴랙스 AI' : AI.server === 'limit' ? '오늘 한도 초과' : '기본 도우미');
     if (badge.textContent !== lbl) badge.textContent = lbl;
     badge.classList.toggle('is-api', on || AI.server === 'ok');
     AI.provider = on ? AI.provider : 'local';
@@ -1607,7 +1607,7 @@
   function greetAI() {
     var log = $('#aiLog');
     if (!log) return;
-    log.innerHTML = '<div class="ai-msg bot"><div class="ai-bubble">안녕하세요! 별너울의 <strong>AI 천문 도우미</strong>입니다.<br>' +
+    log.innerHTML = '<div class="ai-msg bot"><div class="ai-bubble">안녕하세요! 패럴랙스의 <strong>AI 천문 도우미</strong>입니다.<br>' +
       '이 사이트의 <strong>오늘 밤 하늘 정보</strong>(관측지·시각·달·행성·도감)를 알고 답하고, AI 답변은 <strong>하루 15회까지 무료</strong>입니다. 무료 AI가 붐빈 때는 내장 도우미가 대신 답합니다. ⚙️에서 Gemini·OpenAI 키를 넣으면 더 자유로운 질문도 가능합니다.<br>' +
       '지금 상태: <span id="aiCtxLine">' + esc(contextLine()) + '</span></div></div>';
   }
@@ -1680,7 +1680,7 @@
       var history = AI.msgs.slice(-6).map(function (m) { return { role: m.role, text: m.text }; });
       history.push({ role: 'user', text: q });
       apiChat(AI.provider, aiKey(AI.provider), AI.model || defaultModel(AI.provider), AI.endpoint, history,
-        '너는 대한민국 천체관측 사이트 "별너울"의 천문 도우미다. 아래 사이트 데이터를 근거로 한국어로 친절하고 정확하게 답한다. 주어진 수치(관측지수·구름·달·고도)는 적힌 값을 그대로 인용하고 새로 계산하지 않는다. 모르면 모른다고 말한다. 답은 3~6문장으로 간결하게.\n\n[사이트 데이터]\n' + buildContext())
+        '너는 대한민국 천체관측 사이트 "패럴랙스(PARALLAX)"의 천문 도우미다. 아래 사이트 데이터를 근거로 한국어로 친절하고 정확하게 답한다. 주어진 수치(관측지수·구름·달·고도)는 적힌 값을 그대로 인용하고 새로 계산하지 않는다. 모르면 모른다고 말한다. 답은 3~6문장으로 간결하게.\n\n[사이트 데이터]\n' + buildContext())
         .then(function (txt) {
           typing.innerHTML = '<div class="ai-bubble">' + esc(txt).replace(/\n/g, '<br>') + '</div>';
           AI.msgs.push({ role: 'user', text: q }, { role: 'assistant', text: txt });
@@ -1733,13 +1733,13 @@
   /* ---------------------------------------------------------------- AI 공통 규칙
      /api/ask 서버와 같은 지시문입니다(브라우저에서 직접 부를 때도 같은 답이 나오게). */
   var AI_SYSTEM = [
-    '너는 대한민국 천체관측 사이트 "별너울"의 AI 천문 도우미다.',
+    '너는 대한민국 천체관측 사이트 "패럴랙스(PARALLAX)"의 AI 천문 도우미다.',
     '규칙:',
     '1. 아래 [사이트 데이터]는 방문자가 지금 화면에서 보고 있는 하늘의 실제 계산값이다. 날짜·시각·위치·관측지수·구름·달·행성 수치를 우선 사용한다. "지평선 아래 행성"은 지금은 보이지 않는다는 뜻이니 그렇게 밝히고, 함께 적힌 오늘 최고 고도를 알려 준다. 관측지수·구름·달·고도 같은 수치는 적힌 값을 **그대로** 인용하고, 반올림하거나 새로 계산하거나 다른 숫자로 바꾸지 않는다(예: 73/100 을 4/100 이라고 쓰지 않는다).',
     '2. 한국어로 친절하고 정확하게, 3~6문장으로 간결하게 답한다. 중학생도 이해할 수 있는 말로 쓴다.',
     '3. 확실하지 않거나 사이트 데이터에 없는 값은 추측하지 말고 "확인할 수 없다"고 말한다.',
     '4. 마크다운 제목(#)·표·코드블록은 쓰지 않는다. 목록이 필요하면 "- " 로 짧게 쓴다.',
-    '5. 별너울의 기능(라이브 하늘 뷰, 2,500여 종 도감, 학습관, 우주 쿠키)을 안내할 수 있다.',
+    '5. 패럴랙스의 기능(라이브 하늘 뷰, 2,500여 종 도감, 학습관, 우주 쿠키)을 안내할 수 있다.',
     '6. 위험하거나 관측과 무관한 요청(타인 비방, 불법, 개인정보)은 정중히 거절한다.'
   ].join('\n');
   var AI_DAILY = 15;

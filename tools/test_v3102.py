@@ -36,7 +36,7 @@ _app = (ROOT / 'app.js').read_text(encoding='utf-8')
 _sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
 _n = int(re.search(r"const APP_RELEASE = '(\d+)'", _app).group(1))
 _p = int(re.search(r"const APP_PATCH = '(\d*)'", _app).group(1) or 0)
-VER = '별너울 v%d.%d' % (_n // 10, (_n % 10) * 10 + _p)
+VER = 'PARALLAX v%d.%d' % (_n // 10, (_n % 10) * 10 + _p)
 SWV = re.search(r"var VERSION = '([^']+)'", _sw).group(1)
 
 
@@ -144,7 +144,7 @@ with sync_playwright() as pw:
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
     ok('C1 app.js — APP_PATCH %d' % _p, bool(re.search(r"const APP_PATCH = '%d'" % _p, app)), '')
     ok('C2 sw.js — VERSION %s' % SWV, ("var VERSION = '%s'" % SWV) in sw, '')
-    for name in ('index.html', 'mobile.html', 'desktop.html', '별너울지도.html'):
+    for name in ('index.html', 'mobile.html', 'desktop.html', '패럴랙스지도.html'):
         doc = (ROOT / name).read_text(encoding='utf-8')
         ok('C3 %s — 「%s」 · 「📍 내 위치」 항목 포함 · op-item 25' % (name, VER),
            VER in doc and '📍 내 위치' in doc and doc.count('class="op-item"') == 25, '')

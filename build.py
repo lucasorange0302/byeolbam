@@ -2,7 +2,8 @@
 # 정적 페이지 생성:
 #   index.html  → (원본, 자동 라우터 포함)  https://…/  로 들어오면 화면에 맞는 판으로 보냄
 #   mobile.html / desktop.html → index.html 원본에서 레이아웃 판만 바꿔 생성
-#   별너울지도.html → CSS·JS를 모두 인라인한 단일 파일 (라우터 제외)
+#   패럴랙스지도.html → CSS·JS를 모두 인라인한 단일 파일 (라우터 제외)
+#     · 옛 이름 별너울지도.html · 별밤지도.html 은 새 파일로 넘기는 안내판만 남깁니다(404 방지).
 import re, os
 
 import pathlib
@@ -18,8 +19,8 @@ _m_pat0 = re.search(r"const APP_PATCH = '(\d*)'", _app_src)
 assert _m_rel0 and _m_pat0, 'app.js 버전 상수를 찾지 못했습니다'
 _n0 = int(_m_rel0.group(1))
 _p0 = int(_m_pat0.group(1)) if _m_pat0.group(1) else 0
-_ver_label = '별너울 v%d.%d' % (_n0 // 10, (_n0 % 10) * 10 + _p0)
-_ver_pat = re.compile(r'(<p class="more-ver" id="appVer" data-app-version title="[^"]*">)별너울 v[\d.]+(</p>)')
+_ver_label = 'PARALLAX v%d.%d' % (_n0 // 10, (_n0 % 10) * 10 + _p0)
+_ver_pat = re.compile(r'(<p class="more-ver" id="appVer" data-app-version title="[^"]*">)PARALLAX v[\d.]+(</p>)')
 html, _nsub = _ver_pat.subn(lambda m: m.group(1) + _ver_label + m.group(2), html)
 assert _nsub == 1, 'index.html 의 정적 수정판 표기를 찾지 못했습니다(1곳이어야 함: %d)' % _nsub
 _index_now = open(os.path.join(BASE, 'index.html'), encoding='utf-8').read()
@@ -29,7 +30,20 @@ if _index_now != html:
 css = open(os.path.join(BASE, 'styles.css'), encoding='utf-8').read()
 js_files = ['data.js', 'data-extra.js', 'regions-kr.js', 'data-catalog.js', 'space-data.js', 'catalog-photos.js', 'photo-sets.js', 'photo-ui.js', 'gallery.js', 'sky-weather.js', 'astro.js', 'splash.js', 'dial.js', 'deep.js', 'hist.js', 'app.js', 'satellite.min.js', 'data-sat.js', 'sat.js', 'fov.js', 'events.js', 'space-ui.js', 'auth.js', 'favorites.js', 'live-fav.js', 'mypage.js', 'mysky.js', 'board.js', 'learn-figs.js', 'learn-plus.js', 'learn-qna.js', 'learn.js', 'lab-sims.js', 'quiz.js', 'records.js', 'news.js', 'feedback.js', 'views.js', 'pwa.js']
 
-STUB = '<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8">\n<meta http-equiv="refresh" content="0; url=별너울지도.html">\n<title>별너울 — 단일 파일판</title>\n<link rel="canonical" href="별너울지도.html">\n</head><body style="background:#05070f;color:#eef2fb;font-family:system-ui,sans-serif;padding:40px;text-align:center">\n<p>이 페이지는 이름이 바뀌었습니다.</p>\n<p><a style="color:#ffd479" href="별너울지도.html">별너울지도.html</a> 로 이동합니다.</p>\n</body></html>\n'
+SINGLE = '패럴랙스지도.html'          # 단일 파일판의 새 이름
+LEGACY = ['별너울지도.html', '별밤지도.html']   # 옛 이름 — 404 대신 새 파일로 안내
+
+
+def stub_page(name, target):
+    """옛 이름으로 들어온 링크를 새 단일 파일판으로 넘기는 안내판."""
+    return ('<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8">\n'
+            '<meta http-equiv="refresh" content="0; url=%s">\n'
+            '<title>PARALLAX — 단일 파일판</title>\n'
+            '<link rel="canonical" href="%s">\n' % (target, target) +
+            '</head><body style="background:#05070f;color:#eef2fb;font-family:system-ui,sans-serif;padding:40px;text-align:center">\n'
+            '<p><b>%s</b> 는 이름이 바뀌었습니다.</p>\n'
+            '<p><a style="color:#ffd479" href="%s">%s</a> 로 이동합니다.</p>\n'
+            '</body></html>\n' % (name, target, target))
 
 ROUTER_OPEN = '<!-- ROUTER-START -->'
 ROUTER_CLOSE = '<!-- ROUTER-END -->'
@@ -50,8 +64,8 @@ def make_page(doc, mode):
     out = out.replace('<html lang="ko">', '<html lang="ko" data-layout="%s">' % mode, 1)
     out = out.replace('<link rel="stylesheet" href="styles.css">',
                       '<link rel="stylesheet" href="styles.css">\n<link rel="stylesheet" href="layout-%s.css">' % mode, 1)
-    out = out.replace('<title>별너울 — 대한민국 천체관측 가이드</title>',
-                      '<title>별너울 — %s</title>' % label, 1)
+    out = out.replace('<title>PARALLAX — 대한민국 천체관측 가이드</title>',
+                      '<title>PARALLAX — %s</title>' % label, 1)
     out = out.replace('<meta name="theme-color" content="#070b14">',
                       '<meta name="theme-color" content="#070b14">\n<meta name="ob-layout" content="%s">' % mode, 1)
     if mode == 'desktop':
@@ -95,7 +109,7 @@ for name in js_files:
     src = open(os.path.join(BASE, name), encoding='utf-8').read()
     bundle = bundle.replace(tag, '<script>\n/* ===== %s ===== */\n' % name + safe(src) + '\n</script>', 1)
 
-bundle = bundle.replace('<head>', '<head>\n<!-- 별너울 · 별너울지도 — 단일 파일 빌드 (CSS·JS 인라인, 외부 의존성 없음) -->', 1)
+bundle = bundle.replace('<head>', '<head>\n<!-- PARALLAX · 패럴랙스지도 — 단일 파일 빌드 (CSS·JS 인라인, 외부 의존성 없음) -->', 1)
 bundle = bundle.replace('<html lang="ko">', '<html lang="ko" data-single="1">', 1)
 
 # 라우터·판 전용 스크립트가 남아 있으면 안 됩니다.
@@ -107,12 +121,14 @@ _check = re.sub(r'<style>.*?</style>', '', _check, flags=re.S)
 left = re.findall(r'(?:src|href)="(?!#|https?:|data:)([^"]+)"', _check)
 assert not left, left
 
-out = os.path.join(BASE, '별너울지도.html')
+out = os.path.join(BASE, SINGLE)
 open(out, 'w', encoding='utf-8').write(bundle)
 print('built', out, len(bundle), 'chars', round(os.path.getsize(out) / 1024, 1), 'KB')
 print('script tags:', bundle.count('<script>'), 'style tags:', bundle.count('<style>'))
 
-open(os.path.join(BASE, '별밤지도.html'), 'w', encoding='utf-8').write(STUB)
+for _legacy in LEGACY:
+    open(os.path.join(BASE, _legacy), 'w', encoding='utf-8').write(stub_page(_legacy, SINGLE))
+    print('legacy stub', _legacy, '→', SINGLE)
 
 # 2) 모바일판 · 데스크톱판
 make_page(html, 'mobile')

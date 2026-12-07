@@ -113,8 +113,8 @@ def main():
         }""")
         pg.wait_for_timeout(500)
         ver = pg.evaluate("() => { const el = document.getElementById('appVer'); return el ? el.textContent.trim() : null; }")
-        ok('[%s] 수정판 표기 「별너울 v3.9x」 (%s)' % (VP, BASE),
-           bool(ver) and re.match(r'^별너울 v3\.\d{2,3}$', ver) is not None, {'text': ver})
+        ok('[%s] 수정판 표기 「PARALLAX v3.x」 (%s)' % (VP, BASE),
+           bool(ver) and re.match(r'^PARALLAX v3\.\d{2,3}$', ver) is not None, {'text': ver})
 
         for i, v in enumerate(VIEWS, 1):
             pg.evaluate("(h) => { location.hash = h; }", v)

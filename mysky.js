@@ -234,13 +234,13 @@ window.SkyBoard = (function () {
   function seed() {
     var samples = [
       { id: 'sim-1', img: 'assets/mysky/sample-milkyway.jpg', sample: true, title: '영월 들판의 은하수', target: '은하수',
-        date: '2026-09-19', time: '23:40', place: '강원 영월 들판', gear: '아이폰 15 Pro · 야간 모드 30초 × 12장 합성', nick: '별너울 예시',
+        date: '2026-09-19', time: '23:40', place: '강원 영월 들판', gear: '아이폰 15 Pro · 야간 모드 30초 × 12장 합성', nick: '패럴랙스 예시',
         memo: '동쪽 하늘로 은하수가 올라오는 밤. 논길 불빛이 지평선에 걸려서 위쪽만 담았습니다.' },
       { id: 'sim-2', img: 'assets/mysky/sample-orion.jpg', sample: true, title: '오리온 대성운 (M42)', target: 'M42',
-        date: '2026-11-21', time: '01:20', place: '화성 화악산', gear: '8인치 돕소니언 · 25mm · 10초 × 30장', nick: '별너울 예시',
+        date: '2026-11-21', time: '01:20', place: '화성 화악산', gear: '8인치 돕소니언 · 25mm · 10초 × 30장', nick: '패럴랙스 예시',
         memo: '처음으로 성운의 날개가 보였던 밤. 고도가 40° 넘어가니 훨씬 또렷했습니다.' },
       { id: 'sim-3', img: 'assets/mysky/sample-moon.jpg', sample: true, title: '상현달 크레이터', target: '달',
-        date: '2026-11-25', time: '19:05', place: '경기 양평', gear: '70mm 굴절(700mm) · 10mm 아이피스 · 폰 직초점', nick: '별너울 예시',
+        date: '2026-11-25', time: '19:05', place: '경기 양평', gear: '70mm 굴절(700mm) · 10mm 아이피스 · 폰 직초점', nick: '패럴랙스 예시',
         memo: '명암 경계선(터미네이터)에 코페르니쿠스가 걸린 순간. 상현달이 크레이터 보기엔 제일 좋습니다.' }
     ];
     B.posts = samples;
@@ -406,7 +406,7 @@ window.SkyBoard = (function () {
       '  <h3>' + (editing ? '✏ 사진 정보 고치기' : '📸 내가 찍은 하늘 올리기') + '</h3>' +
       '  <p class="ms-form-lead">' + (editing
         ? '사진은 그대로 두고 제목·관측 정보·소감만 고칩니다. 저장하면 모두가 보는 게시판에 바로 반영됩니다.'
-        : '사진은 이 기기에서 자동으로 1280px·JPEG 로 줄여 올립니다. 인터넷이 되면 <b>별너울 공유 게시판</b>에 올라가 모두가 볼 수 있습니다.') + '</p>' +
+        : '사진은 이 기기에서 자동으로 1280px·JPEG 로 줄여 올립니다. 인터넷이 되면 <b>패럴랙스 공유 게시판</b>에 올라가 모두가 볼 수 있습니다.') + '</p>' +
       '  <p class="ms-form-who">👤 <b>' + esc(myNick() || '회원') + '</b> 님의 이름으로 남깁니다.</p>' +
       '  <div class="ms-pick">' +
       (editing
@@ -617,7 +617,7 @@ window.SkyBoard = (function () {
     x.textAlign = 'left';
     x.fillStyle = '#ffffff';
     x.font = '700 ' + Math.round(barH * 0.26) + 'px system-ui, -apple-system, sans-serif';
-    x.fillText('별너울 · 내가 찍은 하늘', barH * 0.2, H - barH * 0.56);
+    x.fillText('PARALLAX · 내가 찍은 하늘', barH * 0.2, H - barH * 0.56);
     x.fillStyle = 'rgba(226,236,255,.88)';
     x.font = '600 ' + Math.round(barH * 0.16) + 'px system-ui, -apple-system, sans-serif';
     x.fillText((place ? place + ' · ' : '') + ds + ' ' + ts + ' KST · ' + dir + ' ' + Math.round(alt) + '° / 시야 ' + Math.round(lv ? lv.fov : 0) + '°',
@@ -625,7 +625,7 @@ window.SkyBoard = (function () {
     x.fillStyle = 'rgba(255,212,121,.85)';
     x.font = '600 ' + Math.round(barH * 0.13) + 'px system-ui, -apple-system, sans-serif';
     x.textAlign = 'right';
-    x.fillText('byeolneoul.vercel.app', W - barH * 0.2, H - barH * 0.26);
+    x.fillText('lucasorange0302.github.io/parallax', W - barH * 0.2, H - barH * 0.26);
     return c.toDataURL('image/jpeg', 0.9);
   }
 
@@ -635,7 +635,7 @@ window.SkyBoard = (function () {
     try {
       var a = document.createElement('a');
       a.href = url;
-      a.download = 'byeolneoul-sky-' + today() + '.jpg';
+      a.download = 'parallax-sky-' + today() + '.jpg';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
