@@ -1,3 +1,28 @@
+## 2026-12-07 업데이트 (39.19) — 🔗 주소를 「https://parallax-kr.vercel.app」 로 — 공유 카드·QR·og:url
+
+남현님이 GitHub 에서 저장소 이름을 `byeolbam` → **`parallax`** 로 바꾸고 Vercel 에 **`parallax-kr.vercel.app`** 도메인을 붙였습니다. 그 주소로 앱이 내보내는 주소를 맞췄습니다. **옛 Vercel 주소 `byeolneoul.vercel.app` 은 예비로 그대로 살려 둡니다.**
+
+### 무엇이 바뀌었나
+- **공유 카드·QR** — `app.js` `SHARE_URL` = `https://parallax-kr.vercel.app/` · `QR_URL` = `https://parallax-kr.vercel.app`. 주소가 41바이트에서 **30바이트**로 짧아져 QR 이 **29×29(버전 3) → 25×25(버전 2)** 로 작아졌습니다(오류정정 L 그대로, 디코더로 읽히는 것 확인). `tools/set_share_url.py` 는 이제 **격자 크기를 주소에 맞춰 정하고 `QR_N` 까지 함께** 고칩니다.
+- **`index.html`** — `og:url`·`og:image`·`twitter:image` 가 새 주소. `mobile.html`·`desktop.html`·`패럴랙스지도.html` 은 `build.py` 가 다시 만들었습니다.
+- **서버가 없는 곳의 대표 주소** — `deep.js` `API_GAIA_REMOTE`, `sat.js` 폴백 두 곳이 `https://parallax-kr.vercel.app/api/…` 를 부릅니다. `pwa.js` 홈 화면 설치 안내 두 곳도 새 주소.
+- `sw.js` `VERSION` **2026-12-07.3**.
+- git `origin` → **https://github.com/lucasorange0302/parallax.git** (커밋 `3ff7265`).
+- **옛 이름을 일부러 남긴 곳** — `별너울지도.html`·`별밤지도.html` 안내판, `quiz.js` 닉네임 예약어, Hugging Face 저장소(`lucasorange0302/byeolneoul-gaia`), 서비스 워커 캐시 접두사(`byeolneoul-core-*`·`-data-*`·`-assets-*`), 천체 타일 `manifest.json` 의 `dataset` 이름.
+
+### 검증 (실서버)
+- **`https://parallax-kr.vercel.app`** — HTTP 200 · **PARALLAX v3.108** · `sw 2026-12-07.3` · 공유 카드·QR 이 `https://parallax-kr.vercel.app` 로 디코드 · `/api/gaia` 200(CORS `*`, 2.06초) · `/api/sat` 200.
+- **`https://lucasorange0302.github.io/parallax/`** — HTTP 200 · **PARALLAX v3.108** · `sw 2026-12-07.3` · Pages 최신 빌드 `built`(오류 없음).
+- `test_v3108.py` — 로컬 **28/28**, Vercel **34/34**, Pages **34/34**.
+- `sweep_v399_live.py` — Vercel **모바일 390 41/41** · **데스크톱 1280 39/39** (콘솔 오류 0 · 가로 넘침 0 · 4xx/5xx 0).
+- `test_v3107.py` — Pages **26/26**. 실 Gaia 좌표 조회(반경 1.5° · 200개)가 통과해, **Pages 에서 새 대표 주소의 `/api/gaia` 프록시가 동작**하는 것까지 확인했습니다.
+- 옛 Vercel `byeolneoul.vercel.app` 도 같은 커밋을 서빙(`sw 2026-12-07.3`). 옛 Pages 주소 `https://lucasorange0302.github.io/byeolbam/` 는 저장소 이름 변경에 따라 **404** 입니다.
+
+### 도구 고침
+- `tools/test_v3107.py` 가 `sw.js` 판을 `2026-12-07.2` 로 고정해 두어 캐시를 올릴 때마다 F2·L1 이 실패하던 것을, **로컬 `sw.js` 의 `VERSION` 을 읽어 비교**하도록 바꿨습니다.
+
+---
+
 ## 2026-12-07 업데이트 (39.18) — 🔭 「별너울」 → 「패럴랙스 / PARALLAX」 이름과 주소 · 「v3.108」
 
 남현님이 학교에서 **연주시차(annual parallax)** 를 배우며 "만들었으니 패럴랙스로 하자"고 했고, 이어 **"주소 바꿔줘 그냥"** 이라고 했습니다. 화면의 이름과 사이트 주소를 함께 옮겼습니다.
@@ -2922,15 +2947,15 @@ CDP CPU 프로파일로 라이브 뷰 한 프레임(390×844·DPR2·fov 70)을 �
 
 ## 라이브 사이트 (HTTPS)
 
-- 메인: **https://byeolneoul.vercel.app/** (Vercel)
-- GitHub Pages: https://lucasorange0302.github.io/byeolbam/
-- 단일 파일판: https://lucasorange0302.github.io/byeolbam/별너울지도.html
-- 저장소(공개): https://github.com/lucasorange0302/byeolbam (브랜치 `main`, 루트)
+- 메인: **https://parallax-kr.vercel.app/** (Vercel) · 예비 **https://byeolneoul.vercel.app/**
+- GitHub Pages: https://lucasorange0302.github.io/parallax/
+- 단일 파일판: https://lucasorange0302.github.io/parallax/패럴랙스지도.html
+- 저장소(공개): https://github.com/lucasorange0302/parallax (브랜치 `main`, 루트)
 - HTTPS이므로 아이폰 나침반·자이로 센서(라이브 하늘 모드)가 동작하고, **홈 화면 설치(PWA)** 도 됩니다.
 - 수정 반영: `astronomy-site/` 파일을 고친 뒤 아래 배포 사본에 복사하고 `git push` 하면 1분 안에 다시 배포됩니다.
   ```bash
   cd astronomy-site && python3 build.py && python3 tools/make_icons.py
-  cp index.html mobile.html desktop.html styles.css layout-*.css *.js manifest.webmanifest README.md 별너울지도.html 별밤지도.html ../deploy/astronomy--pickle/
+  cp index.html mobile.html desktop.html styles.css layout-*.css *.js manifest.webmanifest README.md 패럴랙스지도.html 별너울지도.html 별밤지도.html ../deploy/astronomy--pickle/
   mkdir -p ../deploy/astronomy--pickle/assets/icons && cp assets/icons/* ../deploy/astronomy--pickle/assets/icons/
   cd ../deploy/astronomy--pickle && git add -A && git commit -m "업데이트" && git push
   ```
