@@ -66,6 +66,9 @@ html[data-layout="desktop"] #today .panel[data-dash="best"] { grid-column: 7 / -
 html[data-layout="desktop"] #today .panel[data-dash="targets"] { grid-column: 1 / -1; }
 /* 달·태양 상세 패널 — 12단 격자에서 폭 지정이 빠져 한 칸(≈65px)으로 찌그러져 있었습니다 */
 html[data-layout="desktop"] #today .moon-row { grid-column: 1 / -1; }
+/* v3.111 — 관측 일정 「D-Day 타임머신」 패널도 폭 지정이 없어 한 칸(65px)으로
+   찌그러져 「그날 밤 하늘로 바로 이동」이 세로로 한 글자씩 쌓였습니다. */
+html[data-layout="desktop"] #today .dday-panel { grid-column: 1 / -1; }
 html[data-layout="desktop"] #today .panel { margin-top: 0; }
 
 html[data-layout="desktop"] .summary-card { grid-template-columns: minmax(0, 1fr) 316px; }

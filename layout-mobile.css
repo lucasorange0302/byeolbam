@@ -707,3 +707,74 @@ html[data-layout="mobile"] #live .live-time-card .ltc-chip { min-height: 40px; }
   /* 320px 에서도 네 버튼이 한 줄 — 높이만 조금 낮춥니다(폭은 그대로) */
   html[data-layout="mobile"] #live .live-quick .lq-btn { min-height: 40px; padding: 6px 9px; }
 }
+
+/* 전체 도감 필터 — 621~699px 에서 검색칸·셀렉트 둘이 한 줄에 안 들어가 8px 넘쳤습니다 */
+html[data-layout="mobile"] .cat2-controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+html[data-layout="mobile"] .cat2-search { grid-column: 1 / -1; min-width: 0; }
+html[data-layout="mobile"] .cat2-controls select { min-width: 0; max-width: 100%; }
+
+/* 한 줄짜리 칸 이름(정렬·시·도·시·군·구·날짜·시각)이 셀렉트에 밀려 한 글자 폭으로
+   쪼개지지 않게 — 821px 부터 데스크톱 규칙이 살아나면 「정/렬」로 갈라졌습니다. */
+html[data-layout="mobile"] .field-inline > .field-label { flex: 0 0 auto; white-space: nowrap; }
+
+/* =========================================================================
+   v3.111 — 태블릿 (2026-12-08)
+   아이패드·태블릿은 index.html 자동 라우터가 이 판(mobile.html)으로 보냅니다. 그런데
+   이 판은 560px 한 열이라 768~1180px 화면에서는 양옆이 크게 비었고, 821px 부터는
+   데스크톱용 규칙(.field select 의 min-width:150px 등)이 섞여 들어와 도감 「정렬」
+   칸이 한 글자 폭으로 쪼개지고 안내서 「하단 5개 탭」이 90px 짜리 다섯 칸으로
+   눌렸습니다. 700px 부터는 한 열을 900px 까지 넓히고, 목록은 두 단으로 폅니다.
+   ========================================================================= */
+@media (min-width: 700px) {
+  html[data-layout="mobile"] .wrap { max-width: 900px; padding: 0 24px; }
+  html[data-layout="mobile"] .site-header .header-inner { max-width: 900px; }
+  html[data-layout="mobile"] .section { padding: 46px 0; }
+  html[data-layout="mobile"] .section-hero { padding-top: 22px; }
+
+  /* 821px 부터 되살아나던 데스크톱 규칙 — 라벨을 밀어내지 않게 이 판에서 고정 */
+  html[data-layout="mobile"] .field select { min-width: 0; flex: 1 1 auto; }
+  html[data-layout="mobile"] .sort-row select { min-width: 0; flex: 1 1 auto; }
+
+  /* 목록·카드 — 한 열에 하나씩이던 것을 두 단으로 */
+  html[data-layout="mobile"] .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-layout="mobile"] .site-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-layout="mobile"] .glossary-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-layout="mobile"] .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-layout="mobile"] .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* 전체 도감 — 검색은 한 줄, 필터 둘은 그 아래 (640px 근처 가로 넘침 방지) */
+  html[data-layout="mobile"] .cat2-controls { grid-template-columns: 1fr auto auto; }
+  html[data-layout="mobile"] .cat2-search { grid-column: auto; }
+
+  /* 하단 탭 바 — 화면 끝까지 늘어나지 않고 본문 폭에 맞춰 가운데 */
+  html[data-layout="mobile"] .tabbar {
+    left: 50%; right: auto; width: min(100%, 900px); transform: translateX(-50%);
+    border-left: 1px solid var(--border-hi); border-right: 1px solid var(--border-hi);
+    border-radius: 18px 18px 0 0;
+  }
+  html[data-layout="mobile"] .tab-item { justify-self: center; width: 100%; max-width: 136px; }
+
+  /* ☰ 더보기 — 화면을 다 덮는 판 대신 오른쪽 아래에 붙은 메뉴로 */
+  html[data-layout="mobile"] .more-menu {
+    left: auto; right: 24px; top: auto;
+    bottom: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom, 0px));
+    width: min(440px, calc(100vw - 48px));
+    max-height: calc(100dvh - var(--tabbar-h) - 48px - env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 빠른 날짜 줄 — 넓어진 여백에 맞춰 */
+  html[data-layout="mobile"] .quick-actions {
+    margin: 14px 0 0; padding: 2px 0 6px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 22px), transparent 100%);
+  }
+}
+
+/* 태블릿 가로·큰 태블릿 — 상세 창이 화면을 가로로 다 덮지 않게 가운데 카드로 */
+@media (min-width: 900px) {
+  html[data-layout="mobile"] .modal { place-items: center; padding: 24px; }
+  html[data-layout="mobile"] .modal-card {
+    width: min(100%, 760px); max-height: 88dvh;
+    border-radius: 20px;
+    padding: 26px 24px calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+}
