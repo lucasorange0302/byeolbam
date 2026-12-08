@@ -4550,7 +4550,7 @@ body.red .qna-go { color: #ff9a72; }
 body.red .live-zbtn.live-tool.is-on { background: #ff6a3d; border-color: #ff6a3d; color: #1a0805; }
 
 /* ---- 위성 · 화각 · 즐겨찾기 카드 (live-time-card 와 같은 자리) ---- */
-.sat-card, .fov-card, .live-fav-card { max-width: 480px; }
+.sat-card, .fov-card, .live-fav-card, .live-find-card { max-width: 480px; }
 .sat-card { max-height: min(66%, 470px); }
 
 /* v3.88 — ⭐ 라이브 즐겨찾기 카드: 카드 높이를 묶고 목록만 안에서 굴립니다 */
@@ -4584,8 +4584,12 @@ body.red .live-zbtn.live-tool.is-on { background: #ff6a3d; border-color: #ff6a3d
 .lf-aim[disabled] { opacity: .42; cursor: default; }
 body.red .lf-aim { color: #ffb59a; border-color: rgba(255, 106, 61, .4); }
 
-/* v3.110 — 🔍 라이브뷰 천체 찾기 카드 */
-.live-find-card { width: min(340px, calc(100% - 20px)); }
+/* v3.110 — 🔍 라이브뷰 천체 찾기 카드: 즐겨찾기 카드처럼 높이를 묶고 결과 목록만 안에서 굴립니다 */
+.live-find-card {
+  width: min(360px, calc(100% - 20px));
+  display: flex; flex-direction: column; max-height: min(64%, 440px); overflow: hidden;
+}
+.live-find-card[hidden] { display: none; }
 .lf-find-top { display: flex; gap: 6px; margin: 4px 0 6px; }
 .lf-find-input {
   flex: 1 1 auto; min-width: 0; min-height: 34px; padding: 0 10px; border-radius: 9px;
