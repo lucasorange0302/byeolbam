@@ -30,8 +30,12 @@ from playwright.sync_api import sync_playwright
 ROOT = T.ROOT
 ok = T.ok
 BASE_ARG = sys.argv[1].rstrip('/') if len(sys.argv) > 1 else None
-VER = '별너울 v3.103'
-SWV = '2026-12-05.2'
+# 판 번호는 app.js·sw.js 의 지금 값에서 읽습니다(배포마다 올라갑니다 — 고정하지 않습니다).
+_appv = (ROOT / 'app.js').read_text(encoding='utf-8')
+_nvv = int(re.search(r"const APP_RELEASE = '(\d+)'", _appv).group(1))
+_pvv = int(re.search(r"const APP_PATCH = '(\d*)'", _appv).group(1) or 0)
+VER = 'PARALLAX v%d.%d' % (_nvv // 10, (_nvv % 10) * 10 + _pvv)
+SWV = re.search(r"var VERSION = '([^']+)'", (ROOT / 'sw.js').read_text(encoding='utf-8')).group(1)
 CAPTURED = []
 
 with sync_playwright() as pw:
@@ -105,13 +109,13 @@ with sync_playwright() as pw:
     # ------------------------------------------------------------------ D 버전
     app = (ROOT / 'app.js').read_text(encoding='utf-8')
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-    ok('D1 app.js — APP_PATCH 13', bool(re.search(r"const APP_PATCH = '13'", app)), '')
+    ok('D1 app.js — APP_PATCH %d' % _pvv, bool(re.search(r"const APP_PATCH = '%d'" % _pvv, app)), '')
     ok('D2 sw.js — VERSION %s' % SWV, ("var VERSION = '%s'" % SWV) in sw, '')
-    for name in ('index.html', 'mobile.html', 'desktop.html', '별너울지도.html'):
+    for name in ('index.html', 'mobile.html', 'desktop.html', '패럴랙스지도.html'):
         doc = (ROOT / name).read_text(encoding='utf-8')
         # 문맥 코드는 space-ui.js 에만 있으므로 단일 파일판에서만 함께 확인합니다.
         ok('D3 %s — %s' % (name, VER),
-           VER in doc and (name != '별너울지도.html' or '지평선 아래 행성: ' in doc), '')
+           VER in doc and (name != '패럴랙스지도.html' or '지평선 아래 행성: ' in doc), '')
     ok('D3b space-ui.js — 지평선 아래 행성 문맥 + 지시문 규칙',
        '지평선 아래 행성: ' in (ROOT / 'space-ui.js').read_text(encoding='utf-8')
        and '오늘 최고 고도를 알려 준다' in (ROOT / 'space-ui.js').read_text(encoding='utf-8'), '')

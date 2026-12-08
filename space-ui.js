@@ -1635,6 +1635,14 @@
     lines.push('관측지: ' + st.site.name + ' (위도 ' + st.site.lat.toFixed(4) + ', 경도 ' + st.site.lon.toFixed(4) + ', Bortle ' + (st.site.bortle || '?') + ')');
     lines.push('날짜·시각: ' + st.dateStr + ' ' + (st.timeStr || new Date().toTimeString().slice(0, 5)) + ' KST');
     lines.push('달: ' + c.phase.name + ', 조명률 ' + Math.round(c.phase.illum * 100) + '%, 삭부터 ' + c.phase.age.toFixed(1) + '일');
+    /* v3.109 — 앱은 오늘 밤 달 출몰까지 계산해 두고도 문맥에 없었습니다. 그래서 "오늘 밤 달 언제 떠?"
+       에 "사이트 데이터에 없다"고 답했습니다. 밤새 달이 없는 밤(신월 무렵)은 그 사실을 적습니다. */
+    var nn = c.night || {};
+    lines.push('달 출몰(오늘 밤): ' + (nn.moonlessNight
+      ? '이 밤 달 없음 (다음 월출 ' + window.Astro.fmtDateShort(nn.moonRise) + ' ' + window.Astro.fmtClock(nn.moonRise) + ')'
+      : (nn.moonRise && nn.moonSet
+        ? '월출 ' + window.Astro.fmtClock(nn.moonRise) + ' · 월몰 ' + window.Astro.fmtClock(nn.moonSet)
+        : '자료 없음')));
     lines.push('관측지수: ' + c.score + '/100, 완전한 어둠 ' + (c.darkHours ? c.darkHours.toFixed(1) : '?') + '시간');
     /* v3.106 — 구름·비는 앱이 이미 계산해 두고도 AI 문맥에 없었습니다. 그래서 "오늘 구름 어때?"
        에 "사이트 데이터에 없다"고 답했습니다(관측지수 6/100 의 근거가 구름 86%·비인데도). */
@@ -1973,8 +1981,14 @@
     }
     if (intent === 'moon') {
       var st2 = window.OneulBam.state, c2 = st2.last || window.OneulBam.computeNight();
-      var ph = c2.phase;
-      return '<div class="ai-bubble">지금 달은 <strong>' + esc(ph.name) + '</strong>, 조명률 <strong>' + Math.round(ph.illum * 100) + '%</strong>, 삭부터 <strong>' + ph.age.toFixed(1) + '일</strong> 지났습니다. 거리 ' + Math.round(ph.distanceKm).toLocaleString('en-US') + ' km, 지금 고도 <strong>' + c2.moonHor.alt.toFixed(0) + '°</strong>(' + dirName(c2.moonHor.az) + ')입니다.' +
+      var ph = c2.phase, mn = c2.night || {};
+      /* v3.109 — 달 질문에 "오늘 밤 언제 뜨나"까지 답합니다. 밤새 달이 없는 밤은 그 사실을 적습니다. */
+      var moonWhen = mn.moonlessNight
+        ? ' 오늘 밤은 밤새 달이 지평선 아래입니다 — 다음 월출 ' + window.Astro.fmtDateKorean(mn.moonRise) + ' ' + window.Astro.fmtClock(mn.moonRise) + '.'
+        : (mn.moonRise && mn.moonSet
+          ? ' 오늘 밤 월출 ' + window.Astro.fmtClock(mn.moonRise) + ' · 월몰 ' + window.Astro.fmtClock(mn.moonSet) + '.'
+          : '');
+      return '<div class="ai-bubble">지금 달은 <strong>' + esc(ph.name) + '</strong>, 조명률 <strong>' + Math.round(ph.illum * 100) + '%</strong>, 삭부터 <strong>' + ph.age.toFixed(1) + '일</strong> 지났습니다. 거리 ' + Math.round(ph.distanceKm).toLocaleString('en-US') + ' km, 지금 고도 <strong>' + c2.moonHor.alt.toFixed(0) + '°</strong>(' + dirName(c2.moonHor.az) + ')입니다.' + esc(moonWhen) +
         '<br><span class="ai-small">달이 밝을수록 은하수·성운은 보기 어려워집니다. 대신 크레이터·달의 바다를 보거나 행성 관측을 하세요.</span></div>';
     }
     if (intent === 'meteor') {

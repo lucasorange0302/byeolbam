@@ -12,6 +12,7 @@
      값이 scanDay 의 moonRise·moonSet 과 같다
   D  공유 문구 — 밤새 달이 없는 밤에 「오늘 밤 달 없음 (다음 월출 12/9 07:54)」이 들어간다
   E  넘침 — 320·360·390px 에서 문서·「달 출/몰」 줄 가로 넘침 0
+  H  AI — 문맥에 「달 출몰(오늘 밤): 이 밤 달 없음 (다음 월출 12/9 07:54)」 · 내장 답변도
   F  버전 — 네 판 「PARALLAX v3.109」 · sw.js VERSION 은 로컬 값과 같다 · build.py 동기화
   G  문서 — README 에 v3.109 항목
 
@@ -36,6 +37,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 UA_M = ('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 '
         '(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1')
 
+_su = (ROOT / 'space-ui.js').read_text(encoding='utf-8')
 _app = (ROOT / 'app.js').read_text(encoding='utf-8')
 _n = int(re.search(r"const APP_RELEASE = '(\d+)'", _app).group(1))
 _p = int(re.search(r"const APP_PATCH = '(\d*)'", _app).group(1) or 0)
@@ -173,6 +175,52 @@ def run(base):
             pg2.context.close()
 
         ok('E4 콘솔·페이지 오류 0 (로컬 순회)', not errs, errs[:3])
+
+        # ------------------------------------------------- H · AI 문맥·내장 답변
+        captured = []
+        ctx2 = br.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True,
+                              locale='ko-KR', timezone_id='Asia/Seoul', user_agent=UA_M,
+                              service_workers='block')
+
+        def handle_ai(route):
+            try:
+                captured.append(route.request.post_data or '')
+            except Exception:                        # noqa: BLE001
+                captured.append('')
+            route.fulfill(status=200, content_type='application/json',
+                          body=json.dumps({'choices': [{'message': {'content': '네.'}}]}))
+
+        ctx2.route('https://text.pollinations.ai/**', handle_ai)
+        ctx2.add_init_script("try { localStorage.setItem('bw.welcome.seen','1');"
+                             " localStorage.setItem('bw.deepExt','0'); } catch (e) {}")
+        pg3 = ctx2.new_page()
+        pg3.goto(base + '/mobile.html#live', wait_until='load')
+        pg3.wait_for_timeout(3000)
+        pg3.evaluate("() => SpaceUI.openAI()")
+        pg3.wait_for_timeout(500)
+        pg3.fill('#aiInput', '오늘 밤 달 언제 떠?')
+        pg3.click('#aiSend')
+        for _ in range(14):
+            pg3.wait_for_timeout(500)
+            if captured:
+                break
+        system = ''
+        if captured:
+            try:
+                system = json.loads(captured[0])['messages'][0]['content']
+            except Exception:                        # noqa: BLE001
+                system = ''
+        ctx_txt = system.split('[사이트 데이터]')[-1].strip() if '[사이트 데이터]' in system else ''
+        mm = re.search(r'달 출몰\(오늘 밤\): (.+)', ctx_txt)
+        ok('H1 AI 문맥에 「달 출몰(오늘 밤)」 줄', bool(mm), ctx_txt[:240])
+        line = mm.group(1).strip() if mm else ''
+        ok('H2 밤새 달이 없는 밤 — 「이 밤 달 없음 (다음 월출 12/9 07:54)」',
+           line.startswith('이 밤 달 없음 (다음 월출 12/9 07:54)'), line[:160])
+        ok('H3 문맥 1,200자 이하 · 「도감:」 줄까지 남는다', 0 < len(ctx_txt) <= 1200 and '도감:' in ctx_txt,
+           {'len': len(ctx_txt), 'tail': ctx_txt[-40:]})
+        ok('H4 내장 답변 — 「밤새 달이 지평선 아래」 문구', '밤새 달이 지평선 아래' in _su,
+           _su.count('밤새 달이 지평선 아래'))
+        ctx2.close()
         br.close()
 
     # --------------------------------------------------------------- F · 버전
