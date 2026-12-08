@@ -9,7 +9,7 @@
    · 모든 수치는 공개 논문·NASA·ESA·위키백과 원문에서 확인한 값.
      측정이 갈리는 값은 '논쟁 중'을 함께 적었습니다.
    · 시리우스·금성·화성·해왕성·목성·안드로메다·프록시마는
-     도감 카드와 🎯 라이브 하늘 조준으로 바로 이어집니다.
+     도감 카드와 🎯 라이브뷰에서 찾기로 바로 이어집니다.
    ========================================================================= */
 (function () {
   'use strict';
@@ -158,7 +158,7 @@
         ['왜 400억과 660억으로 다르게 나와요?', '블랙홀은 직접 볼 수 없어서 주변 가스가 도는 속도로 무게를 계산해요. 어떤 스펙트럼 선으로 재느냐에 따라 값이 달라져서 아직 확실하지 않아요.']
       ],
       doubt: '무게는 재는 방법에 따라 약 407억~660억 배로 갈립니다. 2019년 다른 스펙트럼 선으로 잰 값이 407억 배였어요.',
-      aim: { kind: 'radec', ra: 187.1, dec: 31.48, label: 'TON 618 조준' },
+      aim: { kind: 'radec', ra: 187.1, dec: 31.48, label: 'TON 618 찾기' },
       src: 'Shemmer et al. 2004 (Hβ) · Ge et al. 2019 (C IV)'
     },
     {
@@ -197,7 +197,7 @@
         ['정말 1등이에요?', '거리 오차가 50%가 넘고, 이론이 말하는 별 최대 크기(약 1,500 태양 반지름)를 넘어서서 "측정이 틀렸을 수도 있다"는 논쟁이 계속되고 있어요.']
       ],
       doubt: '거리와 온도 추정에 따라 값이 크게 달라집니다. 이론 한계를 넘는 값이라 학계에서 논쟁 중이에요.',
-      aim: { kind: 'radec', ra: 279.76, dec: -6.1, label: '스티븐슨 2-18 조준' },
+      aim: { kind: 'radec', ra: 279.76, dec: -6.1, label: '스티븐슨 2-18 찾기' },
       src: 'Fok et al. 2012 · Arroyo-Torres et al. · Gaia 거리 측정'
     },
     {
@@ -236,7 +236,7 @@
         ['제일 밝은데 왜 실제로는 R136a1보다 어두워요?', '겉보기 등급은 거리까지 포함한 "내 눈에 보이는 밝기"예요. 시리우스는 가까워서 밝게 보이고, 실제로 내는 빛은 태양의 25배 정도입니다.'],
         ['한국에서 언제 보여요?', '12월부터 3월까지 저녁 남쪽 하늘에서 잘 보여요. 오리온자리 삼태성에서 남동쪽으로 선을 따라가면 닿습니다.']
       ],
-      aim: { kind: 'catalog', id: 'sirius', ra: 101.29, dec: -16.72, label: '시리우스 조준' },
+      aim: { kind: 'catalog', id: 'sirius', ra: 101.29, dec: -16.72, label: '시리우스 찾기' },
       catalog: 'sirius',
       src: 'Hipparcos·Gaia 거리 · IAU 항성 목록'
     },
@@ -259,7 +259,7 @@
         ['언제 폭발해요?', '수백만 년 안에 초신성으로 폭발할 것으로 봐요. 태양이 100억 년 사는 것과 비교하면 아주 짧은 삶이에요.']
       ],
       doubt: '무게 추정은 196~315 태양 질량 사이에서 연구마다 달라요. 이웃 별빛이 섞여 보여서 재기 어렵기 때문이에요.',
-      aim: { kind: 'radec', ra: 84.68, dec: -69.1, label: 'R136a1 조준' },
+      aim: { kind: 'radec', ra: 84.68, dec: -69.1, label: 'R136a1 찾기' },
       src: 'Crowther et al. 2010 · Kalari et al. 2022 · 2025 분광 연구'
     },
     {
@@ -279,7 +279,7 @@
       qa: [
         ['가장 가까운 별인데 왜 안 보여요?', '아주 어둡고(태양의 약 1/600) 남반구 하늘에 있기 때문이에요. 북위 27°보다 북쪽에서는 지평선 아래로만 지나갑니다.']
       ],
-      aim: { kind: 'catalog', id: 'proxima', ra: 217.44, dec: -62.68, label: '프록시마 조준' },
+      aim: { kind: 'catalog', id: 'proxima', ra: 217.44, dec: -62.68, label: '프록시마 찾기' },
       catalog: 'proxima',
       src: 'Gaia DR3 · ESO 2016/2022 행성 발견'
     },
@@ -299,7 +299,7 @@
         ['이렇게 빨리 돌아도 안 부서져요?', '중성자별은 태양보다 무거운 질량이 지름 20 km 안에 들어간 아주 단단한 천체예요. 이보다 빨리 돌면 표면 물질이 날아가 버려서 이 속도가 거의 한계입니다.'],
         ['펄서가 뭐예요?', '빠르게 도는 중성자별이 내는 전파 다발이 등대 불빛처럼 지구를 스칠 때마다 "똑딱" 규칙적인 신호가 잡히는 천체예요.']
       ],
-      aim: { kind: 'radec', ra: 267.02, dec: -24.77, label: 'PSR 조준' },
+      aim: { kind: 'radec', ra: 267.02, dec: -24.77, label: 'PSR 찾기' },
       src: 'Hessels et al. 2006, Science 311, 1901'
     },
     {
@@ -318,7 +318,7 @@
         ['왜 이렇게 클 수 있어요?', '화성은 중력이 지구의 0.38배이고, 지구처럼 판이 움직이지 않아요. 그래서 화산이 한자리에서 계속 자랄 수 있었어요. 지구는 판이 움직여 화산이 흩어집니다.'],
         ['꼭대기에서 보면 어때요?', '경사가 완만해서 산꼭대기에 서도 "산 위"라는 느낌이 잘 안 들고, 사방이 지평선처럼 보인다고 해요.']
       ],
-      aim: { kind: 'planet', key: 'mars', label: '화성 조준' },
+      aim: { kind: 'planet', key: 'mars', label: '화성 찾기' },
       catalog: 'mars',
       src: 'NASA MGS/MOLA 지형 측정'
     },
@@ -338,7 +338,7 @@
         ['수성이 더 가까운데 왜 금성이 더 더워요?', '수성은 대기가 거의 없어 열을 붙잡지 못해요. 금성은 두꺼운 대기가 열을 가두는 온실 효과가 아주 강해서 464°C까지 올라갑니다.'],
         ['금성에 생명이 살 수 있어요?', '표면은 너무 뜨겁고 산성이 강해 불가능해요. 다만 높은 구름층(약 50 km)은 온도와 기압이 지구와 비슷해 연구가 이어지고 있어요.']
       ],
-      aim: { kind: 'planet', key: 'venus', label: '금성 조준' },
+      aim: { kind: 'planet', key: 'venus', label: '금성 찾기' },
       catalog: 'venus',
       src: 'NASA 행성 팩트시트 · Magellan/VERITAS 관측'
     },
@@ -358,7 +358,7 @@
         ['왜 이렇게 바람이 세요?', '해왕성은 스스로 내는 열이 태양에게 받는 빛보다 많아요. 그 열이 대기를 세게 움직이는 원인으로 보지만 아직 다 밝혀지지는 않았어요.'],
         ['해왕성에도 고리가 있어요?', '네, 아주 희미한 고리가 5개 있어요. 토성 고리처럼 밝지는 않아 망원경으로 보기 어렵습니다.']
       ],
-      aim: { kind: 'planet', key: 'neptune', label: '해왕성 조준' },
+      aim: { kind: 'planet', key: 'neptune', label: '해왕성 찾기' },
       catalog: 'neptune',
       src: 'NASA 보이저 2호 · 허블 관측'
     },
@@ -378,7 +378,7 @@
         ['달인데 왜 행성보다 커요?', '"행성"과 "달"은 크기로 나누지 않아요. 태양 둘레를 도는 것이 행성, 행성 둘레를 도는 것이 위성이에요. 그래서 큰 달도 얼마든지 있습니다.'],
         ['가니메데는 어떻게 봐요?', '목성을 망원경으로 보면 옆에 점 네 개가 보이는데, 그중 가장 큰 것이 가니메데예요. 쌍안경으로도 목성 옆 점으로 확인할 수 있어요.']
       ],
-      aim: { kind: 'planet', key: 'jupiter', label: '목성 조준 (가니메데의 주인)' },
+      aim: { kind: 'planet', key: 'jupiter', label: '목성 찾기 (가니메데의 주인)' },
       catalog: 'jupiter',
       src: 'NASA 갈릴레오 · 주노 관측'
     },
@@ -419,7 +419,7 @@
         ['맨눈으로 정말 보여요?', '빛공해가 없는 시골의 가을·겨울 밤에 흐린 연기 같은 얼룩으로 보여요. 도시에서는 쌍안경이나 망원경이 필요합니다.'],
         ['은하가 부딪히면 별이 다 없어져요?', '아니요. 별 사이 거리가 워낙 넓어서 실제로 부딪히는 별은 거의 없어요. 두 은하가 합쳐져 더 큰 은하 하나가 됩니다.']
       ],
-      aim: { kind: 'catalog', id: 'm31', ra: 10.68, dec: 41.27, label: '안드로메다 은하 조준' },
+      aim: { kind: 'catalog', id: 'm31', ra: 10.68, dec: 41.27, label: '안드로메다 은하 찾기' },
       catalog: 'm31',
       src: 'Hubble·Gaia 거리 측정 · NASA/ESA'
     },
@@ -442,7 +442,7 @@
         ['적색편이 14는 무슨 뜻이에요?', '빛의 파장이 원래보다 15배(1+14) 늘어났다는 뜻이에요. 많이 늘어날수록 더 멀고 더 오래된 빛입니다.']
       ],
       doubt: '더 먼 후보 은하가 계속 발견되고 있어서 "가장 멀다"는 기록은 몇 달마다 바뀔 수 있어요.',
-      aim: { kind: 'radec', ra: 53.08, dec: -27.86, label: 'JADES 조준' },
+      aim: { kind: 'radec', ra: 53.08, dec: -27.86, label: 'JADES 찾기' },
       src: 'Carniani et al. 2024 (JWST) · ALMA 2025'
     },
     {
@@ -462,7 +462,7 @@
         ['영원히 1 K인가요?', '아니요. 가스가 넓게 퍼져 밀도가 낮아지면 다시 데워집니다. 지금은 아주 젊은(수천 년) 차가운 단계예요.']
       ],
       doubt: '1 K는 일산화탄소 분자의 회전 온도로 잰 값입니다. ALMA 관측(2013)에서 중심별 주변의 차가운 흐름을 확인했습니다.',
-      aim: { kind: 'radec', ra: 191.0, dec: -54.52, label: '부메랑 성운 조준' },
+      aim: { kind: 'radec', ra: 191.0, dec: -54.52, label: '부메랑 성운 찾기' },
       src: 'Sahai & Nyman 1997 · ALMA 2013'
     },
     {
@@ -501,7 +501,7 @@
         ['안드로메다보다 큰가요?', '네, 별로만 보면 IC 1101이 훨씬 큽니다. 안드로메다 지름은 약 22만 광년입니다.']
       ],
       doubt: '가장 큰 은하 기록은 IC 1101과 알키오네우스(전파), 그리고 새로 발견되는 거대 은하 사이에서 기준에 따라 갈립니다.',
-      aim: { kind: 'radec', ra: 227.73, dec: 5.74, label: 'IC 1101 조준' },
+      aim: { kind: 'radec', ra: 227.73, dec: 5.74, label: 'IC 1101 찾기' },
       src: 'NASA/IPAC · Abell 2029 은하단 연구'
     },
     {
@@ -539,7 +539,7 @@
         ['블랙홀은 안 보이는데 어떻게 찾았어요?', '짝별이 186일마다 아주 조금씩 흔들리는 것을 보고, 보이지 않는 무거운 동반자가 있다고 계산했습니다. 별의 스펙트럼으로도 확인했어요.'],
         ['가까우면 위험한가요?', '전혀요. 1,560광년은 태양계에 아무 영향도 주지 못하는 거리입니다.']
       ],
-      aim: { kind: 'radec', ra: 262.17, dec: -0.58, label: '가이아 BH1 조준' },
+      aim: { kind: 'radec', ra: 262.17, dec: -0.58, label: '가이아 BH1 찾기' },
       src: 'El-Badry et al. 2022, MNRAS · Gaia DR3'
     },
     {
@@ -558,7 +558,7 @@
         ['블랙홀은 빛을 빨아들이는데 어떻게 찍어요?', '블랙홀 자체가 아니라, 주변으로 빨려 들어가는 뜨거운 가스가 내는 빛을 찍습니다. 가운데 어두운 원이 블랙홀의 그림자예요.'],
         ['우리 은하 블랙홀도 찍었나요?', '네. 2022년에 궁수자리 A*(Sgr A*)의 사진도 공개했습니다. M87*보다 훨씬 가깝지만 훨씬 작고 빨리 움직여 더 어려웠습니다.']
       ],
-      aim: { kind: 'radec', ra: 187.71, dec: 12.39, label: 'M87 조준' },
+      aim: { kind: 'radec', ra: 187.71, dec: 12.39, label: 'M87 찾기' },
       src: 'EHT Collaboration 2019, ApJL'
     },
     {
@@ -635,7 +635,7 @@
         ['2004년에는 무슨 일이 있었어요?', '약 0.2초 동안 쏟아진 감마선이 지구 대기 이온층을 흔들었습니다. 달 뒤에서도 관측될 만큼 강력했습니다.']
       ],
       doubt: '자기장 값은 폭발의 스펙트럼에서 계산한 값이라 오차가 큽니다.',
-      aim: { kind: 'radec', ra: 272.16, dec: -20.41, label: 'SGR 1806−20 조준' },
+      aim: { kind: 'radec', ra: 272.16, dec: -20.41, label: 'SGR 1806−20 찾기' },
       src: 'NASA/GSFC · Hurley et al. 2005'
     },
     {
@@ -655,7 +655,7 @@
         ['사람이 타면 어떻게 돼요?', '그 속도에서는 몸이 버티지 못합니다. 별 자체도 블랙홀에 조금씩 갈려 나갈 수 있어요.']
       ],
       doubt: '관측 자료가 많지 않아 궤도와 속도에는 오차가 있습니다.',
-      aim: { kind: 'radec', ra: 266.42, dec: -29.01, label: '은하 중심(Sgr A*) 조준' },
+      aim: { kind: 'radec', ra: 266.42, dec: -29.01, label: '은하 중심(Sgr A*) 찾기' },
       src: 'Peissker et al. 2020, ApJ'
     },
     {
@@ -674,7 +674,7 @@
         ['왜 이름이 거미예요?', '밝은 가스가 거미 다리처럼 뻗은 모습에서 붙었습니다.'],
         ['우리 은하에도 있나요?', '비슷한 규모의 별 탄생 지역은 우리 은하에도 있지만, 이렇게 크고 활발한 곳은 국부은하군에서 타란툴라가 으뜸입니다.']
       ],
-      aim: { kind: 'radec', ra: 84.68, dec: -69.1, label: '타란툴라 성운 조준' },
+      aim: { kind: 'radec', ra: 84.68, dec: -69.1, label: '타란툴라 성운 찾기' },
       src: 'NASA/ESA/STScI · Webb 2022'
     },
     {
@@ -694,7 +694,7 @@
         ['앞으로 더 늘어나요?', '네. 아직 확인 중인 후보가 있어 숫자는 계속 바뀝니다.']
       ],
       doubt: '위성 수는 새 관측마다 늘어나는 값이라, 다른 책·사이트의 숫자와 다를 수 있습니다.',
-      aim: { kind: 'planet', key: 'saturn', label: '토성 조준' },
+      aim: { kind: 'planet', key: 'saturn', label: '토성 찾기' },
       src: 'IAU MPC 2025-E154 · NASA 태양계 위성 자료'
     }
   ];
@@ -720,13 +720,13 @@
       '<p class="rec-doubt"><b>확실히 알아 두세요</b> ' + esc(r.doubt) + '</p>' : '';
     var acts = [];
     if (r.aim) {
-      acts.push('<button type="button" class="rec-btn rec-btn-aim" data-rec-aim="' + esc(r.id) + '">🎯 ' + esc(r.aim.label || '하늘에서 조준') + '</button>');
+      acts.push('<button type="button" class="rec-btn rec-btn-aim" data-rec-aim="' + esc(r.id) + '">🎯 ' + esc(r.aim.label || '라이브뷰에서 찾기') + '</button>');
     }
     if (r.catalog) {
       acts.push('<button type="button" class="rec-btn" data-rec-cat="' + esc(r.catalog) + '">📖 도감 카드</button>');
     }
     var see = (r.aim && r.aim.kind === 'radec' && !r.catalog)
-      ? '<p class="rec-see">🔭 이 천체는 맨눈으로 보이지 않아요. 조준은 하늘에서 그 방향을 알려 줍니다.</p>' : '';
+      ? '<p class="rec-see">🔭 이 천체는 맨눈으로 보이지 않아요. 찾기는 라이브뷰에서 그 방향을 알려 줍니다.</p>' : '';
     return '<article class="rec-card' + (isOpen ? ' is-open' : '') + '" data-rec="' + esc(r.id) + '" data-cat="' + esc(r.cat) + '">' +
       '<button class="rec-head" type="button" data-rec-toggle="' + esc(r.id) + '" aria-expanded="' + (isOpen ? 'true' : 'false') + '" aria-controls="recb-' + esc(r.id) + '">' +
         '<span class="rec-ico" aria-hidden="true">' + esc(r.ico) + '</span>' +
@@ -824,7 +824,7 @@
         '</div>' +
         '<button type="button" class="rec-lucky" id="recLucky">🎲 오늘의 기록 뽑기</button>' +
       '</div>' +
-      '<p class="rec-guide">카드를 누르면 펼쳐져요. <b>🎯 조준</b>을 누르면 라이브 하늘 화면이 그 방향으로 돌아가요. <span class="rec-count" id="recCount" aria-live="polite"></span></p>' +
+      '<p class="rec-guide">카드를 누르면 펼쳐져요. <b>🎯 라이브뷰에서 찾기</b>를 누르면 라이브 하늘 화면이 그 방향으로 돌아가요. <span class="rec-count" id="recCount" aria-live="polite"></span></p>' +
       '<div class="rec-list" id="recList"></div>' +
       '<p class="rec-foot">수치는 공개 논문·NASA·ESA 자료에서 확인한 값이고, 측정이 갈리는 값은 <b>확실히 알아 두세요</b>에 함께 적었습니다.</p>';
     renderList();

@@ -7,7 +7,7 @@ v3.100 에서 위치가 「한 번 허용하면 계속」(내 위치 · 자동)�
 앱을 열 때마다 다시 묻는 것(코드로 막을 수 없음)과 「허용」을 골라야 한다는 것을
 설명서에서 바로 볼 수 있게 한 줄을 넣었습니다.
 
-  A  구성 — 4번 묶음 「라이브 12 · 지도 6 · 공통 7」 · 카드 3(12/6/7) · 항목 25 · 새 항목 문구
+  A  구성 — 4번 묶음 「라이브 13 · 지도 6 · 공통 7」 · 카드 3(13/6/7) · 항목 26 · 새 항목 문구
   B  읽기 — 320·360·390px 에서 배지·설명 잘림 0 · #manual 가로 넘침 0 · 콘솔 오류 0
   C  버전·캐시 — 네 판 「별너울 v3.102」 · index.html 정적 표기 v3.102 · sw.js 2026-12-05.1
   D  실서버(인자로 주소를 주면) — 서빙된 mobile.html 에 새 항목·v3.102 반영
@@ -82,18 +82,18 @@ with sync_playwright() as pw:
     m = read_manual(pg)
     ok('A0 #manual 이 열리고 4번 묶음이 있다', bool(m and m['cats']), m and m['small'])
 
-    ok('A1 4번 묶음 머리 — 라이브 12 · 지도 6 · 공통 7',
-       bool(m) and '라이브 12' in m['small'] and '지도 6' in m['small'] and '공통 7' in m['small'],
+    ok('A1 4번 묶음 머리 — 라이브 13 · 지도 6 · 공통 7',
+       bool(m) and '라이브 13' in m['small'] and '지도 6' in m['small'] and '공통 7' in m['small'],
        m and m['small'])
 
     cats = m['cats'] if m else []
-    ok('A2 카드 3 — 배지 12/6/7 = 실제 항목 수',
-       len(cats) == 3 and [c['n'] for c in cats] == ['12', '6', '7']
-       and [len(c['items']) for c in cats] == [12, 6, 7],
+    ok('A2 카드 3 — 배지 13/6/7 = 실제 항목 수',
+       len(cats) == 3 and [c['n'] for c in cats] == ['13', '6', '7']
+       and [len(c['items']) for c in cats] == [13, 6, 7],
        [(c['head'], c['n'], len(c['items'])) for c in cats])
 
     items = [it for c in cats for it in c['items']] if cats else []
-    ok('A3 사전 항목 25개 — 배지·제목·한 줄 설명 모두', len(items) == 25
+    ok('A3 사전 항목 26개 — 배지·제목·한 줄 설명 모두', len(items) == 26
        and all(it['keys'] and it['title'] and it['desc'] for it in items), len(items))
 
     loc = [it for it in items if '내 위치' in ' '.join(it['keys'])]
@@ -146,8 +146,8 @@ with sync_playwright() as pw:
     ok('C2 sw.js — VERSION %s' % SWV, ("var VERSION = '%s'" % SWV) in sw, '')
     for name in ('index.html', 'mobile.html', 'desktop.html', '패럴랙스지도.html'):
         doc = (ROOT / name).read_text(encoding='utf-8')
-        ok('C3 %s — 「%s」 · 「📍 내 위치」 항목 포함 · op-item 25' % (name, VER),
-           VER in doc and '📍 내 위치' in doc and doc.count('class="op-item"') == 25, '')
+        ok('C3 %s — 「%s」 · 「📍 내 위치」 항목 포함 · op-item 26' % (name, VER),
+           VER in doc and '📍 내 위치' in doc and doc.count('class="op-item"') == 26, '')
     ok('C4 index.html 정적 표기 v3.102 (build.py 동기화)', 'id="appVer"' in (ROOT / 'index.html').read_text(encoding='utf-8'), '')
 
     # ---------------------------------------------------------------- D 실서버

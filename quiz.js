@@ -1,6 +1,6 @@
 /* =========================================================================
    PARALLAX — 도감 퀴즈 (quiz.js)
-   · 문제는 도감(SKY_DATA.catalog · SPACE_CATALOG 2,571종)과 별자리 88종의
+   · 문제는 도감(SKY_DATA.catalog · SPACE_CATALOG 2,589종)과 별자리 88종의
      실제 값에서 자동으로 만들어집니다. 따로 외운 정답표가 없습니다.
    · **문제 범위(대표 도감 / 도감+88별자리 / 전체 도감)** 와
      **문제 난이도(쉬움 / 보통 / 어려움)** 를 따로 고릅니다. 8문제.
@@ -37,7 +37,7 @@
     var d = D() || {};
     var n = (d.wide || d.all || []).length;
     if (!n && window.SPACE_CATALOG && window.SPACE_CATALOG.meta) n = window.SPACE_CATALOG.meta.count;
-    return n || 2571;
+    return n || 2589;
   }
   var SCOPES = [
     { v: 1, key: 'basic', name: '대표 도감', sub: '사진·설명 카드' },
@@ -209,7 +209,7 @@
     return CACHE.cons;
   }
 
-  // 전체 도감 2,571종 — 한국어 이름이 없어도 카탈로그 번호로 문제 재료가 됩니다.
+  // 전체 도감 2,589종 — 한국어 이름이 없어도 카탈로그 번호로 문제 재료가 됩니다.
   function widePool() {
     if (CACHE.wide) return CACHE.wide;
     var items = (window.SPACE_CATALOG && window.SPACE_CATALOG.items) || [];
@@ -258,7 +258,7 @@
     return out;
   }
 
-  // 전체 도감 범위 = 전체 도감 2,571종 + 대표 도감에만 있는 항목(행성·유성우 등)
+  // 전체 도감 범위 = 전체 도감 2,589종 + 대표 도감에만 있는 항목(행성·유성우 등)
   function allPool() {
     if (CACHE.all) return CACHE.all;
     var out = [], seen = {};
@@ -297,7 +297,7 @@
   }
 
   /* ------------------------------------------------------------- 공통 보기 */
-  /** 큰 풀(전체 도감 2,571종)에서 보기 몇 개만 고를 때 — 풀 전체를 복사·섞지 않고 표본만 뽑습니다(100문제도 빠르게). */
+  /** 큰 풀(전체 도감 2,589종)에서 보기 몇 개만 고를 때 — 풀 전체를 복사·섞지 않고 표본만 뽑습니다(100문제도 빠르게). */
   function sample(a, n) {
     if (!a || a.length <= n) return a;
     var out = [], used = {}, guard = 0;
@@ -1435,17 +1435,17 @@
     if (!o) return '';
     if (o.conAbbr) {
       return '<button type="button" class="mini-btn" data-con-open="' + esc(o.conAbbr) + '">별자리</button>' +
-        '<button type="button" class="mini-btn" data-con-aim="' + esc(o.conAbbr) + '">🎯 조준</button>';
+        '<button type="button" class="mini-btn" data-con-aim="' + esc(o.conAbbr) + '">🎯 라이브뷰 찾기</button>';
     }
     if (o.id) {
       return '<button type="button" class="mini-btn" data-open="' + esc(o.id) + '">도감</button>' +
-        '<button type="button" class="mini-btn" data-aim="' + esc(o.id) + '">🎯 조준</button>';
+        '<button type="button" class="mini-btn" data-aim="' + esc(o.id) + '">🎯 라이브뷰 찾기</button>';
     }
     if (!o.wide) return '';
     var out = '<button type="button" class="mini-btn" data-open-wide="' + esc(o.wide) + '">도감</button>';
     if (o.ra != null && o.dec != null) {
       out += '<button type="button" class="mini-btn" data-aim-radec="' + o.ra + ',' + o.dec +
-        '" data-name="' + esc(o.name) + '">🎯 조준</button>';
+        '" data-name="' + esc(o.name) + '">🎯 라이브뷰 찾기</button>';
     }
     return out;
   }

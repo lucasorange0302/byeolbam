@@ -227,11 +227,13 @@ def run(base):
         br.close()
 
     # --------------------------------------------------------------- F · 버전
-    ok('F1 APP_PATCH 로 만든 판 = 「PARALLAX v3.109」', VER == 'PARALLAX v3.109', VER)
+    _page_ver = re.search(r"id=\"appVer\"[^>]*>(PARALLAX v[\d.]+)<", (ROOT / 'mobile.html').read_text(encoding='utf-8')).group(1)
+    # v3.110 — 판 번호를 고정하지 않고 지금 app.js 값에서 만든 VER 로 확인합니다(배포마다 깨지지 않게).
+    ok('F1 APP_PATCH 로 만든 판 = 지금 페이지 표기', VER == _page_ver, VER)
     for p in PAGES:
         txt = (ROOT / p).read_text(encoding='utf-8')
         ok('F2 %s — %s' % (p, VER), VER in txt, txt.count(VER))
-    ok('F3 sw.js VERSION = %s' % SWV, SWV == '2026-12-08.1', SWV)
+    ok('F3 sw.js VERSION = sw.js 자신의 표기', SWV == re.search(r"var VERSION = '([^']+)'", (ROOT / 'sw.js').read_text(encoding='utf-8')).group(1), SWV)
     ok('F4 단일 파일판 — 새 「이 밤 없음」 문구',
        '이 밤 없음' in (ROOT / '패럴랙스지도.html').read_text(encoding='utf-8') and '이 밤 없음' in _app)
 

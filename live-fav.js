@@ -58,7 +58,7 @@ window.SkyLiveFav = (function () {
       if (cnt) cnt.textContent = '';
       body.innerHTML =
         '<div class="lf-empty">' +
-        '<p>로그인하면 저장한 천체 즐겨찾기를 바로 불러와 조준할 수 있어요.</p>' +
+        '<p>로그인하면 저장한 천체 즐겨찾기를 바로 불러와 라이브뷰에서 찾을 수 있어요.</p>' +
         '<button class="btn btn-primary btn-sm" type="button" data-lf-login="1">로그인 · 회원가입</button>' +
         '</div>';
       return;
@@ -81,9 +81,9 @@ window.SkyLiveFav = (function () {
         '<div class="lf-txt"><b>' + esc(e.name) + '</b><span>' + esc(label(e)) + '</span></div>' +
         '<div class="lf-acts">' +
         '<button class="mini-btn lf-aim" type="button" data-lf-aim="' + esc(e.id) + '"' +
-        (ok ? ' title="지금 하늘에서 이 천체를 조준합니다"'
-          : ' disabled aria-disabled="true" title="저장된 좌표가 없어 조준할 수 없습니다"') +
-        '>🎯 조준</button>' +
+        (ok ? ' title="지금 라이브뷰에서 이 천체를 찾습니다"'
+          : ' disabled aria-disabled="true" title="저장된 좌표가 없어 찾을 수 없습니다"') +
+        '>🎯 라이브뷰 찾기</button>' +
         '<button class="mini-btn lf-del" type="button" data-lf-del="' + esc(e.id) + '"' +
         ' aria-label="' + esc(e.name) + ' 즐겨찾기에서 빼기">☆ 해제</button>' +
         '</div></div>';
@@ -150,7 +150,7 @@ window.SkyLiveFav = (function () {
     else if (B.savedAim) ok = !!B.savedAim(e);
     else if (B.aimRaDec && e.ra != null && e.dec != null) ok = !!B.aimRaDec(Number(e.ra), Number(e.dec), e.name);
     if (!ok) {
-      toast(e.name + ' 은(는) 저장된 좌표가 없어 조준할 수 없습니다.');
+      toast(e.name + ' 은(는) 저장된 좌표가 없어 라이브뷰에서 찾을 수 없습니다.');
       return;
     }
     close(false);
@@ -201,7 +201,7 @@ window.SkyLiveFav = (function () {
           var a = auth();
           if (a && a.requireLogin) {
             a.requireLogin({
-              reason: '로그인하면 저장한 천체 즐겨찾기를 바로 불러와 조준할 수 있어요.',
+              reason: '로그인하면 저장한 천체 즐겨찾기를 바로 불러와 라이브뷰에서 찾을 수 있어요.',
               then: function () { render(); }
             });
           } else if (a && a.open) a.open('login', '로그인하면 저장한 천체 즐겨찾기를 바로 불러올 수 있어요.');

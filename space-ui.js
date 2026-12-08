@@ -38,17 +38,69 @@
     return (ch - 0xac00) % 28 === 0 ? b : a;
   }
 
+  /* ======================================================================
+     한국어 이름표 (v3.110)
+     · CON_KO — IAU 88 별자리 약자 → 한국어 별자리 이름. Se1(뱀꼬리)·Se2(뱀머리)는
+       IAU 에서 뱀자리(Ser) 하나이므로 둘 다 「뱀자리」입니다.
+     · TYPE_KO — 카탈로그 종류 코드 → 한국어 이름.
+     · displayId — 카탈로그 번호 표기를 읽기 좋게: NGC0891 → NGC 891, IC0434 → IC 434.
+     app.js · live-find.js 도 이 표를 window.SPACE_LABELS 로 함께 씁니다.
+     ====================================================================== */
+  var CON_KO = {
+    And: '안드로메다자리', Ant: '공기펌프자리', Aps: '극락조자리', Aqr: '물병자리',
+    Aql: '독수리자리', Ara: '제단자리', Ari: '양자리', Aur: '마차부자리', Boo: '목동자리',
+    Cae: '조각칼자리', Cam: '기린자리', Cnc: '게자리', CVn: '사냥개자리', CMa: '큰개자리',
+    CMi: '작은개자리', Cap: '염소자리', Car: '용골자리', Cas: '카시오페이아자리', Cen: '켄타우루스자리',
+    Cep: '케페우스자리', Cet: '고래자리', Cha: '카멜레온자리', Cir: '컴퍼스자리', Col: '비둘기자리',
+    Com: '머리털자리', CrA: '남쪽왕관자리', CrB: '북쪽왕관자리', Crv: '까마귀자리', Crt: '컵자리',
+    Cru: '남십자자리', Cyg: '백조자리', Del: '돌고래자리', Dor: '황새치자리', Dra: '용자리',
+    Equ: '조랑말자리', Eri: '에리다누스자리', For: '화로자리', Gem: '쌍둥이자리', Gru: '두루미자리',
+    Her: '헤르쿨레스자리', Hor: '시계자리', Hya: '바다뱀자리', Hyi: '물뱀자리', Ind: '인디언자리',
+    Lac: '도마뱀자리', Leo: '사자자리', LMi: '작은사자자리', Lep: '토끼자리', Lib: '천칭자리',
+    Lup: '늑대자리', Lyn: '살쾡이자리', Lyr: '거문고자리', Men: '테이블산자리', Mic: '현미경자리',
+    Mon: '외뿔소자리', Mus: '파리자리', Nor: '직각자자리', Oct: '팔분의자리', Oph: '뱀주인자리',
+    Ori: '오리온자리', Pav: '공작자리', Peg: '페가수스자리', Per: '페르세우스자리', Phe: '불사조자리',
+    Pic: '화가자리', Psc: '물고기자리', PsA: '남쪽물고기자리', Pup: '고물자리', Pyx: '나침반자리',
+    Ret: '그물자리', Sge: '화살자리', Sgr: '궁수자리', Sco: '전갈자리', Scl: '조각가자리',
+    Sct: '방패자리', Ser: '뱀자리', Sex: '육분의자리', Tau: '황소자리', Tel: '망원경자리',
+    Tri: '삼각형자리', TrA: '남쪽삼각형자리', Tuc: '큰부리새자리', UMa: '큰곰자리', UMi: '작은곰자리',
+    Vel: '돛자리', Vir: '처녀자리', Vol: '날치자리', Vul: '여우자리',
+    Se1: '뱀자리', Se2: '뱀자리'
+  };
+  var TYPE_KO = {
+    G: '은하', GPair: '은하쌍', GTrpl: '은하삼중', GGroup: '은하군', OCl: '산개성단',
+    GCl: '구상성단', PN: '행성상성운', Neb: '성운', EmN: '방출성운', RfN: '반사성운',
+    HII: '전리수소영역', SNR: '초신성잔해', 'Cl+N': '성단+성운', DrkN: '암흑성운',
+    '*Ass': '성협', star: '항성', dstar: '이중성', var: '변광성', exo: '외계행성계',
+    planet: '행성', dwarf: '왜소행성', moon: '위성', sun: '항성', bh: '블랙홀',
+    pulsar: '펄서', Other: '천체'
+  };
+  function conName(abbr) {
+    if (!abbr) return '';
+    return CON_KO[abbr] || abbr;
+  }
+  /** NGC0891 → NGC 891 · IC0434 → IC 434 · M4 → M4 · HIP1234 → HIP 1234 */
+  function displayId(id) {
+    var s = String(id == null ? '' : id);
+    var m = s.match(/^(NGC|IC|HIP|HD|HR)(0*)(\d+)$/);
+    if (m) return m[1] + ' ' + m[3];
+    m = s.match(/^(M)(0*)(\d+)$/);
+    if (m) return 'M' + m[3];
+    return s;
+  }
+  window.SPACE_LABELS = { CON_KO: CON_KO, TYPE_KO: TYPE_KO, conName: conName, displayId: displayId };
+
   var STATE = { cookie: 0, cookieSeen: store('ck.seen') || [], catPage: 0, catPer: 40, lightbox: null, lbIndex: 0, lbList: [] };
 
   /* ======================================================================
-     공통: 하늘 조준
+     공통: 라이브뷰에서 찾기
      ====================================================================== */
   function aimAt(o) {
     if (!window.OneulBam) return;
     if (o.planet) { window.OneulBam.aimAt('planet', o.planet); closeAll(); return; }
     if (o.moon) { window.OneulBam.aimAt('moon', ''); closeAll(); return; }
     if (o.ra != null && o.dec != null) { window.OneulBam.aimRaDec(o.ra, o.dec, o.name || '천체'); closeAll(); return; }
-    toastLocal('이 천체는 좌표가 없어 조준할 수 없습니다.');
+    toastLocal('이 천체는 좌표가 없어 라이브뷰에서 찾을 수 없습니다.');
   }
   function toastLocal(msg) {
     var t = $('#spaceToast');
@@ -318,7 +370,7 @@
       '  <div class="ck-actions">' +
       '    <button class="btn btn-primary btn-sm" data-ck="again">🍪 다른 쿠키 뜯기</button>' +
       '    <button class="btn btn-ghost btn-sm" data-ck="all">전체 모아보기</button>' +
-      '    <button class="btn btn-ghost btn-sm" data-ck="aim" hidden>🎯 관련 천체 조준</button>' +
+      '    <button class="btn btn-ghost btn-sm" data-ck="aim" hidden>🎯 관련 천체 찾기</button>' +
       '  </div>' +
       '</article>' +
       '<div class="ck-sky" id="ckSky"></div>' +
@@ -936,7 +988,7 @@
     var cat = findCatalogByName(g.obj);
     var acts = '';
     if (cat && cat.ra != null) {
-      acts += '<button class="btn btn-primary btn-sm" data-lb-aim=\'' + esc(JSON.stringify({ ra: cat.ra, dec: cat.dec, name: cat.ko })) + '\'>🎯 하늘에서 조준</button>';
+      acts += '<button class="btn btn-primary btn-sm" data-lb-aim=\'' + esc(JSON.stringify({ ra: cat.ra, dec: cat.dec, name: cat.ko })) + '\'>🎯 라이브뷰에서 찾기</button>';
     }
     if (g.nasa) acts += '<a class="btn btn-ghost btn-sm" href="https://images.nasa.gov/details/' + esc(g.nasa) + '" target="_blank" rel="noopener noreferrer">NASA 원본 페이지 ↗</a>';
     else if (g.src) acts += '<a class="btn btn-ghost btn-sm" href="' + esc(g.src) + '" target="_blank" rel="noopener noreferrer">원본·출처 열기 ↗</a>';
@@ -955,7 +1007,7 @@
   }
 
   /* ======================================================================
-     🌌 전체 하늘 도감 (내장 2,571종 + 온라인 2만 3천여 종 지연 로딩)
+     🌌 전체 하늘 도감 (내장 2,589종 + 온라인 2만 3천여 종 지연 로딩)
      ====================================================================== */
   var CAT_BASE = 'assets/data/catalog/';
   var CK_BASE = 'assets/data/cookies/';
@@ -1002,13 +1054,17 @@
   }
 
   function baseRow(o) {
-    return { i: o.i, ko: o.ko || o.i, en: o.en || '', t: o.t, m: o.m, c: o.c, s: o.s,
-             M: o.M || '', ch: -1, o: o };
+    /* v3.110 — 카드에 보이는 이름(nm): 한국어 이름이 있으면 그것, 없으면 읽기 좋은 카탈로그 번호.
+       (예전에는 ko 가 없으면 「NGC6121」처럼 붙어 나오거나 영문 번호만 보였습니다) */
+    var ko = o.ko || '';
+    var nm = /[가-힣]/.test(ko) ? ko : displayId(o.M || o.i);
+    return { i: o.i, ko: ko, nm: nm, en: o.en || '', t: o.t, m: o.m, c: o.c, s: o.s,
+             x: o.x || '', d: o.d, M: o.M || '', ch: -1, o: o };
   }
 
   function indexRow(r, pos, per) {
     /* v3.83 — 색인의 8번째 값은 적위(도). '한국에서 뜨지 않는 천체'를 목록에서 바로 표시합니다. */
-    return { i: r[0], ko: r[0], en: r[6] || '', t: r[1], m: r[2], c: r[3], s: r[4],
+    return { i: r[0], ko: r[0], nm: displayId(r[5] || r[0]), en: r[6] || '', t: r[1], m: r[2], c: r[3], s: r[4],
              M: r[5] || '', dec: (r[7] === '' || r[7] == null) ? null : Number(r[7]),
              ch: Math.floor(pos / per), o: null };
   }
@@ -1022,10 +1078,10 @@
     box.innerHTML =
       '<div class="cat2-head">' +
       '  <div><h3>🌌 하늘 전체 도감 <span class="cat2-badge" id="c2total">' + SC.meta.count.toLocaleString('en-US') + '종</span></h3>' +
-      '  <p>메시에 110종 전체 + NGC/IC 전체 + 6등급보다 밝은 별 + 외계행성계까지, 공개 카탈로그(OpenNGC·HYG·NASA/IPAC)의 좌표를 그대로 담았습니다. 카드를 누르면 상세 정보와 조준 버튼이 열립니다. <b>내장 2,571종은 인터넷 없이도, 온라인 확장까지는 2만 3천여 종을 한자리에서 찾아볼 수 있습니다.</b></p></div>' +
+      '  <p>메시에 110종 전체 + NGC/IC 전체 + 6등급보다 밝은 별 + 외계행성계까지, 공개 카탈로그(OpenNGC·HYG·NASA/IPAC)의 좌표를 그대로 담았습니다. 카드를 누르면 상세 정보와 찾기 버튼이 열립니다. <b>내장 ' + (SC.meta.count || 0).toLocaleString('en-US') + '종은 인터넷 없이도, 온라인 확장까지는 2만 3천여 종을 한자리에서 찾아볼 수 있습니다.</b></p></div>' +
       '</div>' +
       '<div class="cat2-controls">' +
-      '  <input type="search" id="c2q" class="cat2-search" placeholder="이름·번호로 찾기 (M42, NGC 7000, 베가…)" aria-label="전체 도감 검색">' +
+      '  <input type="search" id="c2q" class="cat2-search" placeholder="이름·번호로 찾기 (메시에, M42, NGC 7000, 말머리 성운…)" aria-label="전체 도감 검색">' +
       '  <select id="c2con" aria-label="별자리 필터"><option value="">모든 별자리</option></select>' +
       '  <select id="c2sort" aria-label="정렬"><option value="m">메시에 우선</option><option value="mag">밝은 순</option><option value="name">이름 순</option><option value="size">큰 순</option></select>' +
       '</div>' +
@@ -1040,7 +1096,7 @@
       '<p class="cat2-src">좌표·등급 출처: OpenNGC (CC BY-SA 4.0), HYG Database v4.1 (CC BY-SA 2.5), NASA/IPAC 외계행성 아카이브, d3-celestial Messier. 적색편이로 계산한 거리는 추정값입니다.</p>';
     wrap.appendChild(box);
 
-    // 내장 2,571종으로 즉시 시작합니다.
+    // 내장 2,589종으로 즉시 시작합니다.
     C2.rows = SC.items.map(baseRow);
     C2.rows.forEach(function (r) { C2.byId[r.i] = r; });
     refreshConOptions();
@@ -1097,10 +1153,14 @@
     if (!sel) return;
     var set = {};
     C2.rows.forEach(function (r) { if (r.c) set[r.c] = 1; });
-    C2.conList = Object.keys(set).sort();
+    /* v3.110 — 별자리 필터를 「Sco」 대신 「전갈자리」로 보여 줍니다(값은 약자 그대로). */
+    C2.conList = Object.keys(set).sort(function (a, b) {
+      return conName(a).localeCompare(conName(b), 'ko') || a.localeCompare(b);
+    });
     var cur = C2.con;
     sel.innerHTML = '<option value="">모든 별자리</option>' + C2.conList.map(function (c) {
-      return '<option value="' + esc(c) + '"' + (c === cur ? ' selected' : '') + '>' + esc(c) + '</option>';
+      var nm = conName(c);
+      return '<option value="' + esc(c) + '"' + (c === cur ? ' selected' : '') + '>' + esc(nm) + '</option>';
     }).join('');
   }
 
@@ -1116,7 +1176,8 @@
     var added = 0;
     for (var p = 0; p < idx.items.length; p++) {
       var r = indexRow(idx.items[p], p, per);
-      if (C2.byId[r.i]) continue;       // 내장 목록에 있으면 한국어 이름·설명을 그대로 씁니다.
+      /* 내장 목록에 있으면 한국어 이름·설명을 그대로 씁니다 — 색인의 번호로 덮어쓰지 않습니다. */
+      if (C2.byId[r.i]) continue;
       C2.rows.push(r);
       C2.byId[r.i] = r;
       added += 1;
@@ -1170,12 +1231,40 @@
         if (!SC.byId) SC.byId = {};
         if (!SC.byId[o.i]) { SC.byId[o.i] = o; SC.items.push(o); }
         var row = C2.byId[o.i];
-        if (row) { row.o = o; row.ko = o.ko || row.ko; row.en = o.en || row.en; }
+        if (!row) return;
+        /* v3.110 — 청크의 빈 값(ko·x·d·c)이 내장 목록의 한국어 이름·설명을 덮어쓰지 않게 합니다. */
+        if (row.o) row.o = mergeItem(row.o, o); else row.o = o;
+        row.ko = o.ko || row.ko;
+        row.en = row.en || o.en;
+        if (row.o) { row.x = row.o.x || row.x; if (row.d == null) row.d = row.o.d; }
+        if (!/[가-힣]/.test(row.ko || '') && /[가-힣]/.test(row.o && row.o.ko || '')) {
+          row.ko = row.o.ko; row.nm = row.o.ko;
+        }
       });
       delete C2.loading[n];
       return items;
     }).catch(function (e) { delete C2.loading[n]; throw e; });
     return C2.loading[n];
+  }
+
+  /* 내장 항목(built)을 기준으로, 청크 항목(chunk)에만 있는 값을 더합니다.
+     빈 값(null·'')으로는 절대 덮어쓰지 않습니다. */
+  function mergeItem(built, chunk) {
+    if (!built) return chunk;
+    if (!chunk) return built;
+    var out = {};
+    var k;
+    for (k in built) if (Object.prototype.hasOwnProperty.call(built, k)) out[k] = built[k];
+    for (k in chunk) {
+      if (!Object.prototype.hasOwnProperty.call(chunk, k)) continue;
+      var v = chunk[k];
+      var cur = out[k];
+      if (cur == null || cur === '' || (k === 't' && !cur)) out[k] = v;
+    }
+    // 이름·설명은 한국어가 들어 있는 쪽을 남깁니다.
+    if (!/[가-힣]/.test(out.ko || '') && /[가-힣]/.test((chunk && chunk.ko) || '')) out.ko = chunk.ko;
+    if (!out.x && chunk.x) out.x = chunk.x;
+    return out;
   }
 
   function findInChunk(n, id) {
@@ -1185,11 +1274,13 @@
   }
 
   function resolveObject(row, cb) {
-    if (row.o) { cb(row.o); return; }
-    if (row.ch < 0) { cb(null); return; }
-    if (C2.chunks[row.ch]) { cb(findInChunk(row.ch, row.i)); return; }
+    if (row.ch < 0 || C2.chunks[row.ch]) {
+      var ci = row.ch < 0 ? null : findInChunk(row.ch, row.i);
+      cb(mergeItem(row.o, ci));
+      return;
+    }
     toastLocal('상세 정보를 불러오는 중…');
-    loadChunk(row.ch).then(function () { cb(findInChunk(row.ch, row.i)); })
+    loadChunk(row.ch).then(function () { cb(mergeItem(row.o, findInChunk(row.ch, row.i))); })
       .catch(function () { toastLocal('상세 정보를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.'); });
   }
 
@@ -1218,32 +1309,77 @@
 
   function magOf(r) { return (r.m == null || r.m >= 90) ? 99 : r.m; }
 
+  /* 검색어 정리 — 공백을 지우고 소문자로. 「NGC 0891」·「NGC891」·「ngc891」을 같게 봅니다. */
+  function qnorm(s) {
+    return String(s == null ? '' : s).toLowerCase()
+      .replace(/^(ngc|ic)0+(\d)/, '$1$2').replace(/^m0+(\d)/, 'm$1')
+      .replace(/\s+/g, '');
+  }
+
+  /** 한 항목의 검색 열쇠들 — 카탈로그 번호 · 한국어 이름 · 영문 이름 · 메시에 번호 · 설명 */
+  function rowKeys(o) {
+    var keys = [o.i, o.M, o.nm, o.ko, o.en];
+    return keys.filter(Boolean).map(qnorm);
+  }
+
+  function isMessierQuery(q) {
+    var n = qnorm(q);
+    return n === '메시에' || n === 'messier' || n === 'm';   // 「메시에」만 친 경우
+  }
+
+  function messierNumber(q) {
+    var n = qnorm(q);
+    var m = n.match(/^(?:메시에|messier|m)(\d{1,3})$/);
+    return m ? Number(m[1]) : null;
+  }
+
   function catFiltered() {
     var groups = C2.type ? catTypeGroup(C2.type) : null;
     var q = C2.q;
+    var nq = qnorm(q);
+    var messAll = !!q && isMessierQuery(q);
+    var messNo = q ? messierNumber(q) : null;
     var out = C2.rows.filter(function (o) {
       if (groups && groups.indexOf(o.t) < 0) return false;
       if (C2.con && o.c !== C2.con) return false;
-      if (q) {
-        var hay = (o.i + ' ' + (o.ko || '') + ' ' + (o.en || '') + ' ' + (o.M || '')).toLowerCase().replace(/\s+/g, '');
-        if (hay.indexOf(q.replace(/\s+/g, '')) < 0) return false;
+      if (!q) return true;
+      if (messNo != null) return !!o.M && Number(String(o.M).replace(/\D/g, '')) === messNo;
+      if (messAll) {
+        /* 「메시에」— 메시에 110종을 모두 보여 줍니다. 유형·별자리 필터도 함께 적용됩니다. */
+        return !!o.M;
       }
-      return true;
+      var keys = rowKeys(o);
+      for (var i = 0; i < keys.length; i++) if (keys[i].indexOf(nq) >= 0) return true;
+      /* 설명문 검색 — 이름은 몰라도 「말머리」·「장미」처럼 특징으로 찾을 때 */
+      if (o.x && qnorm(o.x).indexOf(nq) >= 0) return true;
+      return false;
     });
     if (C2.sort === 'm') out.sort(function (a, b) { return (a.M ? 0 : 1) - (b.M ? 0 : 1) || magOf(a) - magOf(b); });
     else if (C2.sort === 'mag') out.sort(function (a, b) { return magOf(a) - magOf(b); });
-    else if (C2.sort === 'name') out.sort(function (a, b) { return a.i.localeCompare(b.i, 'ko'); });
+    else if (C2.sort === 'name') out.sort(function (a, b) { return (a.nm || a.i).localeCompare(b.nm || b.i, 'ko'); });
     else out.sort(function (a, b) { return (b.s || 0) - (a.s || 0); });
-    // 정확히 일치하는 번호(예: IC 434, HIP 32349)는 부분 일치보다 앞에
     if (q) {
-      var nq = q.replace(/\s+/g, '');
-      out.sort(function (a, b) {
-        var ax = String(a.i).replace(/\s+/g, '').toLowerCase() === nq ? 0 : 1;
-        var bx = String(b.i).replace(/\s+/g, '').toLowerCase() === nq ? 0 : 1;
-        return ax - bx;
-      });
+      /* 정확 일치 → 앞부분 일치 → 포함 순으로. 메시에 번호로 찾았으면 번호순. */
+      if (messNo != null) {
+        out.sort(function (a, b) { return Number(String(a.M).replace(/\D/g, '')) - Number(String(b.M).replace(/\D/g, '')); });
+      } else if (messAll) {
+        out.sort(function (a, b) { return Number(String(a.M).replace(/\D/g, '')) - Number(String(b.M).replace(/\D/g, '')); });
+      } else {
+        out.sort(function (a, b) {
+          var ra = rankRow(a, nq), rb = rankRow(b, nq);
+          return ra - rb || magOf(a) - magOf(b);
+        });
+      }
     }
     return out;
+  }
+
+  function rankRow(o, nq) {
+    var keys = rowKeys(o);
+    if (keys.indexOf(nq) >= 0) return 0;
+    for (var i = 0; i < keys.length; i++) if (keys[i].indexOf(nq) === 0) return 1;
+    for (var j = 0; j < keys.length; j++) if (keys[j].indexOf(nq) >= 0) return 2;
+    return 3;
   }
 
   function canAim(o) {
@@ -1264,16 +1400,17 @@
     var grid = $('#c2grid');
     if (!grid) return;
     grid.innerHTML = slice.map(function (o) {
-      var t = TYPE_LABEL[o.t] || o.t;
-      return '<article class="c2-card" data-c2="' + esc(o.i) + '" tabindex="0" role="button" aria-label="' + esc(o.ko) + ' 상세">' +
-        '<div class="c2-top"><span class="c2-name">' + esc(o.ko) + '</span>' +
+      var t = TYPE_KO[o.t] || TYPE_LABEL[o.t] || o.t;
+      var nm = o.nm || displayId(o.i);
+      return '<article class="c2-card" data-c2="' + esc(o.i) + '" tabindex="0" role="button" aria-label="' + esc(nm) + ' 상세">' +
+        '<div class="c2-top"><span class="c2-name">' + esc(nm) + '</span>' +
         (o.M ? '<span class="c2-m">' + esc(o.M) + '</span>' : '') + '</div>' +
         '<div class="c2-meta"><span class="c2-type">' + esc(t) + '</span>' +
-        (o.c ? '<span>' + esc(o.c) + '</span>' : '') +
+        (o.c ? '<span>' + esc(conName(o.c)) + '</span>' : '') +
         '<span class="c2-mag">' + (o.m == null || o.m >= 90 ? '—' : (o.m > 0 ? '+' : '') + Number(o.m).toFixed(1) + '등') + '</span></div>' +
         (o.s ? '<div class="c2-size">겉보기 ' + (o.s >= 60 ? (o.s / 60).toFixed(1) + '°' : o.s.toFixed(0) + '′') + '</div>' : '') +
         c2GradeHtml(o) +
-        (canAim(o) ? '<button class="mini-btn c2-aim" data-c2aim="' + esc(o.i) + '" aria-label="' + esc(o.ko) + ' 조준">🎯</button>' : '') +
+        (canAim(o) ? '<button class="mini-btn c2-aim" data-c2aim="' + esc(o.i) + '" aria-label="' + esc(nm) + ' 라이브뷰에서 찾기">🎯</button>' : '') +
         '</article>';
     }).join('') || '<p class="cat2-empty">조건에 맞는 천체가 없습니다. 필터를 바꿔 보세요.</p>';
     $('#c2count').textContent = list.length
@@ -1292,14 +1429,15 @@
   }
 
   function aimAtCatalog(o) {
+    var nm = (o && (o.nm || (/[가-힣]/.test(o.ko || '') ? o.ko : displayId(o.i)))) || '천체';
     if (o.t === 'moon') return aimAt({ moon: true });
-    if (o.t === 'sun') { toastLocal('태양은 라이브 조준 대신 ☀️ 태양 카드를 확인하세요. (직접 보면 위험합니다)'); return; }
+    if (o.t === 'sun') { toastLocal('태양은 라이브뷰에서 찾을 수 없습니다. ☀️ 태양 카드를 확인하세요. (직접 보면 위험합니다)'); return; }
     if (o.t === 'planet' || o.t === 'dwarf') {
       var pmap = { Mercury: 'mercury', Venus: 'venus', Mars: 'mars', Jupiter: 'jupiter', Saturn: 'saturn', Uranus: 'uranus', Neptune: 'neptune' };
-      if (pmap[o.en]) return aimAt({ planet: pmap[o.en], name: o.ko });
+      if (pmap[o.en]) return aimAt({ planet: pmap[o.en], name: nm });
     }
-    if (o.ra == null || o.dec == null) { toastLocal('이 천체는 좌표가 없어 조준할 수 없습니다.'); return; }
-    aimAt({ ra: o.ra, dec: o.dec, name: o.ko });
+    if (o.ra == null || o.dec == null) { toastLocal('이 천체는 좌표가 없어 라이브뷰에서 찾을 수 없습니다.'); return; }
+    aimAt({ ra: o.ra, dec: o.dec, name: nm });
   }
 
   function altitudeOf(o) {
@@ -1333,18 +1471,22 @@
     if (pv2) pv2.hidden = true;
     if (nx2) nx2.hidden = true;
     $('#smCredit').textContent = '';
-    $('#smKind').textContent = '천체 도감 · ' + (TYPE_LABEL[o.t] || o.t);
+    var nmMain = /[가-힣]/.test(o.ko || '') ? o.ko : displayId(o.i);
+    $('#smKind').textContent = '천체 도감 · ' + (TYPE_KO[o.t] || TYPE_LABEL[o.t] || o.t);
     $('#smKind').className = 'sm-kind';
-    $('#smTitle').textContent = o.ko + (o.en && o.en !== o.ko ? ' · ' + o.en : '');
+    /* v3.110 — 제목에 메시에 번호를 함께: 「전갈자리 구상성단 (M4)」 */
+    $('#smTitle').textContent = nmMain + (o.M ? ' (' + displayId(o.M) + ')' : '') +
+      (o.en && o.en !== o.ko && o.en !== nmMain ? ' · ' + o.en : '');
     var rows = [
       ['적경 (J2000)', o.ra != null ? fmtRA(o.ra) : '—'],
       ['적위 (J2000)', o.dec != null ? fmtDec(o.dec) : '—'],
       ['겉보기 등급', o.m == null || o.m >= 90 ? '—' : (o.m > 0 ? '+' : '') + o.m.toFixed(2) + '등'],
-      ['별자리', o.c || '—'],
-      ['거리', o.d ? (o.d >= 1000000 ? (o.d / 1000000).toFixed(2) + '백만 광년' : o.d >= 1000 ? Math.round(o.d).toLocaleString('en-US') + '광년' : o.d + '광년') : '알려진 값 없음'],
+      ['별자리', o.c ? conName(o.c) : '—'],
+      ['거리', o.d ? (o.d >= 1000000 ? (o.d / 1000000).toFixed(2) + '백만 광년' : o.d >= 1000 ? Math.round(o.d).toLocaleString('en-US') + '광년' : o.d + '광년') : '—'],
       ['겉보기 크기', o.s ? (o.s >= 60 ? (o.s / 60).toFixed(2) + '°' : o.s.toFixed(1) + '′') : '—'],
       ['지금 고도', h ? (h.alt > 0 ? nf(h.alt, 0) + '° (' + dirName(h.az) + ')' : '지평선 아래 ' + nf(h.alt, 0) + '°') : '—']
     ];
+    if (o.M) rows.unshift(['메시에 번호', displayId(o.M) + ' (메시에 ' + String(o.M).replace(/\D/g, '') + '번)']);
     var g2 = c2Grade(o);
     if (g2) {
       rows.push(['관측 난이도', '★'.repeat(g2.diff) + '☆'.repeat(Math.max(0, 5 - g2.diff)) + ' ' + (['', '아주 쉬움', '쉬움', '보통', '어려움', '매우 어려움'][g2.diff] || '')]);
@@ -1364,19 +1506,19 @@
       var: '변광성입니다. 밝기가 주기적으로 또는 불규칙하게 변합니다.',
       star: '항성입니다. 스스로 빛을 내는 별로, 겉보기 등급과 분광형을 함께 적었습니다.',
       moon: '위성입니다. 모행성 주위를 도는 천체입니다.',
-      planet: '행성입니다. 위치가 매일 변하므로 이 도감에서는 이름과 특징을 기준으로 찾고, 조준은 실시간 위치로 합니다.',
+      planet: '행성입니다. 위치가 매일 변하므로 이 도감에서는 이름과 특징을 기준으로 찾고, 라이브뷰에서 찾기는 실시간 위치로 합니다.',
       dwarf: '왜소행성입니다. 행성만큼 크지 않지만 자기 중력으로 둥근 모양을 유지합니다.',
       bh: '블랙홀입니다. 빛조차 빠져나오지 못하는 천체입니다.'
     };
-    $('#smDesc').textContent = (desc ? desc + ' ' : '') + (tdesc[o.t] || '') + ' 좌표·등급은 공개 카탈로그 값을 그대로 씁니다.';
+    $('#smDesc').textContent = (desc ? desc + ' ' : '') + (tdesc[o.t] || '');
     var acts = '';
     if (o.ra != null && o.dec != null && o.t !== 'sun') {
-      acts += '<button class="btn btn-primary btn-sm" data-lb-aim=\'' + esc(JSON.stringify({ ra: o.ra, dec: o.dec, name: o.ko })) + '\'>🎯 하늘에서 조준</button>';
+      acts += '<button class="btn btn-primary btn-sm" data-lb-aim=\'' + esc(JSON.stringify({ ra: o.ra, dec: o.dec, name: nmMain })) + '\'>🎯 라이브뷰에서 찾기</button>';
     }
     /* v3.87 — 전체 하늘 도감에서도 같은 ⭐ 즐겨찾기 (계정에 저장) */
     if (window.SkyFav) {
       acts += SkyFav.button({
-        id: 'wide:' + o.i, name: o.ko, sub: (TYPE_LABEL[o.t] || o.t || '') + (o.c ? ' · ' + o.c : ''),
+        id: 'wide:' + o.i, name: nmMain, sub: (TYPE_KO[o.t] || TYPE_LABEL[o.t] || o.t || '') + (o.c ? ' · ' + conName(o.c) : ''),
         kind: 'wide', ra: o.ra, dec: o.dec
       });
     }
@@ -1949,7 +2091,7 @@
     if (pk) return planetAnswer(pk);
     // 2) 천체 이름/번호가 있으면 먼저 찾아 준다
     var hitObj = objectMention(q);
-    if (hitObj) return objectAnswer(hitObj, /어떻게|찾|어디|조준|보이/.test(q));
+    if (hitObj) return objectAnswer(hitObj, /어떻게|찾|어디|보이/.test(q));
 
     var intent = detectIntent(s);
 
@@ -2069,7 +2211,7 @@
       var when = ni && !ni.neverUp ? '<br>오늘 ' + esc(st.site.name) + ' 기준 <strong>' + A.fmtClock(ni.riseJd) + '에 뜨고 ' + A.fmtClock(ni.maxJd) + '에 가장 높이(' + ni.maxAlt.toFixed(0) + '°), ' + A.fmtClock(ni.setJd) + '에 집니다.' : '';
       return '<div class="ai-bubble">' + line + when +
         '<br>겉보기 등급 <strong>' + (p.mag != null ? p.mag.toFixed(1) : '—') + '등</strong>, 시지름 ' + (p.diamArcsec != null ? p.diamArcsec.toFixed(1) + '″' : '—') + ', 조명률 ' + (p.illum != null ? Math.round(p.illum * 100) + '%' : '—') + ' (위상각 ' + (p.phaseD != null ? p.phaseD.toFixed(0) + '°' : '—') + ').' +
-        '<div class="ai-chips"><button class="ai-chip" data-ai-aim=\'' + esc(JSON.stringify({ planet: key, name: p.name })) + '\'>🎯 ' + esc(p.name) + ' 조준</button></div>' +
+        '<div class="ai-chips"><button class="ai-chip" data-ai-aim=\'' + esc(JSON.stringify({ planet: key, name: p.name })) + '\'>🎯 ' + esc(p.name) + ' 찾기</button></div>' +
         '<span class="ai-small">라이브 하늘 뷰에서 그 방향으로 시선이 맞춰집니다.</span></div>';
     } catch (e) {
       return '<div class="ai-bubble">행성 위치를 계산하지 못했습니다. 페이지를 새로고침해 보세요.</div>';
@@ -2112,7 +2254,7 @@
       (o.x ? '<br>' + esc(o.x) : '') +
       (tip ? '<br><span class="ai-small">' + tip + '</span>' : '') +
       '<div class="ai-chips"><button class="ai-chip" data-ai-open="' + esc(o.i) + '">상세 정보</button>' +
-      (o.ra != null ? '<button class="ai-chip" data-ai-aim=\'' + esc(JSON.stringify({ ra: o.ra, dec: o.dec, name: o.ko })) + '\'>🎯 조준</button>' : '') +
+      (o.ra != null ? '<button class="ai-chip" data-ai-aim=\'' + esc(JSON.stringify({ ra: o.ra, dec: o.dec, name: o.ko })) + '\'>🎯 라이브뷰 찾기</button>' : '') +
       '</div></div>';
   }
 
@@ -2128,7 +2270,7 @@
     if (o.t === 'moon') return '달은 가장 밝아서 찾기 쉽습니다. 남쪽 하늘에서 밝은 원반을 찾으세요.';
     if (o.t === 'planet') return '행성은 깜빡이지 않고 일정한 밝기로 빛납니다. 그 별자리에서 가장 밝은 점을 찾으세요.';
     if (o.t === 'G' || o.t === 'GCl' || o.t === 'OCl') return '먼저 주변 별자리를 찾고, 카드의 좌표로 별을 따라가며 찾으세요. 쌍안경이면 충분한 대상도 많습니다.';
-    if (o.t === 'star' || o.t === 'var') return '별자리 그림에서 가장 밝은 별을 기준으로 각거리를 따라가면 찾을 수 있습니다. 라이브 하늘 뷰의 조준 버튼을 쓰면 방향이 바로 나옵니다.';
+    if (o.t === 'star' || o.t === 'var') return '별자리 그림에서 가장 밝은 별을 기준으로 각거리를 따라가면 찾을 수 있습니다. 라이브뷰의 🔍 천체 찾기에서 이름으로 찾으면 방향이 바로 나옵니다.';
     return '밝은 별을 길잡이로 삼아 조금씩 이동하며 찾으세요. 달이 없는 밤과 광공해가 적은 곳이 유리합니다.';
   }
 
@@ -2515,13 +2657,65 @@
     setCookieFloatHidden: function (h) { cfSetHidden(!!h); },
     moveCookieFloat: function (x, y) { CFM.x = Number(x) || 0; CFM.y = Number(y) || 0; cfApplyPos(); cfCheckOver(); },
     openAI: openAI,
-    // 전체 도감(2,571종) 항목의 상세 카드를 id로 엽니다 — 도감 퀴즈 결과 등에서 사용
+    // 전체 도감(내장 2,589종 + 확장) 항목의 상세 카드를 id로 엽니다 — 도감 퀴즈 결과 등에서 사용
     openCatalogObject: function (id) {
       var row = findRow(String(id || ''));
       if (!row) return false;
       resolveObject(row, function (o) { if (o) openCatalogModal(o); });
       return true;
     },
+    /* v3.110 — 라이브뷰 「천체 찾기」가 쓰는 검색·찾기.
+       내장 2,589종 + (불러온 경우) 확장 2만 3천여 종에서 이름·번호로 찾습니다. */
+    searchCatalog: function (q, limit) {
+      var nq = qnorm(q);
+      if (!nq) return [];
+      var lim = limit || 40;
+      var messAll = isMessierQuery(q), messNo = messierNumber(q);
+      var hits = [];
+      for (var i = 0; i < C2.rows.length; i++) {
+        var o = C2.rows[i];
+        var rank;
+        if (messNo != null) {
+          if (!o.M || Number(String(o.M).replace(/\D/g, '')) !== messNo) continue;
+          rank = 0;
+        } else if (messAll) {
+          if (!o.M) continue;
+          rank = 0;
+        } else {
+          rank = rankRow(o, nq);
+          if (rank > 2) continue;
+        }
+        hits.push({ o: o, rank: rank });
+      }
+      hits.sort(function (a, b) {
+        if (messAll || messNo != null) {
+          return Number(String(a.o.M || 0).replace(/\D/g, '')) - Number(String(b.o.M || 0).replace(/\D/g, ''));
+        }
+        return a.rank - b.rank || magOf(a.o) - magOf(b.o);
+      });
+      return hits.slice(0, lim).map(function (h) {
+        var o = h.o;
+        return {
+          id: o.i, name: o.nm || displayId(o.i), en: o.en || '', M: o.M || '',
+          t: o.t, c: o.c || '', m: o.m, rank: h.rank, rep: o.ch < 0,
+          type: TYPE_KO[o.t] || TYPE_LABEL[o.t] || o.t || ''
+        };
+      });
+    },
+    /* 라이브뷰에서 고른 전체 도감 항목으로 시선을 돌립니다(좌표·상세는 청크에서 풀어서). */
+    aimCatalogId: function (id, cb) {
+      var row = findRow(String(id || ''));
+      if (!row) { if (cb) cb(false); return false; }
+      resolveObject(row, function (o) {
+        if (!o) { if (cb) cb(false); return; }
+        aimAtCatalog(o);
+        if (cb) cb(true);
+      });
+      return true;
+    },
+    /* 확장 목록을 미리 받아 둡니다(라이브뷰 검색이 2만 3천여 종까지 찾도록). */
+    loadIndex: function () { return loadCatalogIndex(); },
+    catalogCount: function () { return C2.rows.length; },
     openGallery: function () {
       closeAll();
       var s = $('#spacearchive');

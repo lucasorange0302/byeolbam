@@ -4512,6 +4512,56 @@ body.red .live-zbtn.live-tool.is-on { background: #ff6a3d; border-color: #ff6a3d
 .lf-aim { color: var(--accent); border-color: rgba(255, 212, 121, .42); }
 .lf-aim[disabled] { opacity: .42; cursor: default; }
 body.red .lf-aim { color: #ffb59a; border-color: rgba(255, 106, 61, .4); }
+
+/* v3.110 — 🔍 라이브뷰 천체 찾기 카드 */
+.live-find-card { width: min(340px, calc(100% - 20px)); }
+.lf-find-top { display: flex; gap: 6px; margin: 4px 0 6px; }
+.lf-find-input {
+  flex: 1 1 auto; min-width: 0; min-height: 34px; padding: 0 10px; border-radius: 9px;
+  border: 1px solid var(--border-hi); background: rgba(4, 8, 18, .78); color: var(--text);
+  font: inherit; font-size: .82rem; /* iOS 자동 확대 방지 기준(16px 미만이어도 입력칸은 확대되지 않게 아래에서 보정) */
+}
+.lf-find-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.lf-find-row {
+  display: flex; align-items: center; gap: 8px; width: 100%; text-align: left;
+  padding: 8px 2px; border: 0; border-top: 1px solid var(--border); background: none;
+  color: var(--text); font: inherit; cursor: pointer;
+}
+.lf-find-row:first-child { border-top: 0; }
+@media (hover: hover) and (pointer: fine) {
+.lf-find-row:hover { background: rgba(255,255,255,.05); }
+}
+.lf-find-txt { flex: 1 1 auto; min-width: 0; display: block; }
+.lf-find-txt b {
+  display: block; font-size: .82rem; font-weight: 800; letter-spacing: -.01em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lf-find-txt small {
+  display: block; margin-top: 1px; font-size: .68rem; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.lf-find-go {
+  flex: 0 0 auto; font-size: .7rem; font-weight: 800; color: var(--accent);
+  border: 1px solid rgba(255, 212, 121, .42); border-radius: 8px; padding: 5px 8px; white-space: nowrap;
+}
+.lf-mbadge {
+  font-size: .62rem; font-weight: 800; color: #0b1020; background: var(--accent);
+  border-radius: 6px; padding: 1px 5px; margin-left: 4px; vertical-align: 1px;
+}
+.lf-find-hint { margin: 6px 0; font-size: .74rem; color: var(--muted); line-height: 1.55; }
+.lf-find-foot { margin: 6px 0 0; font-size: .66rem; color: var(--faint); line-height: 1.5; }
+.lf-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+.lf-chips .chip { font-size: .7rem; min-height: 28px; padding: 0 9px; }
+/* 모바일 사파리 입력칸 확대 방지 — 16px */
+@media (max-width: 480px) { .lf-find-input { font-size: 16px; } }
+
+/* v3.110 — 통합 검색에서 전체 도감 항목 카드에 붙는 메시에 배지 */
+.obj-mbadge {
+  display: inline-block; font-size: .62rem; font-weight: 800; color: #0b1020; background: var(--accent);
+  border-radius: 6px; padding: 1px 6px; vertical-align: 2px;
+}
+.obj-card-wide .type-tag { background: rgba(125, 180, 255, .14); color: #9dc4ff; }
+
 .sat-lead { margin: 6px 0 8px; font-size: .74rem; color: var(--muted); line-height: 1.5; }
 .sat-src { margin-left: auto; font-size: .66rem; color: var(--faint); font-weight: 700; }
 .sat-group { border-top: 1px solid var(--border); padding: 7px 0 3px; }
