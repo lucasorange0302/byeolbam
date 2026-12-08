@@ -23,6 +23,7 @@ import json
 import pathlib
 import re
 import sys
+import urllib.parse
 import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -192,7 +193,7 @@ def live_check(base):
     for p, want in (('mobile.html', VER), ('desktop.html', VER),
                     ('패럴랙스지도.html', VER), ('sw.js', "VERSION = '%s'" % SWV)):
         try:
-            body = urllib.request.urlopen(base + '/' + p, timeout=40).read().decode('utf-8', 'ignore')
+            body = urllib.request.urlopen(base + '/' + urllib.parse.quote(p), timeout=60).read().decode('utf-8', 'ignore')
         except Exception as ex:
             body = ''
             ok('L0 %s 열기 실패' % p, False, str(ex)[:120])
@@ -216,8 +217,9 @@ def live_check(base):
         f = moon_fact(pg).strip()
         ok('L3 실서버 달 상세 — 「이 밤 달 없음 · 다음 월출 12월 9일 …」',
            f.startswith('이 밤 달 없음 · 다음 월출 12월 9일 '), f)
-        ok('L4 실서버 수정판 표기 — %s' % VER,
-           pg.evaluate("() => document.body.innerText").find(VER) >= 0, VER)
+        shown = pg.evaluate("() => Array.from(document.querySelectorAll('[data-app-version]'))"
+                            ".map(e => e.textContent).join(' | ')")
+        ok('L4 실서버 수정판 표기 — %s' % VER, VER in shown, shown)
         ok('L5 실서버 페이지 오류 0', not errs, errs[:3])
         br.close()
 
