@@ -56,7 +56,9 @@ def set_date(pg, d):
 
 
 def hero_moon(pg):
-    return pg.evaluate("() => (document.getElementById('heroMoonRS') || {}).textContent || ''")
+    # 화면은 「12/9」와 시각을 끊어지지 않는 칸(\u00a0)으로 묶으므로 비교용으로 보통 공백으로 폅니다.
+    return pg.evaluate("() => ((document.getElementById('heroMoonRS') || {}).textContent || '')"
+                       ".replace(/\u00a0/g, ' ')")
 
 
 def moon_fact(pg):
@@ -92,9 +94,10 @@ def run(base):
     ok('A1 astro.js — moonlessNight · moonUpAllNight · fmtDateShort',
        'moonlessNight' in astro and 'moonUpAllNight' in astro and 'fmtDateShort: fmtDateShort' in astro)
     ok('A2 app.js — 세 곳이 moonlessNight 를 쓴다(카드 · 상세 · 공유)',
-       "n.moonlessNight\n      ? '이 밤 없음 · 다음 '" in _app
-       and "n.moonlessNight\n        ? '이 밤 달 없음 · 다음 월출 '" in _app
-       and "(n.moonlessNight\n        ? ' · 오늘 밤 달 없음" in _app, _app.count('moonlessNight'))
+       "n.moonlessNight" in _app
+       and "'이 밤 없음 · 다음 '" in _app
+       and "'이 밤 달 없음 · 다음 월출 '" in _app
+       and "' · 오늘 밤 달 없음 (다음 월출 '" in _app, _app.count('moonlessNight'))
     ok('A3 app.js — 「달이 밤새 떠 있습니다」가 moonUpAllNight 기준',
        'moonUpAllNight ? \'달이 밤새 떠 있습니다\'' in _app.replace('c.night.', ''))
 

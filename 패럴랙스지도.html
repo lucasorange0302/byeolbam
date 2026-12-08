@@ -15395,7 +15395,8 @@ window.SkyHist = (function () {
     $('#heroDusk').textContent = A.fmtClock(n.astro.dusk || n.nautical.dusk);
     $('#heroDawn').textContent = A.fmtClock(n.astro.dawn || n.nautical.dawn);
     $('#heroMoonRS').textContent = n.moonlessNight
-      ? '이 밤 없음 · 다음 ' + A.fmtDateShort(n.moonRise) + ' ' + A.fmtClock(n.moonRise)
+      /* 좁은 줄에서 「12/9」와 「07:54」가 갈라지지 않게 끈어지지 않는 칸을 씁니다. */
+      ? '이 밤 없음 · 다음 ' + A.fmtDateShort(n.moonRise) + '\u00a0' + A.fmtClock(n.moonRise)
       : A.fmtClock(n.moonRise) + ' / ' + A.fmtClock(n.moonSet);
     $('#heroLst').textContent = nf(c.lst, 1) + 'h';
 
