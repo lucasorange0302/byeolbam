@@ -374,7 +374,7 @@
     const noMoon = noMoonDarkHours(c);
     $('#heroDarkHours').textContent = (start && end)
       ? '약 ' + hoursToHM(c.darkHours) + ' · ' + (noMoon < 0.34
-          ? (c.night.moonUpAtSunset ? '달이 밤새 떠 있습니다' : '달 없는 시간 거의 없음')
+          ? (c.night.moonUpAllNight ? '달이 밤새 떠 있습니다' : '달 없는 시간 거의 없음')
           : '달 없는 시간 ' + hoursToHM(noMoon))
       : '박명 조건을 확인하세요';
 
@@ -425,7 +425,9 @@
     $('#heroSunset').textContent = A.fmtClock(n.sunset);
     $('#heroDusk').textContent = A.fmtClock(n.astro.dusk || n.nautical.dusk);
     $('#heroDawn').textContent = A.fmtClock(n.astro.dawn || n.nautical.dawn);
-    $('#heroMoonRS').textContent = A.fmtClock(n.moonRise) + ' / ' + A.fmtClock(n.moonSet);
+    $('#heroMoonRS').textContent = n.moonlessNight
+      ? '이 밤 없음 · 다음 ' + A.fmtDateShort(n.moonRise) + ' ' + A.fmtClock(n.moonRise)
+      : A.fmtClock(n.moonRise) + ' / ' + A.fmtClock(n.moonSet);
     $('#heroLst').textContent = nf(c.lst, 1) + 'h';
 
     // TOP 3 (맨눈)
@@ -815,7 +817,9 @@
       ['월령', nf(c.phase.age, 1) + '일'],
       ['거리', Math.round(c.phase.distanceKm).toLocaleString() + ' km'],
       ['현재 고도', (c.moonHor.alt > 0 ? Math.round(c.moonHor.alt) + '° ' + dirName(c.moonHor.az) : '지평선 아래')],
-      ['월출 / 월몰', A.fmtClock(n.moonRise) + ' / ' + A.fmtClock(n.moonSet)]
+      ['월출 / 월몰', n.moonlessNight
+        ? '이 밤 달 없음 · 다음 월출 ' + A.fmtDateKorean(n.moonRise) + ' ' + A.fmtClock(n.moonRise)
+        : A.fmtClock(n.moonRise) + ' / ' + A.fmtClock(n.moonSet)]
     ];
     $('#moonFacts').innerHTML = facts.map(function (f) {
       return '<div><span>' + f[0] + '</span><strong>' + esc(f[1]) + '</strong></div>';
@@ -6592,7 +6596,12 @@
      · 옛 주소(별너울지도.html · 별밤지도.html)는 이름만 바뀐 안내판으로 남겨 404 가 나지 않게 했습니다.
      · 같은 판에서 대표 주소를 https://parallax-kr.vercel.app/ 로 옮겼습니다(공유 카드·QR·og:url·
        og:image·sat/gaia 프록시·PWA 설치 안내). 옛 vercel 주소(byeolneoul)는 예비로 그대로 둡니다. */
-  const APP_PATCH = '18';
+  /* v3.109 — 신월 무렵 「오늘 밤」 카드의 "달 출/몰" 이 **그 밤의 시각이 아니라 다음 날 낮의
+     월출·월몰**을 적고 있던 것(2026-12-08 점검). 일몰에 달이 지평선 아래면 일몰 뒤 첫 월출을
+     찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
+     밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
+     "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
+  const APP_PATCH = '19';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -10508,7 +10517,10 @@
     const recs = recommend(c, 1, 3);
     const lines = [];
     lines.push('🔭 패럴랙스 — ' + Number(state.dateStr.slice(5, 7)) + '월 ' + Number(state.dateStr.slice(8, 10)) + '일 (' + weekdayKR(state.dateStr) + ') · ' + site.name);
-    lines.push('🌙 달: ' + nf(c.phase.illum * 100) + '% · ' + c.phase.name + (n.moonSet ? ' (월몰 ' + A.fmtClock(n.moonSet) + ')' : ''));
+    lines.push('🌙 달: ' + nf(c.phase.illum * 100) + '% · ' + c.phase.name +
+      (n.moonlessNight
+        ? ' · 오늘 밤 달 없음 (다음 월출 ' + A.fmtDateShort(n.moonRise) + ' ' + A.fmtClock(n.moonRise) + ')'
+        : (n.moonSet ? ' (월몰 ' + A.fmtClock(n.moonSet) + ')' : '')));
     if (c.cloud != null) lines.push('☁️ 구름: 밤 평균 ' + Math.round(c.cloud) + '% · ' + SkyWeather.labelOf(c.cloud));
     if (c.rain && ((c.rain.prob || 0) >= 20 || (c.rain.mm || 0) > 0.05)) {
       lines.push('☔ 강수: 확률 ' + Math.round(c.rain.prob || 0) + '%' +

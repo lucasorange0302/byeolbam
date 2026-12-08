@@ -9,7 +9,7 @@
   C  ID 조회 — 없는 번호는 여전히 "찾지 못했습니다"
   D  회귀 — 원뿔(좌표) 조회는 14등 아래를 그대로 받는다(등급 하한 유지)
   E  타임랩스 눈금 — 「일몰 전」·「일출 후」 표기이고, 그 시각 +15분이 오늘 밤 카드의 일몰·일출과 같다
-  F  버전·캐시 — 네 판 「PARALLAX v3.108」 · sw.js 는 로컬 sw.js 의 VERSION 과 같다 · build.py 동기화
+  F  버전·캐시 — 네 판의 지금 수정판(app.js 의 APP_RELEASE·APP_PATCH) · sw.js 는 로컬 sw.js 의 VERSION 과 같다 · build.py 동기화
   G  문서 — README 에 v3.107 항목 · deep.js BY_ID_LO/BY_ID_HI · app.js 새 문구
 
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \
@@ -30,6 +30,11 @@ from playwright.sync_api import sync_playwright
 ok = T.ok
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+# 판 번호는 app.js 의 두 상수가 유일한 출처입니다(배포마다 올라갑니다 — 고정하지 않습니다).
+_app0 = (ROOT / 'app.js').read_text(encoding='utf-8')
+_nr = int(re.search(r"const APP_RELEASE = '(\d+)'", _app0).group(1))
+_np = int(re.search(r"const APP_PATCH = '(\d*)'", _app0).group(1) or 0)
+VER = 'PARALLAX v%d.%d' % (_nr // 10, (_nr % 10) * 10 + _np)
 UA_M = ('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 '
         '(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1')
 
@@ -141,7 +146,7 @@ def run(base):
         # F — 파일 판
         for page in ('mobile.html', 'desktop.html', '패럴랙스지도.html', 'index.html'):
             src = (ROOT / page).read_text(encoding='utf-8', errors='ignore')
-            ok('F1 %s — 「PARALLAX v3.108」' % page, 'PARALLAX v3.108' in src,
+            ok('F1 %s — 「%s」' % (page, VER), VER in src,
                re.findall(r'PARALLAX v3\.\d+', src)[:2])
         sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
         SWV = re.search(r"var VERSION = '([^']+)'", sw).group(1)   # 배포마다 올리는 값 — 고정하지 않습니다
@@ -153,7 +158,7 @@ def run(base):
         ok('F4 app.js — 「일몰 전」·「일출 후」 표기', "sLbl.textContent = '일몰 전 '" in app
            and "eLbl.textContent = '일출 후 '" in app, '')
         readme = (ROOT / 'README.md').read_text(encoding='utf-8')
-        ok('F5 README — v3.108 항목', 'v3.108' in readme, readme[:60])
+        ok('F5 README — v3.107 항목', 'v3.107' in readme, readme[:60])
 
         br.close()
 
@@ -161,8 +166,8 @@ def run(base):
 def live_check(base):
     """실서버 판 — 네 판·sw·새 코드가 서빙되는지."""
     _swv = re.search(r"var VERSION = '([^']+)'", (ROOT / 'sw.js').read_text(encoding='utf-8')).group(1)
-    for path, want in (('mobile.html', 'PARALLAX v3.108'), ('desktop.html', 'PARALLAX v3.108'),
-                       ('패럴랙스지도.html', 'PARALLAX v3.108'), ('sw.js', "VERSION = '%s'" % _swv)):
+    for path, want in (('mobile.html', VER), ('desktop.html', VER),
+                       ('패럴랙스지도.html', VER), ('sw.js', "VERSION = '%s'" % _swv)):
         try:
             req = T.fetch(base + '/' + path) if hasattr(T, 'fetch') else None
         except Exception:

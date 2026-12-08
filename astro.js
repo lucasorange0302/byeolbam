@@ -46,6 +46,12 @@ window.Astro = (function () {
     const mm = String(total % 60).padStart(2, '0');
     return hh + ':' + mm;
   }
+  function fmtDateShort(jd) {
+    if (jd == null || isNaN(jd)) return '';
+    const d = dateFromJd(jd);
+    const kst = new Date(d.getTime() + 9 * 3600000);
+    return (kst.getUTCMonth() + 1) + '/' + kst.getUTCDate();
+  }
   function fmtDateKorean(jd) {
     const d = dateFromJd(jd);
     const kst = new Date(d.getTime() + 9 * 3600000);
@@ -413,6 +419,14 @@ window.Astro = (function () {
       moonSet = setAfter;
     }
 
+    // ---- 이 밤(일몰 → 일출)에 달이 한 번도 뜨지 않는 밤 / 밤새 떠 있는 밤 ----
+    // 신월 무렵에는 일몰 뒤 첫 월출이 다음 날 일출 뒤라서, moonRise/moonSet 이
+    // 「그날 밤」의 시각이 아니라 다음 날 낮의 시각이 됩니다. 화면이 그것을
+    // 밤의 월출·월몰로 읽지 않도록 따로 표시합니다(v3.109).
+    const sunRiseJd = sunrise ? sunrise.jd : null;
+    const moonlessNight = !!sunset && !moonUpAtSunset && !!moonRise && !!sunRiseJd && moonRise > sunRiseJd;
+    const moonUpAllNight = !!sunset && moonUpAtSunset && !!sunRiseJd && (!moonSet || moonSet > sunRiseJd);
+
     return {
       start: start,
       end: start + 1,
@@ -422,6 +436,8 @@ window.Astro = (function () {
       moonRise: moonRise,
       moonSet: moonSet,
       moonUpAtSunset: moonUpAtSunset,
+      moonlessNight: moonlessNight,
+      moonUpAllNight: moonUpAllNight,
       samples: samples
     };
   }
@@ -477,7 +493,7 @@ window.Astro = (function () {
     RAD: RAD, DEG: DEG,
     jdFromDate: jdFromDate, dateFromJd: dateFromJd,
     localToDate: localToDate, localMidnight: localMidnight, localNoon: localNoon,
-    fmtClock: fmtClock, fmtDateKorean: fmtDateKorean,
+    fmtClock: fmtClock, fmtDateShort: fmtDateShort, fmtDateKorean: fmtDateKorean,
     sunPos: sunPos, moonPos: moonPos, planetPos: planetPos, allPlanets: allPlanets,
     PLANET_KR: PLANET_KR,
     gmstHours: gmstHours, lstHours: lstHours,
