@@ -148,7 +148,7 @@ def run():
     ok('A2 sw.js — 옛 byeolneoul- 캐시도 activate 에서 삭제 · 코어에 mypage·hist·live-fav·live-find',
        'byeolneoul-' in _sw and 'LEGACY_PREFIX' in _sw and
        all("'./%s'" % f in _sw for f in ('mypage.js', 'hist.js', 'live-fav.js', 'live-find.js')))
-    ok('A3 app.js — APP_PATCH 28 → %s' % VER, VER == 'PARALLAX v3.118', VER)
+    ok('A3 app.js — 판 표기 형식(배포마다 번호가 올라감)', bool(re.fullmatch(r'PARALLAX v3\.\d{2,3}', VER)), VER)
 
     # deep.js — 예전의 1.2초 병렬 VizieR 이 사라지고 실패 시에만 directCone
     ok('A4 deep.js — 조회 순서: 서버 우선 · directCone 은 실패 뒤에만',

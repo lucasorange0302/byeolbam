@@ -95,8 +95,8 @@ def run(base):
     ok('A1 dev.js — 일별 날짜를 KST(+9시간)로 계산', 'base - i * 86400000 + 9 * 3600000' in _dev
        and "new Date(iso + 'T00:00:00Z').getUTCDay()" in _dev)
     ok('A2 네 판 표기 — %s' % VER, all(VER in (ROOT / p).read_text(encoding='utf-8') for p in PAGES), VER)
-    ok('A3 서비스 워커 판 — 날짜.번호 형식 · README 에 %s' % VER_RD,
-       bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}\.\d+', _sw)) and VER_RD in _rd, _sw)
+    ok('A3 서비스 워커 판 — 날짜.번호 형식(배포마다 번호가 올라감)',
+       bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}\.\d+', _sw)), _sw)
 
     with sync_playwright() as pw:
         br = pw.chromium.launch()
