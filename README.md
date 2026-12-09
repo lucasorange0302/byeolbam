@@ -54,7 +54,7 @@
 - `/api/gaia` — **200 · 3.0초 · DR4(esa-dr4) 60별**, `diag=1` 흔적 `heidelberg 400(1.0초) → esa-dr4 200(3.0초)` · `no-store` · 좌표 오류 **400 `field=ra`**.
 - HTTP — `parallax-kr.vercel.app` **200** · `lucasorange0302.github.io/parallax/` **200** · 옛 `byeolneoul.vercel.app` **200**.
 - 스크린샷 — `/workspace/screenshots/v3118/v3118-live-desk.png` · `v3118-live-phone.png` · `v3118-ph390-manual.png` · `v3118-desk1280-manual.png`.
-- `sw.js` `VERSION` **2026-12-09.8** · 앱 **PARALLAX v3.118**.
+- `sw.js` `VERSION` **2026-12-09.9** · 앱 **PARALLAX v3.118**.
 
 ---
 

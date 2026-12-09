@@ -1600,11 +1600,11 @@
       '    <p class="ai-status" id="aiStatus" role="status"></p>' +
       '  </div>' +
       '  <div class="ai-log" id="aiLog" aria-live="polite"></div>' +
+      '  <p class="ai-cool" id="aiCool" role="status" hidden></p>' +
       '  <form class="ai-form" id="aiForm">' +
       '    <textarea id="aiInput" rows="1" placeholder="천문 질문을 적어 주세요" aria-label="질문 입력"></textarea>' +
       '    <button class="btn btn-primary" id="aiSend" type="submit">보내기</button>' +
       '  </form>' +
-      '  <p class="ai-cool" id="aiCool" role="status" hidden></p>' +
       '</div>';
     document.body.appendChild(d);
 
@@ -1973,8 +1973,8 @@
     if (left > 0) {
       if (el) {
         el.hidden = false;
-        el.textContent = '⏳ 무료 AI 제공자가 요청을 거절(HTTP ' + (c.status || 429) + ') — ' +
-          fmtLeft(left) + ' 뒤 다시 이용할 수 있습니다. 그동안 내장 도우미가 답합니다.';
+        el.textContent = '⏳ 무료 AI가 요청을 거절(HTTP ' + (c.status || 429) + ') — ' +
+          fmtLeft(left) + ' 뒤 다시 이용할 수 있습니다.';
       }
       if (send) { send.disabled = true; send.textContent = left + '초'; }
       if (!coolTimer) {

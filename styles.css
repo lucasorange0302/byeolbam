@@ -2175,7 +2175,7 @@ body.red .sm-media img { filter: grayscale(1) sepia(1) hue-rotate(-35deg) satura
 .ai-meta.is-fallback { color: var(--accent); opacity: .85; }
 /* v3.118 — 무료 AI 한도(HTTP 429)로 쉬는 동안 남은 초를 계속 보여 주는 줄 */
 .ai-cool {
-  margin: 0; padding: 8px 16px 0; font-size: 11.5px; line-height: 1.5;
+  margin: 0; padding: 7px 16px 7px; font-size: 11.5px; line-height: 1.45; flex: 0 0 auto;
   color: var(--accent); background: rgba(255, 212, 121, .06);
   border-top: 1px solid rgba(255, 212, 121, .16);
 }
