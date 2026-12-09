@@ -19259,14 +19259,14 @@ window.SkyHist = (function () {
       return {
         bg1: '#1d0805', bg2: '#080101', grid: 'rgba(255,120,90,.13)', gridHi: 'rgba(255,150,110,.34)',
         gridMain: 'rgba(255,160,124,.94)', gridSub: 'rgba(255,146,110,.5)',
-        label: '#e2a891', star: '#ffcbb8', con: 'rgba(255,120,90,.42)', dso: '#ff8a5c', plate: 'rgba(22,3,1,.5)',
+        label: '#e2a891', star: '#ffcbb8', con: 'rgba(255,120,90,.42)', dso: '#ff8a5c', plate: 'rgba(22,3,1,.42)',
         horizon: 'rgba(255,150,112,.78)', ground: 'rgba(26,4,2,.55)', groundDeep: 'rgba(8,2,1,.88)', planet: '#ffd0b0'
       };
     }
     return {
       bg1: '#0d1c3e', bg2: '#010206', grid: 'rgba(150,180,255,.11)', gridHi: 'rgba(160,200,255,.34)',
       gridMain: 'rgba(182,214,255,.94)', gridSub: 'rgba(162,198,255,.52)',
-      label: '#c3d4f5', star: '#ffffff', con: 'rgba(130,172,255,.45)', dso: '#7ee0c0', plate: 'rgba(3,6,14,.52)',
+      label: '#c3d4f5', star: '#ffffff', con: 'rgba(130,172,255,.45)', dso: '#7ee0c0', plate: 'rgba(3,6,14,.42)',
       horizon: 'rgba(158,198,255,.8)', ground: 'rgba(3,6,14,.55)', groundDeep: 'rgba(1,2,6,.88)', planet: '#ffe8c0'
     };
   }
@@ -20956,6 +20956,10 @@ window.SkyHist = (function () {
       let tx = align === 'center' ? x : clamp(x, 10, Math.max(10, W - w - 10));
       if (align === 'center') tx = clamp(x, w / 2 + 8, Math.max(w / 2 + 8, W - w / 2 - 8));
       const ty = clamp(y, 22, Math.max(22, H - 6));
+      /* v3.118 — 오른쪽 도구 열(🔭 🛰 ⭐ ＋ －)과 아래 빠른 실행 줄 뒤로 이름이 숨지 않게
+         그 자리는 비웁니다. (버튼에 가린 이름은 읽을 수 없고, 겹쳐 보이면 지저분합니다) */
+      if (tx + w > W - 62 && ty > H * 0.26 && ty < H * 0.94) return false;
+      if (ty > H - 58) return false;
       const bx = align === 'center' ? { x: tx - w / 2, y: ty - 9, w: w, h: 13 } : { x: tx, y: ty - 9, w: w, h: 13 };
       for (let i = 0; i < labelBoxes.length; i++) {
         const b = labelBoxes[i];

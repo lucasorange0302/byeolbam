@@ -313,7 +313,7 @@ def run():
         ctx.close()
 
         # ---------------------------------------------------- H · /api/gaia 실서버
-        if not LOCAL:
+        if not LOCAL and 'github.io' not in BASE:   # GitHub Pages 에는 /api/* 가 없습니다
             try:
                 import ssl
                 req = urllib.request.Request(BASE + '/api/gaia?ra=83.8221&dec=-5.3911&r=0.35&max=60&lo=14&hi=20.8&diag=1')

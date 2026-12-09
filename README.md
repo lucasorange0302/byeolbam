@@ -34,12 +34,16 @@
 
 ### ⑥ 라이브 하늘 이름표 가독성
 - 화면 오른쪽·아래 끝에 걸린 이름이 캔버스 밖으로 잘리던 것(데스크톱 「여성…」)을 안쪽으로 당겨 고쳤습니다.
-- 은하수·별이 빽빽한 곳에서 이름이 묻히지 않게 이름표 뒤에 옅은 판(밤 `rgba(3,6,14,.52)` · 레드 `rgba(22,3,1,.5)`)을 깔았습니다. 검은 하늘에서는 거의 보이지 않고 밝은 띠 위에서만 대비가 올라갑니다.
+- 은하수·별이 빽빽한 곳에서 이름이 묻히지 않게 이름표 뒤에 옅은 판(밤 `rgba(3,6,14,.42)` · 레드 `rgba(22,3,1,.42)`)을 깔았습니다. 검은 하늘에서는 거의 보이지 않고 밝은 띠 위에서만 대비가 올라갑니다.
 
-### ✅ 검증 (2026-12-09 20:xx)
-- 신규 `tools/test_v3118.py` — __V3118__.
-- 기존: `audit_v3112_devices` __AUDIT__ · `sweep_v399_live` __SWEEP__ · `test_v3117` __T3117__ · `test_v3116` __T3116__ · `test_v3115` __T3115__.
-- `sw.js` `VERSION` **2026-12-09.7** · 앱 **PARALLAX v3.118** · Vercel·GitHub Pages 200.
+### ✅ 검증 (2026-12-09 20:40)
+- 신규 `tools/test_v3118.py` — **로컬 44/44 · Vercel 47/47 · GitHub Pages 44/44**. (Vercel 만 `/api/gaia` 3검사 추가)
+  파일 11 · 네 판 2 · 설명서 3 · 툴팁·첫 안내 4 · 표본 걸러 보기 6 · 기록 가드 4 · 서비스 워커 4(parallax-core 생성·옛 캐시 삭제·gaia 캐시 보존) · API 3 · 5뷰포트 넘침 5 · 스크린샷 2.
+- 기존: `audit_v3112_devices` **59/59**(Vercel, 5뷰포트 17화면+흐름) · `sweep_v399_live` **m390 41/41 · d1280 39/39**(콘솔 오류 0 · 가로 넘침 0 · 자체 자산 실패 0) · `test_v3117` **90/90** · `test_v3116` **19/19** · `test_v3115` **51/51** — 모두 Vercel 실서버.
+- `/api/gaia` — **200 · 3.0초 · DR4(esa-dr4) 60별**, `diag=1` 흔적 `heidelberg 400(1.0초) → esa-dr4 200(3.0초)` · `no-store` · 좌표 오류 **400 `field=ra`**.
+- HTTP — `parallax-kr.vercel.app` **200** · `lucasorange0302.github.io/parallax/` **200** · 옛 `byeolneoul.vercel.app` **200**.
+- 스크린샷 — `/workspace/screenshots/v3118/v3118-live-desk.png` · `v3118-live-phone.png` · `v3118-ph390-manual.png` · `v3118-desk1280-manual.png`.
+- `sw.js` `VERSION` **2026-12-09.7** · 앱 **PARALLAX v3.118**.
 
 ---
 
