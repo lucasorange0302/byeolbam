@@ -81,15 +81,24 @@ function clip(s, n) {
   return t.length > n ? t.slice(0, n) : t;
 }
 
-function json(res, code, obj) {
-  res.writeHead(code, {
+function json(res, code, obj, extra) {
+  res.writeHead(code, Object.assign({
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type'
-  });
+    'Access-Control-Allow-Headers': 'Content-Type',
+    /* v3.118 — 다음에 언제 다시 되는지(Retry-After)를 브라우저가 읽을 수 있게 열어 둡니다. */
+    'Access-Control-Expose-Headers': 'Retry-After'
+  }, extra || {}));
   res.end(JSON.stringify(obj));
+}
+
+/* 다음 0시(KST)까지 남은 초 — 하루 15회 한도가 다시 채워지는 시각입니다. */
+function kstMidnightLeft() {
+  const now = Date.now(), k = now + 9 * 3600000;
+  const next = Math.ceil(k / 86400000) * 86400000 - 9 * 3600000;
+  return Math.max(1, Math.round((next - now) / 1000));
 }
 
 function readBody(req) {
@@ -104,10 +113,11 @@ function readBody(req) {
   });
 }
 
-function fail(msg, status, up) {
+function fail(msg, status, up, retry) {
   const e = new Error(msg);
   e.status = status || 0;
   e.up = up || '';
+  e.retry = Math.max(0, Math.round(Number(retry) || 0));   // 상류가 알려준 Retry-After(초)
   return e;
 }
 
@@ -126,7 +136,14 @@ async function post(url, headers, payload, ms) {
   try {
     const res = await fetch(url, { method: 'POST', headers, body: JSON.stringify(payload), signal: ctrl.signal });
     const text = await res.text();
-    return { status: res.status, ok: res.ok, text };
+    /* v3.118 — 거절(429/402)일 때 상류가 알려준 Retry-After(초 또는 날짜)를 초로 바꿉니다. */
+    let retry = 0;
+    const ra = res.headers.get('retry-after');
+    if (ra) {
+      if (/^\s*\d+\s*$/.test(ra)) retry = Number(ra);
+      else { const t = Date.parse(ra); if (t) retry = Math.round((t - Date.now()) / 1000); }
+    }
+    return { status: res.status, ok: res.ok, text, retry: Math.max(0, retry || 0) };
   } finally {
     clearTimeout(timer);
   }
@@ -137,15 +154,15 @@ async function askPollinations(system, question, ms) {
   const got = await post(POLL_URL, {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
-    'User-Agent': 'byeolneoul/3.72 (+https://byeolneoul.vercel.app)'
+    'User-Agent': 'parallax/3.118 (+https://parallax-kr.vercel.app)'
   }, {
     model: POLL_MODEL,
     messages: [{ role: 'system', content: system }, { role: 'user', content: question }],
     max_tokens: 700,
     temperature: 0.4,
-    referrer: 'byeolneoul'
+    referrer: 'parallax'
   }, ms);
-  if (got.status === 402 || got.status === 429) throw fail('busy', got.status, got.text.slice(0, 200));
+  if (got.status === 402 || got.status === 429) throw fail('busy', got.status, got.text.slice(0, 200), got.retry);
   if (!got.ok) throw fail('upstream-' + got.status, got.status, got.text.slice(0, 200));
   const picked = pickAnswer(got.text);
   if (!picked.answer) throw fail('empty-answer', 502, picked.raw);
@@ -242,7 +259,10 @@ module.exports = async function handler(req, res) {
   const k = keyOf(req);
   const n = HITS.get(k) || 0;
   if (n >= DAILY) {
-    json(res, 429, { error: 'limit', left: 0, daily: DAILY });
+    /* 하루 15회 — 언제 다시 되는지(0시 KST까지 남은 초)를 그대로 알려 줍니다. */
+    const sec = kstMidnightLeft();
+    json(res, 429, { error: 'limit', left: 0, daily: DAILY, scope: 'ip', retry_after: sec, reset: '00:00 KST' },
+      { 'Retry-After': String(sec) });
     return;
   }
   HITS.set(k, n + 1);   // 먼저 자리를 잡고, 실패하면 돌려 놓습니다(답을 못 받았는데 횟수만 잃지 않게).
@@ -258,8 +278,12 @@ module.exports = async function handler(req, res) {
   } catch (e) {
     HITS.set(k, Math.max(0, (HITS.get(k) || 1) - 1));
     const code = e && (e.message === 'empty-answer' || e.message === 'busy') ? e.message : 'upstream';
-    /* 실패 원인을 바로 알 수 있게 상태·본문 첫부분을 짧게 돌려줍니다(키는 넣지 않습니다). */
+    /* 실패 원인을 바로 알 수 있게 상태·본문 첫부분을 짧게 돌려줍니다(키는 넣지 않습니다).
+       v3.118 — 상류가 준 Retry-After 초가 있으면 함께 내려 브라우저가 남은 초를 그대로 보여 줍니다. */
+    const retry = (e && e.retry) || 0;
+    const extra = retry ? { 'Retry-After': String(retry) } : null;
     json(res, 503, { error: code, status: (e && e.status) || 0, up: (e && e.up) || '',
-      left: Math.max(0, DAILY - (HITS.get(k) || 0)) });
+      retry_after: retry, scope: retry ? 'upstream' : '',
+      left: Math.max(0, DAILY - (HITS.get(k) || 0)) }, extra);
   }
 };

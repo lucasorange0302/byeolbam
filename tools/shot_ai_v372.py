@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""📸 별너울 v3.72 — 🤖 AI 천문 도우미 실제 AI 답변 화면 캡처 (실서버)
+"""📸 PARALLAX v3.118 — 🤖 AI 천문 도우미 실제 AI 답변 화면 캡처 (실서버)
 
   · https://parallax-kr.vercel.app — AI 도우미 열고 질문 → 실제 AI 답변 말풍선
-  · 무료 AI 한도(약 45초에 1회)에 걸리면 50초 뒤 다시 시도 (최대 3회)
+  · 무료 AI 제공자(Pollinations)가 HTTP 429 로 거절하면 화면에 뜬 **남은 초**를 읽어
+    그만큼만 기다립니다(대기 시간을 안 알려주면 이 사이트는 30초를 씁니다).
+    예전처럼 「약 45초에 1회」라고 가정하지 않습니다.
   · 모바일(390×844) · 데스크톱(1280×900) 두 장
 """
 import json
 import pathlib
+import re
 import sys
 import time
 
@@ -26,8 +29,20 @@ READ = """() => {
   const b = lastMsg ? [...lastMsg.querySelectorAll('.ai-bubble')] : [];
   return { last: b.length ? b[b.length - 1].textContent : '',
            metas: lastMsg ? [...lastMsg.querySelectorAll('.ai-meta')].map(e => e.textContent) : [],
+           cool: (document.getElementById('aiCool') || {}).textContent || '',
            badge: (document.getElementById('aiBadge') || {}).textContent };
 }"""
+
+COOL_READ = """() => {
+  const el = document.getElementById('aiCool');
+  const t = el && !el.hidden ? el.textContent : '';
+  const m = /(\\d+)\\s*초/.exec(t || '');
+  return { text: t, sec: m ? parseInt(m[1], 10) : 0 };
+}"""
+
+
+def is_limited(r):
+    return any(('HTTP 429' in m) or ('거절' in m) or ('한도' in m) for m in (r.get('metas') or []))
 
 
 def ask(pg, q):
@@ -37,10 +52,24 @@ def ask(pg, q):
         pg.wait_for_timeout(1500)
         r = pg.evaluate(READ)
         if r['last'] and 'typing' not in r['last'] and not r['last'].endswith('…'):
-            if any('붐벼' in m for m in r['metas']):
-                return r, True
-            return r, False
+            return r, is_limited(r)
     return pg.evaluate(READ), False
+
+
+def wait_left(pg):
+    """화면에 적힌 남은 초(또는 분·시간)를 초로. 없으면 0."""
+    c = pg.evaluate(COOL_READ)
+    if c['sec']:
+        return c['sec']
+    t = c.get('text') or ''
+    m = re.search(r'(\d+)\s*분', t)
+    if m:
+        return int(m.group(1)) * 60 + (int(re.search(r'(\d+)\s*초', t).group(1)) if re.search(r'(\d+)\s*초', t) else 0)
+    m = re.search(r'(\d+)\s*시간', t)
+    if m:
+        mm = re.search(r'(\d+)\s*분', t)
+        return int(m.group(1)) * 3600 + (int(mm.group(1)) * 60 if mm else 0)
+    return 0
 
 
 def shoot(br, w, h, name, mobile):
@@ -63,13 +92,17 @@ def shoot(br, w, h, name, mobile):
     pg.wait_for_timeout(400)
     pg.evaluate("() => { if (window.SpaceUI) SpaceUI.openAI(); }")
     pg.wait_for_timeout(700)
+    r = {}
     for attempt in range(3):
-        r, busy = ask(pg, '지금 오산에서 망원경 없이 볼 만한 천체 하나만 알려줘')
-        print(name, 'try', attempt + 1, 'busy=', busy, 'badge=', r['badge'])
+        r, limited = ask(pg, '지금 서울에서 망원경 없이 볼 만한 천체 하나만 알려줘')
+        print(name, 'try', attempt + 1, 'limited=', limited, 'badge=', r['badge'], '|', (r.get('cool') or '')[:80])
         print('  →', r['last'][:160].replace('\n', ' '))
-        if not busy:
+        if not limited:
             break
-        time.sleep(50)
+        sec = wait_left(pg)
+        if sec <= 0:
+            break
+        time.sleep(min(sec + 2, 300))
     pg.wait_for_timeout(400)
     pg.screenshot(path=str(OUT / name))
     ctx.close()
@@ -79,7 +112,7 @@ def shoot(br, w, h, name, mobile):
 with sync_playwright() as p:
     br = p.chromium.launch()
     r1 = shoot(br, 390, 844, 'v372-ai-live-mobile.png', True)
-    time.sleep(50)
+    time.sleep(3)
     r2 = shoot(br, 1280, 900, 'v372-ai-live-desktop.png', False)
     br.close()
 print(json.dumps({'mobile': r1, 'desktop': r2}, ensure_ascii=False)[:1200])

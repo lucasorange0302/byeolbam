@@ -2244,6 +2244,13 @@ body.red .sm-media img { filter: grayscale(1) sepia(1) hue-rotate(-35deg) satura
 /* v3.72 — AI 답변의 출처·남은 횟수·내장 도우미 폴백 안내 (말풍선 아래 작은 줄) */
 .ai-meta { font-size: 11px; line-height: 1.5; color: var(--faint); padding: 2px 4px 0; align-self: stretch; }
 .ai-meta.is-fallback { color: var(--accent); opacity: .85; }
+/* v3.118 — 무료 AI 한도(HTTP 429)로 쉬는 동안 남은 초를 계속 보여 주는 줄 */
+.ai-cool {
+  margin: 0; padding: 8px 16px 0; font-size: 11.5px; line-height: 1.5;
+  color: var(--accent); background: rgba(255, 212, 121, .06);
+  border-top: 1px solid rgba(255, 212, 121, .16);
+}
+.ai-cool[hidden] { display: none; }
 .ai-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .ai-chip {
   padding: 6px 10px; border-radius: 999px; background: var(--panel-hi); border: 1px solid var(--border);
@@ -30401,6 +30408,7 @@ window.DDay = (function () {
       '    <textarea id="aiInput" rows="1" placeholder="천문 질문을 적어 주세요" aria-label="질문 입력"></textarea>' +
       '    <button class="btn btn-primary" id="aiSend" type="submit">보내기</button>' +
       '  </form>' +
+      '  <p class="ai-cool" id="aiCool" role="status" hidden></p>' +
       '</div>';
     document.body.appendChild(d);
 
@@ -30547,7 +30555,7 @@ window.DDay = (function () {
     var log = $('#aiLog');
     if (!log) return;
     log.innerHTML = '<div class="ai-msg bot"><div class="ai-bubble">안녕하세요! 패럴랙스의 <strong>AI 천문 도우미</strong>입니다.<br>' +
-      '이 사이트의 <strong>오늘 밤 하늘 정보</strong>(관측지·시각·달·행성·도감)를 알고 답하고, AI 답변은 <strong>하루 15회까지 무료</strong>입니다. 무료 AI가 붐빈 때는 내장 도우미가 대신 답합니다. ⚙️에서 Gemini·OpenAI 키를 넣으면 더 자유로운 질문도 가능합니다.<br>' +
+      '이 사이트의 <strong>오늘 밤 하늘 정보</strong>(관측지·시각·달·행성·도감)를 알고 답하고, AI 답변은 <strong>하루 15회까지 무료</strong>입니다. 무료 AI 제공자(Pollinations)가 요청을 거절(HTTP 429)하면 내장 도우미가 대신 답하고, 다시 되는 시각은 남은 초로 알려 드립니다. ⚙️에서 Gemini·OpenAI 키를 넣으면 더 자유로운 질문도 가능합니다.<br>' +
       '지금 상태: <span id="aiCtxLine">' + esc(contextLine()) + '</span></div></div>';
   }
 
@@ -30655,24 +30663,45 @@ window.DDay = (function () {
       wireAnswer(typing);
       finish();
     }
-    function fallbackTo(code) {
+    function fallbackTo(code, info) {
       AI.server = code === 429 ? 'limit' : 'off';
-      var note = aiFallbackNote(code);
+      var note = aiFallbackNote(code, info);
       typing.innerHTML = (note ? '<div class="ai-meta is-fallback">' + note + '</div>' : '') + localAnswer(q);
       syncAI();
       wireAnswer(typing);
       finish();
     }
 
+    /* 이 기기에서 방금 거절당해 쉬는 중이면 요청을 보내지 않고 남은 초를 그대로 보여 줍니다. */
+    var cooling = aiCoolRead();
+    if (cooling) {
+      fallbackTo('busy', { retryAfter: aiCoolLeft(cooling), status: cooling.status || 429, cached: true });
+      return;
+    }
     /* 하루 15회는 이 기기에서도 세어 둡니다(서버 한도와 별개로 화면 표시·남용 방지). */
-    if (aiRemain() <= 0) { fallbackTo(429); return; }
+    if (aiRemain() <= 0) { fallbackTo(429, { scope: 'device' }); return; }
     askDirect(q).then(function (ans) {
+      aiCoolClear();
       answerWith(ans, 'direct');
     }, function (e1) {
       askServer(q).then(function (r) {
+        aiCoolClear();
         answerWith(r.answer, 'server');
       }, function (e2) {
-        fallbackTo((e2 && e2.code) || (e1 && e1.code));
+        /* 서버가 '그냥 실패(503·연결)'면 직접 호출이 받은 429(한도) 쪽이 더 정확한 이유입니다. */
+        var c1 = e1 && e1.code, c2 = e2 && e2.code;
+        var vague = !c2 || c2 === 'upstream' || c2 === 'empty' || c2 === 'empty-answer' ||
+          c2 === 'network' || c2 === 'timeout' || c2 === 'static' || c2 === 503;
+        var code = (vague && c1 === 'busy') ? 'busy' : c2;
+        var info = (code === 'busy')
+          ? { retryAfter: (e1 && e1.retryAfter) || 0, status: (e1 && e1.status) || 429, scope: 'provider' }
+          : { retryAfter: (e2 && e2.retryAfter) || 0, status: (e2 && e2.status) || 0, scope: (e2 && e2.scope) || '' };
+        /* 거절(429/402)이면 다시 될 때까지 이 브라우저에서 기다립니다.
+           제공자의 Retry-After 가 있으면 그 초, 없으면 우리가 정한 30초 — 둘 다 화면에 적습니다. */
+        if (code === 'busy' && info.scope !== 'device') {
+          aiCoolSet(info.retryAfter || AI_COOL_DEFAULT, info);
+        }
+        fallbackTo(code, info);
       });
     });
   }
@@ -30690,6 +30719,80 @@ window.DDay = (function () {
     '6. 위험하거나 관측과 무관한 요청(타인 비방, 불법, 개인정보)은 정중히 거절한다.'
   ].join('\n');
   var AI_DAILY = 15;
+  /* v3.118 — 「무료 AI가 붐벼서」는 사실이 아닙니다. 실제로는 제공자가 **HTTP 429로 거절**한
+     것이고, 다시 되는 시각은 Retry-After(초)로 옵니다. 그 값을 그대로 쓰고, 없으면
+     이 브라우저에서만 30초 쉬었다가 다시 보냅니다(그 사실도 화면에 적습니다). */
+  var AI_COOL_KEY = 'ob.ai.cool';
+  var AI_COOL_DEFAULT = 30;            // 제공자가 대기 시간을 안 알려줬을 때 이 기기에서 쉬는 초
+  function aiCoolRead() {
+    try {
+      var o = JSON.parse(localStorage.getItem(AI_COOL_KEY) || '{}');
+      return (o && o.until > Date.now()) ? o : null;
+    } catch (e) { return null; }
+  }
+  function aiCoolLeft(c) {
+    c = c || aiCoolRead();
+    return c ? Math.max(0, Math.ceil((c.until - Date.now()) / 1000)) : 0;
+  }
+  function aiCoolSet(sec, info) {
+    sec = Math.max(1, Math.round(Number(sec) || 0));
+    var o = { until: Date.now() + sec * 1000, sec: sec, at: Date.now(),
+      status: (info && info.status) || 0, source: (info && info.source) || '' };
+    try { localStorage.setItem(AI_COOL_KEY, JSON.stringify(o)); } catch (e) { }
+    aiCoolTick();
+  }
+  function aiCoolClear() { try { localStorage.removeItem(AI_COOL_KEY); } catch (e) { } aiCoolTick(); }
+  function fmtLeft(sec) {
+    sec = Math.max(0, Math.round(sec));
+    if (sec < 60) return sec + '초';
+    var m = Math.floor(sec / 60), s2 = sec % 60;
+    if (sec < 3600) return m + '분' + (s2 ? ' ' + s2 + '초' : '');
+    var h = Math.floor(sec / 3600); m = Math.floor((sec % 3600) / 60);
+    return h + '시간' + (m ? ' ' + m + '분' : '');
+  }
+  /* 다음 0시(KST)까지 남은 초 — 무료 AI 하루 한도가 다시 채워지는 시각입니다. */
+  function kstMidnightLeft() {
+    var now = Date.now(), k = now + 9 * 3600000;
+    var next = Math.ceil(k / 86400000) * 86400000 - 9 * 3600000;
+    return Math.max(1, Math.round((next - now) / 1000));
+  }
+  /* 응답 헤더 Retry-After(초 또는 날짜) → 초. 없으면 본문의 retry_after. */
+  function readRetryAfter(r, j) {
+    var v = 0;
+    try {
+      var h = (r && r.headers && r.headers.get) ? r.headers.get('Retry-After') : '';
+      if (h) {
+        if (/^\s*\d+\s*$/.test(String(h))) v = Number(h);
+        else { var t = Date.parse(h); if (t) v = Math.round((t - Date.now()) / 1000); }
+      }
+    } catch (e) { }
+    if (!v && j) v = Number(j.retry_after || j.retryAfter || (j.error && j.error.retry_after) || 0);
+    return Math.max(0, Math.round(v || 0));
+  }
+  var coolTimer = null;
+  function aiCoolTick() {
+    var el = document.getElementById('aiCool');
+    var send = document.getElementById('aiSend');
+    var c = aiCoolRead(), left = aiCoolLeft(c);
+    if (left > 0) {
+      if (el) {
+        el.hidden = false;
+        el.textContent = '⏳ 무료 AI 제공자가 요청을 거절(HTTP ' + (c.status || 429) + ') — ' +
+          fmtLeft(left) + ' 뒤 다시 이용할 수 있습니다. 그동안 내장 도우미가 답합니다.';
+      }
+      if (send) { send.disabled = true; send.textContent = left + '초'; }
+      if (!coolTimer) {
+        coolTimer = setInterval(function () {
+          if (aiCoolLeft() > 0) aiCoolTick();
+          else { clearInterval(coolTimer); coolTimer = null; aiCoolTick(); }
+        }, 1000);
+      }
+    } else {
+      if (coolTimer) { clearInterval(coolTimer); coolTimer = null; }
+      if (el) { el.hidden = true; el.textContent = ''; }
+      if (send && !AI.busy) { send.disabled = false; send.textContent = '보내기'; }
+    }
+  }
   function aiDay() { var d = new Date(Date.now() + 9 * 3600000); return d.toISOString().slice(0, 10); }
   function aiUsed() {
     try {
@@ -30715,7 +30818,7 @@ window.DDay = (function () {
           { role: 'system', content: AI_SYSTEM + '\n\n[사이트 데이터]\n' + ctx },
           { role: 'user', content: String(q).slice(0, 400) }
         ],
-        max_tokens: 700, temperature: 0.4, referrer: 'byeolneoul'
+        max_tokens: 700, temperature: 0.4, referrer: 'parallax'
       });
       var ctrl = window.AbortController ? new AbortController() : null;
       var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
@@ -30727,8 +30830,13 @@ window.DDay = (function () {
         return r.text().then(function (t) {
           var j = null;
           try { j = JSON.parse(t); } catch (e) { j = null; }
-          if (r.status === 402 || r.status === 429) { var e1 = new Error('busy'); e1.code = 'busy'; throw e1; }
-          if (!r.ok) { var e2 = new Error('http ' + r.status); e2.code = 'http-' + r.status; throw e2; }
+          if (r.status === 402 || r.status === 429) {
+            var e1 = new Error('busy'); e1.code = 'busy';
+            e1.status = r.status;                       // 402(결제 필요) / 429(요청 한도)
+            e1.retryAfter = readRetryAfter(r, j);        // 제공자가 알려준 대기 초(없으면 0)
+            throw e1;
+          }
+          if (!r.ok) { var e2 = new Error('http ' + r.status); e2.code = 'http-' + r.status; e2.status = r.status; throw e2; }
           var msg = j && j.choices && j.choices[0] && j.choices[0].message;
           var ans = msg && typeof msg.content === 'string' ? msg.content.trim() : '';
           if (!ans) { var e3 = new Error('empty'); e3.code = 'empty'; throw e3; }
@@ -30762,12 +30870,19 @@ window.DDay = (function () {
         return r.text().then(function (t) {
           var j = null;
           try { j = JSON.parse(t); } catch (e) { j = null; }
-          if (r.status === 429) { var e1 = new Error('limit'); e1.code = 429; throw e1; }
+          if (r.status === 429) {
+            var e1 = new Error('limit'); e1.code = 429; e1.status = 429;
+            e1.retryAfter = readRetryAfter(r, j);
+            e1.scope = (j && j.scope) || 'ip';
+            throw e1;
+          }
           if (r.status === 404 || r.status === 405 || r.status === 501) { var e2 = new Error('static'); e2.code = 'static'; throw e2; }
           if (!r.ok) {
             /* v3.72 — 503 이면 본문의 error(busy/upstream/empty-answer)를 그대로 코드로 씁니다. */
             var code = (r.status === 503 && j && j.error) ? j.error : r.status;
-            var e3 = new Error('http ' + r.status); e3.code = code; throw e3;
+            var e3 = new Error('http ' + r.status); e3.code = code; e3.status = r.status;
+            e3.retryAfter = readRetryAfter(r, j);
+            throw e3;
           }
           if (!j || !j.answer) { var e4 = new Error('empty'); e4.code = 'empty'; throw e4; }
           resolve({ answer: String(j.answer), left: j.left });
@@ -30781,11 +30896,44 @@ window.DDay = (function () {
     });
   }
 
-  function aiFallbackNote(code) {
-    if (code === 429) return '🎫 오늘 무료 AI 답변 한도(15회)를 다 써서 내장 도우미가 답합니다.';
-    if (code === 'busy') return '🤖 무료 AI가 잠시 붐벼서(약 1분에 한 번) 내장 도우미가 답합니다. 잠시 뒤 다시 물어보세요.';
-    if (code === 'upstream' || code === 503) return '🤖 AI가 잠시 답하지 못해 내장 도우미가 답합니다.';
-    if (code === 'empty' || code === 'empty-answer') return '🤖 AI 답변이 비어 있어 내장 도우미가 답합니다.';
+  /* AI 가 답하지 못한 이유를 **사실대로** 적습니다.
+     · 코드 429/402 = 제공자가 요청을 거절한 것(한도 초과). 다시 되는 시각은 Retry-After(초)로
+       오면 그 값을, 없으면 우리가 정한 이 기기 대기(AI_COOL_DEFAULT초)를 적습니다.
+     · 429(하루 15회)는 기기 한도와 IP 한도를 구분하고, 초기화는 0시(KST)입니다.
+     · 그 밖(빈 답·연결 실패)은 확인된 상태 코드만 적고 추측하지 않습니다. */
+  function aiFallbackNote(code, info) {
+    info = info || {};
+    var st = info.status ? '(HTTP ' + info.status + ')' : '';
+    if (code === 429) {
+      if (info.scope === 'device') {
+        return '🎫 이 기기에서 오늘 무료 AI 한도(15회)를 다 썼습니다. 매일 0시(KST)에 다시 채워집니다 — ' +
+          fmtLeft(kstMidnightLeft()) + ' 뒤(00:00) 다시 이용할 수 있습니다. 그동안 내장 도우미가 답합니다.';
+      }
+      var sec = info.retryAfter || kstMidnightLeft();
+      return '🎫 오늘 이 인터넷 주소(IP)의 무료 AI 한도(15회)를 다 썼습니다. 0시(KST)에 초기화됩니다 — ' +
+        fmtLeft(sec) + ' 뒤 다시 이용할 수 있습니다. 그동안 내장 도우미가 답합니다.';
+    }
+    if (code === 'busy') {
+      var left = info.retryAfter || aiCoolLeft();
+      var reason = '무료 AI 제공자(Pollinations)가 요청을 거절했습니다' + (st || '(HTTP 429)');
+      if (info.cached) {
+        return '⏳ ' + reason + ' — 이 브라우저는 ' + fmtLeft(left) + ' 더 기다립니다. ' +
+          fmtLeft(left) + ' 뒤 다시 이용할 수 있습니다. 그동안 내장 도우미가 답합니다.';
+      }
+      if (info.retryAfter) {
+        return '🤖 ' + reason + '. 제공자가 알려준 대기 시간은 ' + fmtLeft(info.retryAfter) +
+          ' — ' + fmtLeft(left) + ' 뒤 다시 이용할 수 있습니다. 그동안 내장 도우미가 답합니다.';
+      }
+      return '🤖 ' + reason + '. 대기 시간은 안내되지 않아 이 브라우저에서 ' + AI_COOL_DEFAULT +
+        '초간 요청을 보내지 않습니다 — ' + fmtLeft(left || AI_COOL_DEFAULT) +
+        ' 뒤 다시 이용할 수 있습니다. 그동안 내장 도우미가 답합니다.';
+    }
+    if (code === 'upstream' || code === 503) {
+      return '🤖 AI 제공자가 답하지 못했습니다' + (st || '(HTTP 503)') + '. 내장 도우미가 답합니다.';
+    }
+    if (code === 'empty' || code === 'empty-answer') {
+      return '🤖 AI가 빈 답을 보내 와서 내장 도우미가 답합니다.';
+    }
     return '';   // 정적 호스팅·오프라인·시간 초과 — 조용히 내장 도우미로
   }
 
@@ -31119,6 +31267,7 @@ window.DDay = (function () {
     if (!d) return;
     d.hidden = false;
     refreshCtxLine();               // v3.105 — 늦게 도착한 구름·강수로 바뀐 관측지수를 다시 찍습니다
+    aiCoolTick();                   // v3.118 — 무료 AI 한도로 쉬는 중이면 남은 초를 바로 보여 줍니다
     document.body.classList.add('space-lock');
     if (window.SkyHist) SkyHist.open('aiDrawer', spaceClose);
     setTimeout(function () { var i = $('#aiInput'); if (i) i.focus(); }, 60);

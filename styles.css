@@ -2173,6 +2173,13 @@ body.red .sm-media img { filter: grayscale(1) sepia(1) hue-rotate(-35deg) satura
 /* v3.72 — AI 답변의 출처·남은 횟수·내장 도우미 폴백 안내 (말풍선 아래 작은 줄) */
 .ai-meta { font-size: 11px; line-height: 1.5; color: var(--faint); padding: 2px 4px 0; align-self: stretch; }
 .ai-meta.is-fallback { color: var(--accent); opacity: .85; }
+/* v3.118 — 무료 AI 한도(HTTP 429)로 쉬는 동안 남은 초를 계속 보여 주는 줄 */
+.ai-cool {
+  margin: 0; padding: 8px 16px 0; font-size: 11.5px; line-height: 1.5;
+  color: var(--accent); background: rgba(255, 212, 121, .06);
+  border-top: 1px solid rgba(255, 212, 121, .16);
+}
+.ai-cool[hidden] { display: none; }
 .ai-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .ai-chip {
   padding: 6px 10px; border-radius: 999px; background: var(--panel-hi); border: 1px solid var(--border);

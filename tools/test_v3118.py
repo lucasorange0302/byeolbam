@@ -336,6 +336,98 @@ def run():
             except Exception as e:
                 ok('H /api/gaia 점검', False, str(e)[:200])
 
+        # --------------------------------------------------- K · AI 한도 안내(사실)
+        # 무료 AI(Pollinations)가 429 로 거절할 때: 헤더 Retry-After(42초)를 그대로 보여 주고,
+        # 이 브라우저는 그동안 보내지 않으며 남은 초가 줄어드는지 봅니다.
+        ctx, pg, errs, st_ai = open_ctx(br, 'mobile', 'live', 390, 844, True, session=V.MEMBER, automate=True)
+        calls = {'direct': 0, 'server': 0}
+
+        def ai_direct(route):
+            calls['direct'] += 1
+            route.fulfill(status=429, headers={'Retry-After': '42', 'Access-Control-Allow-Origin': '*',
+                                                'Access-Control-Expose-Headers': 'Retry-After'},
+                          content_type='application/json', body='{"error":"rate_limit"}')
+
+        mode = {'server': '503'}
+
+        def ai_server(route):
+            calls['server'] += 1
+            if mode['server'] == '429':
+                route.fulfill(status=429, headers={'Retry-After': '3600'},
+                              content_type='application/json',
+                              body=json.dumps({'error': 'limit', 'scope': 'ip', 'retry_after': 3600}))
+            else:
+                route.fulfill(status=503, content_type='application/json', body='{"error":"upstream"}')
+
+        pg.route('https://text.pollinations.ai/**', ai_direct)
+        pg.route('**/api/ask', ai_server)
+        pg.evaluate("""() => { try { localStorage.removeItem('ob.ai.cool'); localStorage.removeItem('ob.ai.usage'); } catch (e) {} }""")
+        pg.evaluate("() => { const b = document.querySelector('[data-open=\"ai\"]'); if (b) b.click(); }")
+        pg.wait_for_timeout(500)
+        pg.fill('#aiInput', '오늘 밤 뭐 보면 좋아?')
+        pg.click('#aiSend')
+        pg.wait_for_timeout(1800)
+        k1 = pg.evaluate("""() => ({
+          meta: (document.querySelectorAll('#aiDrawer .ai-meta.is-fallback').length ? [...document.querySelectorAll('#aiDrawer .ai-meta.is-fallback')].pop().textContent : ''),
+          cool: (document.getElementById('aiCool') || {}).textContent || '',
+          coolShown: !!(document.getElementById('aiCool') && !document.getElementById('aiCool').hidden),
+          sendDisabled: !!(document.getElementById('aiSend') || {}).disabled,
+          sendText: (document.getElementById('aiSend') || {}).textContent || '',
+          all: (document.getElementById('aiDrawer') || document.body).innerText
+        })""")
+        ok('K1 429 + Retry-After:42 — 안내에 「42초」와 HTTP 429 를 사실대로',
+           'HTTP 429' in k1['meta'] and '42초' in k1['meta'] and '붐벼서' not in k1['all'], k1['meta'])
+        ok('K2 쉬는 동안 남은 초를 계속 표시(버튼 잠금 · aiCool 줄)',
+           k1['coolShown'] and '초' in k1['cool'] and k1['sendDisabled'], k1['cool'])
+        n1, n2 = calls['direct'], calls['server']
+        pg.wait_for_timeout(3000)
+        k2 = pg.evaluate("() => (document.getElementById('aiCool') || {}).textContent || ''")
+        ok('K3 남은 초가 줄어듦(3초 뒤 42→약 39초)', ('39초' in k2 or '40초' in k2 or '38초' in k2), k2)
+        ok('K4 쉬는 동안에는 제공자에게 다시 보내지 않음', calls['direct'] == n1 and calls['server'] == n2, calls)
+
+        # Retry-After 가 없으면: 이 브라우저가 정한 30초를 그 사실과 함께 표시(숫자를 지어내지 않음)
+        pg.evaluate("""() => { try { localStorage.removeItem('ob.ai.cool'); } catch (e) {} }""")
+        pg.unroute('https://text.pollinations.ai/**')
+        pg.route('https://text.pollinations.ai/**', lambda route: route.fulfill(
+            status=429, content_type='application/json', body='{"error":"rate_limit"}'))
+        pg.wait_for_timeout(1200)   # 쿨다운 타이머가 버튼을 다시 열 때까지
+        pg.fill('#aiInput', '달은 언제 떠?')
+        pg.click('#aiSend')
+        pg.wait_for_timeout(1500)
+        k5 = pg.evaluate("() => (document.querySelectorAll('#aiDrawer .ai-meta.is-fallback').length ? [...document.querySelectorAll('#aiDrawer .ai-meta.is-fallback')].pop().textContent : '')")
+        ok('K5 Retry-After 없음 — 「안내되지 않아 30초간」을 사실대로',
+           '안내되지 않아' in k5 and '30초' in k5 and '붐벼서' not in k5, k5)
+
+        # 서버 429 — IP 하루 한도, 서버가 준 3600초를 「1시간」으로
+        mode['server'] = '429'
+        pg.evaluate("""() => { try { localStorage.removeItem('ob.ai.cool'); } catch (e) {} }""")
+        pg.unroute('https://text.pollinations.ai/**')
+        pg.route('https://text.pollinations.ai/**', lambda route: route.fulfill(
+            status=503, content_type='application/json', body='{"error":"upstream"}'))
+        pg.wait_for_timeout(1200)   # 쿨다운 타이머가 버튼을 다시 열 때까지
+        pg.fill('#aiInput', 'M42는 어디에 있어?')
+        pg.click('#aiSend')
+        pg.wait_for_timeout(1600)
+        k6 = pg.evaluate("() => (document.querySelectorAll('#aiDrawer .ai-meta.is-fallback').length ? [...document.querySelectorAll('#aiDrawer .ai-meta.is-fallback')].pop().textContent : '')")
+        ok('K6 서버 429(IP) — 남은 시간 3600초를 「1시간」으로 · 0시 초기화 안내',
+           'IP' in k6 and ('1시간' in k6) and '0시' in k6, k6)
+
+        # 이 기기 15회를 다 쓴 경우 — 0시까지 남은 시간을 계산해 표시
+        pg.evaluate("""() => { const d = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+          localStorage.setItem('ob.ai.usage', JSON.stringify({ day: d, n: 15 }));
+          localStorage.removeItem('ob.ai.cool'); }""")
+        pg.wait_for_timeout(1200)   # 쿨다운 타이머가 버튼을 다시 열 때까지
+        pg.fill('#aiInput', '안드로메다 어떻게 찾아?')
+        pg.click('#aiSend')
+        pg.wait_for_timeout(1200)
+        k7 = pg.evaluate("() => (document.querySelectorAll('#aiDrawer .ai-meta.is-fallback').length ? [...document.querySelectorAll('#aiDrawer .ai-meta.is-fallback')].pop().textContent : '')")
+        ok('K7 이 기기 15회 한도 — 「0시(KST)까지 남은 시간」을 계산해 표시',
+           '이 기기' in k7 and '15회' in k7 and '0시' in k7 and ('시간' in k7 or '분' in k7), k7)
+        ok('K8 「붐벼서」 같은 두루뭉술한 표현이 화면 어디에도 없음',
+           '붐벼서' not in pg.evaluate("() => document.body.innerText"), '')
+        ok('K9 AI 한도 흐름 콘솔 오류 0', not errs, errs[:2])
+        ctx.close()
+
         # --------------------------------------------------------- I · 화면
         for name, w, h, mob, ua in [('ph360', 360, 800, True, UA_IPHONE), ('ph390', 390, 844, True, UA_IPHONE),
                                     ('tab768', 768, 1024, True, UA_IPAD), ('tab1024', 1024, 768, True, UA_IPAD),

@@ -620,7 +620,7 @@ def check_F(pg, base):
     after = pg.evaluate("() => { try { const o = JSON.parse(localStorage.getItem('ob.ai.usage')||'{}'); return o.n||0; } catch(e){ return 0; } }")
     ok('F3 브라우저 직접 200 → AI 답변 말풍선 + 「오늘 N회 남음」', '직접 호출 AI 답변입니다' in r3['last']
        and any(re.search(r'오늘 \d+회 남음', m) for m in r3['metas']) and not r3['err'], r3)
-    ok('F3b 배지「별너울 AI」', r3['badge'] == '별너울 AI', r3['badge'])
+    ok('F3b 배지「패럴랙스 AI」', r3['badge'] == '패럴랙스 AI', r3['badge'])
     ok('F3c 이 기기 일일 카운터 +1 (서버 호출 없이도 표시가 맞음)', after == before + 1,
        {'before': before, 'after': after})
     sent = direct['seen'][-1] if direct['seen'] else {}
