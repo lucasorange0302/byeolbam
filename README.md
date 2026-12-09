@@ -47,8 +47,9 @@
 - 신규 검사 `test_v3118` K1~K9 — Retry-After 42초 → “42초” · 남은 초 감소(41→38) · 쉬는 동안 재요청 0 · 헤더 없음 → “안내되지 않아 30초간” · 서버 3600초 → “1시간” · 기기 한도 → “0시까지 2시간 58분” · 화면에 “붐벼서” 없음.
 
 ### ✅ 검증 (2026-12-09 20:40)
-- 신규 `tools/test_v3118.py` — **로컬 44/44 · Vercel 47/47 · GitHub Pages 44/44**. (Vercel 만 `/api/gaia` 3검사 추가)
-  파일 11 · 네 판 2 · 설명서 3 · 툴팁·첫 안내 4 · 표본 걸러 보기 6 · 기록 가드 4 · 서비스 워커 4(parallax-core 생성·옛 캐시 삭제·gaia 캐시 보존) · API 3 · 5뷰포트 넘침 5 · 스크린샷 2.
+- 신규 `tools/test_v3118.py` — **로컬 53/53 · Vercel 56/56 · GitHub Pages 53/53**. (Vercel 만 `/api/gaia` 3검사 추가)
+  파일 11 · 네 판 2 · 설명서 3 · 툴팁·첫 안내 4 · 표본 걸러 보기 6 · 기록 가드 4 · 서비스 워커 4(parallax-core 생성·옛 캐시 삭제·gaia 캐시 보존) · **AI 한도 안내 9(Retry-After 42초·남은 초 감소·재요청 0·30초 폴백·IP 3600초·기기 0시)** · API 3 · 5뷰포트 넘침 5 · 스크린샷 2.
+- `test_v372` — F1~F8(AI 폴백·한도·직접 호출)·G1~G6(판·파일) **전부 통과**(Vercel·로컬). G 는 v3.83 고정 표기를 README 최신 판과 비교하도록 정비.
 - 기존: `audit_v3112_devices` **59/59**(Vercel, 5뷰포트 17화면+흐름) · `sweep_v399_live` **m390 41/41 · d1280 39/39**(콘솔 오류 0 · 가로 넘침 0 · 자체 자산 실패 0) · `test_v3117` **90/90** · `test_v3116` **19/19** · `test_v3115` **51/51** — 모두 Vercel 실서버.
 - `/api/gaia` — **200 · 3.0초 · DR4(esa-dr4) 60별**, `diag=1` 흔적 `heidelberg 400(1.0초) → esa-dr4 200(3.0초)` · `no-store` · 좌표 오류 **400 `field=ra`**.
 - HTTP — `parallax-kr.vercel.app` **200** · `lucasorange0302.github.io/parallax/` **200** · 옛 `byeolneoul.vercel.app` **200**.

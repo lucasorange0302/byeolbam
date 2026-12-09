@@ -683,15 +683,26 @@ def check_G():
     sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
     idx = (ROOT / 'index.html').read_text(encoding='utf-8')
     readme = (ROOT / 'README.md').read_text(encoding='utf-8')
-    ok('G1 APP_RELEASE 38 · APP_PATCH 3 (v3.83)', re.search(r"APP_RELEASE = '38'", app) is not None
-       and re.search(r"APP_PATCH = '3'", app) is not None, {})
-    ok('G2 sw.js VERSION 2026-12-01.2', "var VERSION = '2026-12-01.2'" in sw, {})
-    ok('G3 index.html 표기 별너울 v3.83', '별너울 v3.83' in idx, {})
-    pages = ['mobile.html', 'desktop.html', '별너울지도.html']
-    bad = [p for p in pages if '별너울 v3.83' not in (ROOT / p).read_text(encoding='utf-8')]
-    ok('G4 생성 페이지 3종도 v3.72 · v3.71 잔여 0', not bad
-       and all('별너울 v3.71' not in (ROOT / p).read_text(encoding='utf-8') for p in pages), {'bad': bad})
-    ok('G5 README (37.2) 항목 추가', '(37.2)' in readme, {})
+    # v3.118 — 다음 회차에도 깨지지 않게 현재 판을 app.js·README 에서 읽어 비교합니다.
+    _n = int(re.search(r"const APP_RELEASE = '(\d+)'", app).group(1))
+    _p = int(re.search(r"const APP_PATCH = '(\d*)'", app).group(1) or 0)
+    ver = 'PARALLAX v%d.%d' % (_n // 10, (_n % 10) * 10 + _p)
+    _rdv = re.search(r'「v(\d+\.\d+)」', readme)
+    ok('G1 APP_RELEASE·APP_PATCH → %s (README 최신과 일치)' % ver,
+       ver == 'PARALLAX v' + (_rdv.group(1) if _rdv else ''), {'ver': ver})
+    _rdsw = None
+    for _ln in readme.splitlines():
+        if '`sw.js` `VERSION`' in _ln and '**' in _ln:
+            _rdsw = _ln.split('**')[1]
+            break
+    _swv = re.search(r"var VERSION = '([^']+)'", sw).group(1)
+    ok('G2 sw.js VERSION 이 README 최신 sw 판과 같음(%s)' % _swv, bool(_rdsw) and _swv == _rdsw, {'sw': _swv, 'readme': _rdsw})
+    ok('G3 index.html 표기 %s' % ver, ver in idx, {})
+    pages = ['mobile.html', 'desktop.html', '패럴랙스지도.html']
+    bad = [p for p in pages if ver not in (ROOT / p).read_text(encoding='utf-8')]
+    ok('G4 생성 페이지 3종도 %s · 옛 이름 표기 잔여 0' % ver, not bad
+       and all('별너울 v' not in (ROOT / p).read_text(encoding='utf-8') for p in pages), {'bad': bad})
+    ok('G5 README 최신 업데이트 항목(40.x)', re.search(r'## 2026-\d\d-\d\d 업데이트 \(40\.\d+\)', readme) is not None, {})
     api = (ROOT / 'api' / 'ask.js').read_text(encoding='utf-8')
     ok('G6 api/ask.js — Pollinations 1순위 · 15회 · 400/1200자',
        'https://text.pollinations.ai/openai' in api and 'DAILY = 15' in api
