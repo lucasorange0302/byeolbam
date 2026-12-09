@@ -1850,7 +1850,7 @@
      HYG 11만 6천 별은 숫자 색인 그대로 들고 있다가(메모리 절약) 화면에 보이는 60개만
      카드로 만듭니다. 이름·번호 검색은 StarIndex 가, 상세 카드는 SpaceUI 가 맡습니다. */
   const UC = {
-    page: 0, per: 60, con: '', viewKey: '', rows: null, catN: -1, starN: -1,
+    page: 0, con: '', viewKey: '', rows: null, catN: -1, starN: -1,
     view: null, total: 0, pages: 1, labels: null, starCount: 0
   };
   const UC_SEASONS = ['봄', '여름', '가을', '겨울'];
@@ -2141,6 +2141,11 @@
     return (s && s.value) || 'mess';
   }
 
+  /* 한 쪽에 담는 카드 수 — 폰은 24장(스크롤이 너무 길지 않게), 넓은 화면은 60장. */
+  function ucPer() {
+    return (window.innerWidth && window.innerWidth <= 620) ? 24 : 60;
+  }
+
   function ucView(c) {
     const q = state.filter.q.trim();
     const nq = searchNorm(q);
@@ -2419,7 +2424,7 @@
     UC.viewKey = key;
     UC.conHits = v.con || [];
     UC.starHits = v.stars || [];
-    UC.pages = Math.max(1, Math.ceil(v.total / UC.per));
+    UC.pages = Math.max(1, Math.ceil(v.total / ucPer()));
     if (UC.page >= UC.pages) UC.page = UC.pages - 1;
     if (UC.page < 0) UC.page = 0;
     ucPaint(c);
@@ -2429,8 +2434,9 @@
     const grid = $('#catalogGrid');
     if (!grid || !UC.view) return;
     const q = state.filter.q.trim();
-    const start = UC.page * UC.per;
-    const end = Math.min(UC.total, start + UC.per);
+    const per = ucPer();
+    const start = UC.page * per;
+    const end = Math.min(UC.total, start + per);
     const slice = UC.view.slice(start, end);
     grid.innerHTML = slice.map(function (entry) {
       if (entry && entry.k === 'con') return ucConCard(entry.con, c);
@@ -4483,6 +4489,9 @@
     return (b > 0 ? b + 8 : 44) + 9;
   }
 
+  /* v3.122 — 별자리 그림 파일이 늦게 도착할 때 다시 그리기 위한 타이머 */
+  let artRetry = 0, artRetryT = 0;
+
   function kickLive() {
     if (live.sensor) { trackStart(); return; }
     if (live.raf) return;
@@ -6442,11 +6451,12 @@
       const artFade = clamp((fovDeg - 6) / 14, 0, 1) * (1 - dayF * 0.96);
       if (artFade <= 0.02) return;
       const color = isRed() ? '#ff9a74' : '#cfe0ff';
+      let pending = 0;                 // v3.122 — 아직 받는 중인 그림 수
       D.constellations.forEach(function (con) {
         const it = ConArt.item(con.abbr);
         if (!it) return;
         const image = ConArt.image(con.abbr);
-        if (!image) return;
+        if (!image) { pending += 1; return; }
         const aff = ConArt.affine(it);
         if (!aff) return;
         const cs = ConArt.corners(it, aff);
@@ -6475,6 +6485,14 @@
         ctx.setTransform(live.dpr, 0, 0, live.dpr, 0, 0);
         live.artDrawn += 1;
       });
+      /* v3.122 — 그림 파일이 늦게 도착하거나 첫 프레임에 하나도 못 그렸으면 몇 번 더 그립니다.
+         (네트워크가 느린 순간에 그림이 통째로 안 뜨던 문제) */
+      if (pending === 0 && live.artDrawn > 0) { artRetry = 0; clearTimeout(artRetryT); }
+      if ((pending > 0 || live.artDrawn === 0) && artRetry < 8) {
+        artRetry += 1;
+        clearTimeout(artRetryT);
+        artRetryT = setTimeout(function () { liveDirty = true; kickLive(); }, 450);
+      }
     })();
 
     for (let i = 0; i < D.stars.length; i++) {
@@ -13011,8 +13029,10 @@
       const mess = [];
       UC.rows.forEach(function (r) { const n = ucMessNo(r); if (n) mess.push(n); });
       mess.sort(function (a, b) { return a - b; });
-      return { total: UC.rows.length, catN: UC.catN, starN: UC.starN,
-        mess: mess.length, messNums: mess, view: UC.total, pages: UC.pages };
+      const per = ucPer();
+      return { total: UC.rows.length, catN: UC.catN, starN: UC.starN, per: per,
+        mess: mess.length, messNums: mess, view: UC.total,
+        pages: Math.max(1, Math.ceil(UC.rows.length / per)) };
     }
   };
 

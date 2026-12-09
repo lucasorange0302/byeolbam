@@ -48,7 +48,12 @@
       cur = new Image();
       cur.decoding = 'async';
       cur.onload = function () { if (S.onReady) S.onReady(); };
-      cur.onerror = function () { S.imgs[abbr] = 'error'; };
+      /* v3.122 — 첫 요청이 다른 자산과 겹쳐 실패하면 한 번만 다시 받습니다.
+         (한 장이라도 실패하면 그 밤에는 그림이 통째로 안 보이던 문제) */
+      cur.onerror = function () {
+        if (!cur.__retry) { cur.__retry = 1; setTimeout(function () { try { cur.src = BASE + abbr + '.png?r=1'; } catch (e) { } }, 700); return; }
+        S.imgs[abbr] = 'error';
+      };
       cur.src = BASE + abbr + '.png';
       S.imgs[abbr] = cur;
     }
