@@ -359,6 +359,9 @@ window.ParallaxDev = (function () {
     if (window.SkyHist) SkyHist.open('devModal', close);
     loadTab(S.tab);
     refreshBadge();
+    /* KPI(가입 회원·오늘 접속)를 첫 화면부터 채우기 위해 통계·명단을 조용히 미리 받아 둡니다. */
+    if (S.members.state !== 'ready') loadMembers(true);
+    if (S.stats.state === 'idle') loadStats();
     /* boot 가 끝난 뒤에도 다시 확인 — 저장된 세션이 만료·다른 계정이면 즉시 닫습니다. */
     if (a.boot) a.boot().then(function () { if (S.open && !a.isAdmin()) { close(); toast('개발자 계정 세션이 아닙니다.'); } });
     return true;

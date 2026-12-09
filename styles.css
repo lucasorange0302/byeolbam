@@ -5721,8 +5721,8 @@ body.dev-open { overflow: hidden; }
   .dev-item.has-img { grid-template-columns: 72px minmax(0, 1fr); }
   .dev-thumb { width: 72px; height: 72px; }
   .dev-dl-row { grid-template-columns: 78px minmax(0, 1fr); }
-  .dev-search { width: 100%; }
-  .dev-sec-head .dev-row-gap { width: 100%; }
+  .dev-search { width: auto; flex: 1 1 auto; min-width: 0; }
+  .dev-sec-head .dev-row-gap { width: 100%; flex-wrap: nowrap; }
   .dev-mem-sum { margin-left: 0; }
 }
 /* 레드라이트 모드에서도 읽히게 */
