@@ -6018,3 +6018,7 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
   .sort-row .check-inline { grid-column: 1 / -1; }
   .sort-row #filterReset { grid-column: 1 / -1; justify-self: start; }
 }
+
+/* v3.122 — 통합 도감 검색창: 브라우저 기본 지우기(×) 대신 우리 버튼 하나만 보이게 */
+.search-box input[type="search"]::-webkit-search-cancel-button,
+.search-box input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
