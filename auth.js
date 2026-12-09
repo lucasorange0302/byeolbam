@@ -432,30 +432,13 @@ window.SkyAuth = (function () {
     try { return location.origin + location.pathname; } catch (e) { return ''; }
   }
 
-  /* PKCE — 이 브라우저에서 보낸 요청과 돌아온 링크(?code=…)를 짝지어 둡니다. */
-  function pkceChallenge() {
-    try {
-      if (!(window.crypto && window.crypto.subtle && window.crypto.getRandomValues && window.TextEncoder)) return Promise.resolve('');
-      var a = new Uint8Array(32), v = '', i;
-      window.crypto.getRandomValues(a);
-      for (i = 0; i < a.length; i++) v += ('0' + a[i].toString(16)).slice(-2);
-      return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)).then(function (d) {
-        var u = new Uint8Array(d), b = '';
-        for (var j = 0; j < u.length; j++) b += String.fromCharCode(u[j]);
-        try { localStorage.setItem('bw.auth.pkce.v1', v); } catch (e) { }
-        return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      }, function () { return ''; });
-    } catch (e) { return Promise.resolve(''); }
-  }
-
+  /* Supabase(supabase-js) 기본값과 같은 implicit 방식 — code_challenge 없이 보내면
+     메일 링크가 #access_token=…&type=recovery 로 돌아옵니다. 어느 브라우저에서 열어도 됩니다.
+     (PKCE ?code= 링크가 오면 아래 captureRecovery 가 이 브라우저에 남은 verifier 로 교환합니다.) */
   function requestRecovery(email) {
     var to = redirectTo();
     var q = to ? '?redirect_to=' + encodeURIComponent(to) : '';
-    return pkceChallenge().then(function (ch) {
-      var body = { email: email };
-      if (ch) { body.code_challenge = ch; body.code_challenge_method = 's256'; }
-      return api('/auth/v1/recover' + q, { method: 'POST', body: body });
-    });
+    return api('/auth/v1/recover' + q, { method: 'POST', body: { email: email } });
   }
 
   /* 주소창에서 토큰·코드를 즉시 지웁니다(뒤로 가기 기록에도 남기지 않음). */

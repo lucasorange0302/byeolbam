@@ -150,8 +150,9 @@ def test_reset(br, base):
     rec = [s for s in seen if '/auth/v1/recover' in s['u']]
     want_to = 'redirect_to=' + quote(base + '/mobile.html', safe='')
     T.ok('H2 POST /auth/v1/recover — redirect_to=현재 주소', len(rec) == 1 and want_to in rec[0]['u'], rec[:1])
-    T.ok('H2b 본문 email', bool(rec) and json.loads(rec[0]['b'] or '{}').get('email') == 'stargazer@example.com',
-         rec[:1])
+    body = json.loads(rec[0]['b'] or '{}') if rec else {}
+    T.ok('H2b 본문은 email 만 (기본 implicit — code_challenge 없음)',
+         body.get('email') == 'stargazer@example.com' and 'code_challenge' not in body, rec[:1])
     okc = __js(pg, ("""(() => { const e = document.getElementById('auOk');
       return {hidden: e.hidden, text: e.textContent, send: document.getElementById('auResetSend').disabled}; })()"""))
     T.ok('H3 안내 문구(요청한 문장 그대로) · 다시 눌리지 않게',

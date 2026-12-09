@@ -13,7 +13,7 @@
 - `재설정 메일 보내기` → Supabase Auth `POST /auth/v1/recover?redirect_to=<지금 주소>` (`location.origin + location.pathname`). 성공하면 **"입력하신 이메일로 비밀번호 재설정 링크를 보냈습니다. 메일함(스팸함 포함)에서 링크를 눌러 새 비밀번호를 설정해 주세요."** 를 보여 주고 버튼을 잠급니다. 가입되지 않은 주소(404·422)도 같은 안내 — 어떤 이메일이 가입됐는지 알려 주지 않습니다. `로그인으로 돌아가기` 로 원래 창에 돌아갑니다.
 - 메일 링크로 돌아오면(`#access_token=…&type=recovery`, PKCE `?code=…`, `?token_hash=…&type=recovery`) **주소창의 토큰을 화면을 그리기 전에 `history.replaceState` 로 지우고**, 「새 비밀번호 설정」 창을 저절로 띄웁니다. 새 비밀번호 칸에도 같은 눈 버튼(`#auNewPwToggle`)이 붙습니다.
 - 6자 이상 · 두 칸 일치를 확인한 뒤 `PUT /auth/v1/user`(`Authorization: Bearer <복구 토큰>`, `{password}`)로 바꿉니다. 성공하면 그 세션을 저장해 **바로 로그인된 상태**가 되고, 링크가 만료됐으면(401·403) 「메일 다시 받기」로 새 링크를 받게 안내합니다.
-- PKCE 를 위해 요청 때 `code_challenge`(S256)를 함께 보내고, 돌아온 `?code=` 는 이 브라우저에 남은 `code_verifier` 로 교환합니다. 다른 브라우저에서 링크를 열어 verifier 가 없으면 그 사실을 알리고 다시 받기로 안내합니다.
+- 요청은 Supabase 기본값(implicit)에 맞춰 `{ email }` 만 보내고 `redirect_to` 만 붙입니다 — 메일 링크가 `#access_token=…&type=recovery` 로 돌아와 **어느 브라우저에서 열어도** 이어집니다. 혹시 PKCE 형식(`?code=…`) 링크가 오면 이 브라우저에 남은 `code_verifier` 로 교환을 시도하고, 남아 있지 않으면 다시 받기로 안내합니다.
 - ⚠️ 실제 메일 발송은 Supabase 대시보드의 **Site URL / Redirect URLs** 에 `https://parallax-kr.vercel.app` · `https://lucasorange0302.github.io/parallax/` 가 등록돼 있어야 링크가 열립니다(메인 에이전트가 확인·갱신).
 
 ### ✅ 검증
