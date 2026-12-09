@@ -60,11 +60,16 @@ def unified_list(br, base):
        {'total': st['total'], 'cat': st['catN'], 'star': st['starN']})
     ok('B2 메시에 110종이 한 목록에', st['mess'] == 110 and st.get('messNums', [])[:3] == [1, 2, 3],
        st['mess'])
-    ok('B3 60개씩 페이지', pg.evaluate("document.querySelectorAll('#catalogGrid .obj-card').length") == 60)
-    ok('B4 페이지 표기 1 / 2,263', pg.evaluate("document.querySelector('#ucPage').textContent").strip() == '1 / 2,263',
+    per = st['per']
+    pages = '{:,}'.format(st['pages'])
+    n_cards = pg.evaluate("document.querySelectorAll('#catalogGrid .obj-card').length")
+    ok('B3 한 쪽 %d장(폰 24 · 넓은 화면 60)' % per, n_cards == per and per in (24, 60), {'n': n_cards, 'per': per})
+    ok('B4 페이지 표기 1 / %s' % pages,
+       pg.evaluate("document.querySelector('#ucPage').textContent").strip() == '1 / ' + pages,
        pg.evaluate("document.querySelector('#ucPage').textContent"))
     cnt = pg.evaluate("document.querySelector('#catalogCount').textContent")
-    ok('B5 수 표기 한 곳 — 전체 135,7xx종 중 1–60', bool(re.search(r'전체 135,7\d\d종 중 1–60', cnt)), cnt)
+    ok('B5 수 표기 한 곳 — 전체 135,7xx종 중 1–%d' % per,
+       bool(re.search(r'전체 135,7\d\d종 중 1–' + str(per), cnt)), cnt)
 
     # 정렬 6종
     for val, want, name in [('mag', '밝은 순', '밝은 순'), ('alt', '지금 높은 순', '지금 높은 순'),
@@ -74,7 +79,7 @@ def unified_list(br, base):
         pg.wait_for_timeout(900 if val in ('name', 'diff') else 500)
         text = pg.evaluate("document.querySelector('#catalogCount').textContent")
         n = pg.evaluate("document.querySelectorAll('#catalogGrid .obj-card').length")
-        ok('B6 정렬 「%s」 — 목록 유지 · 표기 일치' % name, want in text and n == 60, {'text': text[:60], 'n': n})
+        ok('B6 정렬 「%s」 — 목록 유지 · 표기 일치' % name, want in text and n == per, {'text': text[:60], 'n': n})
 
     # 메시에 우선 — 첫 카드가 대표·메시에
     first = pg.evaluate("document.querySelector('#catalogGrid .obj-name').textContent")
@@ -129,11 +134,11 @@ def unified_list(br, base):
     # 페이지 넘김
     pg.click('#ucNext')
     pg.wait_for_timeout(700)
-    ok('B14 다음 페이지', pg.evaluate("document.querySelector('#ucPage').textContent").strip() == '2 / 2,263',
+    ok('B14 다음 페이지', pg.evaluate("document.querySelector('#ucPage').textContent").strip() == '2 / ' + pages,
        pg.evaluate("document.querySelector('#ucPage').textContent"))
     pg.click('#ucPrev')
     pg.wait_for_timeout(600)
-    ok('B15 이전 페이지', pg.evaluate("document.querySelector('#ucPage').textContent").strip() == '1 / 2,263')
+    ok('B15 이전 페이지', pg.evaluate("document.querySelector('#ucPage').textContent").strip() == '1 / ' + pages)
 
     # 필터 초기화
     pg.fill('#searchInput', '베가')
@@ -225,7 +230,7 @@ def screen_checks(br, base):
         ok('E %s 가로 넘침 0' % name, over == 0, over)
         ok('E %s 콘솔 오류 0' % name, not errs, errs[:3])
         n = pg.evaluate("document.querySelectorAll('#catalogGrid .obj-card').length")
-        ok('E %s 카드 60장' % name, n == 60, n)
+        ok('E %s 카드 수(%d/%d)' % (name, n, 24 if w < 800 else 60), n == (24 if w < 800 else 60), n)
         if w < 800:
             rows = pg.evaluate("[...document.querySelectorAll('.cat-tab')].map(x=>Math.round(x.getBoundingClientRect().top))")
             ok('E %s 서브탭 2×2' % name, len(rows) == 4 and len(set(rows)) == 2, rows)
@@ -254,7 +259,7 @@ def server_checks():
             html, sw, idx, code = '', '', b'', str(e)
         ok('F 주소 %s 200 · v3.122 · sw 2026-12-10.2' % url,
            code == 200 and 'PARALLAX v3.122' in html and '2026-12-10.2' in sw, code)
-        ok('F %s 색인 9칸(적경 포함)' % url, b'"ra"' in idx[:400], idx[:80])
+        ok('F %s 색인 9칸(적경 포함)' % url, b'"ra"' in idx[:400], idx[:80].decode('utf-8', 'replace'))
 
 
 def main():
