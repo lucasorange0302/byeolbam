@@ -2,13 +2,13 @@
 # -*- coding: utf-8 -*-
 """🌙 PARALLAX v3.119 — 「밤 사이 보이는 시간」 띠 + 배지 줄바꿈 수정 검증
 
-  A  파일 — 판 v3.119 · sw 2026-12-09.10 · astro nightSpan · app 띠 코드 · CSS · 설명서 · README
+  A  파일 — 판 v3.119 이상 · sw 2026-12-09.10 이상 · astro nightSpan · app 띠 코드 · CSS · 설명서 · README
   B  천문 — nightSpan 이 1분 훑기와 같은 구간 · 북극성(밤새) · 안 뜨는 별(null) · 행성 경로
   C  화면 — TOP3 3개 · 추천 카드 10개 띠 · 글자 형식 · 5뷰포트 넘침 0 · state-tag 한 줄
   D  상세 창 — 띠·일몰/일출 끝표시 · 띠 시작/끝의 실제 고도(20° 경계) 1분 대조
   E  공유 문구 — 추천 줄에 보이는 시간
   F  낮은 고도(위도 −50) — 「지평선 위 …」 옅은 띠 · 20° 못 미침 안내
-  G  실서버(주소를 주면) — 두 판 v3.119 · sw 2026-12-09.10 · HTTP 200
+  G  실서버(주소를 주면) — 두 판 현재 판 · 현재 sw · HTTP 200
 
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
         python3 tools/test_v3119.py
@@ -111,7 +111,10 @@ def run():
         print('local', BASE)
 
     # ------------------------------------------------------------- A · 파일
-    ok('A1 app.js — 판 %s' % VER, VER == 'PARALLAX v3.119', VER)
+    # v3.120 — 판 번호를 박아 두면 배포마다 깨집니다(형식 검사로).
+    ok('A1 app.js — 판 %s (v3.119 이상)' % VER,
+       re.fullmatch(r'PARALLAX v3\.\d+', VER) is not None
+       and int(VER.split('.')[1]) >= 119, VER)
     ok('A2 sw.js — VERSION 2026-12-09.10 이상',
        re.fullmatch(r'\d{4}-\d{2}-\d{2}\.\d+', _swv) is not None and
        ((_swv.split('.')[0], int(_swv.split('.')[1])) >= ('2026-12-09', 10)), _swv)

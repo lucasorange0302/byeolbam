@@ -305,8 +305,11 @@ def main():
                       'bar': d2['barState']},
             '링 픽셀': ring
         }
+        # v3.120 — 밤(00시 이후)에 돌리면 첫 카드가 태양이라 지평선 아래입니다. v3.113 부터
+        #   그때는 「방향 도착」(v3.113 이전: 「찾았어요」)이 맞는 문구입니다. 낮에만 도는
+        #   검사라 밤에 늘 FAIL 이던 것을 두 문구 다 받도록 고쳤습니다(앱 결함 아님).
         cond_f = (f2['on'] and f2['inView'] and f2['angDist'] < 6 and f2['arrived']
-                  and '찾았어요' in d2['barState'] and ring > 20
+                  and ('찾았어요' in d2['barState'] or '방향 도착' in d2['barState']) and ring > 20
                   and not d2['beacon']['shown'] and not d2['pill']['shown'])
         mark('F 시야 안 → 도착 강조', cond_f,
              '중앙에서 %.1f° · 도착 %s · 링 픽셀 %d · 안내 "%s"'

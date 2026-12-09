@@ -100,6 +100,10 @@
   --font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
           "Malgun Gothic", "맑은 고딕", "Noto Sans KR", system-ui, sans-serif;
   --mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  /* v3.120 — 상태바(노치·다이나믹 아일랜드) 안전영역을 한 변수로 모읍니다.
+     화면 규칙이 모두 이 변수를 쓰므로, 기기 없이 헤드리스에서도 --sat-top: 59px 로
+     아이폰 16 Pro 의 상태바 자리를 그대로 재현해 확인할 수 있습니다. */
+  --sat-top: env(safe-area-inset-top, 0px);
   color-scheme: dark;
 }
 
@@ -3724,20 +3728,20 @@ body.red .fb-status.is-ok, body.red .fb-status.is-saved { background: rgba(255, 
   html[data-layout="mobile"] .more-menu {
     top: auto;
     bottom: calc(66px + env(safe-area-inset-bottom, 0px));
-    max-height: calc(100dvh - 84px - env(safe-area-inset-bottom, 0px) - env(safe-area-inset-top, 0px));
+    max-height: calc(100dvh - 84px - env(safe-area-inset-bottom, 0px) - var(--sat-top, 0px));
   }
   /* 우주 쿠키 · AI · 피드백 드로어 */
-  .sd-panel { padding-top: env(safe-area-inset-top, 0px); }
+  .sd-panel { padding-top: var(--sat-top, 0px); }
   /* 객체·뉴스 모달(폰에서는 아래에서 올라오는 시트) */
   html[data-layout="mobile"] .modal-card {
-    padding-top: calc(22px + env(safe-area-inset-top, 0px));
-    max-height: calc(92dvh - env(safe-area-inset-top, 0px));
+    padding-top: calc(22px + var(--sat-top, 0px));
+    max-height: calc(92dvh - var(--sat-top, 0px));
   }
-  .modal .modal-card { margin-top: env(safe-area-inset-top, 0px); max-height: calc(88dvh - env(safe-area-inset-top, 0px)); }
+  .modal .modal-card { margin-top: var(--sat-top, 0px); max-height: calc(88dvh - var(--sat-top, 0px)); }
   /* 천체 정보 시트 · 사진 모달 */
-  html[data-layout="mobile"] .li-card { max-height: calc(72dvh - env(safe-area-inset-top, 0px)); }
-  .sm-card { padding-top: env(safe-area-inset-top, 0px); }
-  .pwa-sheet-card { margin-top: env(safe-area-inset-top, 0px); }
+  html[data-layout="mobile"] .li-card { max-height: calc(72dvh - var(--sat-top, 0px)); }
+  .sm-card { padding-top: var(--sat-top, 0px); }
+  .pwa-sheet-card { margin-top: var(--sat-top, 0px); }
   .fb-body { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
 }
 
@@ -3812,8 +3816,8 @@ body.red .next-event { background: linear-gradient(120deg, rgba(255, 106, 61, .1
 .first-visit-wrap { position: relative; z-index: 60; }
 .first-visit-wrap .first-visit { margin: 12px 0 0; }
 @media (display-mode: standalone) {
-  html[data-layout="mobile"] .first-visit-wrap { padding-top: calc(8px + env(safe-area-inset-top, 0px)); }
-  html[data-layout="mobile"] .first-visit-wrap:has(.first-visit[hidden]) { padding-top: env(safe-area-inset-top, 0px); }
+  html[data-layout="mobile"] .first-visit-wrap { padding-top: calc(8px + var(--sat-top, 0px)); }
+  html[data-layout="mobile"] .first-visit-wrap:has(.first-visit[hidden]) { padding-top: var(--sat-top, 0px); }
 }
 
 /* =========================================================================
@@ -6346,7 +6350,7 @@ body.red .dev-tab.is-active { color: #1a0402; }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.119</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.120</p>
         </div>
       </div>
     </div>
@@ -7819,7 +7823,7 @@ body.red .dev-tab.is-active { color: #1a0402; }
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>🎯</kbd></span>
-              <span class="op-txt"><b>도감·기록관의 「라이브뷰에서 찾기」</b><span>누르면 라이브 하늘로 넘어가 그 천체 자리에 화살표와 남은 각도가 뜹니다. 화살표를 따라 폰을 돌리면 「찾았어요!」. 안내는 ✕ 로 끕니다.</span></span>
+              <span class="op-txt"><b>도감·기록관의 「라이브뷰에서 찾기」</b><span>누르면 라이브 하늘로 넘어가 그 천체 자리에 화살표와 「중앙까지 몇 도」가 뜹니다. 화살표를 따라 폰을 돌리면 「찾았어요!」. 안내는 ✕ 로 끕니다.</span></span>
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>⭐</kbd></span>
@@ -15894,6 +15898,9 @@ window.SkyHist = (function () {
       state.last = c;
       renderHero(c);
       renderCloudPanel(c);
+      /* v3.120 — 추천 카드의 「지금 좋음 / 고도 좋음 · 흐림」 배지도 예보를 읽습니다.
+         예보가 늦게 도착하면 첫 렌더에는 고도만 보고 그려지므로, 도착했을 때 카드를 다시 그립니다. */
+      renderTargets(c);
     });
   }
 
@@ -16173,6 +16180,25 @@ window.SkyHist = (function () {
   }
 
   /**
+   * nowSkyLabel: 지금 시각의 하늘 상태 한 낱말.
+   *   v3.120 — 남현님 제보(2026-12-09) 「오늘 구름 많아서 지금 보기 좋지 않아」.
+   *   예전에는 천체 고도만 보고 「지금 좋음」을 붙여, 구름이 덮인 밤에도 모든 카드가 「지금 좋음」이었습니다.
+   *   오늘이고 시각을 고르지 않은 「지금」일 때만 실제 예보(구름·강수)를 읽습니다.
+   *   예보가 없거나 미래 날짜·다른 시각이면 '' 을 돌려 예전처럼 고도만 봅니다.
+   */
+  function nowSkyLabel(c) {
+    if (state.dateStr !== todayKST() || state.timeStr || state.simJd != null) return '';
+    if (!c || !c.wx || c.wx.status !== 'ok') return '';
+    const rain = c.rainAt;
+    if (rain && ((rain.mm || 0) >= 0.1 || (rain.prob != null && rain.prob >= 60))) return '비';
+    const cloud = c.cloudAt;
+    if (cloud == null) return '';
+    if (cloud > 85) return '흐림';
+    if (cloud > 50) return '구름 많음';
+    return '';
+  }
+
+  /**
    * recommend: 시각 jd 기준 정렬된 추천 목록
    * opts.tier  : 필요한 장비 단계 상한
    * opts.count : 반환 개수
@@ -16183,6 +16209,7 @@ window.SkyHist = (function () {
     opts = opts || {};
     const lat = state.site.lat, lon = state.site.lon;
     const jd = opts.jd == null ? c.jd : opts.jd;
+    const skyNow = opts.jd == null ? nowSkyLabel(c) : '';
     const sunAlt = A.equatorialToHorizontal(c.sun.raH, c.sun.decD, lat, lon, jd).alt;
     const moonAlt = A.equatorialToHorizontal(c.moonPos.raH, c.moonPos.decD, lat, lon, jd).alt;
     const moonBright = c.phase.illum > 0.55 && moonAlt > 0;
@@ -16233,7 +16260,7 @@ window.SkyHist = (function () {
       if (moonBright && o.dynamic && pos.mag > 1) value -= 3;
 
       let why, stateLabel;
-      if (pos.hor.alt >= 25) { why = dirName(pos.hor.az) + ' ' + Math.round(pos.hor.alt) + '°'; stateLabel = sunAlt > 0 ? '낮 하늘' : '지금 좋음'; }
+      if (pos.hor.alt >= 25) { why = dirName(pos.hor.az) + ' ' + Math.round(pos.hor.alt) + '°'; stateLabel = sunAlt > 0 ? '낮 하늘' : (skyNow ? '고도 좋음 · ' + skyNow : '지금 좋음'); }
       else if (pos.hor.alt >= 8) { why = dirName(pos.hor.az) + ' ' + Math.round(pos.hor.alt) + '°'; stateLabel = sunAlt > 0 ? '낮 하늘' : '낮은 하늘'; }
       else if (pos.hor.alt >= 0) { why = dirName(pos.hor.az) + ' ' + Math.round(pos.hor.alt) + '°'; stateLabel = '지평선'; }
       /* v3.114 — 「곧 뜸」은 8시간 뒤에 뜨는 대상에도 붙어 오해를 샀습니다(2026-12-09
@@ -19842,9 +19869,11 @@ window.SkyHist = (function () {
     }
     /* v3.113 — 지평선 아래 대상: 방향은 맞았지만 그 자리에 천체가 없으므로 「찾았어요!」가 아니라
        「방향 도착」. 뒤에 「· 지평선 아래」가 붙습니다. (2026-12-09 09:00 점검에서 남긴 관찰) */
+    /* v3.120 — 남현님 제보(2026-12-09) 「남은 6°」가 무엇에서 몇 도인지 애매했습니다.
+       기준을 화면 한가운데(조준점)로 못박아 「중앙까지 6°」로 적습니다. */
     const stateTxt = aim.arrived
       ? (g.below ? '방향 도착' : '찾았어요!')
-      : (g.inView ? '시야 안 · 남은 ' : '시야 밖 · 남은 ') + nf(g.angDist, 0) + '°';
+      : (g.inView ? '시야 안 · 중앙까지 ' : '시야 밖 · 중앙까지 ') + nf(g.angDist, 0) + '°';
     if (aim.stateKey !== stateTxt) {
       aim.stateKey = stateTxt;
       const s = $('#liveGuideState');
@@ -22298,7 +22327,7 @@ window.SkyHist = (function () {
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '29';
+  const APP_PATCH = '30';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;

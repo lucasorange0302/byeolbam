@@ -476,6 +476,9 @@
       state.last = c;
       renderHero(c);
       renderCloudPanel(c);
+      /* v3.120 — 추천 카드의 「지금 좋음 / 고도 좋음 · 흐림」 배지도 예보를 읽습니다.
+         예보가 늦게 도착하면 첫 렌더에는 고도만 보고 그려지므로, 도착했을 때 카드를 다시 그립니다. */
+      renderTargets(c);
     });
   }
 
@@ -755,6 +758,25 @@
   }
 
   /**
+   * nowSkyLabel: 지금 시각의 하늘 상태 한 낱말.
+   *   v3.120 — 남현님 제보(2026-12-09) 「오늘 구름 많아서 지금 보기 좋지 않아」.
+   *   예전에는 천체 고도만 보고 「지금 좋음」을 붙여, 구름이 덮인 밤에도 모든 카드가 「지금 좋음」이었습니다.
+   *   오늘이고 시각을 고르지 않은 「지금」일 때만 실제 예보(구름·강수)를 읽습니다.
+   *   예보가 없거나 미래 날짜·다른 시각이면 '' 을 돌려 예전처럼 고도만 봅니다.
+   */
+  function nowSkyLabel(c) {
+    if (state.dateStr !== todayKST() || state.timeStr || state.simJd != null) return '';
+    if (!c || !c.wx || c.wx.status !== 'ok') return '';
+    const rain = c.rainAt;
+    if (rain && ((rain.mm || 0) >= 0.1 || (rain.prob != null && rain.prob >= 60))) return '비';
+    const cloud = c.cloudAt;
+    if (cloud == null) return '';
+    if (cloud > 85) return '흐림';
+    if (cloud > 50) return '구름 많음';
+    return '';
+  }
+
+  /**
    * recommend: 시각 jd 기준 정렬된 추천 목록
    * opts.tier  : 필요한 장비 단계 상한
    * opts.count : 반환 개수
@@ -765,6 +787,7 @@
     opts = opts || {};
     const lat = state.site.lat, lon = state.site.lon;
     const jd = opts.jd == null ? c.jd : opts.jd;
+    const skyNow = opts.jd == null ? nowSkyLabel(c) : '';
     const sunAlt = A.equatorialToHorizontal(c.sun.raH, c.sun.decD, lat, lon, jd).alt;
     const moonAlt = A.equatorialToHorizontal(c.moonPos.raH, c.moonPos.decD, lat, lon, jd).alt;
     const moonBright = c.phase.illum > 0.55 && moonAlt > 0;
@@ -815,7 +838,7 @@
       if (moonBright && o.dynamic && pos.mag > 1) value -= 3;
 
       let why, stateLabel;
-      if (pos.hor.alt >= 25) { why = dirName(pos.hor.az) + ' ' + Math.round(pos.hor.alt) + '°'; stateLabel = sunAlt > 0 ? '낮 하늘' : '지금 좋음'; }
+      if (pos.hor.alt >= 25) { why = dirName(pos.hor.az) + ' ' + Math.round(pos.hor.alt) + '°'; stateLabel = sunAlt > 0 ? '낮 하늘' : (skyNow ? '고도 좋음 · ' + skyNow : '지금 좋음'); }
       else if (pos.hor.alt >= 8) { why = dirName(pos.hor.az) + ' ' + Math.round(pos.hor.alt) + '°'; stateLabel = sunAlt > 0 ? '낮 하늘' : '낮은 하늘'; }
       else if (pos.hor.alt >= 0) { why = dirName(pos.hor.az) + ' ' + Math.round(pos.hor.alt) + '°'; stateLabel = '지평선'; }
       /* v3.114 — 「곧 뜸」은 8시간 뒤에 뜨는 대상에도 붙어 오해를 샀습니다(2026-12-09
@@ -4424,9 +4447,11 @@
     }
     /* v3.113 — 지평선 아래 대상: 방향은 맞았지만 그 자리에 천체가 없으므로 「찾았어요!」가 아니라
        「방향 도착」. 뒤에 「· 지평선 아래」가 붙습니다. (2026-12-09 09:00 점검에서 남긴 관찰) */
+    /* v3.120 — 남현님 제보(2026-12-09) 「남은 6°」가 무엇에서 몇 도인지 애매했습니다.
+       기준을 화면 한가운데(조준점)로 못박아 「중앙까지 6°」로 적습니다. */
     const stateTxt = aim.arrived
       ? (g.below ? '방향 도착' : '찾았어요!')
-      : (g.inView ? '시야 안 · 남은 ' : '시야 밖 · 남은 ') + nf(g.angDist, 0) + '°';
+      : (g.inView ? '시야 안 · 중앙까지 ' : '시야 밖 · 중앙까지 ') + nf(g.angDist, 0) + '°';
     if (aim.stateKey !== stateTxt) {
       aim.stateKey = stateTxt;
       const s = $('#liveGuideState');
@@ -6880,7 +6905,7 @@
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '29';
+  const APP_PATCH = '30';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
