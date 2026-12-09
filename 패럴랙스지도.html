@@ -5226,6 +5226,31 @@ html[data-screen="manual"] .cookie-float { display: none; }
   border: 1px solid var(--border); background: var(--panel); color: var(--text);
   font-size: 16px; font-family: inherit;
 }
+/* v3.117 — 비밀번호 칸 안쪽 눈 모양 버튼(보기/숨기기). 터치 44×44, 글자는 버튼에 가리지 않게 오른쪽 여백을 줍니다. */
+.au-pw-wrap { position: relative; display: block; }
+.au-card .au-pw-wrap input { padding-right: 52px; }
+/* layout-mobile.css 의 `html[data-layout] .field input`(padding 10px 12px)이 더 세므로
+   같은 무게로 한 번 더 잡아 줍니다 — 폰에서도 글자가 눈 버튼 밑으로 들어가지 않게. */
+html[data-layout] .au-card .au-pw-wrap input { padding-right: 52px; font-size: 16px; min-height: 48px; }
+.au-aux { margin: -4px 0 0; text-align: right; }
+.au-aux .link-btn { font-size: .74rem; min-height: 30px; }
+.au-ok {
+  margin: 2px 0 0; padding: 8px 10px; border-radius: 9px;
+  font-size: .78rem; line-height: 1.6; color: var(--accent-2); word-break: keep-all;
+  background: rgba(126, 224, 192, .07); border: 1px solid rgba(126, 224, 192, .22);
+}
+.au-pw-toggle {
+  position: absolute; top: 50%; right: 2px; transform: translateY(-50%);
+  width: 44px; height: 44px; min-width: 44px; padding: 0; margin: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: 10px; background: transparent; color: var(--muted);
+  font-size: 16px; line-height: 1; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.au-pw-toggle svg { display: block; pointer-events: none; }
+.au-pw-toggle:hover { color: var(--text); background: rgba(255, 255, 255, .06); }
+.au-pw-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.au-pw-toggle[aria-pressed="true"] { color: var(--accent); background: rgba(255, 212, 121, .08); }
 .au-eyebrow { margin: 0; font-size: .68rem; font-weight: 800; letter-spacing: .08em; color: var(--accent); }
 .au-title { margin: 2px 40px 2px 0; font-size: 1.1rem; line-height: 1.4; word-break: keep-all; }
 .au-sub { margin: 0 0 4px; font-size: .78rem; line-height: 1.6; color: var(--muted); word-break: keep-all; }
@@ -6274,7 +6299,7 @@ body.red .dev-tab.is-active { color: #1a0402; }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.116</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.117</p>
         </div>
       </div>
     </div>
@@ -22039,7 +22064,7 @@ window.SkyHist = (function () {
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '26';
+  const APP_PATCH = '27';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -31460,7 +31485,9 @@ window.SkyAuth = (function () {
     booted: null,
     mode: 'login',
     pending: null,       // { resolve, then, reason }
-    busy: false
+    busy: false,
+    recovery: null,      // 비밀번호 재설정 링크로 받은 임시 세션(v3.117)
+    returnMode: 'login'  // 재설정 화면에서 「로그인으로 돌아가기」가 갈 곳
   };
   var SECRET = { need: 15, gap: 2000, n: 0, last: 0 };
   function isAdminEmail(e) { return String(e || '').trim().toLowerCase() === ADMIN_EMAIL; }
@@ -31782,6 +31809,331 @@ window.SkyAuth = (function () {
   }
 
   /* ------------------------------------------------------------- 로그인 모달 */
+  /* v3.117 — 비밀번호 칸 오른쪽 눈 모양 버튼. 누르면 작성 중인 비밀번호가 보이고,
+     다시 누르면 가려집니다. 탭을 바꾸거나 창을 다시 열면 늘 가림 상태로 돌아갑니다. */
+  var EYE_ON = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.9 12S5.5 5.7 12 5.7 22.1 12 22.1 12 18.5 18.3 12 18.3 1.9 12 1.9 12z"></path><circle cx="12" cy="12" r="3.1"></circle></svg>';
+  var EYE_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.9 12S5.5 5.7 12 5.7c1.4 0 2.8.3 4 .9"></path><path d="M20 9.3c1.2.8 2.1 1.8 2.1 2.7 0 0-3.6 6.3-10.1 6.3-1.3 0-2.6-.3-3.8-.8"></path><path d="M9.9 9.9a3.1 3.1 0 0 0 4.2 4.2"></path><path d="M3 3l18 18"></path></svg>';
+
+  function pwInput() { return document.getElementById('auPw'); }
+  function pwToggle() { return document.getElementById('auPwToggle'); }
+
+  /* inputId·btnId 를 주지 않으면 로그인 창의 #auPw / #auPwToggle 을 씁니다.
+     새 비밀번호 설정 창은 #auNewPw / #auNewPwToggle 로 같은 함수를 다시 씁니다. */
+  function setPwVisible(show, inpId, btnId) {
+    var inp = document.getElementById(inpId || 'auPw');
+    var btn = document.getElementById(btnId || 'auPwToggle');
+    var on = show === true;
+    if (inp) inp.setAttribute('type', on ? 'text' : 'password');
+    if (btn) {
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.setAttribute('aria-label', on ? '비밀번호 숨기기' : '비밀번호 보기');
+      btn.setAttribute('title', on ? '비밀번호 숨기기' : '비밀번호 보기');
+      btn.innerHTML = on ? EYE_OFF : EYE_ON;
+    }
+    return on;
+  }
+
+  function togglePw(btn) {
+    btn = btn || pwToggle();
+    if (!btn) return;
+    var inp = document.getElementById(btn.getAttribute('data-pw-toggle') || 'auPw');
+    if (!inp) return;
+    var on = inp.getAttribute('type') !== 'text';
+    var s = 0, e = 0, focused = false;
+    try {
+      focused = document.activeElement === inp;
+      s = inp.selectionStart == null ? inp.value.length : inp.selectionStart;
+      e = inp.selectionEnd == null ? inp.value.length : inp.selectionEnd;
+    } catch (err) { s = e = inp.value.length; }
+    setPwVisible(on, inp.id, btn.id);
+    /* 커서 위치를 그대로 두고 이어서 칠 수 있게 합니다. */
+    if (focused) {
+      try { inp.focus(); inp.setSelectionRange(s, e); } catch (err2) { }
+    }
+  }
+
+  /* ------------------------------------------------- 비밀번호 재설정 (v3.117)
+     「비밀번호를 잊으셨나요?」 → POST /auth/v1/recover 로 재설정 메일.
+     메일 링크로 돌아오면(#access_token…&type=recovery · ?code… · ?token_hash…)
+     주소창의 토큰을 곧바로 지우고 「새 비밀번호 설정」 창을 띄웁니다.
+     PUT /auth/v1/user { password } 로 바꾼 뒤 그 세션으로 바로 로그인시킵니다. */
+  var RECOVER_MSG = '입력하신 이메일로 비밀번호 재설정 링크를 보냈습니다. 메일함(스팸함 포함)에서 링크를 눌러 새 비밀번호를 설정해 주세요.';
+
+  function pvParam(qs) {
+    var o = {};
+    if (!qs) return o;
+    try {
+      new URLSearchParams(qs).forEach(function (v, k) { o[k] = v; });
+    } catch (e) {
+      var parts = String(qs).split('&');
+      for (var i = 0; i < parts.length; i++) {
+        var kv = parts[i].split('=');
+        if (!kv[0]) continue;
+        try { o[decodeURIComponent(kv[0])] = decodeURIComponent(String(kv[1] || '').replace(/\+/g, ' ')); } catch (e2) { }
+      }
+    }
+    return o;
+  }
+
+  function redirectTo() {
+    try { return location.origin + location.pathname; } catch (e) { return ''; }
+  }
+
+  /* PKCE — 이 브라우저에서 보낸 요청과 돌아온 링크(?code=…)를 짝지어 둡니다. */
+  function pkceChallenge() {
+    try {
+      if (!(window.crypto && window.crypto.subtle && window.crypto.getRandomValues && window.TextEncoder)) return Promise.resolve('');
+      var a = new Uint8Array(32), v = '', i;
+      window.crypto.getRandomValues(a);
+      for (i = 0; i < a.length; i++) v += ('0' + a[i].toString(16)).slice(-2);
+      return window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)).then(function (d) {
+        var u = new Uint8Array(d), b = '';
+        for (var j = 0; j < u.length; j++) b += String.fromCharCode(u[j]);
+        try { localStorage.setItem('bw.auth.pkce.v1', v); } catch (e) { }
+        return btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }, function () { return ''; });
+    } catch (e) { return Promise.resolve(''); }
+  }
+
+  function requestRecovery(email) {
+    var to = redirectTo();
+    var q = to ? '?redirect_to=' + encodeURIComponent(to) : '';
+    return pkceChallenge().then(function (ch) {
+      var body = { email: email };
+      if (ch) { body.code_challenge = ch; body.code_challenge_method = 's256'; }
+      return api('/auth/v1/recover' + q, { method: 'POST', body: body });
+    });
+  }
+
+  /* 주소창에서 토큰·코드를 즉시 지웁니다(뒤로 가기 기록에도 남기지 않음). */
+  function cleanAuthUrl() {
+    try {
+      var sp = new URLSearchParams(location.search);
+      ['code', 'access_token', 'refresh_token', 'token_hash', 'type', 'error', 'error_code', 'error_description']
+        .forEach(function (k) { sp.delete(k); });
+      var qs = sp.toString();
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+    } catch (e) {
+      try { history.replaceState(null, '', location.pathname); } catch (e2) { }
+    }
+  }
+
+  function userFrom(j, fallbackEmail) {
+    if (!j || !j.id) return null;
+    var meta = j.user_metadata || {};
+    return {
+      id: String(j.id),
+      email: String(j.email || fallbackEmail || ''),
+      nick: String(meta.nick || meta.name || '').slice(0, 16),
+      meta: meta
+    };
+  }
+
+  function paintRecMail() {
+    var el = document.getElementById('auRecMail');
+    if (!el) return;
+    var m = (S.recovery && S.recovery.user && S.recovery.user.email) || '';
+    el.textContent = m;
+  }
+
+  function tplReset(email) {
+    return '<div class="bd-bg" data-au-close="1"></div>' +
+      '<div class="bd-card au-card" role="dialog" aria-modal="true" aria-labelledby="auTitle">' +
+      '  <button class="bd-x" type="button" data-au-close="1" aria-label="닫기">×</button>' +
+      '  <p class="au-eyebrow">🔐 비밀번호 재설정</p>' +
+      '  <h3 class="au-title" id="auTitle">비밀번호를 잊으셨나요?</h3>' +
+      '  <p class="au-sub">가입한 이메일을 적어 주시면 <b>새 비밀번호를 정할 수 있는 링크</b>를 보내 드립니다.</p>' +
+      '  <label class="field"><span class="field-label">이메일</span>' +
+      '    <input type="email" id="auEmail" inputmode="email" autocomplete="email" maxlength="120" placeholder="example@email.com" value="' + esc(email || '') + '"></label>' +
+      '  <p class="au-ok" id="auOk" role="status" hidden></p>' +
+      '  <p class="au-err" id="auErr" role="alert" hidden></p>' +
+      '  <div class="bd-form-acts">' +
+      '    <button class="btn btn-primary btn-sm" type="button" id="auResetSend">재설정 메일 보내기</button>' +
+      '    <button class="mini-btn" type="button" id="auResetBack">로그인으로 돌아가기</button>' +
+      '  </div>' +
+      '  <p class="au-foot">메일이 오지 않으면 스팸함을 확인해 주세요. 가입되지 않은 주소에도 같은 안내가 나옵니다 — 어떤 이메일이 가입됐는지 알려 주지 않기 위해서입니다.</p>' +
+      '</div>';
+  }
+
+  function tplSetPw() {
+    var mail = (S.recovery && S.recovery.user && S.recovery.user.email) || '';
+    return '<div class="bd-bg" data-au-close="1"></div>' +
+      '<div class="bd-card au-card" role="dialog" aria-modal="true" aria-labelledby="auTitle">' +
+      '  <button class="bd-x" type="button" data-au-close="1" aria-label="닫기">×</button>' +
+      '  <p class="au-eyebrow">🔐 계정 복구</p>' +
+      '  <h3 class="au-title" id="auTitle">새 비밀번호를 정해 주세요</h3>' +
+      '  <p class="au-sub">메일의 링크로 들어오셨습니다. 새 비밀번호를 정하면 바로 로그인됩니다.' +
+      (mail ? '<br><b id="auRecMail">' + esc(mail) + '</b>' : '<span id="auRecMail"></span>') + '</p>' +
+      '  <div class="field au-pw-field"><label class="field-label" for="auNewPw">새 비밀번호</label>' +
+      '    <span class="au-pw-wrap"><input type="password" id="auNewPw" autocomplete="new-password" maxlength="72" placeholder="6자 이상">' +
+      '    <button type="button" class="au-pw-toggle" id="auNewPwToggle" data-pw-toggle="auNewPw" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기">' + EYE_ON + '</button></span></div>' +
+      '  <div class="field au-pw-field"><label class="field-label" for="auNewPw2">새 비밀번호 확인</label>' +
+      '    <span class="au-pw-wrap"><input type="password" id="auNewPw2" autocomplete="new-password" maxlength="72" placeholder="한 번 더 적어 주세요">' +
+      '    <button type="button" class="au-pw-toggle" id="auNewPw2Toggle" data-pw-toggle="auNewPw2" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기">' + EYE_ON + '</button></span></div>' +
+      '  <p class="au-err" id="auErr" role="alert" hidden></p>' +
+      '  <div class="bd-form-acts">' +
+      '    <button class="btn btn-primary btn-sm" type="button" id="auPwSave">비밀번호 변경하기</button>' +
+      '    <button class="mini-btn" type="button" id="auPwAgain" hidden>메일 다시 받기</button>' +
+      '    <button class="mini-btn" type="button" data-au-close="1">나중에</button>' +
+      '  </div>' +
+      '  <p class="au-foot">바꾸면 이 기기에서는 바로 로그인된 상태가 됩니다. 다른 기기에서는 새 비밀번호로 다시 로그인해 주세요.</p>' +
+      '</div>';
+  }
+
+  function openPanel(html, focusId) {
+    boot();
+    var d = ensureEl();
+    d.innerHTML = html;
+    d.hidden = false;
+    document.body.classList.add('au-open');
+    if (window.SkyHist) SkyHist.open('authModal', close);
+    setTimeout(function () {
+      var e = focusId ? document.getElementById(focusId) : null;
+      if (e) { try { e.focus(); } catch (err) { } }
+    }, 70);
+  }
+
+  function openReset(msg, email) {
+    S.returnMode = (S.mode === 'admin') ? 'admin' : 'login';
+    S.mode = 'reset';
+    openPanel(tplReset(email || ''), 'auEmail');
+    if (msg) fail(msg);
+  }
+
+  function openSetPw() {
+    S.mode = 'setpw';
+    openPanel(tplSetPw(), 'auNewPw');
+  }
+
+  function submitReset() {
+    if (S.busy) return;
+    var email = String(($('#auEmail') || {}).value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { fail('이메일 주소를 정확히 적어 주세요.'); return; }
+    if (!online()) { fail('인터넷에 연결되면 보낼 수 있습니다.'); return; }
+    var btn = $('#auResetSend');
+    var label = btn ? btn.textContent : '';
+    S.busy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '보내는 중…'; }
+    fail('');
+    var ok = document.getElementById('auOk');
+    if (ok) { ok.hidden = true; ok.textContent = ''; }
+    requestRecovery(email).then(function (r) {
+      S.busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = label; }
+      /* 가입되지 않은 주소(404·422)도 같은 안내 — 어떤 이메일이 가입됐는지 알려 주지 않습니다. */
+      if (!r.ok && ![404, 422].includes(r.status)) { fail(errText(r)); return; }
+      if (btn) btn.disabled = true;
+      if (ok) { ok.hidden = false; ok.textContent = RECOVER_MSG; }
+    }, function () {
+      S.busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = label; }
+      fail('인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+    });
+  }
+
+  function submitNewPw() {
+    if (S.busy) return;
+    var rec = S.recovery;
+    var p1 = String(($('#auNewPw') || {}).value || '');
+    var p2 = String(($('#auNewPw2') || {}).value || '');
+    if (!rec || !rec.access_token) { fail('재설정 링크로 다시 들어와 주세요.'); return; }
+    if (p1.length < SB.pwMin) { fail('비밀번호는 ' + SB.pwMin + '자 이상으로 정해 주세요.'); return; }
+    if (p1 !== p2) { fail('두 칸에 적은 비밀번호가 같지 않습니다. 다시 확인해 주세요.'); return; }
+    if (!online()) { fail('인터넷에 연결되면 바꿀 수 있습니다.'); return; }
+    var btn = $('#auPwSave');
+    var label = btn ? btn.textContent : '';
+    S.busy = true;
+    if (btn) { btn.disabled = true; btn.textContent = '바꾸는 중…'; }
+    fail('');
+    api('/auth/v1/user', {
+      method: 'PUT',
+      headers: { Authorization: 'Bearer ' + rec.access_token },
+      body: { password: p1 }
+    }).then(function (r) {
+      S.busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = label; }
+      if (!r.ok) {
+        var again = document.getElementById('auPwAgain');
+        if (r.status === 401 || r.status === 403) {
+          fail('재설정 링크가 만료되었습니다. 「메일 다시 받기」로 새 링크를 받아 주세요.');
+          if (again) again.hidden = false;
+        } else fail(errText(r));
+        return;
+      }
+      var u = userFrom(r.json, (rec.user && rec.user.email) || '') || rec.user;
+      S.recovery = null;
+      if (u) setSession({ access_token: rec.access_token, refresh_token: rec.refresh_token || '', expires_at: rec.expires_at, user: u });
+      close();
+      toast(u ? '비밀번호를 바꿨습니다. ' + (nick() || '회원') + '님, 바로 로그인된 상태입니다.' : '비밀번호를 바꿨습니다. 새 비밀번호로 로그인해 주세요.');
+      if (!u) open('login', '새 비밀번호로 로그인해 주세요.');
+    }, function () {
+      S.busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = label; }
+      fail('인터넷 연결을 확인한 뒤 다시 시도해 주세요.');
+    });
+  }
+
+  /* 메일 링크로 돌아왔을 때 — 주소의 복구 토큰을 읽습니다. */
+  function captureRecovery() {
+    var h = pvParam(String(location.hash || '').replace(/^#\/?/, ''));
+    var q = pvParam(String(location.search || '').replace(/^\?/, ''));
+    var type = h.type || q.type || '';
+    var tok = h.access_token || q.access_token || '';
+    var code = q.code || h.code || '';
+    var th = q.token_hash || h.token_hash || '';
+    var errDesc = h.error_description || h.error || q.error_description || q.error || '';
+    var looks = !!(tok || code || th || (errDesc && /recovery|expired|invalid|otp/i.test(String(type) + ' ' + errDesc)));
+    if (!looks) return false;
+    /* 민감한 토큰은 화면을 그리기 전에 주소창에서 먼저 지웁니다. */
+    cleanAuthUrl();
+
+    if (errDesc) {
+      openReset('재설정 링크가 만료되었거나 이미 사용되었습니다. 아래에 이메일을 적어 다시 받아 주세요.');
+      return true;
+    }
+    if (type && type !== 'recovery' && tok) return true;   /* 가입 확인 등 다른 링크 — 주소만 정리 */
+
+    if (tok) {
+      var sess = {
+        access_token: tok, refresh_token: h.refresh_token || q.refresh_token || '',
+        expires_at: Date.now() + (Number(h.expires_in || q.expires_in) || 3600) * 1000, user: null
+      };
+      S.recovery = sess;
+      openSetPw();
+      api('/auth/v1/user', { headers: { Authorization: 'Bearer ' + tok } }).then(function (r) {
+        if (!r.ok) return;
+        var u = userFrom(r.json, '');
+        if (!u) return;
+        sess.user = u;
+        paintRecMail();
+      }, function () { });
+      return true;
+    }
+    if (th) {
+      api('/auth/v1/verify', { method: 'POST', body: { type: 'recovery', token: th } }).then(function (r) {
+        var s = r.ok ? norm(r.json, '') : null;
+        if (!s || !s.access_token) { openReset('이 링크는 이미 사용되었거나 만료되었습니다. 아래에서 다시 받아 주세요.'); return; }
+        S.recovery = s;
+        openSetPw();
+      }, function () { openReset('링크를 확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); });
+      return true;
+    }
+    if (code) {
+      var ver = '';
+      try { ver = localStorage.getItem('bw.auth.pkce.v1') || ''; } catch (e) { }
+      if (!ver) { openReset('이 링크는 이 브라우저에서 열 수 없습니다. 아래에서 재설정 메일을 다시 받아 주세요.'); return true; }
+      api('/auth/v1/token?grant_type=pkce', { method: 'POST', body: { auth_code: code, code_verifier: ver } }).then(function (r) {
+        var s = r.ok ? norm(r.json, '') : null;
+        if (!s || !s.access_token) { openReset('링크가 만료되었거나 이미 사용되었습니다. 다시 받아 주세요.'); return; }
+        try { localStorage.removeItem('bw.auth.pkce.v1'); } catch (e) { }
+        S.recovery = s;
+        openSetPw();
+      }, function () { openReset('링크를 확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요.'); });
+      return true;
+    }
+    return true;
+  }
+
   function tpl(mode, reason) {
     var admin = mode === 'admin';
     var login = mode !== 'signup';
@@ -31801,8 +32153,10 @@ window.SkyAuth = (function () {
         '  </div>') +
       '  <label class="field"><span class="field-label">이메일</span>' +
       '    <input type="email" id="auEmail" inputmode="email" autocomplete="email" maxlength="120" placeholder="' + (admin ? ADMIN_EMAIL : 'example@email.com') + '" value="' + (admin ? ADMIN_EMAIL : '') + '"></label>' +
-      '  <label class="field"><span class="field-label">비밀번호</span>' +
-      '    <input type="password" id="auPw" autocomplete="' + (login ? 'current-password' : 'new-password') + '" maxlength="72" placeholder="' + (login ? '비밀번호' : '6자 이상') + '"></label>' +
+      '  <div class="field au-pw-field"><label class="field-label" for="auPw">비밀번호</label>' +
+      '    <span class="au-pw-wrap"><input type="password" id="auPw" autocomplete="' + (login ? 'current-password' : 'new-password') + '" maxlength="72" placeholder="' + (login ? '비밀번호' : '6자 이상') + '">' +
+      '    <button type="button" class="au-pw-toggle" id="auPwToggle" data-pw-toggle="auPw" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기">' + EYE_ON + '</button></span></div>' +
+      (login ? '  <p class="au-aux"><button class="link-btn" type="button" id="auForgot">비밀번호를 잊으셨나요?</button></p>' : '') +
       '  <label class="field au-nick-field"' + ((login || admin) ? ' hidden' : '') + '><span class="field-label">닉네임 <em>게시판에 보일 이름</em></span>' +
       '    <input type="text" id="auNick" maxlength="16" autocomplete="nickname" placeholder="예: 별보는중학생"></label>' +
       '  <p class="au-err" id="auErr" role="alert" hidden></p>' +
@@ -31826,6 +32180,13 @@ window.SkyAuth = (function () {
     d.hidden = true;
     document.body.appendChild(d);
     d.addEventListener('click', function (e) {
+      var tg = e.target.closest('[data-pw-toggle]');
+      if (tg) { togglePw(tg); return; }
+      if (e.target.closest('#auForgot')) { openReset('', String((($('#auEmail') || {}).value) || '').trim()); return; }
+      if (e.target.closest('#auResetSend')) { submitReset(); return; }
+      if (e.target.closest('#auResetBack')) { open(S.returnMode === 'admin' ? 'admin' : 'login', ''); return; }
+      if (e.target.closest('#auPwSave')) { submitNewPw(); return; }
+      if (e.target.closest('#auPwAgain')) { openReset('', (S.recovery && S.recovery.user && S.recovery.user.email) || ''); return; }
       if (e.target.closest('[data-au-close]')) { close(); return; }
       var tab = e.target.closest('[data-au-tab]');
       if (tab) { switchTab(tab.getAttribute('data-au-tab')); return; }
@@ -31833,7 +32194,11 @@ window.SkyAuth = (function () {
       if (e.target.closest('#auSubmit')) { submit(false); return; }
     });
     d.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && (e.target.id === 'auEmail' || e.target.id === 'auPw' || e.target.id === 'auNick')) {
+      if (e.key !== 'Enter') return;
+      var id = e.target.id;
+      if (id === 'auNewPw' || id === 'auNewPw2') { e.preventDefault(); submitNewPw(); return; }
+      if (S.mode === 'reset' && id === 'auEmail') { e.preventDefault(); submitReset(); return; }
+      if (id === 'auEmail' || id === 'auPw' || id === 'auNick') {
         e.preventDefault();
         submit(false);
       }
@@ -31884,6 +32249,8 @@ window.SkyAuth = (function () {
     if (sub) sub.textContent = toSignup ? '가입하고 시작하기' : '로그인';
     var pw = $('#auPw', d);
     if (pw) { pw.setAttribute('autocomplete', toSignup ? 'new-password' : 'current-password'); pw.placeholder = toSignup ? '6자 이상' : '비밀번호'; }
+    /* 탭을 바꾸면 다시 가림 상태로 — 방금 적은 비밀번호가 화면에 남지 않게 합니다. */
+    setPwVisible(false);
     fail('');
   }
 
@@ -32048,9 +32415,9 @@ window.SkyAuth = (function () {
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
-      setTimeout(function () { boot(); mountSecret(); }, 0);
+      setTimeout(function () { boot(); mountSecret(); captureRecovery(); }, 0);
     });
-  } else setTimeout(function () { boot(); mountSecret(); }, 0);
+  } else setTimeout(function () { boot(); mountSecret(); captureRecovery(); }, 0);
 
   return {
     SB_URL: SB.url,

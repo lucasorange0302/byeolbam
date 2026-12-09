@@ -5155,6 +5155,31 @@ html[data-screen="manual"] .cookie-float { display: none; }
   border: 1px solid var(--border); background: var(--panel); color: var(--text);
   font-size: 16px; font-family: inherit;
 }
+/* v3.117 — 비밀번호 칸 안쪽 눈 모양 버튼(보기/숨기기). 터치 44×44, 글자는 버튼에 가리지 않게 오른쪽 여백을 줍니다. */
+.au-pw-wrap { position: relative; display: block; }
+.au-card .au-pw-wrap input { padding-right: 52px; }
+/* layout-mobile.css 의 `html[data-layout] .field input`(padding 10px 12px)이 더 세므로
+   같은 무게로 한 번 더 잡아 줍니다 — 폰에서도 글자가 눈 버튼 밑으로 들어가지 않게. */
+html[data-layout] .au-card .au-pw-wrap input { padding-right: 52px; font-size: 16px; min-height: 48px; }
+.au-aux { margin: -4px 0 0; text-align: right; }
+.au-aux .link-btn { font-size: .74rem; min-height: 30px; }
+.au-ok {
+  margin: 2px 0 0; padding: 8px 10px; border-radius: 9px;
+  font-size: .78rem; line-height: 1.6; color: var(--accent-2); word-break: keep-all;
+  background: rgba(126, 224, 192, .07); border: 1px solid rgba(126, 224, 192, .22);
+}
+.au-pw-toggle {
+  position: absolute; top: 50%; right: 2px; transform: translateY(-50%);
+  width: 44px; height: 44px; min-width: 44px; padding: 0; margin: 0;
+  display: grid; place-items: center;
+  border: 0; border-radius: 10px; background: transparent; color: var(--muted);
+  font-size: 16px; line-height: 1; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.au-pw-toggle svg { display: block; pointer-events: none; }
+.au-pw-toggle:hover { color: var(--text); background: rgba(255, 255, 255, .06); }
+.au-pw-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.au-pw-toggle[aria-pressed="true"] { color: var(--accent); background: rgba(255, 212, 121, .08); }
 .au-eyebrow { margin: 0; font-size: .68rem; font-weight: 800; letter-spacing: .08em; color: var(--accent); }
 .au-title { margin: 2px 40px 2px 0; font-size: 1.1rem; line-height: 1.4; word-break: keep-all; }
 .au-sub { margin: 0 0 4px; font-size: .78rem; line-height: 1.6; color: var(--muted); word-break: keep-all; }
