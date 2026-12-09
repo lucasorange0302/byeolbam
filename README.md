@@ -17,8 +17,8 @@
 - ⚠️ 실제 메일 발송은 Supabase 대시보드의 **Site URL / Redirect URLs** 에 `https://parallax-kr.vercel.app` · `https://lucasorange0302.github.io/parallax/` 가 등록돼 있어야 링크가 열립니다(메인 에이전트가 확인·갱신).
 
 ### ✅ 검증
-- 신규 `tools/test_v3117.py` — **90/90**(파일 7 · 세 창 보기 버튼 40 · 재설정 요청 9 · 복구 링크 16 · PKCE 4 · 만료 링크 2 · 360/390/1280 화면 8 · 실제 15번 터치 입구 2 외). 실제 메일·rate limit 을 쓰지 않고 `/auth/v1/recover`·`/auth/v1/user`·`/auth/v1/token?grant_type=pkce` 응답을 가로채 검증했습니다.
-- 회귀: `test_v3116` · `test_v3115` · `audit_v3112_devices` — 아래 실서버 검증에서 다시 확인.
+- 신규 `tools/test_v3117.py` — **90/90**(파일 7 · 세 창 보기 버튼 40 · 재설정 요청 9 · 복구 링크 16 · PKCE 4 · 만료 링크 2 · 360/390/1280 화면 8 · 실제 15번 터치 입구 2 외). 실제 메일·rate limit 을 쓰지 않고 `/auth/v1/recover`·`/auth/v1/user`·`/auth/v1/token?grant_type=pkce` 응답을 가로채 검증했습니다. **로컬 90/90 · Vercel 90/90 · GitHub Pages 90/90.**
+- 회귀: `test_v3116` **19/19**(로컬·Vercel) · `test_v3115` **51/51**(로컬·Vercel) · `audit_v3112_devices` **59/59**(Vercel, 5뷰포트 17화면+흐름 — 첫 실행에서 태블릿 흐름 콘솔 오류 1건이 일시적으로 잡혀 재검 59/59).
 - `sw.js` `VERSION` **2026-12-09.6** · 앱 **PARALLAX v3.117**.
 
 ---
