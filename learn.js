@@ -433,7 +433,7 @@
 
   function simSeasons(host) {
     createSim(host, {
-      id: 'seasons', title: '🌍 계절은 지구의 기울기 때문에 생깁니다', height: 312,
+      id: 'seasons', title: '🌍 계절 — 지구 자전축의 기울기', height: 312,
       controls: [
         { k: 'month', label: '지구의 공전 위치', min: 1, max: 12, step: 1, value: 6, cycle: true, sub: '12개월', fmt: function (v) { return v + '월'; } },
         { k: 'lat', label: '관측 위도', min: -66, max: 66, step: 1, value: 37, fmt: function (v) { return (v >= 0 ? '북위 ' : '남위 ') + Math.abs(v) + '°'; } }
@@ -1301,7 +1301,7 @@
       label: '초등', icon: '🌱', sub: '밤하늘을 처음 만나는 단계 · 그림과 손으로 익히기',
       units: [
         {
-          title: '낮과 밤은 지구가 돌기 때문에 생깁니다',
+          title: '낮과 밤 — 지구의 자전',
           principle: '지구는 서에서 동으로 24시간에 한 바퀴 자전합니다. 그래서 태양이 비치는 쪽은 낮, 등지는 쪽은 밤이 됩니다. 해가 뜨고 지는 것은 태양이 지구를 도는 것처럼 보이지만, 실제로는 지구가 도는 것입니다.',
           formula: '자전 주기 1일 = 24시간 · 360° ÷ 24시간 = 1시간에 15°',
           misconcept: ['해가 하늘을 가로질러 가는 것처럼 보이지만, 실제로 움직이는 것은 지구입니다.', '낮과 밤의 길이는 계절에 따라 달라집니다. 여름에는 낮이 길고 겨울에는 짧습니다.'],
@@ -1337,14 +1337,14 @@
       label: '중등', icon: '🔭', sub: '중학교 과학 「별과 우주」 — 관측과 계산으로 확인하는 단계',
       units: [
         {
-          title: '별의 연주 운동은 지구의 공전 때문입니다',
+          title: '별의 연주 운동 — 지구 공전의 시선 차이',
           principle: '같은 시각에 같은 별을 계속 관찰하면 계절에 따라 위치가 조금씩 달라집니다. 지구가 태양 둘레를 공전하기 때문에 생기는 겉보기 운동을 연주 운동이라고 합니다. 북극성 주변 별들은 북극성을 중심으로 원을 그리며 돌아갑니다.',
           formula: '지구 공전 속도 ≈ 29.8 km/s · 1년에 약 9.4억 km 이동',
           misconcept: ['별이 실제로 그 자리에서 크게 움직이는 것이 아닙니다. 아주 가까운 별을 빼면 별의 고유 운동은 1년 동안 눈에 띄지 않습니다.', '북극성은 하늘에서 가장 밝은 별이 아니라, 북쪽 하늘에서 거의 움직이지 않는 별입니다.'],
           question: ['여름과 겨울에 같은 시각 보이는 별자리가 다른 이유는 무엇일까요?', '북극성의 고도가 관측지의 위도와 같은 이유를 설명해 보세요.']
         },
         {
-          title: '연주시차로 별까지의 거리를 잽니다',
+          title: '연주시차 거리 측정',
           principle: '지구가 공전하면서 6개월 사이에 3억 km를 이동하면, 가까운 별은 먼 배경 별에 대해 조금 움직여 보입니다. 이 각도의 절반이 연주시차 p입니다. p가 클수록 별은 가깝습니다.',
           formula: 'd(pc) = 1 / p(″) · 1 pc ≈ 3.26광년 ≈ 3.09×10¹³ km',
           misconcept: ['연주시차는 별의 실제 크기가 아니라 거리를 재는 방법입니다.', '가까운 별일수록 시차가 크고, 아주 먼 별은 시차가 너무 작아 지구에서는 잘 보이지 않습니다.'],
@@ -2087,7 +2087,7 @@
     },
     /* ---------------------------------------------------------------- 9 */
     {
-      title: '⭐ 항성의 진화 — 질량이 운명을 가릅니다',
+      title: '⭐ 항성의 진화 — 질량이 정하는 운명',
       badge: '대학 · 심화',
       keywords: ['항성 진화', '주계열', '적색거성', '초거성', '행성상성운', '백색왜성', '중성자별', '블랙홀', '주계열 수명', '8 태양질량'],
       oneliner: '같은 가스에서 태어나도 질량이 다르면 백색왜성과 블랙홀로 갈립니다.',
@@ -2253,6 +2253,30 @@
   ];
 
   var ERA_LABEL = { cosmic: '🌌 우주 초기', ancient: '🏺 고대·중세', modern: '🔭 근대·현대', today: '✨ 오늘' };
+
+  /* v3.121 — 천문학자별 보기. 시대순 타임라인의 같은 기록을 인물로 묶어 보여 줍니다.
+     (제목 → 인물. 여러 인물이 함께한 기록은 둘 다 적습니다.) */
+  var HISTORY_WHO = {
+    '에라토스테네스, 지구 둘레를 재다': ['에라토스테네스', '고대 그리스 · 기원전 3세기'],
+    '프톨레마이오스의 《알마게스트》': ['프톨레마이오스', '고대 알렉산드리아 · 2세기'],
+    '코페르니쿠스, 태양을 중심에 놓다': ['니콜라우스 코페르니쿠스', '1473~1543 · 폴란드'],
+    '케플러의 세 가지 법칙': ['요하네스 케플러', '1571~1630 · 독일'],
+    '갈릴레이, 목성의 위성을 보다': ['갈릴레오 갈릴레이', '1564~1642 · 이탈리아'],
+    '뉴턴의 《프린키피아》': ['아이작 뉴턴', '1643~1727 · 영국'],
+    '허셜, 천왕성을 발견하다': ['윌리엄 허셜', '1738~1822 · 영국'],
+    '프라운호퍼의 스펙트럼 연구': ['요제프 폰 프라운호퍼', '1787~1826 · 독일'],
+    '리비트, 세페이드의 주기-광도 관계': ['헨리에타 스완 리비트', '1868~1921 · 미국'],
+    '아인슈타인의 일반상대성이론': ['알베르트 아인슈타인', '1879~1955 · 독일·미국'],
+    '허블, 우주가 팽창함을 보이다': ['에드윈 허블', '1889~1953 · 미국'],
+    '펜지어스와 윌슨, 우주배경복사를 찾다': ['아르노 펜지어스 · 로버트 윌슨', '1965 · 미국'],
+    '첫 외계행성, 51 Pegasi b': ['미셸 마요르 · 디디에 켈로즈', '1995 · 스위스'],
+    '지금 이 순간의 천문학': ['오늘의 천문학자들', '전 세계 · 2026']
+  };
+  HISTORY.forEach(function (h) {
+    var w = HISTORY_WHO[h.title];
+    h.who = w ? w[0] : '';
+    h.whoSub = w ? w[1] : '';
+  });
 
   /* ======================================================================
      화면 만들기
@@ -2556,7 +2580,11 @@
   }
 
   function buildHistory(root) {
+    var view = 'era';      // era(시대순) | who(천문학자별)
     root.innerHTML =
+      '<div class="history-views" role="tablist" aria-label="천문학사 보기">' +
+      '<button class="chip is-active" type="button" data-hview="era" role="tab" aria-selected="true">🕐 시대순</button>' +
+      '<button class="chip" type="button" data-hview="who" role="tab" aria-selected="false">👤 천문학자별</button></div>' +
       '<div class="learn-eras chip-row" role="group" aria-label="시대 선택">' +
       '<button class="chip is-active" data-era="">전체</button>' +
       Object.keys(ERA_LABEL).map(function (k) {
@@ -2565,22 +2593,61 @@
       '<div class="timeline" id="historyTimeline"></div>';
 
     function render(era) {
+      var host = $('#historyTimeline');
       var list = HISTORY.filter(function (h) { return !era || h.era === era; });
-      $('#historyTimeline').innerHTML = list.map(function (h, i) {
+      if (view === 'who') {
+        /* 인물별 — 같은 인물의 기록을 한 카드에 모으고, 처음 등장한 순서로 놓습니다. */
+        var order = [], by = {};
+        list.forEach(function (h) {
+          if (!h.who) return;
+          if (!by[h.who]) { by[h.who] = { name: h.who, sub: h.whoSub, items: [] }; order.push(h.who); }
+          by[h.who].items.push(h);
+        });
+        host.innerHTML = order.length ? order.map(function (k) {
+          var p = by[k];
+          return '<article class="tl-item who-item">' +
+            '<div class="tl-dot" aria-hidden="true"></div>' +
+            '<div class="tl-body">' +
+            '<div class="tl-meta"><span class="tl-era">👤 천문학자</span><span class="tl-when">' + esc(p.sub || '') + '</span></div>' +
+            '<h4>' + esc(p.name) + '</h4>' +
+            p.items.map(function (h) {
+              return '<div class="who-ach"><span class="wa-when">' + esc(h.when) + '</span>' +
+                '<b>' + esc(h.title) + '</b><p>' + esc(h.text) + '</p></div>';
+            }).join('') +
+            '</div></article>';
+        }).join('') : '<p class="timeline-empty">이 시대에는 인물 기록이 없습니다. 「전체」로 바꿔 보세요.</p>';
+        return;
+      }
+      host.innerHTML = list.map(function (h) {
         return '<article class="tl-item" data-era="' + h.era + '">' +
           '<div class="tl-dot" aria-hidden="true"></div>' +
           '<div class="tl-body">' +
           '<div class="tl-meta"><span class="tl-era">' + ERA_LABEL[h.era] + '</span><span class="tl-when">' + esc(h.when) + '</span></div>' +
           '<h4>' + esc(h.title) + '</h4><p>' + esc(h.text) + '</p>' +
+          (h.who ? '<p class="tl-who">👤 ' + esc(h.who) + '</p>' : '') +
           '<div class="tl-tags">' + h.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
           '</div></article>';
       }).join('');
     }
+    var era = '';
     root.addEventListener('click', function (e) {
+      var v = e.target.closest('[data-hview]');
+      if (v) {
+        view = v.getAttribute('data-hview');
+        $$('[data-hview]', root).forEach(function (x) {
+          var on = x === v;
+          x.classList.toggle('is-active', on);
+          x.setAttribute('aria-selected', String(on));
+        });
+        root.classList.toggle('is-who', view === 'who');
+        render(era);
+        return;
+      }
       var b = e.target.closest('[data-era]');
       if (!b) return;
-      $$('.chip', root).forEach(function (x) { x.classList.toggle('is-active', x === b); });
-      render(b.getAttribute('data-era'));
+      era = b.getAttribute('data-era');
+      $$('[data-era]', root).forEach(function (x) { x.classList.toggle('is-active', x === b); });
+      render(era);
     });
     render('');
   }

@@ -83,7 +83,7 @@ window.LabSims = (function () {
       var act = b.getAttribute('data-act');
       if (act === 'play') {
         T.playing = !T.playing;
-        b.textContent = T.playing ? '⏸ 멈춤' : '▶ ' + (cfg.playLabel || '재생');
+        b.textContent = T.playing ? '⏸ ' + (cfg.pauseLabel || '멈춤') : '▶ ' + (cfg.playLabel || '재생');
         b.classList.toggle('is-on', T.playing);
         if (T.playing) { T.last = 0; loop(0); } else if (T.raf) { cancelAnimationFrame(T.raf); T.raf = null; }
       } else if (act === 'reset') {
@@ -170,7 +170,7 @@ window.LabSims = (function () {
     }
 
     return makeSim(host, {
-      id: 'mass', title: '⭐ 별의 질량 → 수명 · 최후', playLabel: '수명 흐름 보기',
+      id: 'mass', title: '⭐ 별의 질량 → 수명 · 최후', playLabel: '수명 흐름 보기', pauseLabel: '수명 흐름 멈춤',
       label: '별의 질량에 따른 HR도 위치',
       controls: [{ k: 'm', label: '별의 질량 (태양 = 1)', min: 0.5, max: 40, step: 0.5, value: 1, fmt: function (v) { return nf(v, 1) + ' M☉'; } }],
       hint: '태양(1 M☉)의 주계열 수명을 약 100억 년(10 Gyr)으로 두면 <b>수명 ≈ 10 Gyr × (질량)^−2.5</b>입니다. 질량이 10배면 연료는 10배지만 밝기는 3,000배가 넘어 수명은 1/300로 줄어듭니다. 그래서 파란 별은 짧게 살고, 빨간 왜성은 우주 나이보다 오래 삽니다.',
@@ -249,7 +249,7 @@ window.LabSims = (function () {
     var GM = 4 * Math.PI * Math.PI;   // AU³/yr² (태양 질량 기준)
     function speedAt(r) { return Math.sqrt(GM * (2 / r - 1)); }   // AU/yr
     return makeSim(host, {
-      id: 'kepler', title: '🪐 케플러 타원 궤도 · 면적속도 일정', playLabel: '공전 재생',
+      id: 'kepler', title: '🪐 케플러 타원 궤도 · 면적속도 일정', playLabel: '공전 재생', pauseLabel: '공전 멈춤',
       label: '타원 궤도 위 행성의 공전',
       controls: [{ k: 'e', label: '이심률 e', min: 0, max: 0.8, step: 0.02, value: 0.5, fmt: function (v) { return nf(v, 2); } }],
       hint: '이심률이 커질수록 근일점에서 빠르게, 원일점에서 느리게 움직입니다 — 쓸고 지나간 <b>면적</b>은 같습니다(케플러 제2법칙). 태양은 타원의 중심이 아니라 <b>초점</b>에 있습니다.',
@@ -259,11 +259,19 @@ window.LabSims = (function () {
       },
       draw: function (ctx, W, H, S, T) {
         var e = S.e, a = 1, b = a * Math.sqrt(1 - e * e), cxa = a * e;
-        var sc = Math.min((W - 70) / (2 * a), (H - 70) / (2 * b)) * 1.0;
-        var cx = W / 2, cy = H / 2;
-        function P(nu) {   // 진근점이각 → 화면 좌표(태양 = 초점이 원점)
+        /* v3.121 — 이심률이 커져도 궤도가 캔버스를 벗어나지 않게.
+           화면에는 초점(태양)이 아니라 **타원 전체**가 들어와야 합니다. 타원의 가로 폭은
+           2a(1+e)까지 벌어지므로 그 폭과 세로 폭(2b)으로 배율을 잡고, 타원 중심을 화면
+           가운데에 둡니다(초점은 그 왼쪽으로 a·e만큼 치우침). */
+        var padX = 34, padY = 30;
+        var sc = Math.min((W - padX * 2) / (2 * a * (1 + e)), (H - padY * 2) / (2 * b));
+        var cy = H / 2;
+        /* 타원 전체가 화면 가운데에 오도록 초점(태양)을 오른쪽으로 a·e·sc 만큼 옮깁니다.
+           궤도 x 범위는 초점 기준 −a(1+e) ~ +a(1−e) 이므로, 이렇게 두면 좌우가 대칭입니다. */
+        var focusX = W / 2 + a * e * sc;
+        function P(nu) {   // 진근점이각 → 화면 좌표(태양 = 초점)
           var r = a * (1 - e * e) / (1 + e * Math.cos(nu));
-          return { x: cx + (r * Math.cos(nu) - cxa) * sc * 1, y: cy - r * Math.sin(nu) * sc };
+          return { x: focusX + r * Math.cos(nu) * sc, y: cy - r * Math.sin(nu) * sc };
         }
         /* 궤도 */
         ctx.beginPath();
@@ -272,7 +280,7 @@ window.LabSims = (function () {
         /* 같은 시간 → 같은 면적: 근일점·원일점에서 각각 1/12 주기를 칠합니다 */
         var nuFromE = function (E) { return 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2)); };
         var n1 = nuFromE(0.0), n2 = nuFromE(2 * Math.PI / 12);
-        var sunX2 = cx - cxa * sc;
+        var sunX2 = focusX;
         ctx.save();
         ctx.strokeStyle = 'rgba(126,224,192,.85)'; ctx.lineWidth = 1.2;
         ctx.beginPath();
@@ -344,7 +352,7 @@ window.LabSims = (function () {
   function simRedshift(host) {
     var C = 299792.458, H0 = 70;
     return makeSim(host, {
-      id: 'redshift', title: '🌈 도플러 효과 · 우주 적색편이', playLabel: '은하 흐름 보기',
+      id: 'redshift', title: '🌈 도플러 효과 · 우주 적색편이', playLabel: '은하 흐름 보기', pauseLabel: '은하 흐름 멈춤',
       label: '흡수선이 이동하는 스펙트럼',
       controls: [
         { k: 'v', label: '후퇴 속도 (광속 대비)', min: 0, max: 0.95, step: 0.01, value: 0.03, fmt: function (v) { return nf(v * 100, 0) + '% c'; } }
@@ -352,7 +360,10 @@ window.LabSims = (function () {
       hint: '은하가 멀어지면 빛의 파장이 늘어나 흡수선이 <b>붉은 쪽(오른쪽)</b>으로 밀립니다. z 는 파장이 늘어난 비율(λ_obs/λ_rest − 1)이고, 가까운 은하에서는 허블 법칙으로 거리와 이어집니다(먼 우주는 우주론적 적색편이).',
       tick: function (S, T, dt) { T.t += dt; },
       draw: function (ctx, W, H, S, T) {
-        var beta = clamp(S.v, 0, 0.95);
+        /* v3.121 — 재생을 누르면 실제로 움직입니다. 슬라이더 값까지 후퇴 속도를
+           0 → 최대값으로 왕복시키며, 흡수선이 붉은 쪽으로 밀렸다 돌아옵니다. */
+        var wave = T.playing ? (0.5 - 0.5 * Math.cos(T.t * 0.9)) : 1;
+        var beta = clamp(S.v * wave, 0, 0.95);
         var z = Math.sqrt((1 + beta) / (1 - beta)) - 1;
         var lam0 = 380, lam1 = 900;
         var padX = 12, barY = H * 0.42, barH = 54;
@@ -380,9 +391,12 @@ window.LabSims = (function () {
             ctx.setLineDash([]);
           }
         });
-        ctx.fillStyle = faint(); ctx.font = '600 9px system-ui, sans-serif'; ctx.textAlign = 'center';
-        ['400', '500', '600', '700', '800', '900'].forEach(function (nm) {
-          ctx.fillText(nm + ' nm', xOf(Number(nm)), barY + barH + 12);
+        ctx.fillStyle = faint(); ctx.font = '600 9px system-ui, sans-serif';
+        ['400', '500', '600', '700', '800', '900'].forEach(function (nm, ni, arr) {
+          var x = xOf(Number(nm));
+          /* 오른쪽 끝 「900 nm」가 잘리지 않게 양 끝은 안쪽으로 정렬합니다. */
+          ctx.textAlign = ni === 0 ? 'left' : ni === arr.length - 1 ? 'right' : 'center';
+          ctx.fillText(nm + ' nm', x, barY + barH + 12);
         });
         /* 흡수선 이름 — 관측된 자리 아래에 두 줄로 엇갈려 적습니다(겹침 방지). */
         ctx.font = '700 9px system-ui, sans-serif';
@@ -402,8 +416,11 @@ window.LabSims = (function () {
         ctx.beginPath(); ctx.moveTo(x0, barY - 26); ctx.lineTo(Math.max(x0 + 2, x1), barY - 26); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(Math.max(x0 + 2, x1), barY - 30); ctx.lineTo(Math.max(x0 + 2, x1) + 5, barY - 26);
         ctx.lineTo(Math.max(x0 + 2, x1), barY - 22); ctx.fillStyle = 'rgba(255,138,138,.9)'; ctx.fill();
-        ctx.fillStyle = 'rgba(255,138,138,.95)'; ctx.font = '700 9px system-ui, sans-serif'; ctx.textAlign = 'left';
-        ctx.fillText('Hα ' + nf(hA * (1 + z), 1) + ' nm', Math.max(x0 + 6, x1 + 8), barY - 30);
+        ctx.fillStyle = 'rgba(255,138,138,.95)'; ctx.font = '700 9px system-ui, sans-serif';
+        var haTxt = 'Hα ' + nf(hA * (1 + z), 1) + ' nm';
+        var haX = Math.max(x0 + 6, x1 + 8);
+        if (haX + ctx.measureText(haTxt).width > W - 4) { ctx.textAlign = 'right'; haX = W - 4; } else ctx.textAlign = 'left';
+        ctx.fillText(haTxt, haX, barY - 30);
         /* 아래: 파장 늘어남 비율 막대 */
         var by = H - 26, bw = W - padX * 2;
         ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.fillRect(padX, by, bw, 6);
@@ -448,7 +465,7 @@ window.LabSims = (function () {
     host.dataset.built = '1';
     host.innerHTML =
       '<div class="lsim-intro">' +
-      '  <p>글과 그림으로만 보면 손이 근질거리죠. 아래 세 실험은 <b>슬라이더를 직접 움직이는 순간 결과가 바뀝니다</b> — 별의 질량을 올리면 수명이 줄고 최후가 블랙홀로 바뀌고, 이심률을 키우면 궤도가 길쭉해지며 근일점에서 빨라집니다. 스펙트럼 실험에서는 흡수선이 붉은 쪽으로 밀리는 것을 눈으로 확인할 수 있습니다.</p>' +
+      '  <p><b>슬라이더를 움직이는 순간 결과가 바뀝니다</b> — 별의 수명·최후, 이심률에 따른 궤도, 흡수선의 적색 이동을 직접 확인하세요.</p>' +
       '</div>' +
       '<div class="lsim-grid"><div data-lsim="mass" class="lsim-slot"></div>' +
       '<div data-lsim="kepler" class="lsim-slot"></div>' +
@@ -475,6 +492,14 @@ window.LabSims = (function () {
       var a = 1, r = a * (1 - e * e) / (1 + e * Math.cos(nuDeg * DEG));
       var GM = 4 * Math.PI * Math.PI;
       return { r: r, vKm: Math.sqrt(GM * (2 / r - 1)) * 4.74047 };
+    },
+    /* 검증용 — 이심률 e·캔버스 W×H 에서 궤도(타원)가 차지하는 화면 범위. */
+    keplerFit: function (e, W, H) {
+      var a = 1, b = Math.sqrt(1 - e * e), padX = 34, padY = 30;
+      var sc = Math.min((W - padX * 2) / (2 * a * (1 + e)), (H - padY * 2) / (2 * b));
+      var cy = H / 2, focusX = W / 2 + a * e * sc;
+      return { minX: focusX - a * (1 + e) * sc, maxX: focusX + a * (1 - e) * sc,
+        minY: cy - b * sc, maxY: cy + b * sc, W: W, H: H };
     },
     redshift: function (beta) {
       var z = Math.sqrt((1 + beta) / (1 - beta)) - 1;

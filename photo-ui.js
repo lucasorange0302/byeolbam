@@ -79,15 +79,42 @@
     return 0.7;
   }
 
-  function surveyUrl(d) {
-    if (d.ra == null || d.dec == null || !isFinite(d.ra) || !isFinite(d.dec)) return null;
-    var survey = isBlueType(d.type) ? 'DSS2%20Blue' : 'DSS2%20Red';
+  /* v3.121 — 🌈 컬러 우선.
+     예전에는 DSS2 Blue/Red(단색)만 썼습니다. 이제 ① CDS hips2fits 의 DSS2 **컬러** 합성
+     (전천, 실제 색) → ② NASA SkyView DSS2 단색 순으로 시도합니다. 컬러 서비스가
+     잠시 안 되면 예전처럼 단색으로 내려가므로 사진이 비지 않습니다. */
+  function surveySources(d) {
+    if (d.ra == null || d.dec == null || !isFinite(d.ra) || !isFinite(d.dec)) return [];
     var ra = ((d.ra % 360) + 360) % 360;
-    return 'https://skyview.gsfc.nasa.gov/current/cgi/runquery.pl' +
-      '?Survey=' + survey +
-      '&Position=' + ra.toFixed(4) + ',' + d.dec.toFixed(4) +
-      '&Size=' + fovFor(d).toFixed(2) +
-      '&Pixels=480&Return=JPEG';
+    var fov = fovFor(d);
+    var out = [];
+    out.push({
+      url: 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits' +
+        '?hips=' + encodeURIComponent('CDS/P/DSS2/color') +
+        '&width=480&height=480&fov=' + fov.toFixed(3) +
+        '&ra=' + ra.toFixed(4) + '&dec=' + d.dec.toFixed(4) +
+        '&projection=TAN&coordsys=icrs&format=jpg',
+      color: true,
+      credit: 'DSS2 컬러 (Digitized Sky Survey 2 · Space Telescope Science Institute) · CDS hips2fits',
+      link: 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=' + encodeURIComponent('CDS/P/DSS2/color') +
+        '&width=1024&height=1024&fov=' + fov.toFixed(3) + '&ra=' + ra.toFixed(4) + '&dec=' + d.dec.toFixed(4) + '&projection=TAN&coordsys=icrs&format=jpg'
+    });
+    var survey = isBlueType(d.type) ? 'DSS2%20Blue' : 'DSS2%20Red';
+    out.push({
+      url: 'https://skyview.gsfc.nasa.gov/current/cgi/runquery.pl' +
+        '?Survey=' + survey + '&Position=' + ra.toFixed(4) + ',' + d.dec.toFixed(4) +
+        '&Size=' + fov.toFixed(2) + '&Pixels=480&Return=JPEG',
+      color: false,
+      credit: 'DSS2(Digitized Sky Survey 2) · NASA SkyView · RA/Dec 좌표 기반 · 보통 3~7초 걸립니다',
+      link: 'https://skyview.gsfc.nasa.gov/current/cgi/runquery.pl?Survey=' + survey +
+        '&Position=' + ra.toFixed(4) + ',' + d.dec.toFixed(4) + '&Size=' + fov.toFixed(2)
+    });
+    return out;
+  }
+
+  function surveyUrl(d) {
+    var s = surveySources(d);
+    return s.length ? s[0].url : null;
   }
 
   /* ------------------------------------------------------------ 성도 대체 */
@@ -144,7 +171,9 @@
     opts = opts || {};
     var d = describe(o);
     var entry = lookup(d);
-    var survey = surveyUrl(d);
+    var sources = surveySources(d);
+    var srcIdx = 0;
+    var survey = sources.length ? sources[srcIdx].url : null;
 
     var fig = document.createElement('figure');
     fig.className = 'catphoto' + (opts.variant === 'modal' ? ' is-modal' : '');
@@ -234,25 +263,35 @@
         startSurvey();
         return;
       }
+      /* 컬러 서비스가 실패하면 단색 DSS2 로 한 번 더 시도합니다. */
+      if (fig.getAttribute('data-src') === 'survey' && srcIdx + 1 < sources.length) {
+        srcIdx += 1;
+        survey = sources[srcIdx].url;
+        startSurvey();
+        return;
+      }
       showFallback('사진을 불러오지 못해 성도로 대신 표시합니다');
     });
 
     function startSurvey() {
       settled = false;
+      var src = sources[srcIdx] || sources[0];
+      survey = src.url;
       img.style.display = '';
       img.src = survey;
-      titleEl.textContent = d.label + ' · 실제 하늘 탐사 사진';
-      creditEl.textContent = 'DSS2(Digitized Sky Survey 2) · NASA SkyView · RA/Dec 좌표 기반 · 보통 3~7초 걸립니다';
+      titleEl.textContent = d.label + ' · 실제 하늘 ' + (src.color ? '컬러' : '탐사') + ' 사진';
+      creditEl.textContent = src.credit;
       linkEl.hidden = false;
-      linkEl.href = survey.replace('&Return=JPEG', '');
-      linkEl.textContent = 'NASA SkyView 원본 ↗';
+      linkEl.href = src.link;
+      linkEl.textContent = src.color ? '원본 크게 보기 ↗' : 'NASA SkyView 원본 ↗';
       media.classList.add('is-survey');
       timer = setTimeout(function () {
         if (!settled) showFallback('탐사 사진이 늦게 와서 성도로 대신 보여 드립니다');
       }, 20000);
     }
 
-    if (entry) {
+    /* v3.121 — 로컬 사진이 단색 탐사(DSS)이고 컬러 후보가 있으면 컬러를 먼저 보여 줍니다. */
+    if (entry && !(entry.survey && sources.length && sources[0].color)) {
       fig.setAttribute('data-src', 'local');
       withEntry(entry);
     } else if (survey) {

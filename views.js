@@ -361,6 +361,49 @@
     }
   }
 
+  /* ------------------------------------ 하단 탭바 좌우 스와이프 (v3.121)
+     남현님 요청 「하단 탭바 위에서만 스와이프로 오늘 밤↔지도↔라이브↔도감 전환」.
+     · 탭바(#tabBar) 안에서 시작한 손가락만 받습니다 — 라이브 하늘 캔버스 드래그와 겹치지 않습니다.
+     · 가로 이동이 46px을 넘고 세로보다 클 때만 전환, 그 아래는 평소 탭으로 동작합니다.
+     · 탭바에는 스크롤할 내용이 없어 가로 이동 중 기본 스크롤만 막습니다. */
+  function wireTabSwipe() {
+    var bar = document.getElementById('tabBar');
+    if (!bar || bar.dataset.swipe) return;
+    bar.dataset.swipe = '1';
+    var ORDER = ['today', 'skymap', 'live', 'catalog'];
+    var sx = 0, sy = 0, active = false;
+    function neighbor(dir) {
+      var i = ORDER.indexOf(current);
+      if (i < 0) i = dir > 0 ? 0 : ORDER.length - 1;
+      else i = Math.max(0, Math.min(ORDER.length - 1, i + dir));
+      var target = ORDER[i];
+      if (target !== current) go(target);
+    }
+    bar.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 1) { active = false; return; }
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; active = true;
+    }, { passive: true });
+    bar.addEventListener('touchmove', function (e) {
+      if (!active || !e.touches || e.touches.length !== 1) return;
+      var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+        bar.classList.add('is-swiping');
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+    bar.addEventListener('touchend', function (e) {
+      bar.classList.remove('is-swiping');
+      if (!active) return;
+      active = false;
+      var t = (e.changedTouches && e.changedTouches[0]) || null;
+      if (!t) return;
+      var dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) < 46 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      neighbor(dx < 0 ? 1 : -1);      // 왼쪽으로 밀면 다음 탭
+    }, { passive: true });
+    bar.addEventListener('touchcancel', function () { active = false; bar.classList.remove('is-swiping'); });
+  }
+
   /* ------------------------------------------------------------- 초기화 */
   function init() {
     // space-ui가 만든 자료관 섹션도 하나의 화면으로
@@ -371,6 +414,7 @@
     list.forEach(function (s) { if (!s.classList.contains('is-active')) s.hidden = true; });
     document.documentElement.classList.add('has-views');
     wireLive();
+    wireTabSwipe();
     var key = (location.hash || '').replace('#', '');
     show(MAP[key] || DEFAULT, key || null, false);
     document.addEventListener('visibilitychange', function () {

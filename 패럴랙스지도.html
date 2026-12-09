@@ -5881,6 +5881,159 @@ body.red .dev-tab.is-active { color: #1a0402; }
   .dev-tab { justify-content: center; }
 }
 
+/* =========================================================================
+   v3.121 — 별자리 그림 칩 · 천체 종류별 카드 색 · 상세 창 가독성 · 도감 탭 2×2
+   ========================================================================= */
+
+/* ✨ 별자리 그림 ON/OFF — 딥스카이 칩과 같은 줄, 왼쪽에 붙입니다. */
+.live-art-chip {
+  left: 12px; right: auto; width: max-content; max-width: 46%;
+  color: #dfe6ff; border-color: rgba(170, 190, 255, .38);
+  background: rgba(12, 18, 34, .62);
+}
+.live-art-chip[aria-pressed="true"] {
+  color: #fff3d0; border-color: rgba(255, 212, 121, .55);
+  background: rgba(40, 31, 12, .66);
+}
+.live-art-chip .art-ico { font-size: .76rem; filter: saturate(.9); }
+.live-art-chip b { color: #ffd479; }
+.live-art-chip[aria-pressed="false"] b { color: #9aa6c0; }
+body.red .live-art-chip { color: #ffd0bd; border-color: rgba(255, 150, 110, .40); background: rgba(28, 7, 4, .64); }
+body.red .live-art-chip[aria-pressed="true"] { background: rgba(52, 12, 6, .72); }
+@media (max-width: 560px) {
+  .live-art-chip { left: 10px; right: auto; width: max-content; max-width: 46%; font-size: .64rem; padding: 4px 8px; }
+}
+html[data-layout="mobile"] #live .live-art-chip { left: 10px; right: auto; width: max-content; }
+
+/* 🎨 천체 종류별 카드 포인트 색 — 왼쪽 얇은 선 + 유형 배지 색 */
+.c2-card { position: relative; }
+.c2-card[data-tone]::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px;
+  border-radius: 3px; background: var(--tone, rgba(255, 255, 255, .18));
+  opacity: .85;
+}
+.c2-card[data-tone="galaxy"] { --tone: #b39dff; }
+.c2-card[data-tone="nebula"] { --tone: #ff9db0; }
+.c2-card[data-tone="cluster"] { --tone: #7ee0c0; }
+.c2-card[data-tone="star"] { --tone: #ffd479; }
+.c2-card[data-tone="solar"] { --tone: #8ab6ff; }
+.c2-card[data-tone="con"] { --tone: #9fd8ff; }
+.c2-card[data-tone="meteor"] { --tone: #ffb27a; }
+.c2-card[data-tone="etc"] { --tone: #9aa6c0; }
+.c2-card[data-tone="galaxy"] .c2-type { color: #cbb8ff; }
+.c2-card[data-tone="nebula"] .c2-type { color: #ffb6c4; }
+.c2-card[data-tone="cluster"] .c2-type { color: #9fe9d0; }
+.c2-card[data-tone="star"] .c2-type { color: #ffdf9a; }
+.c2-card[data-tone="solar"] .c2-type { color: #a9c8ff; }
+body.red .c2-card[data-tone]::before { background: rgba(255, 150, 110, .8); }
+body.red .c2-card[data-tone] .c2-type { color: #ffc9b6; }
+
+/* 검색 결과 맨 위 별자리 카드 */
+.obj-card-con { border-color: rgba(159, 216, 255, .30); background: linear-gradient(160deg, rgba(90, 140, 210, .10), rgba(255, 255, 255, .02)); }
+.obj-card-con::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px;
+  background: #9fd8ff;
+}
+.obj-card-con { position: relative; }
+.type-tag.t-con { background: rgba(159, 216, 255, .16); color: #cbe8ff; }
+
+/* 별자리 카드의 별칭 줄 */
+.con-alias {
+  display: inline-block; margin: 2px 0 4px; padding: 2px 8px; border-radius: 99px;
+  font-size: .68rem; font-weight: 700; color: #cfe0ff; background: rgba(159, 216, 255, .10);
+  border: 1px solid rgba(159, 216, 255, .18);
+}
+.md-alias { margin-top: 6px; font-size: .76rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 5px 6px; align-items: center; }
+.md-alias span {
+  padding: 2px 8px; border-radius: 99px; background: rgba(159, 216, 255, .10);
+  border: 1px solid rgba(159, 216, 255, .18); color: #cfe0ff; font-weight: 700;
+}
+
+/* 🌌 천체 상세 창 — 표 아래에 여백 있는 설명, 「다른 이름」 영역 */
+.sm-info .sm-facts { margin-bottom: 12px; }
+.sm-info .sm-facts > div { padding: 6px 0; }
+.sm-info .sm-facts dt { color: var(--muted); }
+.sm-info .sm-desc {
+  margin: 0 0 12px; line-height: 1.78; font-size: .92rem; color: var(--text);
+  letter-spacing: -.005em; word-break: keep-all;
+}
+.sm-alias {
+  display: flex; flex-wrap: wrap; gap: 6px 7px; align-items: center;
+  margin: 2px 0 14px; padding: 10px 12px; border-radius: 12px;
+  background: rgba(159, 216, 255, .06); border: 1px solid rgba(159, 216, 255, .14);
+}
+.sm-alias .sma-label { font-size: .72rem; font-weight: 800; color: var(--muted); margin-right: 2px; }
+.sm-alias .sma-chip {
+  padding: 3px 9px; border-radius: 99px; font-size: .76rem; font-weight: 700;
+  color: #dfe9ff; background: rgba(140, 180, 255, .12); border: 1px solid rgba(140, 180, 255, .20);
+}
+body.red .sm-alias { background: rgba(255, 150, 110, .05); border-color: rgba(255, 150, 110, .16); }
+body.red .sm-alias .sma-chip { color: #ffd6c6; background: rgba(255, 150, 110, .10); border-color: rgba(255, 150, 110, .22); }
+
+/* 도감 상단 4개 서브탭 — 좁은 화면에서는 2×2 격자 (IMG_2806) */
+@media (max-width: 620px) {
+  .cat-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    width: 100%; overflow: visible;
+  }
+  .cat-tab { justify-content: center; padding: 9px 8px; font-size: .8rem; min-width: 0; }
+  .cat-tab .cat-tab-num { font-size: .62rem; padding: 1px 6px; }
+}
+
+/* 하단 탭바 스와이프 — 손가락을 따라 살짝 흔들리는 피드백 */
+.tabbar { touch-action: pan-y; }
+.tabbar.is-swiping { background-image: linear-gradient(90deg, rgba(255, 212, 121, .10), rgba(159, 216, 255, .12)); }
+.tabbar.is-swiping .tab-item { transition: transform .12s ease-out; }
+body.red .tabbar.is-swiping { background-image: linear-gradient(90deg, rgba(255, 150, 110, .10), rgba(255, 120, 90, .12)); }
+
+/* 천문학사 — 천문학자별 보기 */
+.history-views { display: flex; gap: 6px; margin: 0 0 10px; flex-wrap: wrap; }
+.who-item .who-ach { margin: 8px 0 0; padding: 8px 0 0; border-top: 1px dashed var(--border); }
+.who-item .who-ach:first-of-type { border-top: 0; padding-top: 0; }
+.who-ach .wa-when { display: inline-block; margin-right: 7px; font-size: .72rem; font-weight: 800; color: var(--accent); }
+.who-ach b { font-size: .92rem; }
+.who-ach p { margin: 3px 0 0; color: var(--muted); font-size: .86rem; line-height: 1.65; }
+.tl-who { margin: 4px 0 0; font-size: .78rem; color: #9fd8ff; font-weight: 700; }
+.timeline-empty { color: var(--muted); font-size: .9rem; padding: 14px 4px; }
+body.red .tl-who { color: #ffc9b6; }
+
+/* 대표 도감·검색 카드도 종류별 포인트 색 (v3.121) */
+.obj-card[data-tone] { position: relative; }
+.obj-card[data-tone]::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px;
+  border-radius: 3px; background: var(--tone, rgba(255, 255, 255, .2)); opacity: .9;
+}
+.obj-card[data-tone="galaxy"] { --tone: #b39dff; }
+.obj-card[data-tone="nebula"] { --tone: #ff9db0; }
+.obj-card[data-tone="cluster"] { --tone: #7ee0c0; }
+.obj-card[data-tone="star"] { --tone: #ffd479; }
+.obj-card[data-tone="solar"] { --tone: #8ab6ff; }
+.obj-card[data-tone="meteor"] { --tone: #ffb27a; }
+.obj-card[data-tone="etc"] { --tone: #9aa6c0; }
+body.red .obj-card[data-tone]::before { background: rgba(255, 150, 110, .8); }
+
+/* v3.121 — 전천 지도 시간 도크: 360~390px 에서 「지금」 칩과 시간 다이얼이 겹치던 문제.
+   좁은 화면에서는 시계 아래로 빠른 칩(◀/▶·일몰부터·지금)을 한 줄 더 두고,
+   오른쪽 다이얼과 사이를 8px 띄웁니다. 칩이 넘치면 다음 줄로 접힙니다. */
+@media (max-width: 400px) {
+  .tm-dock {
+    grid-template-columns: 42px minmax(0, 1fr) 50px;
+    column-gap: 8px;
+  }
+  .tm-readout {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+  }
+  .tm-quick { flex-wrap: wrap; row-gap: 3px; max-width: 100%; }
+  .tm-readout .tm-clock { font-size: .86rem; }
+  .tm-dial { width: 50px; }
+  .tm-dial svg { width: 48px; height: 38px; }
+  .tm-dial-val { font-size: .55rem; }
+}
+
 </style>
 <!-- 홈 화면 설치(PWA) -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -6350,7 +6503,7 @@ body.red .dev-tab.is-active { color: #1a0402; }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.120</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.121</p>
         </div>
       </div>
     </div>
@@ -6631,6 +6784,8 @@ body.red .dev-tab.is-active { color: #1a0402; }
         </div>
         <!-- 🌌 딥스카이 확장 ON/OFF — 라이브 뷰·전천 지도·확장 도감에 함께 적용됩니다 -->
         <button class="live-deep-chip" id="liveDeepChip" type="button" aria-pressed="true" title="딥스카이 확장을 켜고 끕니다 (끄면 확장 타일·Gaia를 불러오지 않습니다)"><span class="dt-dot" aria-hidden="true"></span>딥스카이 <b id="liveDeepState">ON</b></button>
+        <!-- ✨ 별자리 그림 ON/OFF (v3.121) — Stellarium 별자리 그림 85종을 선 뒤에 은은하게 -->
+        <button class="live-deep-chip live-art-chip" id="liveArtChip" type="button" aria-pressed="false" title="별자리 그림(실루엣)을 켜고 끕니다 — 오리온의 사냥꾼, 물고기자리의 두 물고기처럼 별자리 모습을 은은하게 겹쳐 보여 줍니다"><span class="art-ico" aria-hidden="true">✨</span>별자리 그림 <b id="liveArtState">OFF</b></button>
         <!-- 🎯 찾기 안내 — 보낸 목표를 ✕ 로 끌 때까지 따라갑니다 -->
         <div class="live-guide" id="liveGuide" hidden>
           <div class="lguide-bar" id="liveGuideBar">
@@ -7566,7 +7721,7 @@ body.red .dev-tab.is-active { color: #1a0402; }
     <div class="section-head">
       <p class="eyebrow">천문 학습관 · 직접 만지며 배우기</p>
       <h2>교과서의 <span class="grad">천문학</span>을 손으로 돌려 보세요</h2>
-      <p class="section-sub">초등부터 대학 심화까지 단계별 단원을 고르고, 다이얼과 슬라이더를 직접 움직여 연주시차·달의 위상과 식·계절·케플러 법칙·흑체복사·외계행성 트랜짓을 실험할 수 있습니다. 직접 그린 개념 도해로 원리를 눈으로 확인하고, 개념 검색으로 궁금한 낱말을 바로 찾아보세요. 두 번째 탭 <b>「🤔 왜 그럴까? 천문 Q&amp;A」</b>에는 밤하늘이 어두운 이유(올베르스의 역설)처럼 한 번쯤 궁금했던 질문 30개를 한 줄 결론과 쉬운 이유로 정리했습니다. 세 번째 탭은 빅뱅부터 제임스 웹까지의 천문학사, 네 번째 탭 <b>「🧪 인터랙티브 실험실」</b>에서는 슬라이더로 별의 일생·케플러 궤도·적색편이를 직접 실험합니다.</p>
+      <p class="section-sub">초등부터 대학 심화까지 직접 실험하고, <b>천문 Q&amp;A 100문항</b>·천문학사·실험실 3종을 함께 봅니다.</p>
     </div>
     <a class="learn-xlink" href="#records">
       <span class="lx-ico" aria-hidden="true">🏆</span>
@@ -7580,7 +7735,7 @@ body.red .dev-tab.is-active { color: #1a0402; }
       </button>
       <button type="button" class="learn-tab" data-learn-tab="qna" role="tab" aria-selected="false">
         <span class="lt-ico" aria-hidden="true">🤔</span>
-        <span><b>왜 그럴까? 천문 Q&amp;A</b><small>궁금증 30개 · 한 줄 결론 · 쉬운 이유</small></span>
+        <span><b>왜 그럴까? 천문 Q&amp;A</b><small>궁금증 100개 · 한 줄 결론 · 쉬운 이유</small></span>
       </button>
       <button type="button" class="learn-tab" data-learn-tab="history" role="tab" aria-selected="false">
         <span class="lt-ico" aria-hidden="true">🌌</span>
@@ -10333,6 +10488,16 @@ window.SKY_DATA = (function () {
 
 </script>
 <script>
+/* ===== data-conalias.js ===== */
+/* =========================================================================
+   data-conalias.js — 88 별자리의 한글·영문·흔히 쓰는 별칭 (v3.121)
+   · 「백조자리」 검색이 고니자리(Cyg)를, 「카시오페아」가 카시오페이아(Cas)를 찾게 합니다.
+   · 별자리 검색(도감 상단 결과 · 별자리 88 도감 · 전체 도감)이 모두 이 표를 씁니다.
+   ========================================================================= */
+window.CON_ALIAS = {"Lyr":{"ko":"거문고자리","en":"Lyre","a":["거문고","리라","라이러"]},"Cnc":{"ko":"게자리","en":"Crab","a":["게","캔서"]},"Cyg":{"ko":"고니자리","en":"Swan","a":["백조","시그너스","북십자"]},"Cet":{"ko":"고래자리","en":"Whale","a":["고래","케투스"]},"Pup":{"ko":"고물자리","en":"Poop Deck","a":["고물","푸피스"]},"Ant":{"ko":"공기펌프자리","en":"Air Pump","a":["공기펌프"]},"Pav":{"ko":"공작자리","en":"Peacock","a":["공작","파보"]},"Sgr":{"ko":"궁수자리","en":"Archer","a":["궁수","사수","사지타리우스"]},"Ret":{"ko":"그물자리","en":"Net","a":["그물","레티쿨럼"]},"Aps":{"ko":"극락조자리","en":"Bird of Paradise","a":["극락조"]},"Cam":{"ko":"기린자리","en":"Giraffe","a":["기린"]},"Crv":{"ko":"까마귀자리","en":"Crow","a":["까마귀"]},"Pyx":{"ko":"나침반자리","en":"Compass","a":["나침반","픽시스"]},"Vol":{"ko":"날치자리","en":"Flying Fish","a":["날치","볼란스"]},"Cru":{"ko":"남십자자리","en":"Cross","a":["남십자","남십자성"]},"PsA":{"ko":"남쪽물고기자리","en":"Southern Fish","a":["남쪽물고기"]},"TrA":{"ko":"남쪽삼각형자리","en":"Southern Triangle","a":["남쪽삼각형"]},"CrA":{"ko":"남쪽왕관자리","en":"Southern Crown","a":["남쪽왕관"]},"Lac":{"ko":"도마뱀자리","en":"Lizard","a":["도마뱀","라케르타"]},"Aql":{"ko":"독수리자리","en":"Eagle","a":["독수리","아퀼라"]},"Del":{"ko":"돌고래자리","en":"Dolphin","a":["돌고래"]},"Vel":{"ko":"돛자리","en":"Sails","a":["돛","벨라"]},"Gru":{"ko":"두루미자리","en":"Crane","a":["두루미","그루스"]},"Aur":{"ko":"마차부자리","en":"Charioteer","a":["마차부","아우리가"]},"Tel":{"ko":"망원경자리","en":"Telescope","a":["망원경","텔레스코픔"]},"Boo":{"ko":"목동자리","en":"Herdsman","a":["목동","부테스"]},"Psc":{"ko":"물고기자리","en":"Fishes","a":["물고기","피시스"]},"Hyi":{"ko":"물뱀자리","en":"Hydrus","a":["남쪽물뱀","작은물뱀"]},"Aqr":{"ko":"물병자리","en":"Aquarius","a":["물병","아쿠아리우스"]},"Hya":{"ko":"바다뱀자리","en":"Sea Serpent","a":["바다뱀","히드라"]},"Sct":{"ko":"방패자리","en":"Shield","a":["방패","스쿠툼"]},"Ser":{"ko":"뱀자리","en":"Serpent","a":["뱀","세르펜스"]},"Oph":{"ko":"뱀주인자리","en":"Ophiuchus","a":["뱀주인","오피우쿠스"]},"Phe":{"ko":"봉황자리","en":"Phoenix","a":["불사조","피닉스"]},"CrB":{"ko":"북쪽왕관자리","en":"Northern Crown","a":["북쪽왕관","왕관"]},"Col":{"ko":"비둘기자리","en":"Dove","a":["비둘기"]},"CVn":{"ko":"사냥개자리","en":"Hunting Dogs","a":["사냥개","사냥개자리"]},"Leo":{"ko":"사자자리","en":"Lion","a":["사자","레오"]},"Lyn":{"ko":"살쾡이자리","en":"Lynx","a":["스라소니","링크스"]},"Tri":{"ko":"삼각형자리","en":"Triangle","a":["삼각형","트라이앵글"]},"Cep":{"ko":"세페우스자리","en":"Cepheus","a":["케페우스","세페우스"]},"Cen":{"ko":"센타우루스자리","en":"Centaur","a":["센타우루스","켄타우루스"]},"Hor":{"ko":"시계자리","en":"Clock","a":["시계","호롤로지움"]},"Gem":{"ko":"쌍둥이자리","en":"Twins","a":["쌍둥이","제미니"]},"And":{"ko":"안드로메다자리","en":"Andromeda","a":["안드로메다"]},"Ari":{"ko":"양자리","en":"Ram","a":["양","아리에스"]},"Eri":{"ko":"에리다누스자리","en":"Eridanus","a":["에리다누스","강"]},"Cap":{"ko":"염소자리","en":"Capricorn","a":["염소","카프리코르누스"]},"Ori":{"ko":"오리온자리","en":"Orion","a":["오리온","사냥꾼"]},"Mon":{"ko":"외뿔소자리","en":"Unicorn","a":["외뿔소","모노케로스"]},"Car":{"ko":"용골자리","en":"Keel","a":["용골","카리나"]},"Dra":{"ko":"용자리","en":"Dragon","a":["용","드라코"]},"Sex":{"ko":"육분의자리","en":"Sextant","a":["육분의","섹스탄스"]},"Lup":{"ko":"이리자리","en":"Wolf","a":["늑대"]},"Ind":{"ko":"인디언자리","en":"Indian","a":["인디언","인더스"]},"CMi":{"ko":"작은개자리","en":"Little Dog","a":["작은개","프로키온자리"]},"UMi":{"ko":"작은곰자리","en":"Little Dipper","a":["작은곰","북극성자리","우르사마이너","리틀디퍼"]},"LMi":{"ko":"작은사자자리","en":"Little Lion","a":["작은사자"]},"Vul":{"ko":"작은여우자리","en":"Little Fox","a":["여우","불페큘라"]},"Sco":{"ko":"전갈자리","en":"Scorpion","a":["전갈","스콜피오","스콜피우스"]},"Ara":{"ko":"제단자리","en":"Altar","a":["제단","아라"]},"Scl":{"ko":"조각가자리","en":"Sculptor","a":["조각가","스쿨프토르"]},"Cae":{"ko":"조각칼자리","en":"Graving tool","a":["조각칼"]},"Equ":{"ko":"조랑말자리","en":"Colt","a":["조랑말","작은말"]},"Nor":{"ko":"직각자자리","en":"Level","a":["직각자","노르마"]},"Vir":{"ko":"처녀자리","en":"Virgin","a":["처녀","버고"]},"Lib":{"ko":"천칭자리","en":"Balance","a":["천칭","저울","리브라"]},"Cha":{"ko":"카멜레온자리","en":"Chamaeleon","a":["카멜레온"]},"Cas":{"ko":"카시오페이아자리","en":"Cassiopeia","a":["카시오페아","카시오페이아","카시"]},"Cir":{"ko":"컴퍼스자리","en":"Compass","a":["컴퍼스","컴파스"]},"Crt":{"ko":"컵자리","en":"Cup","a":["컵","크라테르"]},"Com":{"ko":"머리털자리","en":"Coma Berenices","a":["머리털","베레니케"]},"CMa":{"ko":"큰개자리","en":"Great Dog","a":["큰개","시리우스자리"]},"UMa":{"ko":"큰곰자리","en":"Big Dipper","a":["큰곰","북두칠성","우르사메이저","빅디퍼"]},"Tuc":{"ko":"큰부리새자리","en":"Toucan","a":["큰부리새","투카나"]},"Men":{"ko":"테이블산자리","en":"Mensa","a":["테이블산","산악"]},"Lep":{"ko":"토끼자리","en":"Hare","a":["토끼"]},"Mus":{"ko":"파리자리","en":"Fly","a":["파리"]},"Oct":{"ko":"팔분의자리","en":"Octant","a":["팔분의","옥탄스"]},"Peg":{"ko":"페가수스자리","en":"Pegasus","a":["페가수스","페이가소스"]},"Per":{"ko":"페르세우스자리","en":"Perseus","a":["페르세우스","페이르세우스"]},"Her":{"ko":"허큘리스자리","en":"Hercules","a":["헤르쿨레스","헤라클레스"]},"Mic":{"ko":"현미경자리","en":"Microscope","a":["현미경"]},"Pic":{"ko":"화가자리","en":"Painter","a":["화가","피크토르"]},"For":{"ko":"화로자리","en":"Furnace","a":["화학로","화로"]},"Sge":{"ko":"화살자리","en":"Arrow","a":["화살","사지타"]},"Dor":{"ko":"황새치자리","en":"Goldfish","a":["황새치"]},"Tau":{"ko":"황소자리","en":"Bull","a":["황소","타우루스"]}};
+
+</script>
+<script>
 /* ===== regions-kr.js ===== */
 /* 자동 생성 — tools/gen_regions_kr.py (직접 고치지 마세요) */
 window.KR_REGIONS = {"meta":{"updated":"2026-11-27","provinces":16,"districts":230,"source":"Wikidata 행정구역(2026-11) · 2026-07-01 시행 기준","note":"Bortle는 인구·도시 거리 기반 추정치입니다 (관측지 46곳 기준 보정)."},"provinces":[{"id":"seoul","name":"서울특별시","short":"서울","lat":37.5665,"lon":126.978,"bortle":8,"districts":[{"name":"강남구","lat":37.4967,"lon":127.0275,"bortle":8,"kind":"구","pop":546291},{"name":"강동구","lat":37.5301,"lon":127.1238,"bortle":8,"kind":"구","pop":458824},{"name":"강북구","lat":37.6396,"lon":127.0257,"bortle":7,"kind":"구","pop":288735},{"name":"강서구","lat":37.551,"lon":126.8495,"bortle":8,"kind":"구","pop":546938},{"name":"관악구","lat":37.4784,"lon":126.9516,"bortle":8,"kind":"구","pop":482692},{"name":"광진구","lat":37.5379,"lon":127.0821,"bortle":8,"kind":"구","pop":335854},{"name":"구로구","lat":37.5026,"lon":126.8839,"bortle":8,"kind":"구","pop":417339},{"name":"금천구","lat":37.4519,"lon":126.902,"bortle":7,"kind":"구","pop":227701},{"name":"노원구","lat":37.6542,"lon":127.0568,"bortle":7,"kind":"구","pop":498976},{"name":"도봉구","lat":37.6796,"lon":127.0454,"bortle":7,"kind":"구","pop":307070},{"name":"동대문구","lat":37.5742,"lon":127.0399,"bortle":8,"kind":"구","pop":339599},{"name":"동작구","lat":37.5124,"lon":126.9393,"bortle":8,"kind":"구","pop":379186},{"name":"마포구","lat":37.5638,"lon":126.9084,"bortle":8,"kind":"구","pop":363862},{"name":"서대문구","lat":37.5792,"lon":126.9367,"bortle":8,"kind":"구","pop":313814},{"name":"서초구","lat":37.4837,"lon":127.0324,"bortle":8,"kind":"구","pop":393270},{"name":"성동구","lat":37.5634,"lon":127.037,"bortle":8,"kind":"구","pop":296135},{"name":"성북구","lat":37.5892,"lon":127.0182,"bortle":8,"kind":"구","pop":457570},{"name":"송파구","lat":37.5142,"lon":127.1067,"bortle":8,"kind":"구","pop":661515},{"name":"양천구","lat":37.5169,"lon":126.8664,"bortle":8,"kind":"구","pop":436475},{"name":"영등포구","lat":37.5263,"lon":126.8963,"bortle":8,"kind":"구","pop":374201},{"name":"용산구","lat":37.5383,"lon":126.9656,"bortle":8,"kind":"구","pop":231685},{"name":"은평구","lat":37.6027,"lon":126.9291,"bortle":8,"kind":"구","pop":450583},{"name":"종로구","lat":37.5729,"lon":126.9794,"bortle":8,"kind":"구","pop":139497},{"name":"중구","lat":37.5559,"lon":126.9703,"bortle":8,"kind":"구","pop":121230},{"name":"중랑구","lat":37.6064,"lon":127.0926,"bortle":7,"kind":"구","pop":381858}]},{"id":"busan","name":"부산광역시","short":"부산","lat":35.1796,"lon":129.0756,"bortle":7,"districts":[{"name":"기장군","lat":35.25,"lon":129.2217,"bortle":6,"kind":"군","pop":25000},{"name":"강서구","lat":35.2069,"lon":128.9806,"bortle":7,"kind":"구","pop":200000},{"name":"금정구","lat":35.2417,"lon":129.0917,"bortle":6,"kind":"구","pop":200000},{"name":"남구","lat":35.14,"lon":129.08,"bortle":7,"kind":"구","pop":200000},{"name":"동구","lat":35.1294,"lon":129.0455,"bortle":7,"kind":"구","pop":200000},{"name":"동래구","lat":35.2036,"lon":129.0839,"bortle":7,"kind":"구","pop":200000},{"name":"부산진구","lat":35.163,"lon":129.0529,"bortle":7,"kind":"구","pop":350000},{"name":"북구","lat":35.2,"lon":128.99,"bortle":7,"kind":"구","pop":280000},{"name":"사상구","lat":35.1511,"lon":128.99,"bortle":7,"kind":"구","pop":200000},{"name":"사하구","lat":35.1017,"lon":128.9722,"bortle":7,"kind":"구","pop":300000},{"name":"서구","lat":35.1,"lon":129.02,"bortle":7,"kind":"구","pop":200000},{"name":"수영구","lat":35.1607,"lon":129.1111,"bortle":7,"kind":"구","pop":200000},{"name":"연제구","lat":35.1756,"lon":129.079,"bortle":7,"kind":"구","pop":200000},{"name":"영도구","lat":35.0785,"lon":129.0648,"bortle":7,"kind":"구","pop":200000},{"name":"중구","lat":35.1026,"lon":129.0346,"bortle":7,"kind":"구","pop":200000},{"name":"해운대구","lat":35.1619,"lon":129.164,"bortle":7,"kind":"구","pop":390000}]},{"id":"daegu","name":"대구광역시","short":"대구","lat":35.8714,"lon":128.6014,"bortle":7,"districts":[{"name":"군위군","lat":36.2347,"lon":128.5728,"bortle":5,"kind":"군","pop":24000},{"name":"달성군","lat":35.7667,"lon":128.4333,"bortle":6,"kind":"군","pop":250000},{"name":"남구","lat":35.85,"lon":128.6,"bortle":7,"kind":"구","pop":140000},{"name":"달서구","lat":35.8281,"lon":128.5333,"bortle":7,"kind":"구","pop":540000},{"name":"동구","lat":35.89,"lon":128.64,"bortle":7,"kind":"구","pop":340000},{"name":"북구","lat":35.89,"lon":128.58,"bortle":7,"kind":"구","pop":430000},{"name":"서구","lat":35.87,"lon":128.56,"bortle":7,"kind":"구","pop":160000},{"name":"수성구","lat":35.8591,"lon":128.6262,"bortle":7,"kind":"구","pop":430000},{"name":"중구","lat":35.8692,"lon":128.6053,"bortle":7,"kind":"구","pop":80000}]},{"id":"incheon","name":"인천광역시","short":"인천","lat":37.4563,"lon":126.7052,"bortle":7,"districts":[{"name":"강화군","lat":37.7389,"lon":126.4894,"bortle":5,"kind":"군","pop":25000},{"name":"옹진군","lat":37.2139,"lon":126.1783,"bortle":5,"kind":"군","pop":25000},{"name":"검단구","lat":37.5943,"lon":126.6477,"bortle":7,"kind":"구","pop":229920},{"name":"계양구","lat":37.5369,"lon":126.7378,"bortle":7,"kind":"구","pop":200000},{"name":"남동구","lat":37.4433,"lon":126.7319,"bortle":7,"kind":"구","pop":200000},{"name":"미추홀구","lat":37.46,"lon":126.65,"bortle":7,"kind":"구","pop":200000},{"name":"부평구","lat":37.507,"lon":126.722,"bortle":7,"kind":"구","pop":200000},{"name":"서해구","lat":37.5327,"lon":126.6339,"bortle":7,"kind":"구","pop":405633},{"name":"연수구","lat":37.4094,"lon":126.6783,"bortle":7,"kind":"구","pop":200000},{"name":"영종구","lat":37.4906,"lon":126.5539,"bortle":6,"kind":"구","pop":126145},{"name":"제물포구","lat":37.4753,"lon":126.6328,"bortle":7,"kind":"구","pop":100288}]},{"id":"daejeon","name":"대전광역시","short":"대전","lat":36.3504,"lon":127.3845,"bortle":7,"districts":[{"name":"대덕구","lat":36.3464,"lon":127.4158,"bortle":7,"kind":"구","pop":170000},{"name":"동구","lat":36.33,"lon":127.43,"bortle":7,"kind":"구","pop":220000},{"name":"서구","lat":36.35,"lon":127.38,"bortle":7,"kind":"구","pop":480000},{"name":"유성구","lat":36.362,"lon":127.356,"bortle":7,"kind":"구","pop":350000},{"name":"중구","lat":36.3239,"lon":127.4208,"bortle":7,"kind":"구","pop":230000}]},{"id":"ulsan","name":"울산광역시","short":"울산","lat":35.5384,"lon":129.3114,"bortle":6,"districts":[{"name":"울주군","lat":35.54,"lon":129.2,"bortle":6,"kind":"군","pop":220000},{"name":"남구","lat":35.54,"lon":129.33,"bortle":6,"kind":"구","pop":320000},{"name":"동구","lat":35.5,"lon":129.4167,"bortle":6,"kind":"구","pop":160000},{"name":"북구","lat":35.5814,"lon":129.3611,"bortle":6,"kind":"구","pop":220000},{"name":"중구","lat":35.5667,"lon":129.3333,"bortle":6,"kind":"구","pop":210000}]},{"id":"sejong","name":"세종특별자치시","short":"세종","lat":36.48,"lon":127.289,"bortle":6,"districts":[{"name":"세종특별자치시","lat":36.48,"lon":127.289,"bortle":6,"kind":"시","pop":386000}]},{"id":"gyeonggi","name":"경기도","short":"경기","lat":37.2636,"lon":127.0286,"bortle":7,"districts":[{"name":"고양시","lat":37.6564,"lon":126.835,"bortle":7,"kind":"시","pop":1061929},{"name":"과천시","lat":37.4289,"lon":126.9892,"bortle":7,"kind":"시","pop":64817},{"name":"광명시","lat":37.4772,"lon":126.8664,"bortle":8,"kind":"시","pop":277564},{"name":"광주시","lat":37.4092,"lon":127.2592,"bortle":7,"kind":"시","pop":397269},{"name":"구리시","lat":37.5947,"lon":127.1428,"bortle":7,"kind":"시","pop":180063},{"name":"군포시","lat":37.3675,"lon":126.9469,"bortle":7,"kind":"시","pop":270443},{"name":"김포시","lat":37.6236,"lon":126.7142,"bortle":7,"kind":"시","pop":352683},{"name":"남양주시","lat":37.6367,"lon":127.2142,"bortle":7,"kind":"시","pop":732376},{"name":"동두천시","lat":37.9133,"lon":127.0633,"bortle":6,"kind":"시","pop":97424},{"name":"부천시","lat":37.4989,"lon":126.7831,"bortle":7,"kind":"시","pop":772450},{"name":"성남시","lat":37.4386,"lon":127.1378,"bortle":7,"kind":"시","pop":918771},{"name":"수원시","lat":37.2858,"lon":127.01,"bortle":7,"kind":"시","pop":1234300},{"name":"시흥시","lat":37.3803,"lon":126.803,"bortle":7,"kind":"시","pop":514274},{"name":"안산시","lat":37.3236,"lon":126.8219,"bortle":7,"kind":"시","pop":623256},{"name":"안성시","lat":37.0078,"lon":127.2797,"bortle":6,"kind":"시","pop":193220},{"name":"안양시","lat":37.3925,"lon":126.9269,"bortle":7,"kind":"시","pop":233172},{"name":"양주시","lat":37.7853,"lon":127.0458,"bortle":7,"kind":"시","pop":285930},{"name":"여주시","lat":37.2939,"lon":127.6383,"bortle":5,"kind":"시","pop":114167},{"name":"오산시","lat":37.145,"lon":127.0694,"bortle":6,"kind":"시","pop":213840},{"name":"용인시","lat":37.2361,"lon":127.2011,"bortle":7,"kind":"시","pop":1084817},{"name":"의왕시","lat":37.3447,"lon":126.9683,"bortle":7,"kind":"시","pop":154879},{"name":"의정부시","lat":37.7486,"lon":127.0389,"bortle":7,"kind":"시","pop":421579},{"name":"이천시","lat":37.2792,"lon":127.4425,"bortle":6,"kind":"시","pop":209003},{"name":"파주시","lat":37.8328,"lon":126.8169,"bortle":6,"kind":"시","pop":415345},{"name":"평택시","lat":36.9947,"lon":127.0889,"bortle":7,"kind":"시","pop":607435},{"name":"포천시","lat":37.8944,"lon":127.1992,"bortle":6,"kind":"시","pop":163388},{"name":"하남시","lat":37.5392,"lon":127.2147,"bortle":7,"kind":"시","pop":154838},{"name":"화성시","lat":37.2,"lon":126.7667,"bortle":7,"kind":"시","pop":1004079},{"name":"가평군","lat":37.8314,"lon":127.5139,"bortle":5,"kind":"군","pop":61976},{"name":"양평군","lat":37.4897,"lon":127.4903,"bortle":6,"kind":"군","pop":125121},{"name":"연천군","lat":38.0942,"lon":127.0764,"bortle":5,"kind":"군","pop":25000}]},{"id":"gangwon","name":"강원특별자치도","short":"강원","lat":37.8813,"lon":127.73,"bortle":6,"districts":[{"name":"강릉시","lat":37.7556,"lon":128.8961,"bortle":5,"kind":"시","pop":206780},{"name":"동해시","lat":37.5234,"lon":129.1136,"bortle":5,"kind":"시","pop":90255},{"name":"삼척시","lat":37.4406,"lon":129.1708,"bortle":4,"kind":"시","pop":69509},{"name":"속초시","lat":38.2083,"lon":128.5911,"bortle":4,"kind":"시","pop":79846},{"name":"원주시","lat":37.3211,"lon":127.9214,"bortle":6,"kind":"시","pop":330854},{"name":"춘천시","lat":37.8747,"lon":127.7342,"bortle":6,"kind":"시","pop":281596},{"name":"태백시","lat":37.1731,"lon":128.9861,"bortle":4,"kind":"시","pop":46715},{"name":"고성군","lat":38.3808,"lon":128.4697,"bortle":4,"kind":"군","pop":25000},{"name":"양구군","lat":38.1081,"lon":127.9894,"bortle":4,"kind":"군","pop":25000},{"name":"양양군","lat":38.0667,"lon":128.6167,"bortle":4,"kind":"군","pop":27750},{"name":"영월군","lat":37.1872,"lon":128.4733,"bortle":4,"kind":"군","pop":25000},{"name":"인제군","lat":38.0675,"lon":128.1769,"bortle":4,"kind":"군","pop":25000},{"name":"정선군","lat":37.3792,"lon":128.6647,"bortle":4,"kind":"군","pop":25000},{"name":"철원군","lat":38.2092,"lon":127.2175,"bortle":4,"kind":"군","pop":25000},{"name":"평창군","lat":37.3689,"lon":128.3903,"bortle":4,"kind":"군","pop":40427},{"name":"홍천군","lat":37.6925,"lon":127.88,"bortle":5,"kind":"군","pop":67632},{"name":"화천군","lat":38.1075,"lon":127.7144,"bortle":4,"kind":"군","pop":25000},{"name":"횡성군","lat":37.4897,"lon":127.9875,"bortle":5,"kind":"군","pop":25000}]},{"id":"chungbuk","name":"충청북도","short":"충북","lat":36.6424,"lon":127.489,"bortle":7,"districts":[{"name":"제천시","lat":37.1361,"lon":128.2119,"bortle":5,"kind":"시","pop":129066},{"name":"청주시","lat":36.6372,"lon":127.4897,"bortle":7,"kind":"시","pop":848000},{"name":"충주시","lat":36.9706,"lon":127.9322,"bortle":5,"kind":"시","pop":207839},{"name":"괴산군","lat":36.8108,"lon":127.7947,"bortle":5,"kind":"군","pop":25000},{"name":"단양군","lat":36.985,"lon":128.3628,"bortle":4,"kind":"군","pop":27448},{"name":"보은군","lat":36.4844,"lon":127.7186,"bortle":5,"kind":"군","pop":25000},{"name":"영동군","lat":36.175,"lon":127.7764,"bortle":4,"kind":"군","pop":25000},{"name":"옥천군","lat":36.3008,"lon":127.5686,"bortle":5,"kind":"군","pop":25000},{"name":"음성군","lat":36.9353,"lon":127.6897,"bortle":5,"kind":"군","pop":25000},{"name":"증평군","lat":36.7847,"lon":127.5819,"bortle":5,"kind":"군","pop":25000},{"name":"진천군","lat":36.8567,"lon":127.4433,"bortle":5,"kind":"군","pop":25000}]},{"id":"chungnam","name":"충청남도","short":"충남","lat":36.6583,"lon":126.6728,"bortle":5,"districts":[{"name":"계룡시","lat":36.2747,"lon":127.2489,"bortle":5,"kind":"시","pop":39243},{"name":"공주시","lat":36.4556,"lon":127.1247,"bortle":5,"kind":"시","pop":102960},{"name":"논산시","lat":36.2039,"lon":127.0847,"bortle":5,"kind":"시","pop":115925},{"name":"당진시","lat":36.8944,"lon":126.6297,"bortle":6,"kind":"시","pop":163762},{"name":"보령시","lat":36.3333,"lon":126.6167,"bortle":5,"kind":"시","pop":101852},{"name":"서산시","lat":36.7817,"lon":126.4522,"bortle":5,"kind":"시","pop":169221},{"name":"아산시","lat":36.8078,"lon":126.9778,"bortle":6,"kind":"시","pop":319929},{"name":"천안시","lat":36.81,"lon":127.1475,"bortle":7,"kind":"시","pop":656583},{"name":"금산군","lat":36.1031,"lon":127.4889,"bortle":5,"kind":"군","pop":25000},{"name":"부여군","lat":36.2626,"lon":126.858,"bortle":5,"kind":"군","pop":25000},{"name":"서천군","lat":36.0803,"lon":126.6914,"bortle":4,"kind":"군","pop":25000},{"name":"예산군","lat":36.6792,"lon":126.845,"bortle":5,"kind":"군","pop":77294},{"name":"청양군","lat":36.4459,"lon":126.8429,"bortle":5,"kind":"군","pop":37194},{"name":"태안군","lat":36.7564,"lon":126.2978,"bortle":4,"kind":"군","pop":25000},{"name":"홍성군","lat":36.5994,"lon":126.6628,"bortle":5,"kind":"군","pop":99050}]},{"id":"jeonbuk","name":"전북특별자치도","short":"전북","lat":35.8242,"lon":127.148,"bortle":6,"districts":[{"name":"군산시","lat":35.9358,"lon":126.6833,"bortle":6,"kind":"시","pop":275155},{"name":"김제시","lat":35.8069,"lon":126.9075,"bortle":5,"kind":"시","pop":81644},{"name":"남원시","lat":35.4297,"lon":127.4319,"bortle":5,"kind":"시","pop":80499},{"name":"익산시","lat":36.0372,"lon":126.9889,"bortle":6,"kind":"시","pop":270758},{"name":"전주시","lat":35.8239,"lon":127.1475,"bortle":6,"kind":"시","pop":653055},{"name":"정읍시","lat":35.6,"lon":126.9167,"bortle":5,"kind":"시","pop":110194},{"name":"고창군","lat":35.4333,"lon":126.7,"bortle":4,"kind":"군","pop":25000},{"name":"무주군","lat":36.0069,"lon":127.6606,"bortle":4,"kind":"군","pop":23298},{"name":"부안군","lat":35.7281,"lon":126.7319,"bortle":4,"kind":"군","pop":25000},{"name":"순창군","lat":35.3736,"lon":127.1428,"bortle":4,"kind":"군","pop":25000},{"name":"완주군","lat":35.8451,"lon":127.1475,"bortle":6,"kind":"군","pop":25000},{"name":"임실군","lat":35.6131,"lon":127.2794,"bortle":4,"kind":"군","pop":25999},{"name":"장수군","lat":35.6464,"lon":127.5194,"bortle":4,"kind":"군","pop":25000},{"name":"진안군","lat":35.7917,"lon":127.4253,"bortle":4,"kind":"군","pop":24473}]},{"id":"jeonnam","name":"전남광주통합특별시","short":"광주·전남","lat":35.1595,"lon":126.8526,"bortle":6,"districts":[{"name":"광양시","lat":34.9403,"lon":127.7017,"bortle":5,"kind":"시","pop":152160},{"name":"나주시","lat":35.0283,"lon":126.7175,"bortle":5,"kind":"시","pop":92582},{"name":"목포시","lat":34.7936,"lon":126.3886,"bortle":5,"kind":"시","pop":214701},{"name":"순천시","lat":34.9506,"lon":127.4875,"bortle":6,"kind":"시","pop":265390},{"name":"여수시","lat":34.7607,"lon":127.6622,"bortle":6,"kind":"시","pop":273761},{"name":"강진군","lat":34.6406,"lon":126.77,"bortle":4,"kind":"군","pop":25000},{"name":"고흥군","lat":34.5833,"lon":127.3333,"bortle":4,"kind":"군","pop":59576},{"name":"곡성군","lat":35.2145,"lon":127.2628,"bortle":4,"kind":"군","pop":27535},{"name":"구례군","lat":35.2094,"lon":127.4644,"bortle":4,"kind":"군","pop":24056},{"name":"담양군","lat":35.2889,"lon":126.9879,"bortle":5,"kind":"군","pop":45776},{"name":"무안군","lat":34.9564,"lon":126.4404,"bortle":4,"kind":"군","pop":25000},{"name":"보성군","lat":34.7706,"lon":127.0817,"bortle":4,"kind":"군","pop":37886},{"name":"신안군","lat":34.8311,"lon":126.0987,"bortle":4,"kind":"군","pop":25000},{"name":"영광군","lat":35.275,"lon":126.5094,"bortle":4,"kind":"군","pop":25000},{"name":"영암군","lat":34.7979,"lon":126.6265,"bortle":4,"kind":"군","pop":25000},{"name":"완도군","lat":34.2649,"lon":126.8066,"bortle":4,"kind":"군","pop":25000},{"name":"장성군","lat":35.2978,"lon":126.7844,"bortle":5,"kind":"군","pop":55986},{"name":"장흥군","lat":34.6667,"lon":126.9167,"bortle":4,"kind":"군","pop":34205},{"name":"진도군","lat":34.4831,"lon":126.2619,"bortle":4,"kind":"군","pop":25000},{"name":"함평군","lat":35.0639,"lon":126.5194,"bortle":4,"kind":"군","pop":25000},{"name":"해남군","lat":34.5742,"lon":126.5975,"bortle":4,"kind":"군","pop":65831},{"name":"화순군","lat":35.0594,"lon":126.985,"bortle":5,"kind":"군","pop":25000},{"name":"광산구","lat":35.1347,"lon":126.7944,"bortle":6,"kind":"구","pop":400000},{"name":"남구","lat":35.12,"lon":126.91,"bortle":6,"kind":"구","pop":210000},{"name":"동구","lat":35.15,"lon":126.92,"bortle":6,"kind":"구","pop":90000},{"name":"북구","lat":35.17,"lon":126.91,"bortle":6,"kind":"구","pop":430000},{"name":"서구","lat":35.15,"lon":126.8917,"bortle":6,"kind":"구","pop":280000}]},{"id":"gyeongbuk","name":"경상북도","short":"경북","lat":36.5684,"lon":128.7294,"bortle":5,"districts":[{"name":"경산시","lat":35.8167,"lon":128.7333,"bortle":6,"kind":"시","pop":264754},{"name":"경주시","lat":35.85,"lon":129.2167,"bortle":6,"kind":"시","pop":245365},{"name":"구미시","lat":36.21,"lon":128.3544,"bortle":6,"kind":"시","pop":421075},{"name":"김천시","lat":36.1192,"lon":128.1153,"bortle":5,"kind":"시","pop":135076},{"name":"문경시","lat":36.5939,"lon":128.2014,"bortle":5,"kind":"시","pop":71863},{"name":"상주시","lat":36.4153,"lon":128.1606,"bortle":5,"kind":"시","pop":102892},{"name":"안동시","lat":36.5656,"lon":128.725,"bortle":5,"kind":"시","pop":153306},{"name":"영주시","lat":36.8217,"lon":128.6308,"bortle":5,"kind":"시","pop":109266},{"name":"영천시","lat":35.9733,"lon":128.9386,"bortle":5,"kind":"시","pop":95730},{"name":"포항시","lat":36.0322,"lon":129.365,"bortle":6,"kind":"시","pop":503780},{"name":"고령군","lat":35.7303,"lon":128.2689,"bortle":5,"kind":"군","pop":25000},{"name":"봉화군","lat":36.8881,"lon":128.7464,"bortle":4,"kind":"군","pop":25000},{"name":"성주군","lat":35.9178,"lon":128.2858,"bortle":5,"kind":"군","pop":25000},{"name":"영덕군","lat":36.41,"lon":129.375,"bortle":4,"kind":"군","pop":25000},{"name":"영양군","lat":36.6642,"lon":129.1186,"bortle":4,"kind":"군","pop":25000},{"name":"예천군","lat":36.6527,"lon":128.4301,"bortle":4,"kind":"군","pop":25000},{"name":"울릉군","lat":37.4833,"lon":130.9,"bortle":3,"kind":"군","pop":25000},{"name":"울진군","lat":36.9833,"lon":129.3833,"bortle":4,"kind":"군","pop":25000},{"name":"의성군","lat":36.35,"lon":128.6833,"bortle":4,"kind":"군","pop":25000},{"name":"청도군","lat":35.6436,"lon":128.7431,"bortle":5,"kind":"군","pop":25000},{"name":"청송군","lat":36.4328,"lon":129.06,"bortle":4,"kind":"군","pop":25000},{"name":"칠곡군","lat":35.9944,"lon":128.3997,"bortle":5,"kind":"군","pop":25000}]},{"id":"gyeongnam","name":"경상남도","short":"경남","lat":35.228,"lon":128.6811,"bortle":7,"districts":[{"name":"거제시","lat":34.8503,"lon":128.5886,"bortle":6,"kind":"시","pop":231353},{"name":"김해시","lat":35.2342,"lon":128.8811,"bortle":7,"kind":"시","pop":531966},{"name":"밀양시","lat":35.4975,"lon":128.7869,"bortle":5,"kind":"시","pop":99425},{"name":"사천시","lat":35.2347,"lon":128.3575,"bortle":5,"kind":"시","pop":113335},{"name":"양산시","lat":35.3986,"lon":129.0361,"bortle":6,"kind":"시","pop":297532},{"name":"진주시","lat":35.2044,"lon":128.1242,"bortle":6,"kind":"시","pop":337230},{"name":"창원시","lat":35.2281,"lon":128.6811,"bortle":7,"kind":"시","pop":1009998},{"name":"통영시","lat":34.8736,"lon":128.3972,"bortle":5,"kind":"시","pop":116924},{"name":"거창군","lat":35.6861,"lon":127.9103,"bortle":4,"kind":"군","pop":25000},{"name":"고성군","lat":34.9728,"lon":128.3236,"bortle":4,"kind":"군","pop":25000},{"name":"남해군","lat":34.8394,"lon":127.8944,"bortle":4,"kind":"군","pop":25000},{"name":"산청군","lat":35.3663,"lon":127.8706,"bortle":4,"kind":"군","pop":25000},{"name":"의령군","lat":35.3192,"lon":128.2611,"bortle":5,"kind":"군","pop":25000},{"name":"창녕군","lat":35.5403,"lon":128.4994,"bortle":5,"kind":"군","pop":25000},{"name":"하동군","lat":35.0694,"lon":127.7492,"bortle":4,"kind":"군","pop":25000},{"name":"함안군","lat":35.2369,"lon":128.4214,"bortle":5,"kind":"군","pop":57681},{"name":"함양군","lat":35.5183,"lon":127.7272,"bortle":4,"kind":"군","pop":25000},{"name":"합천군","lat":35.5656,"lon":128.1594,"bortle":4,"kind":"군","pop":25000}]},{"id":"jeju","name":"제주특별자치도","short":"제주","lat":33.4996,"lon":126.5312,"bortle":6,"districts":[{"name":"서귀포시","lat":33.2497,"lon":126.56,"bortle":5,"kind":"시","pop":153861},{"name":"제주시","lat":33.5097,"lon":126.5219,"bortle":6,"kind":"시","pop":698358}]}]};
@@ -11564,15 +11729,42 @@ window.PHOTO_SETS = {
     return 0.7;
   }
 
-  function surveyUrl(d) {
-    if (d.ra == null || d.dec == null || !isFinite(d.ra) || !isFinite(d.dec)) return null;
-    var survey = isBlueType(d.type) ? 'DSS2%20Blue' : 'DSS2%20Red';
+  /* v3.121 — 🌈 컬러 우선.
+     예전에는 DSS2 Blue/Red(단색)만 썼습니다. 이제 ① CDS hips2fits 의 DSS2 **컬러** 합성
+     (전천, 실제 색) → ② NASA SkyView DSS2 단색 순으로 시도합니다. 컬러 서비스가
+     잠시 안 되면 예전처럼 단색으로 내려가므로 사진이 비지 않습니다. */
+  function surveySources(d) {
+    if (d.ra == null || d.dec == null || !isFinite(d.ra) || !isFinite(d.dec)) return [];
     var ra = ((d.ra % 360) + 360) % 360;
-    return 'https://skyview.gsfc.nasa.gov/current/cgi/runquery.pl' +
-      '?Survey=' + survey +
-      '&Position=' + ra.toFixed(4) + ',' + d.dec.toFixed(4) +
-      '&Size=' + fovFor(d).toFixed(2) +
-      '&Pixels=480&Return=JPEG';
+    var fov = fovFor(d);
+    var out = [];
+    out.push({
+      url: 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits' +
+        '?hips=' + encodeURIComponent('CDS/P/DSS2/color') +
+        '&width=480&height=480&fov=' + fov.toFixed(3) +
+        '&ra=' + ra.toFixed(4) + '&dec=' + d.dec.toFixed(4) +
+        '&projection=TAN&coordsys=icrs&format=jpg',
+      color: true,
+      credit: 'DSS2 컬러 (Digitized Sky Survey 2 · Space Telescope Science Institute) · CDS hips2fits',
+      link: 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=' + encodeURIComponent('CDS/P/DSS2/color') +
+        '&width=1024&height=1024&fov=' + fov.toFixed(3) + '&ra=' + ra.toFixed(4) + '&dec=' + d.dec.toFixed(4) + '&projection=TAN&coordsys=icrs&format=jpg'
+    });
+    var survey = isBlueType(d.type) ? 'DSS2%20Blue' : 'DSS2%20Red';
+    out.push({
+      url: 'https://skyview.gsfc.nasa.gov/current/cgi/runquery.pl' +
+        '?Survey=' + survey + '&Position=' + ra.toFixed(4) + ',' + d.dec.toFixed(4) +
+        '&Size=' + fov.toFixed(2) + '&Pixels=480&Return=JPEG',
+      color: false,
+      credit: 'DSS2(Digitized Sky Survey 2) · NASA SkyView · RA/Dec 좌표 기반 · 보통 3~7초 걸립니다',
+      link: 'https://skyview.gsfc.nasa.gov/current/cgi/runquery.pl?Survey=' + survey +
+        '&Position=' + ra.toFixed(4) + ',' + d.dec.toFixed(4) + '&Size=' + fov.toFixed(2)
+    });
+    return out;
+  }
+
+  function surveyUrl(d) {
+    var s = surveySources(d);
+    return s.length ? s[0].url : null;
   }
 
   /* ------------------------------------------------------------ 성도 대체 */
@@ -11629,7 +11821,9 @@ window.PHOTO_SETS = {
     opts = opts || {};
     var d = describe(o);
     var entry = lookup(d);
-    var survey = surveyUrl(d);
+    var sources = surveySources(d);
+    var srcIdx = 0;
+    var survey = sources.length ? sources[srcIdx].url : null;
 
     var fig = document.createElement('figure');
     fig.className = 'catphoto' + (opts.variant === 'modal' ? ' is-modal' : '');
@@ -11719,25 +11913,35 @@ window.PHOTO_SETS = {
         startSurvey();
         return;
       }
+      /* 컬러 서비스가 실패하면 단색 DSS2 로 한 번 더 시도합니다. */
+      if (fig.getAttribute('data-src') === 'survey' && srcIdx + 1 < sources.length) {
+        srcIdx += 1;
+        survey = sources[srcIdx].url;
+        startSurvey();
+        return;
+      }
       showFallback('사진을 불러오지 못해 성도로 대신 표시합니다');
     });
 
     function startSurvey() {
       settled = false;
+      var src = sources[srcIdx] || sources[0];
+      survey = src.url;
       img.style.display = '';
       img.src = survey;
-      titleEl.textContent = d.label + ' · 실제 하늘 탐사 사진';
-      creditEl.textContent = 'DSS2(Digitized Sky Survey 2) · NASA SkyView · RA/Dec 좌표 기반 · 보통 3~7초 걸립니다';
+      titleEl.textContent = d.label + ' · 실제 하늘 ' + (src.color ? '컬러' : '탐사') + ' 사진';
+      creditEl.textContent = src.credit;
       linkEl.hidden = false;
-      linkEl.href = survey.replace('&Return=JPEG', '');
-      linkEl.textContent = 'NASA SkyView 원본 ↗';
+      linkEl.href = src.link;
+      linkEl.textContent = src.color ? '원본 크게 보기 ↗' : 'NASA SkyView 원본 ↗';
       media.classList.add('is-survey');
       timer = setTimeout(function () {
         if (!settled) showFallback('탐사 사진이 늦게 와서 성도로 대신 보여 드립니다');
       }, 20000);
     }
 
-    if (entry) {
+    /* v3.121 — 로컬 사진이 단색 탐사(DSS)이고 컬러 후보가 있으면 컬러를 먼저 보여 줍니다. */
+    if (entry && !(entry.survey && sources.length && sources[0].color)) {
       fig.setAttribute('data-src', 'local');
       withEntry(entry);
     } else if (survey) {
@@ -12032,6 +12236,22 @@ window.PHOTO_SETS = {
     return out;
   }
 
+  /* v3.121 — 🌈 컬러 우선 후보. 별·은하·성운 모두 DSS2 **컬러** 합성을 SkyView 단색보다
+     먼저 시도합니다. 실패하면 기존 단색 후보들이 이어서 채웁니다. */
+  function colorCandidates(d) {
+    if (isSolarSystem(d) || d.ra == null || d.dec == null) return [];
+    var size = fovFor(d);
+    var u = hipsUrl(d, 'DSS2/color', size, 480, 480);
+    if (!u) return [];
+    return [{
+      src: u, thumb: u,
+      title: d.label + ' · 실제 하늘 (가시광 컬러 · DSS2)',
+      credit: 'CDS HiPS · Digitized Sky Survey 2 컬러 합성 (STScI) · 좌표 기반 실제 촬영',
+      link: hipsUrl(d, 'DSS2/color', size, 1024, 1024),
+      rank: 150, hips: true, to: 16000
+    }];
+  }
+
   function surveyCandidates(d) {
     if (isSolarSystem(d) || d.ra == null || d.dec == null) return [];
     var size = fovFor(d);
@@ -12263,7 +12483,8 @@ window.PHOTO_SETS = {
         credit: '사진: ' + (e.mission || 'NASA') + ' · ' + (e.credit || '') +
           (e.date && e.date !== '—' ? ' (' + e.date + ')' : ''),
         link: e.nasa ? 'https://images.nasa.gov/details/' + encodeURIComponent(e.nasa) : '',
-        rank: 1
+        /* v3.121 — 로컬 사진도 DSS(단색)면 컬러 DSS2(rank 150)보다 뒤로 — 첫 사진이 컬러가 되게 */
+        rank: e.survey ? 180 : 1
       });
     }
     return out;
@@ -12470,7 +12691,9 @@ window.PHOTO_SETS = {
 
     function start() {
       var local = localCandidates(d);
-      local.forEach(function (c, i) { c.rank = i; });
+      /* v3.121 — 각 후보가 정한 rank 를 지킵니다(단색 DSS 는 180, 컬러 NASA 는 1 등).
+         rank 가 없는 후보만 순서대로 0,1,2… 를 줍니다. */
+      local.forEach(function (c, i) { if (c.rank == null) c.rank = i; });
 
       runQueue(local, 5, stop, addItem).then(function () {
         if (stop()) return null;
@@ -12544,6 +12767,12 @@ window.PHOTO_SETS = {
           return runQueue(hc, 3, stop, addItem);
         }
         return null;
+      }).then(function () {
+        if (stop()) return null;
+        /* v3.121 — 컬러 사진을 단색 SkyView보다 먼저 (카드·상세 창의 첫 사진이 컬러가 되게) */
+        var cc = colorCandidates(d);
+        cc.forEach(function (c) { c.rank = 150; });
+        return runQueue(cc, 2, stop, addItem);
       }).then(function () {
         if (stop()) return null;
         // 별자리는 이미 5장 이상이면 SkyView(느리고 가끔 막힘)를 건너뜁니다.
@@ -13458,6 +13687,414 @@ window.Astro = (function () {
     altitudeOf: altitudeOf, scanDay: scanDay, objectNight: objectNight, nightSpan: nightSpan,
     observingScore: observingScore,
     mod: mod
+  };
+})();
+
+</script>
+<script>
+/* ===== conart.js ===== */
+/* =========================================================================
+   conart.js — ✨ 별자리 그림(실루엣) 88종 (v3.121)
+
+   · 출처: Stellarium 「modern」 skyculture 의 별자리 그림 85종
+     (Free Art License 1.3 · hongming/starplot-art 가 PNG 로 배포)
+     푸푸스·벨라·뱀자리 3종은 그림이 없어 앱이 별자리 선으로 은은한 실루엣을 대신 그립니다.
+   · 그림 파일은 assets/data/conart/{약자}.png (320px, 흰색 + 알파) — 화면에 보일 때만 받습니다.
+   · index.json 의 기준점 3개(픽셀 ↔ HIP의 적경·적위)로 픽셀→하늘 아핀 변환을 풀어,
+     그림 네 모서리를 하늘에 투영한 뒤 캔버스 변환으로 그립니다. 그래서 확대·회전·천정을
+     지나도 그림이 별자리 선과 함께 움직입니다.
+   ========================================================================= */
+(function () {
+  'use strict';
+  var BASE = 'assets/data/conart/';
+  var STORE = 'bw.live.conArt';
+  var S = {
+    on: false, index: null, loading: null, imgs: {}, tinted: {},
+    onReady: null, missing: 0
+  };
+
+  try { S.on = localStorage.getItem(STORE) === '1'; } catch (e) { }
+
+  function loadIndex() {
+    if (S.index) return Promise.resolve(S.index);
+    if (S.loading) return S.loading;
+    S.loading = fetch(BASE + 'index.json').then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (d) {
+      S.index = d && d.items ? d : { items: {} };
+      S.missing = 88 - Object.keys(S.index.items).length;
+      return S.index;
+    }).catch(function () {
+      S.index = { items: {} };
+      S.loading = null;
+      return S.index;
+    });
+    return S.loading;
+  }
+
+  function img(abbr) {
+    var it = S.index && S.index.items && S.index.items[abbr];
+    if (!it) return null;
+    var cur = S.imgs[abbr];
+    if (cur === 'error') return null;
+    if (cur && cur.complete && cur.naturalWidth) return cur;
+    if (!cur) {
+      cur = new Image();
+      cur.decoding = 'async';
+      cur.onload = function () { if (S.onReady) S.onReady(); };
+      cur.onerror = function () { S.imgs[abbr] = 'error'; };
+      cur.src = BASE + abbr + '.png';
+      S.imgs[abbr] = cur;
+    }
+    return null;
+  }
+
+  /* 그림의 픽셀 좌표 → 적경(도)·적위(도) 아핀 변환.
+     기준점 3개로 6개 계수를 최소제곱 없이 정확히 풉니다(3점 = 6방정식, 해 하나). */
+  function affine(it) {
+    if (it._aff !== undefined) return it._aff;
+    var a = it.a || [];
+    if (a.length < 3) { it._aff = null; return null; }
+    var p0 = a[0], p1 = a[1], p2 = a[2];
+    function solve(v0, v1, v2) {
+      var det = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1]);
+      if (Math.abs(det) < 1e-6) return null;
+      // v = A + B·(x−x0) + C·(y−y0)
+      var B = ((v1 - v0) * (p2[1] - p0[1]) - (v2 - v0) * (p1[1] - p0[1])) / det;
+      var C = ((v2 - v0) * (p1[0] - p0[0]) - (v1 - v0) * (p2[0] - p0[0])) / det;
+      return [v0 - B * p0[0] - C * p0[1], B, C];
+    }
+    // 적경은 0°/360° 경계에서 이어지도록 기준점을 펴 줍니다.
+    var ra0 = p0[2];
+    function unwrap(r) {
+      while (r - ra0 > 180) r -= 360;
+      while (r - ra0 < -180) r += 360;
+      return r;
+    }
+    var raFit = solve(ra0, unwrap(p1[2]), unwrap(p2[2]));
+    var decFit = solve(p0[3], p1[3], p2[3]);
+    if (!raFit || !decFit) { it._aff = null; return null; }
+    it._aff = { ra: raFit, dec: decFit, ra0: ra0 };
+    return it._aff;
+  }
+
+  /* 픽셀 네 모서리 → [{ra,dec}×4] (좌상·우상·우하·좌하) */
+  function corners(it, aff) {
+    var w = it.w, h = it.h;
+    return [[0, 0], [w, 0], [w, h], [0, h]].map(function (p) {
+      var ra = aff.ra[0] + aff.ra[1] * p[0] + aff.ra[2] * p[1];
+      var dec = aff.dec[0] + aff.dec[1] * p[0] + aff.dec[2] * p[1];
+      return { ra: ((ra % 360) + 360) % 360, dec: Math.max(-90, Math.min(90, dec)) };
+    });
+  }
+
+  /* 캔버스에 색을 입힌 사본 — 레드라이트에서는 따뜻한 붉은색으로. 한 번만 만듭니다. */
+  function tinted(abbr, image, color) {
+    var key = abbr + '|' + color;
+    if (S.tinted[key]) return S.tinted[key];
+    try {
+      var cv = document.createElement('canvas');
+      cv.width = image.naturalWidth;
+      cv.height = image.naturalHeight;
+      var c2 = cv.getContext('2d');
+      c2.drawImage(image, 0, 0);
+      c2.globalCompositeOperation = 'source-in';
+      c2.fillStyle = color;
+      c2.fillRect(0, 0, cv.width, cv.height);
+      S.tinted[key] = cv;
+      return cv;
+    } catch (e) { return image; }
+  }
+
+  window.ConArt = {
+    get on() { return S.on; },
+    set: function (v) {
+      S.on = !!v;
+      try { localStorage.setItem(STORE, S.on ? '1' : '0'); } catch (e) { }
+      if (S.on) loadIndex();
+      return S.on;
+    },
+    toggle: function () { return this.set(!S.on); },
+    load: loadIndex,
+    has: function (abbr) { return !!(S.index && S.index.items && S.index.items[abbr]); },
+    item: function (abbr) { return (S.index && S.index.items && S.index.items[abbr]) || null; },
+    image: img,
+    affine: affine,
+    corners: corners,
+    tinted: tinted,
+    /* 그릴 수 있는 별자리 목록 — index 로드 뒤에만. */
+    ready: function () { return !!S.index; }
+  };
+})();
+
+</script>
+<script>
+/* ===== stars-deep.js ===== */
+/* =========================================================================
+   stars-deep.js — 🌌 HYG 11만 6천 별 검색·조회 색인 (v3.121)
+
+   · 기존 확장 성도(assets/data/deep, 5~12등 116,006별)와 **같은 원본·같은 필터**로 만든
+     검색용 색인을 불러옵니다. 별자리 타일(그리기)은 deep.js 가, 이 파일은 이름·번호
+     검색과 상세 카드를 맡습니다.
+   · assets/data/stars/nums.json (112,608별 — 이미 도감에 있는 3,398별은 뺌)
+     assets/data/stars/names.json (이름 있는 별 495)
+     assets/data/stars/alias.json (기존 도감 별의 다른 이름 — 한글·영문·HIP/HD·바이어)
+   · 처음 검색할 때 한 번만 받습니다(약 5.5MB, gzip 1.3MB). 그 전에는 아무 요청도 없습니다.
+   ========================================================================= */
+(function () {
+  'use strict';
+  var BASE = 'assets/data/stars/';
+  var GREEK = {
+    Alp: ['알파', 'α'], Bet: ['베타', 'β'], Gam: ['감마', 'γ'], Del: ['델타', 'δ'],
+    Eps: ['엡실론', 'ε'], Zet: ['제타', 'ζ'], Eta: ['에타', 'η'], The: ['세타', 'θ'],
+    Iot: ['이오타', 'ι'], Kap: ['카파', 'κ'], Lam: ['람다', 'λ'], Mu: ['뮤', 'μ'],
+    Nu: ['뉴', 'ν'], Xi: ['크시', 'ξ'], Omi: ['오미크론', 'ο'], Pi: ['파이', 'π'],
+    Rho: ['로', 'ρ'], Sig: ['시그마', 'σ'], Tau: ['타우', 'τ'], Ups: ['웁실론', 'υ'],
+    Phi: ['피', 'φ'], Chi: ['키', 'χ'], Psi: ['프시', 'ψ'], Ome: ['오메가', 'ω']
+  };
+  /* 이름은 바뀌지 않는 짧은 별칭 — 검색에서 「RR 리라」처럼 자주 쓰는 표기를 받아 줍니다. */
+  var VAR_ALIAS = {
+    'rrlyr': { hip: 93102, names: ['RR Lyr', 'RR 리라', 'RR Lyrae'] },
+    'wlra': { hip: 93102, names: [] },
+    'mira': { name: 'Mira', names: ['미라', '오미크론 고래자리'] },
+    'algol': { name: 'Algol', names: ['알골', '페르세우스자리 베타'] },
+    'delcep': { name: 'Delta Cephei', names: ['델타 케페우스', '세페이드 원형'] },
+    'etacar': { name: 'Eta Carinae', names: ['에타 카리나', '용골자리 에타'] }
+  };
+
+  var S = {
+    state: 0,             // 0 없음, 1 불러오는 중, 2 준비, 3 실패
+    meta: null, nums: null, names: null, alias: null,
+    aliasIdx: null, nameKeys: null, conIdx: null,
+    waiters: [], onReady: null
+  };
+
+  function norm(s) {
+    return String(s == null ? '' : s).toLowerCase()
+      .replace(/[\s\u00a0·・.\-_/()]/g, '').replace(/[′'`]/g, '');
+  }
+
+  function fetchJSON(u) {
+    return fetch(u).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+
+  function load() {
+    if (S.state === 2) return Promise.resolve(true);
+    if (S.state === 1) return new Promise(function (ok) { S.waiters.push(ok); });
+    if (S.state === 3) return Promise.resolve(false);
+    S.state = 1;
+    return Promise.all([
+      fetchJSON(BASE + 'meta.json').catch(function () { return null; }),
+      fetchJSON(BASE + 'names.json').catch(function () { return null; }),
+      fetchJSON(BASE + 'alias.json').catch(function () { return null; }),
+      fetchJSON(BASE + 'nums.json').catch(function () { return null; })
+    ]).then(function (res) {
+      S.meta = res[0] || { cons: [] };
+      S.names = (res[1] && res[1].rows) || [];
+      S.alias = (res[2] && res[2].items) || {};
+      S.nums = (res[3] && res[3].rows) || [];
+      buildIndexes();
+      S.state = S.nums.length ? 2 : 3;
+      S.waiters.splice(0).forEach(function (ok) { ok(S.state === 2); });
+      if (S.onReady) S.onReady(S.state === 2);
+      return S.state === 2;
+    }).catch(function () {
+      S.state = 3;
+      S.waiters.splice(0).forEach(function (ok) { ok(false); });
+      return false;
+    });
+  }
+
+  function buildIndexes() {
+    S.namesByHyg = {};
+    S.names.forEach(function (r) { S.namesByHyg[r[0]] = { proper: r[1] || '', bf: r[2] || '', ko: r[3] || '' }; });
+    /* 이름 있는 별 — 검색 열쇠를 미리 만들어 둡니다. */
+    S.nameKeys = S.names.map(function (r) {
+      var hyg = r[0], proper = r[1] || '', bf = r[2] || '', ko = r[3] || '';
+      var keys = [];
+      [proper, bf, ko].forEach(function (v) { if (v) keys.push(norm(v)); });
+      var m = String(bf).match(/^\d*\s*([A-Za-z]{3}\d*)\s*([A-Z][a-z]{2})$/);
+      var conKo = '';
+      if (m) {
+        var ci = conIndex(m[2]);
+        conKo = ci >= 0 ? conKoName(ci) : '';
+        var g = GREEK[m[1].replace(/\d.*/, '')];
+        if (conKo) {
+          keys.push(norm(conKo + (g ? g[0] : m[1])));
+          keys.push(norm(conKo + (g ? g[1] : m[1])));
+          keys.push(norm(m[2] + bf.replace(/^\d+/, '')));
+          keys.push(norm(bf.replace(/^\d+\s*/, '')));
+        }
+      }
+      return { hyg: hyg, keys: keys, proper: proper, ko: ko, bf: bf };
+    });
+    /* 기존 도감(b:<id> / e:<id>)의 다른 이름 색인 */
+    S.aliasIdx = {};
+    Object.keys(S.alias).forEach(function (key) {
+      var names = (S.alias[key] && S.alias[key].n) || [];
+      names.forEach(function (nm) {
+        var k = norm(nm);
+        if (!k) return;
+        (S.aliasIdx[k] = S.aliasIdx[k] || []).push(key);
+      });
+    });
+  }
+
+  function conIndex(abbr) {
+    var cons = (S.meta && S.meta.cons) || [];
+    return cons.indexOf(abbr);
+  }
+  function conKoName(i) {
+    var cons = (S.meta && S.meta.cons) || [];
+    var abbr = cons[i];
+    if (!abbr) return '';
+    var A = window.CON_ALIAS && window.CON_ALIAS[abbr];
+    return A ? A.ko : abbr;
+  }
+
+  function rowToItem(r) {
+    var cons = (S.meta && S.meta.cons) || [];
+    var hygn = r[0], hip = r[1], hd = r[2], ra = r[3], dec = r[4], mag = r[5], pc = r[6], ci = r[7];
+    var abbr = cons[ci] || '';
+    var nmRow = S.namesByHyg && S.namesByHyg[hygn];
+    var ko = (nmRow && nmRow.ko) || '';
+    var en = (nmRow && nmRow.proper) || '';
+    var bf = (nmRow && nmRow.bf) || '';
+    var id = hip ? ('HIP ' + hip) : (hd ? ('HD ' + hd) : ('HYG ' + hygn));
+    var nm = ko || en || bf || (hip ? ('HIP ' + hip) : (hd ? ('HD ' + hd) : ('HYG ' + hygn)));
+    var dLy = pc > 0 ? pc * 3.26156 : null;
+    var desc = [];
+    if (abbr) desc.push((window.CON_ALIAS && CON_ALIAS[abbr] ? CON_ALIAS[abbr].ko : abbr) + ' 방향의 항성');
+    desc.push('겉보기 등급 ' + Number(mag).toFixed(2) + '등');
+    if (dLy) desc.push('지구에서 약 ' + (dLy >= 1000 ? Math.round(dLy).toLocaleString('en-US') : Math.round(dLy)) + '광년');
+    return {
+      i: id, k: 's', t: 'star', ko: ko, en: en, nm: nm, ra: ra, dec: dec, m: mag, c: abbr,
+      d: dLy ? Math.round(dLy) : null, absm: absMag(mag, pc), hip: hip || null, hd: hd || null,
+      hyg: hygn, bf: bf, x: desc.join(', ') + '입니다.'
+    };
+  }
+  S.namesByHyg = null;
+
+  function absMag(m, pc) {
+    if (!(pc > 0) || m == null || m > 90) return null;
+    return m - 5 * (Math.log10(pc) - 1);
+  }
+
+  /* ---------- 검색 ---------- */
+  var NUMQ = /^(hip|hd|hyg|h)\s*-?\s*(\d{1,7})$/;
+  var PLAIN = /^\d{1,7}$/;
+
+  function search(q, limit) {
+    limit = limit || 60;
+    if (S.state !== 2) return [];
+    var nq = norm(q);
+    if (!nq) return [];
+    var nums = S.nums, out = [], i;
+    /* 1) 카탈로그 번호 — HIP/HD/HYG + 맨숫자 */
+    var mm = nq.match(NUMQ), plain = nq.match(PLAIN), col = -1, want = 0;
+    if (mm) { col = (mm[1] === 'hip' || mm[1] === 'h') ? 1 : mm[1] === 'hd' ? 2 : 0; want = Number(mm[2]); }
+    else if (plain) { col = -2; want = Number(nq); }
+    if (col !== -1) {
+      for (i = 0; i < nums.length && out.length < limit; i++) {
+        var r = nums[i];
+        if (col === -2 ? (r[1] === want || r[2] === want || r[0] === want) : r[col] === want) out.push(rowToItem(r));
+      }
+      if (out.length) return out;
+    }
+    /* 2) 이름·바이어·한국어 — 미리 만든 열쇠에서 */
+    var seen = {};
+    var hits = [];
+    (S.nameKeys || []).forEach(function (n) {
+      for (var k = 0; k < n.keys.length; k++) {
+        var key = n.keys[k];
+        if (!key) continue;
+        var rank = key === nq ? 0 : key.indexOf(nq) === 0 ? 1 : key.indexOf(nq) >= 0 ? 2 : -1;
+        if (rank < 0) continue;
+        if (seen[n.hyg]) { if (rank < seen[n.hyg]) seen[n.hyg] = rank; return; }
+        seen[n.hyg] = rank;
+        hits.push({ hyg: n.hyg, rank: rank });
+        return;
+      }
+    });
+    if (hits.length) {
+      var byHyg = {};
+      for (i = 0; i < nums.length; i++) byHyg[nums[i][0]] = nums[i];
+      hits.sort(function (a, b) {
+        var ra = byHyg[a.hyg], rb = byHyg[b.hyg];
+        return a.rank - b.rank || (ra ? ra[5] : 99) - (rb ? rb[5] : 99);
+      });
+      hits.slice(0, limit).forEach(function (h) { if (byHyg[h.hyg]) out.push(rowToItem(byHyg[h.hyg])); });
+      return out;
+    }
+    /* 3) 별자리 이름 — 그 별자리의 밝은 별 (앞 60개) */
+    var con = window.CON_ALIAS ? conMatch(q) : null;
+    if (con) {
+      var ci = conIndex(con);
+      var list = [];
+      for (i = 0; i < nums.length && list.length < 400; i++) if (nums[i][7] === ci) list.push(nums[i]);
+      list.sort(function (a, b) { return a[5] - b[5]; });
+      return list.slice(0, limit).map(rowToItem);
+    }
+    return out;
+  }
+
+  function conMatch(q) {
+    var nq = norm(q);
+    if (nq.length < 2) return null;
+    var hit = null;
+    Object.keys(window.CON_ALIAS || {}).some(function (abbr) {
+      var A = CON_ALIAS[abbr];
+      var all = [A.ko, A.en, abbr].concat(A.a || []);
+      for (var i = 0; i < all.length; i++) if (all[i] && norm(all[i]).indexOf(nq) >= 0) { hit = abbr; return true; }
+      return false;
+    });
+    return hit;
+  }
+
+  /* 상세 카드용 — id('HIP 123' 등)나 hyg 번호로 한 별을 찾습니다. */
+  function find(idOrHyg) {
+    if (S.state !== 2) return null;
+    var s = String(idOrHyg || '');
+    var m = s.match(/^(HIP|HD|HYG)\s*(\d+)$/i);
+    var col = m ? (m[1].toUpperCase() === 'HIP' ? 1 : m[1].toUpperCase() === 'HD' ? 2 : 0) : 0;
+    var want = m ? Number(m[2]) : Number(s);
+    for (var i = 0; i < S.nums.length; i++) if (S.nums[i][col] === want) return rowToItem(S.nums[i]);
+    return null;
+  }
+
+  /* 기존 도감 카드에 붙일 다른 이름 — b:<id> / e:<id> */
+  function aliasesOf(kind, id) {
+    var a = S.alias && S.alias[kind + ':' + id];
+    return (a && a.n) || [];
+  }
+
+  /* 검색어가 기존 도감 별의 다른 이름과 맞으면 [{key:'b:Sirius'}] 를 돌려줍니다. */
+  function aliasHits(q) {
+    if (!S.aliasIdx) return [];
+    var nq = norm(q);
+    if (!nq || nq.length < 2) return [];
+    return S.aliasIdx[nq] || [];
+  }
+
+  function total() { return (S.meta && S.meta.total) || 116006; }
+  function indexed() { return (S.meta && S.meta.indexed) || (S.nums ? S.nums.length : 112608); }
+
+  window.StarIndex = {
+    load: load,
+    get ready() { return S.state === 2; },
+    get loading() { return S.state === 1; },
+    total: total,
+    indexed: indexed,
+    dupCount: function () { return (S.meta && ((S.meta.duplicatesBuilt || 0) + (S.meta.duplicatesExtended || 0))) || 0; },
+    search: search,
+    conMatch: conMatch,
+    find: find,
+    aliasesOf: aliasesOf,
+    aliasHits: aliasHits,
+    norm: norm,
+    absMag: absMag,
+    onReady: function (fn) { S.onReady = fn; }
   };
 })();
 
@@ -17076,6 +17713,18 @@ window.SkyHist = (function () {
     return seasons.join(',');
   }
 
+  /* v3.121 — 절대등급 표기. 거리 문자열('25광년', '2,540광년', '—')을 광년으로 읽어
+     M = m − 5(log10 d[pc] − 1) 로 계산합니다. 거리가 없으면 '—'. */
+  function absMagText(mag, distTxt) {
+    if (mag == null || !isFinite(mag) || mag >= 90) return '—';
+    var m = String(distTxt || '').replace(/,/g, '').match(/([\d.]+)\s*(만\s*)?광년/);
+    if (!m) return '—';
+    var ly = Number(m[1]) * (m[2] ? 10000 : 1);
+    if (!(ly > 0)) return '—';
+    var M = mag - 5 * (Math.log10(ly / 3.26156) - 1);
+    return (M > 0 ? '+' : '') + M.toFixed(2) + '등';
+  }
+
   function fmtRA(raH) {
     const h = Math.floor(raH);
     const m = Math.floor((raH - h) * 60);
@@ -17197,6 +17846,14 @@ window.SkyHist = (function () {
   /** 전체 도감 항목의 보이는 이름 — 한국어 이름이 있으면 그것, 없으면 읽기 좋은 번호 */
   function wideItemName(it) {
     const ko = String(it.ko || '');
+    /* v3.121 — 「거문고자리 베타」처럼 바이어 표기가 이름 자리에 있으면, 별명에 있는
+       고유 한글 이름(셸리아크)을 먼저 보여 줍니다. */
+    if (ko && /자리\s/.test(ko) && window.StarIndex) {
+      const better = (StarIndex.aliasesOf('e', it.i) || []).concat(StarIndex.aliasesOf('b', it.i) || []).find(function (v) {
+        return /[가-힣]/.test(v) && !/[A-Za-z]/.test(v) && !/자리/.test(v) && v !== ko;
+      });
+      if (better) return better;
+    }
     if (/[가-힣]/.test(ko)) return ko;
     return displayIdOf(it.M || it.i);
   }
@@ -17214,8 +17871,45 @@ window.SkyHist = (function () {
     return m ? Number(m[1]) : null;
   }
 
+  /* ------------------------------------------------ 별자리 검색 (v3.121)
+     「천칭」을 치면 천칭자리 안의 별뿐 아니라 **천칭자리 카드 자체**가 맨 위에 나옵니다.
+     「백조」·「시그너스」·「카시오페아」 같은 별칭도 data-conalias.js 의 표로 받아 줍니다. */
+  function conAliasNames(abbr) {
+    const A = window.CON_ALIAS && window.CON_ALIAS[abbr];
+    return A ? [A.ko, A.en, abbr].concat(A.a || []).filter(Boolean) : [abbr];
+  }
+
+  function conSearchList(q) {
+    const nq = searchNorm(q);
+    if (!nq || nq.length < 1) return [];
+    const out = [];
+    D.constellations.forEach(function (c) {
+      let rank = 9;
+      conAliasNames(c.abbr).forEach(function (nm) {
+        const k = searchNorm(nm);
+        if (!k) return;
+        if (k === nq) rank = Math.min(rank, 0);
+        else if (k.indexOf(nq) === 0) rank = Math.min(rank, 1);
+        else if (k.indexOf(nq) >= 0) rank = Math.min(rank, 2);
+      });
+      if (rank < 3) out.push({ con: c, rank: rank });
+    });
+    out.sort(function (a, b) { return a.rank - b.rank || a.con.rank - b.con.rank || a.con.name.localeCompare(b.con.name, 'ko'); });
+    return out;
+  }
+
+  /* HYG 11만 6천 별 검색 — 색인이 아직 없으면 받기 시작하고, 도착하면 다시 그립니다. */
+  function starSearchList(q, limit) {
+    if (!window.StarIndex) return [];
+    if (!StarIndex.ready) {
+      StarIndex.load();
+      return [];
+    }
+    return StarIndex.search(q, limit || 30);
+  }
+
   /* ------------------------------------------------------------- 통합 검색
-     대표 도감 52종과 하늘 전체 도감(내장 2,589종)을 **한 목록**으로 합쳐 보여 줍니다.
+     대표 도감 52종과 전체 도감(내장 2,589종 + HYG 11만 6천 별)을 **한 목록**으로 합쳐 보여 줍니다.
      같은 천체는 대표 도감 카드 하나로만 남기고(대표 우선), 나머지는 같은 카드 모양으로 이어 붙입니다.
        · 「메시에」          → 메시에 110종 전부
        · 「메시에4」/「M4」  → 메시에 4번
@@ -17228,6 +17922,24 @@ window.SkyHist = (function () {
     const messNo = messierNumberQ(q);
     const seen = Object.create(null);
     repList.forEach(function (o) { objectNameKeys(o).forEach(function (k) { seen[k] = 1; }); });
+    /* v3.121 — 기존 도감 별의 다른 이름(HIP/HD·바이어·한글 별칭)으로도 찾습니다.
+       예: 「HIP 91262」·「거문고자리 알파」·「술라파트」 → 그 별 카드 하나.
+       카드가 두 번 나오지 않도록, 별명으로 맞은 항목은 아래 별 색인에서 다시 만들지 않습니다. */
+    const aliasSet = Object.create(null);
+    if (window.StarIndex) (StarIndex.aliasHits(q) || []).forEach(function (k) { aliasSet[k] = 1; });
+    const aliasHitCount = Object.keys(aliasSet).length;
+    /* 별명이 내장 카드(b:)로도 확장 카드(e:)로도 잡힌 같은 별 — 내장 카드 하나만 남깁니다. */
+    const aliasBuiltNames = Object.create(null);
+    Object.keys(aliasSet).forEach(function (k) {
+      if (k.slice(0, 2) !== 'b:') return;
+      const id = k.slice(2);
+      const b = items.find(function (x) { return String(x.i) === id; });
+      if (!b) return;
+      [b.i, b.ko, b.en].forEach(function (v) { const n = catNumNorm(v); if (n) aliasBuiltNames[n] = 1; });
+      /* 대표 도감 카드로도 같은 별이 있으면, 내장 카드는 대표 카드 하나로 합칩니다. */
+      const rep = (D.catalog || []).find(function (x) { return String(x.id).toLowerCase() === String(id).toLowerCase(); });
+      if (rep) objectNameKeys(rep).forEach(function (n) { seen[n] = 1; });
+    });
     /* 대표 도감에 이미 있는 메시에 번호 — 전체 도감에서 또 보여 주지 않습니다. */
     const repM = Object.create(null);
     (D.catalog || []).forEach(function (o) {
@@ -17250,10 +17962,16 @@ window.SkyHist = (function () {
         if (!isMess) return;
         rank = 0;
       } else {
+        if (aliasSet['e:' + it.i] || aliasSet['b:' + it.i]) rank = 0;   // 별명으로 맞은 기존 도감 별 — 그 카드 하나만
+        /* 같은 별을 가리키는 확장 카드(e:)는 내장 카드가 이미 있으면 숨깁니다. */
+        if (rank === 0 && aliasSet['e:' + it.i] &&
+            (aliasBuiltNames[catNumNorm(it.en)] || aliasBuiltNames[catNumNorm(nm)])) return;
+        if (rank === 0 && aliasSet['b:' + it.i] &&
+            (seen[catNumNorm(it.en)] || seen[catNumNorm(nm)])) return;
         const keys = [it.i, it.M, nm, it.en].filter(Boolean).map(catNumNorm);
-        for (let i = 0; i < keys.length; i++) if (seen[keys[i]]) return;   // 대표 도감과 같은 항목
-        if (keys.indexOf(nq) >= 0) rank = 0;
-        else {
+        if (rank > 0) for (let i = 0; i < keys.length; i++) if (seen[keys[i]]) return;   // 대표 도감과 같은 항목
+        if (rank > 0 && keys.indexOf(nq) >= 0) rank = 0;
+        else if (rank > 0) {
           for (let i = 0; i < keys.length && rank > 1; i++) if (keys[i].indexOf(nq) === 0) rank = 1;
           if (rank > 2) for (let i = 0; i < keys.length; i++) if (keys[i].indexOf(nq) >= 0) { rank = 2; break; }
           if (rank > 2 && it.x && searchNorm(it.x).indexOf(nq) >= 0) rank = 3;
@@ -17296,6 +18014,18 @@ window.SkyHist = (function () {
       '</div>';
   }
 
+  /* 천체 종류 → 카드 포인트 색 (v3.121) */
+  function toneOfKo(t) {
+    t = String(t || '');
+    if (/은하/.test(t)) return 'galaxy';
+    if (/성운|초신성/.test(t)) return 'nebula';
+    if (/성단|성협/.test(t)) return 'cluster';
+    if (/항성|변광|이중성/.test(t)) return 'star';
+    if (/유성우/.test(t)) return 'meteor';
+    if (/행성|달|태양|왜소|위성/.test(t)) return 'solar';
+    return 'etc';
+  }
+
   function renderCatalog(c) {
     if (!c) { c = computeNight(); }
     buildChips();
@@ -17316,14 +18046,29 @@ window.SkyHist = (function () {
     }
     const WIDE_CAP = 60;                       // 한 화면에 붙이는 전체 도감 카드 수
     const wideShown = wide.hits.slice(0, Math.max(0, WIDE_CAP - list.length));
+    /* v3.121 — 별자리 카드는 검색 결과 맨 위, HYG 11만 6천 별은 기존 카드 뒤에 붙입니다. */
+    const conHits = searchQ ? conSearchList(searchQ).slice(0, 6) : [];
+    const starHits = searchQ ? starSearchList(searchQ, 30) : [];
+    /* 별명(HIP/HD·한글)으로 찾은 대표 도감 별 — 아래 카드와 개수 표기가 같은 목록을 씁니다. */
+    const aliasRepObjs = (searchQ && window.StarIndex)
+      ? (StarIndex.aliasHits(searchQ) || []).filter(function (k) { return k.slice(0, 2) === 'b:'; })
+        .map(function (k) { const id = k.slice(2); return (D.catalog || []).find(function (x) { return String(x.id).toLowerCase() === String(id).toLowerCase(); }); })
+        .filter(Boolean)
+      : [];
     /* 도감 탭의 수 표기 — 대표 도감과 전체 도감을 함께 적고, 검색·필터 중에는 결과 수를 앞에 붙입니다. */
     const allRep = (D.catalog || []).length;
     const allWide = (SPACE_CATALOG_META_COUNT() || 0);
     if (searchQ) {
-      const shown = list.length + wideShown.length;
-      $('#catalogCount').innerHTML = '🔎 <b>' + esc(searchQ) + '</b> — 대표 도감 <b>' + list.length.toLocaleString('en-US') +
-        '개</b> · 전체 도감 <b>' + wide.total.toLocaleString('en-US') + '개</b> · 모두 <b>' +
-        (list.length + wide.total).toLocaleString('en-US') + '개</b> 중 ' + shown.toLocaleString('en-US') + '개 표시' +
+      const starTotal = (window.StarIndex && StarIndex.ready) ? starHits.length : 0;
+      const repAlias = aliasRepObjs.length;
+      const shown = conHits.length + list.length + repAlias + wideShown.length + starTotal;
+      const starTxt = (window.StarIndex && StarIndex.ready)
+        ? 'HYG 별 <b>' + starTotal.toLocaleString('en-US') + '개</b>'
+        : (window.StarIndex ? 'HYG 별 <b>불러오는 중…</b>' : 'HYG 별 <b>—</b>');
+      $('#catalogCount').innerHTML = '🔎 <b>' + esc(searchQ) + '</b> — 별자리 <b>' + conHits.length.toLocaleString('en-US') +
+        '</b> · 대표 도감 <b>' + (list.length + repAlias).toLocaleString('en-US') +
+        '개</b> · 전체 도감 <b>' + wide.total.toLocaleString('en-US') + '개</b> · ' + starTxt +
+        ' 중 ' + shown.toLocaleString('en-US') + '개 표시' +
         ((wide.messAll || wide.messNo != null) ? ' · 메시에 번호순' : ' · 이름이 맞는 순');
     } else {
       const narrowed = state.filter.type !== 'all' || state.filter.equip !== 'all' || state.filter.season !== 'all';
@@ -17335,6 +18080,8 @@ window.SkyHist = (function () {
     const sortMode = ($('#sortSelect') && $('#sortSelect').value) || 'mag';
     const onlyVis = !!($('#onlyVisible') && $('#onlyVisible').checked);
     let working = list.slice();
+    /* 별명(HIP/HD·한글)으로 찾은 대표 도감 별도 결과에 넣습니다. */
+    aliasRepObjs.forEach(function (o) { if (working.indexOf(o) < 0) working.unshift(o); });
     if (onlyVis) {
       working = working.filter(function (o) { return nightInfoCache(c, o).maxAlt > 5; });
       if (!searchQ) {
@@ -17359,7 +18106,23 @@ window.SkyHist = (function () {
       const bm = b.dynamic ? (dynPos(b.dynamic, c.jd).mag) : b.mag;
       return am - bm;
     });
-    grid.innerHTML = sorted.map(function (o) {
+    /* 🌌 검색 결과 맨 위 — 별자리 카드 (천칭 → 천칭자리) */
+    const conHitHtml = conHits.map(function (h) {
+      const con = h.con;
+      const hor = A.equatorialToHorizontal(con.raH, con.decD, state.site.lat, state.site.lon, c.jd);
+      const aliases = conAliasNames(con.abbr).filter(function (v) { return v !== con.name && v !== con.abbr && v !== con.en; });
+      return '<div class="obj-card obj-card-con" role="button" tabindex="0" data-con-hit="' + esc(con.abbr) + '">' +
+        '<div class="obj-card-top"><div><div class="obj-name">' + esc(con.name) + ' <span class="obj-mbadge">별자리</span></div>' +
+        '<div class="obj-sub">' + esc([con.en, con.abbr].concat(aliases.slice(0, 3)).filter(Boolean).join(' · ')) + '</div></div>' +
+        '<span class="type-tag t-con">별자리</span></div>' +
+        '<p class="obj-brief">' + esc(con.desc) + '</p>' +
+        '<div class="obj-meta"><span>가장 밝은 별 <b>' + esc(con.bright || '—') + (con.brightMag != null ? ' ' + (con.brightMag > 0 ? '+' : '') + nf(con.brightMag, 2) + '등' : '') + '</b></span>' +
+        '<span><b>' + esc(con.season) + ' · ' + con.bestMonth + '월</b></span>' +
+        '<span>' + esc(hor.alt > 0 ? '지금 ' + dirName(hor.az) + ' ' + Math.round(hor.alt) + '°' : '지평선 아래') + '</span></div>' +
+        '<div class="aim-row"><button class="aim-btn" data-con-hit-aim="' + esc(con.abbr) + '" type="button">🎯 라이브뷰에서 찾기</button></div>' +
+        '</div>';
+    }).join('');
+    grid.innerHTML = conHitHtml + sorted.map(function (o) {
       const pos = objectPosition(o, c.jd, state.site.lat, state.site.lon);
       let geo;
       if (o.group === 'meteor') {
@@ -17373,7 +18136,7 @@ window.SkyHist = (function () {
       }
       const moonRisk = c.phase.illum > 0.55 && c.moonHor.alt > 0 && isDeepSky(o) && o.mag > 5;
       if (moonRisk) geo = '달빛 주의 · ' + geo;
-      return '<div class="obj-card" role="button" tabindex="0" data-obj="' + esc(o.id) + '">' +
+      return '<div class="obj-card" role="button" tabindex="0" data-tone="' + toneOfKo(o.type) + '" data-obj="' + esc(o.id) + '">' +
         '<div class="obj-card-top"><div><div class="obj-name">' + esc(o.name) + '</div>' +
         '<div class="obj-sub">' + esc(o.sub) + '</div></div>' +
         '<span class="type-tag t-' + esc(o.type.replace(/ /g, '-')) + '">' + esc(o.type) + '</span></div>' +
@@ -17387,10 +18150,23 @@ window.SkyHist = (function () {
         '</span><span class="geo-now">' + esc(geo) + '</span></div>' +
         '<div class="aim-row"><button class="aim-btn" data-aim="' + esc(o.id) + '" type="button" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button></div>' +
         '</div>';
-    }).join('') + wideShown.map(function (h) { return wideCardHtml(h, c); }).join('') ||
+    }).join('') + wideShown.map(function (h) { return wideCardHtml(h, c); }).join('') +
+      starHits.map(function (st) { return wideCardHtml({ it: st, name: st.nm, rank: 0, mNo: 0, isMess: false }, c); }).join('') ||
       '<p class="muted">조건에 맞는 천체가 없습니다. 검색어나 필터를 바꿔 보세요.</p>';
 
     $$('#catalogGrid .obj-card').forEach(function (el) {
+      const conHit = el.getAttribute('data-con-hit');
+      if (conHit) {
+        el.addEventListener('click', function (ev) {
+          const ab = ev.target.closest ? ev.target.closest('[data-con-hit-aim]') : null;
+          if (ab) { ev.stopPropagation(); aimAt('con', ab.getAttribute('data-con-hit-aim')); return; }
+          openConstellation(conHit);
+        });
+        el.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openConstellation(conHit); }
+        });
+        return;
+      }
       const wideId = el.getAttribute('data-wide-obj');
       if (wideId) {
         el.addEventListener('click', function (ev) {
@@ -17423,7 +18199,7 @@ window.SkyHist = (function () {
     renderWideNote(searchQ, list.length, wide);
   }
 
-  /* 검색 결과가 한 화면을 넘을 때 — 아래 「하늘 전체 도감」 검색으로 그대로 이어 보게 합니다. */
+  /* 검색 결과가 한 화면을 넘을 때 — 아래 「전체 도감」 검색으로 그대로 이어 보게 합니다. */
   function renderWideNote(searchQ, repCount, wide) {
     const box = $('#wideHits');
     if (!box) return;
@@ -17431,8 +18207,8 @@ window.SkyHist = (function () {
     const rest = Math.max(0, wide.total - Math.max(0, 60 - repCount));
     box.hidden = false;
     box.innerHTML = '<p class="wide-hits-head">🌌 전체 도감에서 <b>' + wide.total.toLocaleString('en-US') + '개</b>를 찾았습니다' +
-      (rest ? ' · 그중 <b>' + rest.toLocaleString('en-US') + '개</b>는 아래 「하늘 전체 도감」에서 이어 볼 수 있습니다' : '') + '.</p>' +
-      '<button class="mini-btn" type="button" id="wideMoreBtn">🌌 하늘 전체 도감에서 「' + esc(searchQ) + '」 이어 보기</button>';
+      (rest ? ' · 그중 <b>' + rest.toLocaleString('en-US') + '개</b>는 아래 「전체 도감」에서 이어 볼 수 있습니다' : '') + '.</p>' +
+      '<button class="mini-btn" type="button" id="wideMoreBtn">🌌 전체 도감에서 「' + esc(searchQ) + '」 이어 보기</button>';
     const b = $('#wideMoreBtn');
     if (b) b.addEventListener('click', function () {
       const q = $('#c2q');
@@ -17479,6 +18255,7 @@ window.SkyHist = (function () {
         stat('필요 장비', '맨눈')
       ) : (
         stat('겉보기 등급', (pos.mag > 0 ? '+' : '') + nf(pos.mag, 1) + '등', '지구에서 본 밝기. 숫자가 작을수록 밝습니다.') +
+        stat('절대 등급', absMagText(pos.mag, o.dist), '10파섹(32.6광년) 거리에서 봤을 때의 밝기. 실제 광도를 비교하는 값입니다.') +
         stat('거리', o.dist) +
         stat('크기', o.size, '하늘에서 차지하는 각도 크기. 달이 약 0.5°(30′)입니다.') +
         stat('적경', fmtRA(pos.raH), '하늘의 가로 좌표(경도 같은 것). 24시간이 360°입니다.') +
@@ -18155,7 +18932,7 @@ window.SkyHist = (function () {
     let raH = null, decD = null, mag = null, name = '', sub = '', note = '', objId = null, cells = null;
     let conAbbr = '', members = null, fovDeg = null;
     let starConAbbr = '', starConName = '';
-    /* v3.110 — 하늘 전체 도감 항목도 같은 정보 창·추적을 쓰도록 넘깁니다. */
+    /* v3.110 — 전체 도감 항목도 같은 정보 창·추적을 쓰도록 넘깁니다. */
     if (kind === 'wide') return wideInfo(key);
     if (kind === 'planet') {
       const p = dynPos(key, jd);
@@ -18299,11 +19076,12 @@ window.SkyHist = (function () {
     else aimAt('dso', id);
   }
 
-  /* v3.110 — 하늘 전체 도감 항목(메시에 110·유명 NGC/IC·밝은 별)을 라이브뷰에서 찾습니다.
+  /* v3.110 — 전체 도감 항목(메시에 110·유명 NGC/IC·밝은 별)을 라이브뷰에서 찾습니다.
      좌표로 시선을 돌리고, ✕ 로 끌 때까지 그 위치를 따라갑니다(state.follow). */
   function aimWide(id) {
     const items = (window.SPACE_CATALOG && window.SPACE_CATALOG.items) || [];
-    const it = items.find(function (x) { return String(x.i) === String(id); });
+    const it = items.find(function (x) { return String(x.i) === String(id); }) ||
+      (window.StarIndex && StarIndex.ready ? StarIndex.find(id) : null);
     if (!it) {
       /* 확장 목록에만 있는 항목 — space-ui 가 청크에서 좌표를 풀어 찾습니다. */
       if (window.SpaceUI && SpaceUI.aimCatalogId) SpaceUI.aimCatalogId(id);
@@ -18813,7 +19591,7 @@ window.SkyHist = (function () {
     live.mq = Q.norm(q);
     const b = manualBasis(live.mq);
     const d = camDir(live.mq, live.az);
-    live.az = live.targetAz = d.az;
+    live.az = live.targetAz = A.mod(d.az, 360) % 360;
     live.alt = live.targetAlt = d.alt;
     live.roll = rollOfBasis(b, live.az, live.alt);
     live.mqAz = live.az; live.mqAlt = live.alt; live.mqRoll = live.roll;
@@ -19397,7 +20175,7 @@ window.SkyHist = (function () {
   const syncCache = { az: null, alt: null, fov: null, azV: null, altV: null, fovV: null, azC: null, altC: null };
   function syncLiveInputs() {
     const azEl = $('#liveAz'), altEl = $('#liveAlt'), fovEl = $('#liveFov');
-    const azR = Math.round(A.mod(live.az, 360));
+    const azR = Math.round(A.mod(live.az, 360)) % 360;
     const altR = Math.round(live.alt);
     if (azEl && document.activeElement !== azEl && syncCache.az !== azR) { azEl.value = String(azR); syncCache.az = azR; }
     if (altEl && document.activeElement !== altEl && syncCache.alt !== altR) { altEl.value = String(altR); syncCache.alt = altR; }
@@ -19414,7 +20192,10 @@ window.SkyHist = (function () {
     const fovTxt = fmtFov(live.fov);
     set('#liveFovVal', fovTxt, 'fovV');
     set('#liveFovVal2', fovTxt, 'fovV2');
-    set('#liveAzChip', '방위 ' + azR + '° ' + dirName(azR), 'azC');
+    /* v3.121 — 천정(±90°)에서는 방위가 정의되지 않아 180°씩 튀어 보입니다.
+       수직 1° 안에서는 방위 대신 「천정」·「천저」라고 적어 숫자 점프를 없앱니다. */
+    const poleTxt = Math.abs(live.alt) >= 89 ? (live.alt > 0 ? '천정' : '천저') : '';
+    set('#liveAzChip', poleTxt ? '방위 — · ' + poleTxt : '방위 ' + azR + '° ' + dirName(azR), 'azC');
     set('#liveAltChip', '고도 ' + altR + '°', 'altC');
   }
 
@@ -21305,6 +22086,54 @@ window.SkyHist = (function () {
        별마다 asin·atan2·sin·cos 가 사라져 프레임 시간이 눈에 띄게 줄었습니다. */
     const HF = horFrame(jd, lat, lon);
     const SVv = starVecs();
+
+    /* ✨ 별자리 그림(실루엣) — v3.121
+       Stellarium 그림 85종을 별자리 선 '뒤'에 은은하게 얹습니다. 기준점 3개로 픽셀→하늘
+       아핀 변환을 풀어 네 모서리를 투영하므로, 확대·드래그·천정 통과에도 선과 함께 움직입니다.
+       · 그림은 별보다 먼저(별 아래) 그려 밝은 별을 가리지 않습니다.
+       · 낮에는 보이지 않고(dayF), 아주 좁게 확대하면(FOV 20° 아래) 서서히 사라집니다.
+       · 레드라이트에서는 따뜻한 붉은색으로 한 번만 물들여 그립니다. */
+    live.artDrawn = 0;
+    (function drawConArt() {
+      if (!window.ConArt || !ConArt.on || !ConArt.ready()) return;
+      const artFade = clamp((fovDeg - 6) / 14, 0, 1) * (1 - dayF * 0.96);
+      if (artFade <= 0.02) return;
+      const color = isRed() ? '#ff9a74' : '#cfe0ff';
+      D.constellations.forEach(function (con) {
+        const it = ConArt.item(con.abbr);
+        if (!it) return;
+        const image = ConArt.image(con.abbr);
+        if (!image) return;
+        const aff = ConArt.affine(it);
+        if (!aff) return;
+        const cs = ConArt.corners(it, aff);
+        const q = [];
+        let behind = false;
+        for (let k = 0; k < 4; k++) {
+          const hv = horOfRaDec(cs[k].ra, cs[k].dec, HF);
+          const p = projectVec(hv.e, hv.n, hv.u, Math.max(W, H));
+          if (!p) { behind = true; break; }
+          q.push(p);
+        }
+        if (behind) return;
+        /* 네 모서리 중 셋으로 캔버스 아핀 변환을 만듭니다(좌상 → 우상 → 좌하). */
+        const w = it.w || image.naturalWidth, h = it.h || image.naturalHeight;
+        const ax = (q[1].x - q[0].x) / w, ay = (q[1].y - q[0].y) / w;
+        const bx = (q[3].x - q[0].x) / h, by = (q[3].y - q[0].y) / h;
+        const area = Math.abs(ax * by - ay * bx) * w * h;
+        if (!(area > 400) || area > W * H * 26) return;   // 너무 작거나(점) 화면을 덮을 만큼 큰 그림은 건너뜀
+        const center = { x: (q[0].x + q[2].x) / 2, y: (q[0].y + q[2].y) / 2 };
+        const edge = clamp(Math.min(W, H) * 0.62 / Math.max(1, Math.hypot(center.x - cx, center.y - cy)), 0.35, 1);
+        ctx.save();
+        ctx.setTransform(live.dpr * ax, live.dpr * ay, live.dpr * bx, live.dpr * by, live.dpr * q[0].x, live.dpr * q[0].y);
+        ctx.globalAlpha = 0.19 * artFade * edge;
+        ctx.drawImage(ConArt.tinted(con.abbr, image, color), 0, 0, w, h);
+        ctx.restore();
+        ctx.setTransform(live.dpr, 0, 0, live.dpr, 0, 0);
+        live.artDrawn += 1;
+      });
+    })();
+
     for (let i = 0; i < D.stars.length; i++) {
       const st = D.stars[i];
       const X = SVv[i * 3], Y = SVv[i * 3 + 1], Z = SVv[i * 3 + 2];
@@ -22212,7 +23041,7 @@ window.SkyHist = (function () {
           가이아 BH1·M87*·마리네리스 협곡·이오·보이저 1호·SGR 1806−20·S4714·타란툴라·토성).
        ③ 💬 공유 게시판(#board) 신설 — Supabase board_posts·board_comments·공감 RPC.
        ④ 📸 「내가 찍은 하늘」을 Supabase sky_photos 표·sky-photos 버킷으로 모두에게 공유.
-       ⑤ 🔭 관측 난이도 기준표(ObsGrade)를 하나로 — 도감 41종·하늘 전체 도감 2만 3천 종.
+       ⑤ 🔭 관측 난이도 기준표(ObsGrade)를 하나로 — 도감 41종·전체 도감 2만 3천 종.
        + 남현님 제보 반영: 전천 지도 은하수 색·밝기 완화, 🍪 둥둥 떠다니는 우주 쿠키 버튼. */
   /* v3.84 — 세부 수정판 4 (2026-12-01): 남현님 제보 「🍪 우주 쿠키 서랍을 닫았다 다시 열어도
      같은 쿠키만 나옵니다」. 열 때마다 새 쿠키를 뽑고, 2,000개 목록(manifest)을 받기 전에
@@ -22327,7 +23156,7 @@ window.SkyHist = (function () {
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '30';
+  const APP_PATCH = '31';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -22346,7 +23175,7 @@ window.SkyHist = (function () {
      🔭 관측 난이도·장비 기준표 (v3.83)
      ---------------------------------------------------------------------
      남현님 제보 「도감의 관측 난이도가 많이 이상한데 손 봐줘」 → 도감 41종과
-     하늘 전체 도감 2만 3천여 종에 **같은 자**로 난이도(★1~★5)와 장비를 매깁니다.
+     전체 도감 2만 3천여 종에 **같은 자**로 난이도(★1~★5)와 장비를 매깁니다.
 
      기준(위에서부터 먼저 맞는 것):
        0) 한국(북위 37.5°)에서 지평선 위로 뜨지 않는 천체(적위 < −52.5°) → ★5 · 관측 불가
@@ -23084,6 +23913,34 @@ window.SkyHist = (function () {
       const items = deepOn() ? DeepSky.starsIn(r.raH * 15, r.dec, r.r, DeepSky.tileMag).slice(0, 80) : [];
       if (items.length) deepRenderList(items, false, '"' + r.n + '" 반경 ' + r.r + '° · 밝은 순 ' + items.length + '개');
     }
+  }
+
+  /* ✨ 별자리 그림 토글 (v3.121) */
+  function conArtSync() {
+    const b = $('#liveArtChip');
+    const on = !!(window.ConArt && ConArt.on);
+    if (b) b.setAttribute('aria-pressed', String(on));
+    const s = $('#liveArtState');
+    if (s) s.textContent = on ? 'ON' : 'OFF';
+  }
+
+  function wireConArt() {
+    if (!window.ConArt) return;
+    ConArt.onReady = function () { liveDirty = true; kickLive(); };
+    if (ConArt.on) ConArt.load();
+    conArtSync();
+    const b = $('#liveArtChip');
+    if (!b) return;
+    b.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      const on = ConArt.toggle();
+      if (on) ConArt.load();
+      conArtSync();
+      liveDirty = true; kickLive();
+      toast(on
+        ? '✨ 별자리 그림 ON — 별자리 선 뒤에 그림이 은은하게 겹칩니다. (Stellarium 별자리 그림)'
+        : '✨ 별자리 그림 OFF — 별자리 선만 보입니다.');
+    });
   }
 
   function wireDeep() {
@@ -27001,11 +27858,20 @@ window.SkyHist = (function () {
     $('#searchInput').addEventListener('input', function (e) {
       clearTimeout(searchTimer);
       const v = e.target.value;
+      /* v3.121 — HYG 11만 6천 별 색인은 처음 검색할 때 한 번만 받습니다. */
+      if (v && window.StarIndex) StarIndex.load();
       searchTimer = setTimeout(function () {
         state.filter.q = v;
         renderCatalog(state.last);
       }, 140);
     });
+    if (window.StarIndex) {
+      StarIndex.onReady(function (ok) {
+        if (ok && state.filter.q) renderCatalog(state.last);
+        const b = $('#c2lazyTxt');
+        if (b) b.textContent = ok ? 'HYG 별 116,006개까지 검색됩니다 · 카드를 누르면 상세 정보가 열립니다' : '';
+      });
+    }
 
     // 랩 탭
     $$('.lab-tab').forEach(function (t) {
@@ -27185,7 +28051,7 @@ window.SkyHist = (function () {
 
   /* ---------------------------------------------------------- 별자리 88종 도감 */
   /* 별자리 안 대표 천체 — 사진 갤러리와 상세 모달이 함께 씁니다.
-     · 대표 도감(40여 종)은 한글 별자리 이름(con)으로, 하늘 전체 도감(2,589종)은 IAU 약자(c)로 묶여 있습니다.
+     · 대표 도감(40여 종)은 한글 별자리 이름(con)으로, 전체 도감(2,589종)은 IAU 약자(c)로 묶여 있습니다.
      · 밝은 순으로 정리해, 사진이 있는 천체(메시에·NGC·밝은 별)가 앞에 오게 합니다. */
   function conMembers(con) {
     const out = [], seen = {};
@@ -27204,17 +28070,23 @@ window.SkyHist = (function () {
       if (typeof it.ra !== 'number' || typeof it.dec !== 'number') return;
       add({ id: String(it.i), name: it.ko || it.i, sub: it.i, type: it.t, ra: it.ra, dec: it.dec, mag: it.m, size: it.s });
     });
-    // 성운·성단·은하 같은 뚜렷한 대상(실제 망원경 사진이 있는 천체)을 먼저, 그다음 밝은 별.
-    function isDeep(o) {
-      const t = String(o.type || '');
-      if (/항성|변광|이중성|star|var|dstar/i.test(t)) return false;
-      if (/성운|성단|은하|초신성|Neb|OCl|GCl|Cl\+N|HII|SNR|PN|RfN|\*Ass|^G$/i.test(t)) return true;
-      return /(^|[^A-Za-z])(M|NGC|IC)\s*-?\d+/i.test(String(o.sub || '') + ' ' + String(o.id || ''));
+    /* v3.121 — 「대표 천체」는 실제로 가장 밝고 유명한 순서로.
+       작은개자리에서 NGC2394(13등)보다 프로키온(0.4등)·고메이사(2.9등)가 먼저 와야 합니다.
+         · 메시에 천체 — 그 별자리에서 가장 유명한 대상, 등급이 밝은 순으로 앞에
+         · 밝은 별(항성) — 등급 − 2 (3등급보다 밝은 별은 메시에와 겨룰 만큼 앞)
+         · 그 밖의 천체(NGC·IC·은하) — 뒤로 (10 + 등급)
+       같은 점수면 등급 → 이름 순입니다. */
+    function memberScore(o) {
+      const t = String(o.type || o.t || '');
+      const mag = (typeof o.mag === 'number') ? o.mag : 99;
+      const ids = String(o.sub || '') + ' ' + String(o.id || '') + ' ' + String(o.i || '');
+      if (/(^|[^A-Za-z])M\s*\d{1,3}/.test(ids)) return Math.max(0, mag) - 4;
+      if (/항성|변광|이중성|star|var|dstar/i.test(t)) return mag - 2;
+      return 10 + Math.max(0, mag);
     }
-    const magOf = function (o) { return (typeof o.mag === 'number') ? o.mag : 99; };
-    const deep = out.filter(isDeep).sort(function (a, b) { return magOf(a) - magOf(b); });
-    const stars = out.filter(function (o) { return !isDeep(o); }).sort(function (a, b) { return magOf(a) - magOf(b); });
-    return deep.concat(stars).slice(0, 6);
+    return out.slice().sort(function (a, b) {
+      return memberScore(a) - memberScore(b) || (a.mag == null ? 99 : a.mag) - (b.mag == null ? 99 : b.mag);
+    }).slice(0, 6);
   }
 
   // 별자리 크기(면적)에 맞춘 사진 시야 — 작은 별자리는 좁게, 큰 별자리는 넓게
@@ -27243,7 +28115,11 @@ window.SkyHist = (function () {
 
     $('#modalBody').innerHTML =
       '<div class="md-head"><h2 id="modalTitle">' + esc(con.name) + '</h2>' +
-      '<div class="md-sub">' + esc(con.en) + ' (' + esc(con.abbr) + ') · IAU 88별자리 · ' + esc(con.season) + '</div></div>' +
+      '<div class="md-sub">' + esc(con.en) + ' (' + esc(con.abbr) + ') · IAU 88별자리 · ' + esc(con.season) + '</div>' +
+      (function () {
+        const al = conAliasNames(con.abbr).filter(function (v) { return v !== con.name && v !== con.en && v !== con.abbr; });
+        return al.length ? '<div class="md-alias">다른 이름 ' + al.map(function (v) { return '<span>' + esc(v) + '</span>'; }).join('') + '</div>' : '';
+      })() + '</div>' +
       '<div class="md-stats">' +
       stat('가장 밝은 별', con.bright ? esc(con.bright) + ' (' + (con.brightMag > 0 ? '+' : '') + nf(con.brightMag, 2) + '등)' : '—', '별자리에서 가장 밝은 별입니다.') +
       stat('면적', con.area.toLocaleString('en-US') + ' deg²', '하늘 전체에서 차지하는 넓이. 88개 중 ' + con.areaRank + '위입니다.') +
@@ -27287,15 +28163,18 @@ window.SkyHist = (function () {
     const list = D.constellations.filter(function (c) {
       if (season !== '전체' && c.season !== season) return false;
       if (!q) return true;
-      return (c.name + ' ' + c.en + ' ' + c.abbr).toLowerCase().indexOf(q) >= 0;
+      /* v3.121 — 별칭까지 검색 — 「백조」로 고니자리를, 「카시오페아」로 카시오페이아를 찾습니다. */
+      return conAliasNames(c.abbr).some(function (nm) { return String(nm).toLowerCase().indexOf(q) >= 0; });
     });
     grid.innerHTML = list.length ? list.map(function (c) {
       const mag = c.brightMag == null ? '' : ' ' + (c.brightMag > 0 ? '+' : '') + nf(c.brightMag, 2) + '등';
+      const aliasTxt = conAliasNames(c.abbr).filter(function (v) { return v !== c.name && v !== c.en && v !== c.abbr; }).slice(0, 3).join(' · ');
       return '<article class="con-card" data-con="' + esc(c.abbr) + '" tabindex="0" role="button" aria-expanded="false">' +
         '<div class="con-head"><b>' + esc(c.name) + '</b><span class="con-abbr">' + esc(c.abbr) + '</span>' +
         '<span class="con-aim" role="button" tabindex="0" data-aim="' + esc(c.abbr) + '" title="라이브 하늘에서 보기" aria-label="' + esc(c.name) + ' 라이브 하늘에서 보기">🎯</span></div>' +
         '<span class="con-meta">' + esc(c.season) + ' · ' + (c.bestMonth || '—') + '월 · ' + esc(c.bright || '—') + mag + '</span>' +
         '<span class="con-open-hint">📷 실제 사진 · 상세 보기 →</span>' +
+        (aliasTxt ? '<span class="con-alias">' + esc(aliasTxt) + '</span>' : '') +
         '<p class="con-desc">' + esc(c.desc) + '<br><span class="con-facts">영문 ' + esc(c.en) + ' · 면적 ' + c.areaRank + '위 · 연결선 ' + c.lines.length + '구간</span></p>' +
         '</article>';
     }).join('') : '<p class="con-empty">조건에 맞는 별자리가 없습니다. 검색어를 지워 보세요.</p>';
@@ -27650,6 +28529,7 @@ window.SkyHist = (function () {
     initTermTips();
     initExtra();
     wireDeep();          // 🌌 딥스카이 확장 토글·확장 도감 탭
+    wireConArt();        // ✨ 별자리 그림 토글
     deepSyncUi();
     applyAppVersion();   // ☰ 더보기 하단·공유 카드의 「PARALLAX v3.x」
     Geo.init();          // 📍 허용된 위치 권한이면 조용히 현재 위치로 (v3.100)
@@ -27769,6 +28649,8 @@ window.SkyHist = (function () {
     darkPlan: darkPlan,
     state: state,
     live: live,
+    /* 검증용 — 수동 시선 값을 바꾼 뒤 화면·HUD 를 한 번 다시 그립니다. */
+    redrawLive: function () { liveDirty = true; kickLive(); },
     version: D.meta.version,
     release: APP_RELEASE
   };
@@ -29901,6 +30783,7 @@ window.DDay = (function () {
       '    <span class="sm-kind" id="smKind">NASA</span>' +
       '    <h3 id="smTitle">—</h3>' +
       '    <dl class="sm-facts" id="smFacts"></dl>' +
+      '    <div class="sm-alias" id="smAlias" hidden></div>' +
       '    <p class="sm-desc" id="smDesc"></p>' +
       '    <div class="sm-actions" id="smActions"></div>' +
       '    <p class="sm-src" id="smSrc"></p>' +
@@ -30067,7 +30950,7 @@ window.DDay = (function () {
     box.id = 'cat2';
     box.innerHTML =
       '<div class="cat2-head">' +
-      '  <div><h3>🌌 하늘 전체 도감 <span class="cat2-badge" id="c2total">' + SC.meta.count.toLocaleString('en-US') + '종</span></h3>' +
+      '  <div><h3>🌌 전체 도감 <span class="cat2-badge" id="c2total">' + SC.meta.count.toLocaleString('en-US') + '종</span></h3>' +
       '  <p>메시에 110종 전체 + NGC/IC 전체 + 6등급보다 밝은 별 + 외계행성계까지, 공개 카탈로그(OpenNGC·HYG·NASA/IPAC)의 좌표를 그대로 담았습니다. 카드를 누르면 상세 정보와 찾기 버튼이 열립니다. <b>내장 ' + (SC.meta.count || 0).toLocaleString('en-US') + '종은 인터넷 없이도, 온라인 확장까지는 2만 3천여 종을 한자리에서 찾아볼 수 있습니다.</b></p></div>' +
       '</div>' +
       '<div class="cat2-controls">' +
@@ -30092,7 +30975,13 @@ window.DDay = (function () {
     refreshConOptions();
 
     $('#c2q').addEventListener('input', debounce(function (e) { C2.q = e.target.value.trim().toLowerCase(); C2.page = 0; renderCat2(); }, 160));
-    $('#c2q').addEventListener('focus', function () { loadCatalogIndex(); });
+    $('#c2q').addEventListener('focus', function () { loadCatalogIndex(); if (window.StarIndex) StarIndex.load(); });
+    $('#c2q').addEventListener('input', function () { if (window.StarIndex) StarIndex.load(); });
+    if (window.StarIndex) StarIndex.onReady(function (ok) {
+      if (!ok) return;
+      updateCatalogCount(C2.rows.length);
+      if (C2.q) renderCat2();
+    });
     $('#c2con').addEventListener('change', function (e) { C2.con = e.target.value; C2.page = 0; renderCat2(); });
     $('#c2sort').addEventListener('change', function (e) { C2.sort = e.target.value; C2.page = 0; renderCat2(); });
     $('#c2chips').addEventListener('click', function (e) {
@@ -30135,6 +31024,12 @@ window.DDay = (function () {
 
   function findRow(id) {
     for (var i = 0; i < C2.rows.length; i++) if (C2.rows[i].i === id) return C2.rows[i];
+    /* v3.121 — HYG 11만 6천 별 색인에서도 찾습니다. */
+    if (window.StarIndex && StarIndex.ready) {
+      var st = StarIndex.find(String(id || ''));
+      if (st) return { i: st.i, ko: st.ko, nm: st.nm, en: st.en, t: st.t, m: st.m, c: st.c,
+        s: null, M: '', ch: -1, dec: st.dec, o: st, star: true };
+    }
     return null;
   }
 
@@ -30155,19 +31050,50 @@ window.DDay = (function () {
   }
 
   function updateCatalogCount(n) {
+    var stars = (window.StarIndex && StarIndex.ready) ? StarIndex.indexed() : 0;
+    var all = n + stars;
     var badge = $('#c2total');
-    if (badge) badge.textContent = '전체 ' + n.toLocaleString('en-US') + '종';
+    if (badge) {
+      badge.textContent = '전체 ' + all.toLocaleString('en-US') + '종';
+      badge.title = '도감 ' + n.toLocaleString('en-US') + '종 + HYG 별 ' + stars.toLocaleString('en-US') +
+        '종 (HYG 116,006별 중 이미 도감에 있는 별은 한 번만) — 검색하면 모두 찾을 수 있습니다';
+    }
     var tot = document.querySelector('.views-meta-catalog, #tabCatalogMeta');
-    if (tot) tot.textContent = n.toLocaleString('en-US');
+    if (tot) tot.textContent = all.toLocaleString('en-US');
   }
+
+  /* 내장 도감의 별 이름 — 확장 목록의 「별 Vega」가 「베가」와 겹치면 카드는 내장 하나만 냅니다. */
+  var BUILT_STAR_KEYS = null;
+  function builtStarKeys() {
+    if (BUILT_STAR_KEYS) return BUILT_STAR_KEYS;
+    BUILT_STAR_KEYS = {};
+    (SC.items || []).forEach(function (o) {
+      if (o.k !== 's') return;
+      [o.en, o.ko, o.i, o.en ? '별 ' + o.en : ''].forEach(function (v) {
+        var k = qnorm(v);
+        if (k) BUILT_STAR_KEYS[k] = o.i;
+      });
+    });
+    return BUILT_STAR_KEYS;
+  }
+
+  function isStarRow(r) { return r && (r.t === 'star' || r.t === 'var' || r.t === 'dstar'); }
 
   function mergeIndex(idx) {
     var per = (C2.manifest && C2.manifest.chunkSize) || 800;
     var added = 0;
+    var built = builtStarKeys();
     for (var p = 0; p < idx.items.length; p++) {
       var r = indexRow(idx.items[p], p, per);
       /* 내장 목록에 있으면 한국어 이름·설명을 그대로 씁니다 — 색인의 번호로 덮어쓰지 않습니다. */
       if (C2.byId[r.i]) continue;
+      /* v3.121 — 별은 이름으로 중복을 제거합니다(「별 Vega」 vs 「베가」).
+         같은 카드가 두 번 나오면 검색 결과가 지저분해집니다. */
+      if (isStarRow(r)) {
+        var dupKey = qnorm(r.en || '');
+        if (dupKey && built[dupKey]) continue;
+        if (built[qnorm(String(r.i).replace(/^별\s*/, ''))]) continue;
+      }
       C2.rows.push(r);
       C2.byId[r.i] = r;
       added += 1;
@@ -30299,6 +31225,19 @@ window.DDay = (function () {
 
   function magOf(r) { return (r.m == null || r.m >= 90) ? 99 : r.m; }
 
+  /* v3.121 — 천체 종류별 카드 포인트 색 (레드라이트에서는 CSS 가 붉은 계열로 바꿉니다). */
+  function toneOf(t) {
+    t = String(t || '');
+    if (/^G/.test(t)) return 'galaxy';
+    if (/Neb|HII|PN|RfN|EmN|DrkN|SNR|Cl\+N/.test(t)) return 'nebula';
+    if (/OCl|GCl|\*Ass/.test(t)) return 'cluster';
+    if (/star|var|dstar|exo/.test(t)) return 'star';
+    if (/planet|dwarf|moon|sun/.test(t)) return 'solar';
+    if (t === 'con') return 'con';
+    if (t === 'meteor') return 'meteor';
+    return 'etc';
+  }
+
   /* 검색어 정리 — 공백을 지우고 소문자로. 「NGC 0891」·「NGC891」·「ngc891」을 같게 봅니다. */
   function qnorm(s) {
     return String(s == null ? '' : s).toLowerCase()
@@ -30309,6 +31248,14 @@ window.DDay = (function () {
   /** 한 항목의 검색 열쇠들 — 카탈로그 번호 · 한국어 이름 · 영문 이름 · 메시에 번호 · 설명 */
   function rowKeys(o) {
     var keys = [o.i, o.M, o.nm, o.ko, o.en];
+    /* v3.121 — 기존 도감 별의 다른 이름(HIP/HD·바이어·한글 별칭)과 별자리 이름·별칭. */
+    if (window.StarIndex && StarIndex.ready) {
+      keys = keys.concat(StarIndex.aliasesOf('e', o.i), StarIndex.aliasesOf('b', o.i));
+    }
+    if (o.c) {
+      var A = window.CON_ALIAS && window.CON_ALIAS[o.c];
+      if (A) keys = keys.concat([A.ko, A.en], A.a || []);
+    }
     return keys.filter(Boolean).map(qnorm);
   }
 
@@ -30321,6 +31268,16 @@ window.DDay = (function () {
     var n = qnorm(q);
     var m = n.match(/^(?:메시에|messier|m)(\d{1,3})$/);
     return m ? Number(m[1]) : null;
+  }
+
+  /* HYG 11만 6천 별 색인 결과 — 「HIP 1234」·「거문고자리」·별 이름으로 찾을 때.
+     도감에 이미 있는 별은 색인에서 빠져 있어 카드가 두 번 나오지 않습니다. */
+  function starRowsFor(q) {
+    if (!q || !window.StarIndex || !StarIndex.ready) return [];
+    return StarIndex.search(q, 60).map(function (st) {
+      return { i: st.i, ko: st.ko, nm: st.nm, en: st.en, t: st.t, m: st.m, c: st.c,
+        s: null, M: '', ch: -1, dec: st.dec, o: st, star: true };
+    });
   }
 
   function catFiltered() {
@@ -30344,6 +31301,12 @@ window.DDay = (function () {
       if (o.x && qnorm(o.x).indexOf(nq) >= 0) return true;
       return false;
     });
+    /* 별 색인 결과 — 유형 필터가 항성 계열이거나 없을 때만 붙입니다. */
+    if (q && (!groups || groups.indexOf('star') >= 0)) {
+      var have = {};
+      out.forEach(function (o) { have[o.i] = 1; });
+      starRowsFor(q).forEach(function (r) { if (!have[r.i]) out.push(r); });
+    }
     if (C2.sort === 'm') out.sort(function (a, b) { return (a.M ? 0 : 1) - (b.M ? 0 : 1) || magOf(a) - magOf(b); });
     else if (C2.sort === 'mag') out.sort(function (a, b) { return magOf(a) - magOf(b); });
     else if (C2.sort === 'name') out.sort(function (a, b) { return (a.nm || a.i).localeCompare(b.nm || b.i, 'ko'); });
@@ -30392,7 +31355,7 @@ window.DDay = (function () {
     grid.innerHTML = slice.map(function (o) {
       var t = TYPE_KO[o.t] || TYPE_LABEL[o.t] || o.t;
       var nm = o.nm || displayId(o.i);
-      return '<article class="c2-card" data-c2="' + esc(o.i) + '" tabindex="0" role="button" aria-label="' + esc(nm) + ' 상세">' +
+      return '<article class="c2-card" data-c2="' + esc(o.i) + '" data-tone="' + toneOf(o.t) + '" tabindex="0" role="button" aria-label="' + esc(nm) + ' 상세">' +
         '<div class="c2-top"><span class="c2-name">' + esc(nm) + '</span>' +
         (o.M ? '<span class="c2-m">' + esc(o.M) + '</span>' : '') + '</div>' +
         '<div class="c2-meta"><span class="c2-type">' + esc(t) + '</span>' +
@@ -30467,10 +31430,19 @@ window.DDay = (function () {
     /* v3.110 — 제목에 메시에 번호를 함께: 「전갈자리 구상성단 (M4)」 */
     $('#smTitle').textContent = nmMain + (o.M ? ' (' + displayId(o.M) + ')' : '') +
       (o.en && o.en !== o.ko && o.en !== nmMain ? ' · ' + o.en : '');
+    /* v3.121 — 절대등급 M = m − 5(log10 d[pc] − 1). 거리(광년)가 있는 천체만 계산합니다. */
+    var absM = null;
+    if (typeof o.d === 'number' && o.d > 0 && o.m != null && o.m < 90) {
+      var pc = o.d / 3.26156;
+      absM = o.m - 5 * (Math.log10(pc) - 1);
+    } else if (o.absm != null) {
+      absM = o.absm;
+    }
     var rows = [
       ['적경 (J2000)', o.ra != null ? fmtRA(o.ra) : '—'],
       ['적위 (J2000)', o.dec != null ? fmtDec(o.dec) : '—'],
       ['겉보기 등급', o.m == null || o.m >= 90 ? '—' : (o.m > 0 ? '+' : '') + o.m.toFixed(2) + '등'],
+      ['절대 등급', absM == null ? '—' : (absM > 0 ? '+' : '') + absM.toFixed(2) + '등'],
       ['별자리', o.c ? conName(o.c) : '—'],
       ['거리', o.d ? (o.d >= 1000000 ? (o.d / 1000000).toFixed(2) + '백만 광년' : o.d >= 1000 ? Math.round(o.d).toLocaleString('en-US') + '광년' : o.d + '광년') : '—'],
       ['겉보기 크기', o.s ? (o.s >= 60 ? (o.s / 60).toFixed(2) + '°' : o.s.toFixed(1) + '′') : '—'],
@@ -30484,6 +31456,25 @@ window.DDay = (function () {
       if (g2.why) rows.push(['참고', g2.why]);
     }
     $('#smFacts').innerHTML = rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
+    /* v3.121 — 「다른 이름」 — 한글·영문·바이어·HIP/HD 를 한곳에 모아 보여 줍니다(검색도 같은 이름으로 됩니다). */
+    var aliasNames = [];
+    if (o.ko && o.ko !== nmMain) aliasNames.push(o.ko);
+    if (o.en && o.en !== nmMain && aliasNames.indexOf(o.en) < 0) aliasNames.push(o.en);
+    if (window.StarIndex) {
+      StarIndex.aliasesOf('b', o.i).concat(StarIndex.aliasesOf('e', o.i)).forEach(function (v) {
+        if (v && v !== nmMain && aliasNames.indexOf(v) < 0) aliasNames.push(v);
+      });
+    }
+    if (o.bf && aliasNames.indexOf(o.bf) < 0) aliasNames.push(o.bf);
+    if (o.hip && aliasNames.indexOf('HIP ' + o.hip) < 0) aliasNames.push('HIP ' + o.hip);
+    if (o.hd && aliasNames.indexOf('HD ' + o.hd) < 0) aliasNames.push('HD ' + o.hd);
+    var aliasEl = document.getElementById('smAlias');
+    if (aliasEl) {
+      aliasEl.innerHTML = aliasNames.length
+        ? '<span class="sma-label">다른 이름</span>' + aliasNames.map(function (v) { return '<span class="sma-chip">' + esc(v) + '</span>'; }).join('')
+        : '';
+      aliasEl.hidden = !aliasNames.length;
+    }
     var desc = o.x || '';
     var tdesc = {
       G: '은하입니다. 수백만~수억 광년 밖의 거대한 별의 집합으로, 밝은 중심과 나선팔·먼지띠가 보입니다.',
@@ -31792,7 +32783,14 @@ window.DDay = (function () {
     // 전체 도감(내장 2,589종 + 확장) 항목의 상세 카드를 id로 엽니다 — 도감 퀴즈 결과 등에서 사용
     openCatalogObject: function (id) {
       var row = findRow(String(id || ''));
-      if (!row) return false;
+      if (!row) {
+        /* v3.121 — HYG 11만 6천 별 색인(HIP/HD/HYG 번호)의 별도 같은 카드로 엽니다. */
+        if (window.StarIndex && StarIndex.ready) {
+          var st = StarIndex.find(String(id || ''));
+          if (st) { openCatalogModal(st); return true; }
+        }
+        return false;
+      }
       resolveObject(row, function (o) { if (o) openCatalogModal(o); });
       return true;
     },
@@ -31818,6 +32816,12 @@ window.DDay = (function () {
           if (rank > 2) continue;
         }
         hits.push({ o: o, rank: rank });
+      }
+      /* v3.121 — HYG 11만 6천 별 색인에서도 찾습니다(번호·이름). */
+      if (window.StarIndex && StarIndex.ready) {
+        StarIndex.search(q, lim).forEach(function (st) {
+          hits.push({ o: { i: st.i, nm: st.nm, en: st.en, M: '', t: st.t, c: st.c, m: st.m, ch: -1, star: true }, rank: 0 });
+        });
       }
       hits.sort(function (a, b) {
         if (messAll || messNo != null) {
@@ -31845,8 +32849,12 @@ window.DDay = (function () {
       });
       return true;
     },
-    /* 확장 목록을 미리 받아 둡니다(라이브뷰 검색이 2만 3천여 종까지 찾도록). */
-    loadIndex: function () { return loadCatalogIndex(); },
+    /* 확장 목록을 미리 받아 둡니다(라이브뷰 검색이 2만 3천여 종 + HYG 11만 6천 별까지 찾도록). */
+    loadIndex: function () {
+      if (window.StarIndex) StarIndex.load();
+      return loadCatalogIndex();
+    },
+    starsIndexed: function () { return window.StarIndex ? StarIndex.indexed() : 0; },
     catalogCount: function () { return C2.rows.length; },
     openGallery: function () {
       closeAll();
@@ -34085,7 +35093,7 @@ window.SkyLiveFav = (function () {
    그 자리에서 카드(`#liveFindCard`)가 열리고, 이름·번호로 천체를 찾아
    바로 시선을 돌립니다(찾기 안내 화살표가 목표까지 남은 각도를 보여 줍니다).
 
-   · 찾는 곳 — 대표 도감 52종 + 하늘 전체 도감(내장 2,589종) + (불러온 경우) 확장 2만 3천여 종
+   · 찾는 곳 — 대표 도감 52종 + 전체 도감(내장 2,589종) + (불러온 경우) 확장 2만 3천여 종
        「메시에」 → 메시에 110종 전부, 「M4」·「메시에 4」 → 메시에 4번,
        「말머리 성운」·「솜브레로 은하」·「NGC 7000」·「베가」 모두 같은 검색창에서.
    · 결과를 누르면 `OneulBam.aimObject`(대표 도감) 또는 `OneulBam.aimWide`(전체 도감)로
@@ -37967,7 +38975,7 @@ window.ShareBoard = (function () {
 /* ===== learn-qna.js ===== */
 /* =========================================================================
    learn-qna.js — 학습관 「🤔 왜 그럴까? 천문 Q&A」 (2026-11-29 · v3.6)
-   · 하늘을 보다 한 번쯤 궁금해지는 질문 30개를
+   · 하늘을 보다 한 번쯤 궁금해지는 질문 100개를
      「한 줄 결론 → 쉬운 이유 2~3가지 → 더 알아보기(관련 단원·도감·오개념)」로 정리
    · 수치는 IAU · NASA · ESA/Planck 2018 · 교과서 공개값 기준
    · 화면은 learn.js 의 세 번째 탭(#learnQnaBody) 안에서만 그립니다.
@@ -38363,6 +39371,778 @@ window.ShareBoard = (function () {
       ],
       mis: '무지개는 하늘 어딘가에 실제로 떠 있는 물체가 아닙니다. 보는 사람마다 자기 위치를 중심으로 다른 무지개를 봅니다.',
       rel: 'sky-blue'
+    },
+    {
+      id: "season-stars", cat: "night", tag: "\uacc4\uc808 \u00b7 \uc9c0\uad6c \uacf5\uc804",
+      q: "계절마다 보이는 별자리가 달라지는 이유는?",
+      one: "지구가 태양 둘레를 돌면서 밤에 보이는 하늘 방향이 1년에 한 바퀴 바뀌기 때문입니다.",
+      why: [
+        { h: "밤의 방향이 바뀝니다", p: "지구가 공전하면 태양 반대쪽(밤)이 가리키는 별 방향이 매달 약 30°씩 움직입니다. 그래서 1월 밤에는 오리온이 남쪽에 있고, 7월 밤에는 전갈·궁수자리가 그 자리에 옵니다." },
+        { h: "별은 그대로 있습니다", p: "별자리 자체는 거의 움직이지 않습니다(수백 년에 걸친 고유 운동은 눈에 띄지 않음). 우리가 어느 계절에 어느 방향을 보느냐가 달라질 뿐입니다." },
+      ],
+      mis: "별자리가 계절에 따라 사라졌다 나타나는 것이 아니라, 태양이 그 방향에 있어 낮에 함께 떠서 보이지 않는 것입니다.",
+      learn: ["별의 연주 운동 — 지구 공전의 시선 차이"],
+      rel: "polaris",
+    },
+    {
+      id: "milkyway-visible", cat: "night", tag: "\uc6b0\ub9ac\uc740\ud558 \u00b7 \uc740\ud558\uc218",
+      q: "은하수는 무엇이고 왜 띠 모양으로 보일까?",
+      one: "우리가 우리은하 안쪽을 옆에서 바라보기 때문에, 원반 모양 은하의 별과 먼지가 하늘을 가로지르는 띠로 겹쳐 보입니다.",
+      why: [
+        { h: "우리는 은하 원반 안에 있습니다", p: "태양계는 지름 약 10만 광년인 우리은하 원반의 중심에서 약 2만 6천 광년 떨어진 곳에 있습니다. 원반을 따라 수천억 개의 별이 퍼져 있어, 그 방향을 보면 별빛이 겹쳐 띠처럼 밝습니다." },
+        { h: "어두운 별은 셀 수 없이 많습니다", p: "은하수 띠의 빛 대부분은 맨눈으로 하나하나 구분되지 않는 6등급보다 어두운 별 수십억 개의 합입니다. 쌍안경을 대면 띠가 잔별의 무리로 나뉘어 보입니다." },
+      ],
+      mis: "은하수는 별이 모인 구름이나 연기가 아니라, 우리은하 원반을 안쪽에서 본 모습입니다.",
+      learn: ["은하의 생성과 진화 — 계층적 병합과 허블 분류"],
+      rel: "star-brightness",
+    },    {
+      id: "southern-sky", cat: "night", tag: "\uc704\ub3c4 \u00b7 \ub0a8\ubc18\uad6c",
+      q: "남반구에서는 왜 다른 별이 보일까?",
+      one: "지구가 둥글어서 관측자의 위도에 따라 하늘에서 보이는 반구가 달라지기 때문입니다.",
+      why: [
+        { h: "위도만큼 하늘이 기울어집니다", p: "서울(위도 37.5°N)에서는 남쪽 하늘 고도 37.5° 아래쪽(적위 −52.5° 이하)은 지평선 아래로 내려가 보이지 않습니다. 반대로 시드니(34°S)에서는 북쪽 하늘이 그만큼 가려집니다." },
+        { h: "남반구에만 있는 명물", p: "대·소마젤란은하, 남십자자리, 오메가 센타우리, 타란툴라 성운은 적위가 너무 낮아 한국에서는 뜨지 않습니다. 반대로 북극성은 남반구에서 보이지 않습니다." },
+      ],
+      mis: "남반구에서 북두칠성이 \"안 보이는\" 것은 별이 없어서가 아니라 지평선 아래에 있기 때문입니다.",
+      learn: ["별의 연주 운동 — 지구 공전의 시선 차이"],
+      rel: "milkyway-visible",
+    },
+    {
+      id: "satellite-spotting", cat: "night", tag: "\uc778\uacf5\uc704\uc131 \u00b7 \ubc18\uc0ac\uad11",
+      q: "밤하늘에서 움직이는 점은 무엇일까?",
+      one: "대부분 인공위성입니다. 지구 궤도에서 햇빛을 받아 반사한 빛이 별처럼 보이는 것입니다.",
+      why: [
+        { h: "ISS는 90분에 한 바퀴 돕니다", p: "국제우주정거장(ISS)은 고도 약 400 km에서 초속 7.7 km로 돌아 90분마다 지구를 한 바퀴 돕니다. 해가 진 뒤 1~2시간이나 뜨기 전 1~2시간에는 위성이 햇빛 속에 있고 지상은 어두워, 맨눈으로도 -3~-4등급의 밝은 점이 2~6분 동안 하늘을 가로지르는 것이 보입니다." },
+        { h: "별과 구분하는 법", p: "별은 반짝이지만 위성은 반짝임 없이 일정한 밝기로 곧게 움직입니다. 갑자기 밝아졌다 사라지면 태양전지판 각도가 바뀐 것이고, 여러 개가 줄지어 가면 스타링크 위성 열입니다." },
+      ],
+      mis: "항공기의 점멸등(빨강·초록)과 달리 위성은 깜빡이지 않고, 유성보다 훨씬 느리게 움직입니다.",
+      objs: [{ id: "moon", name: "달" }],
+    },
+    {
+      id: "why-88", cat: "night", tag: "IAU \u00b7 \ubcc4\uc790\ub9ac \uad6c\uc5ed",
+      q: "별자리는 왜 88개일까?",
+      one: "1922년 국제천문연맹(IAU)이 하늘 전체를 겹침 없이 나누는 구역으로 88개를 정했기 때문입니다.",
+      why: [
+        { h: "옛 별자리는 훨씬 많고 제각각이었습니다", p: "고대부터 각 문화가 자기 방식으로 별자리를 나눴습니다. 19세기 별지도 제작자들이 만든 작은 별자리까지 합치면 100개가 넘었고, 별자리 경계도 서로 겹쳤습니다." },
+        { h: "이제는 경계가 있는 구역입니다", p: "IAU는 적경·적위 선을 따라 하늘을 88개 구역으로 나눴습니다. 오늘날 \"이 별은 무슨 별자리인가\"는 그 별의 좌표가 어느 구역에 들어가는지로 정합니다. 그래서 별자리 선 모양은 자료마다 조금씩 다를 수 있습니다." },
+      ],
+      mis: "별자리 선(그림)은 공식이 아니고, 구역 경계만 IAU 표준입니다.",
+      rel: "polaris",
+    },
+    {
+      id: "constellation-change", cat: "night", tag: "\uace0\uc720 \uc6b4\ub3d9 \u00b7 \uc138\ucc28",
+      q: "별자리 모양은 영원히 같을까?",
+      one: "아주 느리게 변합니다. 별의 고유 운동과 지구 자전축의 세차 때문에 수만 년 뒤에는 지금과 다른 모양이 됩니다.",
+      why: [
+        { h: "별마다 움직입니다", p: "가까운 별일수록 하늘에서 조금씩 움직입니다. 큰곰자리의 다섯 별은 초당 0.1~0.2각초 수준으로 움직여, 5만 년 뒤에는 국자 모양이 크게 흐트러집니다." },
+        { h: "북극성도 바뀝니다", p: "지구 자전축은 2만 6천 년 주기로 팽이처럼 흔들립니다(세차). 지금 북극성은 폴라리스지만, 기원전 3000년에는 투반이, 서기 1만 4천 년경에는 베가가 북극성 역할을 합니다." },
+      ],
+      mis: "별자리 모양의 변화는 사람이 사는 동안에는 거의 알아챌 수 없습니다.",
+    },
+    {
+      id: "airglow", cat: "night", tag: "\ub300\uae30\uad11 \u00b7 \uc5d0\uc5b4\uae00\ub85c\uc6b0",
+      q: "달이 없는데도 하늘이 완전히 검지 않은 이유는?",
+      one: "대기 상층의 화학 반응이 내는 희미한 빛(에어글로우)과 도시 광공해, 황도광이 하늘 바탕을 밝히기 때문입니다.",
+      why: [
+        { h: "공기가 스스로 빛납니다", p: "고도 90~100 km에서 산소 원자가 재결합하며 내는 빛이 에어글로우입니다. 맨눈에는 거의 검게 보이지만, 사진을 길게 찍으면 하늘 전체가 초록빛으로 밝아집니다." },
+        { h: "도시 빛과 황도광도 더해집니다", p: "도시 조명은 대기에 흩어져 수십 km 밖까지 하늘을 밝힙니다. 또 해가 진 뒤 서쪽 하늘의 황도광(태양계 먼지가 반사한 빛)도 밤 초에 하늘을 밝힙니다." },
+      ],
+      mis: "밤하늘이 \"검다\"는 것은 완전한 어둠이 아니라, 별보다 훨씬 어두운 바탕이 있다는 뜻입니다.",
+      rel: "light-pollution",
+    },
+    {
+      id: "best-moonless", cat: "night", tag: "\ub2ec\uc758 \uc704\uc0c1 \u00b7 \uad00\uce21 \uacc4\ud68d",
+      q: "별 보기 좋은 밤은 언제일까?",
+      one: "달이 없거나 아주 얇은 밤(삭 전후)과 구름이 적고 광공해가 적은 곳이 좋습니다. 달빛은 은하수와 어두운 천체를 가립니다.",
+      why: [
+        { h: "달이 하늘을 밝힙니다", p: "보름달은 태양의 약 40만분의 1 밝기로, 하늘 배경을 3~4등급 밝게 만듭니다. 은하수·성운·어두운 은하는 달이 지평선 아래일 때 가장 잘 보입니다." },
+        { h: "달의 위상으로 날을 고릅니다", p: "달은 음력 초하루(삭) 전후에 밤하늘에 없습니다. 보름 전후 일주일은 피하고, 상현·하현 무렵에는 달이 진 뒤나 뜨기 전 시간을 노리면 됩니다." },
+      ],
+      mis: "행성·달·이중성은 달이 떠도 볼 수 있습니다. 달빛이 방해되는 것은 주로 어두운 성운·은하·은하수입니다.",
+    },
+    {
+      id: "zenith-sharp", cat: "night", tag: "\ub300\uae30 \ub450\uaed8 \u00b7 \uc18c\uad11",
+      q: "천정(머리 위)의 별이 지평선 근처 별보다 또렷한 이유는?",
+      one: "지평선 근처를 지나오는 빛이 대기를 훨씬 두껍게 통과해 흔들리고 어두워지기 때문입니다.",
+      why: [
+        { h: "대기 두께가 38배 차이납니다", p: "천정 방향은 대기 두께가 약 100 km이지만, 지평선 방향은 같은 두께의 공기를 약 38배 길게 통과합니다. 그만큼 흔들림(시상)과 소광이 커집니다." },
+        { h: "별이 어두워지고 색이 변합니다", p: "지평선 근처 별은 대기 소광으로 1~3등급 어두워지고, 파란빛이 더 많이 흩어져 붉게 보입니다. 그래서 관측은 고도 30° 이상에서 하는 것이 좋습니다." },
+      ],
+      mis: "지평선 근처에서 별이 반짝이는 것은 별 자체가 흔들리는 것이 아니라 대기가 빛을 흔드는 것입니다.",
+      rel: "twinkle",
+    },
+    {
+      id: "comet-sudden", cat: "night", tag: "\ud61c\uc131 \u00b7 \uada4\ub3c4",
+      q: "혜성은 왜 갑자기 나타났다 사라질까?",
+      one: "아주 길쭉한 궤도로 태양 가까이 왔다가 멀어지기 때문에, 태양 근처에서만 밝게 빛나기 때문입니다.",
+      why: [
+        { h: "태양 가까이에서만 밝아집니다", p: "혜성 핵은 얼음과 먼지 덩어리로 지름 수 km에 불과합니다. 태양에서 2~3 AU 안쪽으로 들어오면 얼음이 승화해 코마와 꼬리가 생기며 밝아집니다. 멀어지면 다시 어두운 얼음덩어리가 됩니다." },
+        { h: "주기는 수십~수만 년", p: "핼리 혜성은 76년 주기로 돌아오지만, 오르트 구름에서 오는 혜성은 수만 년이 걸립니다. 한 번 지나간 뒤 다시 오지 않는 경우도 많아 \"갑자기 나타난\" 것처럼 보입니다." },
+      ],
+      mis: "혜성의 꼬리는 진행 방향이 아니라 태양 반대쪽으로 향합니다. 태양풍과 복사압이 먼지를 밀어내기 때문입니다.",
+      rel: "comet-tail",
+    },
+    {
+      id: "magnitude-reverse", cat: "night", tag: "\ub4f1\uae09 \u00b7 \ud788\ud30c\ub974\ucf54\uc2a4",
+      q: "별의 밝기 등급은 왜 숫자가 작을수록 밝을까?",
+      one: "기원전 2세기 히파르코스가 가장 밝은 별을 1등, 겨우 보이는 별을 6등으로 매긴 관례를 그대로 쓰기 때문입니다.",
+      why: [
+        { h: "옛 관례가 표준이 됐습니다", p: "히파르코스는 맨눈으로 보이는 별을 1~6등급으로 나눴습니다. 이후 망원경으로 더 밝은 천체가 발견되면서 0등급, 음수 등급(시리우스 −1.44, 태양 −26.7)이 생겼습니다." },
+        { h: "1등급 차이는 약 2.512배", p: "1856년 포그슨이 1등급과 6등급의 밝기 차이를 정확히 100배로 정의했습니다. 그래서 1등급 차이는 100^(1/5) ≈ 2.512배입니다. 5등급 차이 = 100배입니다." },
+      ],
+      mis: "겉보기 등급은 거리와 실제 밝기가 섞인 값입니다. 실제 밝기를 비교하려면 절대등급을 봐야 합니다.",
+      learn: ["별의 밝기와 등급"],
+      rel: "star-brightness",
+    },
+    {
+      id: "seven-north-star", cat: "night", tag: "\ubd81\ub450\uce60\uc131 \u00b7 \ubd81\uadf9\uc131",
+      q: "북두칠성과 북극성은 같은 별인가요?",
+      one: "아닙니다. 북두칠성은 큰곰자리의 일곱 별이고, 북극성은 작은곰자리 끝의 별입니다. 북두칠성은 북극성을 찾는 길잡이입니다.",
+      why: [
+        { h: "국자 끝 두 별을 잇습니다", p: "북두칠성 국자의 바깥쪽 두 별(두베·메라크)을 이어 다섯 배 늘리면 북극성에 닿습니다. 북극성은 하늘 회전의 중심이라 방향 찾기에 쓰입니다." },
+        { h: "북극성은 밝은 별이 아닙니다", p: "북극성은 2등급으로, 하늘에서 50번째쯤 밝기입니다. \"가장 밝은 별\"이 아니라 \"거의 움직이지 않는 별\"이라는 점이 중요합니다." },
+      ],
+      mis: "북두칠성은 별자리가 아니라 큰곰자리 안의 별 모양(성군)입니다.",
+      rel: "polaris",
+    },
+    {
+      id: "moon-daytime", cat: "moonsun", tag: "\uc0b0\ub780 \u00b7 \ub300\ube44",
+      q: "달은 낮에도 보이는데 왜 밤만 생각할까?",
+      one: "달은 낮에도 하늘에 있지만, 태양빛이 대기에 흩어져 하늘이 밝아 달과의 밝기 차이가 줄어 잘 안 보일 뿐입니다.",
+      why: [
+        { h: "달은 낮에도 뜹니다", p: "달은 29.5일 주기로 위상이 바뀌며, 삭 이후 며칠은 낮 하늘에 떠 있습니다. 하늘이 파랗게 밝아도 달은 태양 다음으로 밝아, 시야가 좋으면 맨눈으로 흰 점처럼 보입니다." },
+        { h: "초승달이 낮에 잘 보입니다", p: "초승달은 해 진 뒤 서쪽 하늘에서 잠깐 보이지만, 낮에는 태양과 같은 방향에 있어 찾기 쉽습니다. 태양을 직접 보지 말고, 태양 반대쪽 그림자 방향을 이용하세요." },
+      ],
+      mis: "낮에 보이는 달이 \"이상한 현상\"이 아니라, 밤에도 낮에도 늘 그 자리에 있는 천체입니다.",
+      learn: ["달의 위상과 일식·월식"],
+      rel: "moon-face",
+    },
+    {
+      id: "moon-distance", cat: "moonsun", tag: "\ub808\uc774\uc800 \u00b7 \uce21\uc815",
+      q: "달까지의 거리는 어떻게 잴까?",
+      one: "아폴로가 달에 두고 온 반사경에 레이저를 쏘아 빛이 돌아오는 시간으로 잽니다. 평균 거리는 38만 4,400 km입니다.",
+      why: [
+        { h: "빛이 2.56초 걸립니다", p: "지구에서 레이저를 쏘면 달 표면 반사경에 맞고 돌아오기까지 약 2.56초가 걸립니다. 빛의 속도(초속 29만 9,792 km)로 계산하면 거리가 나옵니다." },
+        { h: "몇 cm까지 잽니다", p: "수십 년간 축적한 측정으로 달이 1년에 약 3.8 cm씩 멀어지고 있음이 밝혀졌습니다. 지구의 조석 마찰이 달의 공전 에너지를 가져가기 때문입니다." },
+      ],
+      mis: "달의 거리는 늘 같지 않습니다. 타원 궤도라 근지점 36만 3천 km, 원지점 40만 5천 km 사이를 오갑니다.",
+    },
+    {
+      id: "moon-gravity", cat: "moonsun", tag: "\uc9c8\ub7c9 \u00b7 \uc911\ub825",
+      q: "달의 중력이 지구의 1/6인 이유는?",
+      one: "달의 질량이 지구의 약 1/81이고 반지름이 약 1/4이라, 표면 중력이 지구의 약 1/6이 되기 때문입니다.",
+      why: [
+        { h: "중력은 질량에 비례, 거리 제곱에 반비례", p: "표면 중력 g = GM/R²입니다. 달은 질량이 7.35×10²² kg(지구의 1/81)이고 반지름이 1,737 km(지구의 0.273배)라, g는 지구의 약 0.165배인 1.62 m/s²입니다." },
+        { h: "그래서 몸이 가볍습니다", p: "지구에서 60 kg인 사람은 달에서 약 10 kg 무게처럼 느껴집니다. 아폴로 우주비행사가 깡충깡충 뛰어다닌 이유입니다." },
+      ],
+      mis: "무게는 줄지만 질량은 그대로입니다. 관성은 달에서도 같아, 무거운 물체를 밀면 지구와 똑같이 힘이 듭니다.",
+    },
+    {
+      id: "moon-no-air", cat: "moonsun", tag: "\ud0c8\ucd9c \uc18d\ub3c4 \u00b7 \ub300\uae30",
+      q: "달에는 왜 공기가 없을까?",
+      one: "중력이 약해 대기 분자가 달의 탈출 속도(초속 2.4 km)를 넘어 우주로 빠져나가기 때문입니다.",
+      why: [
+        { h: "탈출 속도가 낮습니다", p: "달의 탈출 속도는 2.4 km/s로 지구(11.2 km/s)의 1/5입니다. 수증기·산소 분자는 태양열로 가열되면 이 속도를 쉽게 넘어 우주로 흩어집니다." },
+        { h: "태양풍과 자외선도 몰아냅니다", p: "달은 자기장이 거의 없어 태양풍 입자가 대기를 직접 때립니다. 그래서 대기압은 지구의 10조분의 1 수준입니다." },
+      ],
+      mis: "달에 물이 전혀 없는 것은 아닙니다. 극지의 영구 음영 분화구에 얼음이 있고, 최근에는 햇빛 드는 곳의 유리 알갱이에도 물 분자가 확인됐습니다.",
+    },
+    {
+      id: "moon-craters", cat: "moonsun", tag: "\ucda9\ub3cc \u00b7 \uc6b4\uc11d",
+      q: "달 표면의 크레이터는 어떻게 생겼을까?",
+      one: "대기가 없어 수십억 년 동안 떨어진 소행성·운석이 그대로 충돌구를 남겼고, 비·바람에 깎이지 않아 보존된 것입니다.",
+      why: [
+        { h: "충돌 에너지가 구멍을 팝니다", p: "초속 10~20 km로 떨어진 암석은 폭발적으로 에너지를 내어 지름의 10~20배 크기 구멍을 만듭니다. 달에는 지름 1 km 이상 충돌구가 약 100만 개 있습니다." },
+        { h: "지구에서는 사라집니다", p: "지구는 대기가 작은 운석을 태워 없애고, 비·바람·판 구조 운동이 흔적을 지웁니다. 달은 그 과정이 없어 40억 년 전 충돌 기록이 남아 있습니다." },
+      ],
+      mis: "달의 크레이터는 화산이 아니라 충돌로 생긴 것입니다. 다만 일부는 화산 칼데라(예: 매니리우스 크레이터 주변)도 있습니다.",
+    },
+    {
+      id: "moon-seas", cat: "moonsun", tag: "\ub2ec\uc758 \ubc14\ub2e4 \u00b7 \ud604\ubb34\uc554",
+      q: "달의 \"바다\"는 물이 있나요?",
+      one: "아닙니다. 30~35억 년 전 거대 충돌로 생긴 낮은 분지에 용암이 차서 굳은 현무암 평원입니다. 어두워서 바다처럼 보입니다.",
+      why: [
+        { h: "용암이 분지를 채웠습니다", p: "달 초기에 큰 충돌로 분지가 생기고, 내부 열로 녹은 현무암질 용암이 흘러 들어가 굳었습니다. 철·티타늄이 많아 주변 고지보다 어둡게 보입니다." },
+        { h: "고지는 밝은 회장암입니다", p: "밝은 지역은 규산염이 많은 고지로, 충돌로 부서진 암석이 쌓인 곳입니다. 달의 바다는 전체 표면의 약 16%입니다." },
+      ],
+      mis: "달에는 액체 물이 있는 바다가 없습니다. 이름만 옛 천문학자가 \"바다(Mare)\"라고 붙인 것입니다.",
+    },
+    {
+      id: "sun-shine", cat: "moonsun", tag: "\ud575\uc735\ud569 \u00b7 \uc5d0\ub108\uc9c0",
+      q: "태양은 왜 뜨거울까?",
+      one: "중심부에서 수소 원자핵이 헬륨으로 융합하며 질량 일부를 에너지로 바꾸기 때문입니다. 중심 온도는 약 1,500만 K입니다.",
+      why: [
+        { h: "질량이 에너지가 됩니다", p: "4개의 수소가 1개의 헬륨이 될 때 질량의 약 0.7%가 에너지로 바뀝니다(E=mc²). 태양은 초당 약 6억 톤의 수소를 헬륨으로 바꾸며, 그 중 약 400만 톤이 빛과 열이 됩니다." },
+        { h: "에너지가 표면까지 옵니다", p: "중심에서 만든 빛이 복사·대류로 표면까지 나오는 데 수만~수십만 년이 걸립니다. 표면(광구) 온도는 5,772 K이고, 그래서 노란빛을 냅니다." },
+      ],
+      mis: "태양이 타는 것은 산소와의 화학 연소가 아닙니다. 우주에는 산소가 거의 없고, 핵융합이 훨씬 효율적입니다.",
+      learn: ["🔥 별의 핵융합과 원소의 기원 — 수소에서 철까지"],
+      rel: "sun-lifetime",
+    },
+    {
+      id: "sunspots", cat: "moonsun", tag: "\uc790\uae30\uc7a5 \u00b7 \ud751\uc810",
+      q: "태양 흑점은 왜 검게 보일까?",
+      one: "주변보다 온도가 낮기 때문입니다. 강한 자기장이 대류를 막아 표면이 약 3,500~4,500 K로 식어 상대적으로 어둡게 보입니다.",
+      why: [
+        { h: "주변은 더 뜨겁습니다", p: "광구 평균은 5,772 K인데 흑점은 3,500~4,500 K입니다. 실제로는 밝은 붉은 빛을 내지만 주변과 비교하면 어두워 보입니다. 절대 온도로는 약 30% 낮고, 복사 에너지는 1/4 수준입니다." },
+        { h: "11년 주기로 늘고 줍니다", p: "흑점 수는 약 11년 주기로 늘었다 줄었다 합니다. 흑점이 많은 시기에는 태양 활동(플레어·코로나 질량 방출)이 활발해 오로라와 통신 장애가 늘어납니다." },
+      ],
+      mis: "흑점이 검은 것은 태양 표면에 구멍이 뚫린 것이 아닙니다. 어두운 얼룩 같은 자기장 구조입니다.",
+    },
+    {
+      id: "corona-hot", cat: "moonsun", tag: "\ucf54\ub85c\ub098 \u00b7 \uc790\uae30\uc7a5",
+      q: "태양 코로나는 표면보다 왜 더 뜨거울까?",
+      one: "아직 완전히 풀리지 않은 문제입니다. 자기장 에너지가 코로나로 전달되고 저기압파·나노플레어 등으로 가열된다는 설명이 유력합니다.",
+      why: [
+        { h: "표면은 5,772 K, 코로나는 100만 K", p: "열은 뜨거운 곳에서 차가운 곳으로 흐르는데, 태양 표면보다 위쪽 코로나가 수백 배 더 뜨겁습니다. 이 \"코로나 가열 문제\"는 태양물리학의 대표 난제입니다." },
+        { h: "자기장이 에너지를 운반합니다", p: "태양 자기장이 뒤엉키며 생긴 자기 유체파동과, 자기장이 끊어지며 터지는 작은 폭발(나노플레어)이 에너지를 위로 전달한다는 이론이 있습니다. ESA Solar Orbiter가 코로나를 가까이서 관측 중입니다." },
+      ],
+      mis: "코로나는 낮에는 대기 산란 때문에 보이지 않고, 개기일식 때나 코로나그래프로 관측합니다.",
+    },
+    {
+      id: "eclipse-coincidence", cat: "moonsun", tag: "\uac01\uc9c0\ub984 \u00b7 \uc6b0\uc5f0",
+      q: "일식 때 달이 태양을 정확히 가리는 이유는?",
+      one: "달의 지름은 태양의 약 1/400이지만 거리도 약 1/400이라, 하늘에서 두 천체의 각지름이 거의 같게 보이기 때문입니다.",
+      why: [
+        { h: "하늘에서 둘 다 약 0.5°", p: "태양의 각지름은 약 0.53°, 달은 약 0.52°입니다. 달 궤도가 타원이라 거리에 따라 각지름이 0.49~0.56°로 변해, 개기일식과 금환일식이 번갈아 일어납니다." },
+        { h: "그래서 개기일식이 드뭅니다", p: "달이 조금만 더 작거나 멀었으면 개기일식은 일어나지 않습니다. 지금의 크기·거리 조합은 우연이며, 달이 1년에 3.8 cm씩 멀어져 수억 년 뒤에는 개기일식이 사라집니다." },
+      ],
+      mis: "일식은 달의 그림자가 지구에 드리워질 때만 일어납니다. 달 궤도가 5.1° 기울어 있어 매달 일어나지는 않습니다.",
+      learn: ["달의 위상과 일식·월식"],
+      rel: "eclipse-frequency",
+    },
+    {
+      id: "eclipse-corona", cat: "moonsun", tag: "\uac1c\uae30\uc77c\uc2dd \u00b7 \uad00\uce21",
+      q: "개기일식 때만 코로나를 맨눈으로 볼 수 있는 이유는?",
+      one: "달이 태양 원반을 완전히 가려 태양 표면의 밝은 빛이 사라지고, 100만 배쯤 어두운 코로나가 드러나기 때문입니다.",
+      why: [
+        { h: "태양 본체가 사라집니다", p: "개기일식 동안 태양 광구가 가려지면 하늘 밝기가 보름달 밤처럼 어두워집니다. 그때 코로나의 흰 빛과 홍염, 별·행성까지 보입니다." },
+        { h: "수백 년에 몇 분뿐입니다", p: "개기 단계는 최대 7분 30초 정도입니다. 같은 장소에서 개기일식은 평균 375년에 한 번꼴이라, 전 세계 관측자들이 일부러 이동합니다." },
+      ],
+      mis: "부분일식 때는 반드시 인증된 태양 필터를 써야 합니다. 맨눈·선글라스·필름으로 태양을 보면 실명할 수 있습니다.",
+    },
+    {
+      id: "moon-receding", cat: "moonsun", tag: "\uc870\uc11d \ub9c8\ucc30 \u00b7 \uac01\uc6b4\ub3d9\ub7c9",
+      q: "달은 지구에서 멀어지고 있다는데, 왜일까?",
+      one: "지구의 조석 팽대부가 지구 자전보다 느리게 따라오며 마찰을 일으키고, 그 각운동량이 달의 궤도를 키우기 때문입니다.",
+      why: [
+        { h: "지구 자전이 느려집니다", p: "지구는 하루에 한 바퀴 도는데, 조수는 달의 인력 때문에 지구보다 약간 뒤처집니다. 이 차이가 지구 자전을 느리게 하고(하루가 100년에 약 1.7 ms 길어짐), 그 에너지가 달을 밀어냅니다." },
+        { h: "1년에 3.8 cm", p: "아폴로 반사경 레이저 측정으로 달이 연 3.8 cm씩 멀어짐이 확인됐습니다. 수십억 년 뒤 달은 지금보다 훨씬 작게 보일 것입니다." },
+      ],
+      mis: "달이 멀어진다고 지구와의 중력이 사라지는 것은 아닙니다. 거리가 조금씩 늘어날 뿐입니다.",
+      rel: "moon-distance",
+    },
+    {
+      id: "planet-plane", cat: "moonsun", tag: "\uc6d0\uc2dc \ud589\uc131 \uc6d0\ubc18",
+      q: "행성들은 왜 모두 같은 평면에 있을까?",
+      one: "태양계가 회전하는 가스·먼지 원반에서 만들어졌고, 원반의 각운동량이 남아 지금도 거의 같은 평면(황도면)을 돌기 때문입니다.",
+      why: [
+        { h: "회전하는 원반이 행성을 만들었습니다", p: "성간 구름이 수축하며 회전이 빨라지고 납작한 원반이 됩니다. 원반 안의 먼지가 뭉쳐 미행성을 거쳐 행성이 되었으므로, 행성 궤도는 원반 평면에 남습니다." },
+        { h: "명왕성은 조금 비뚤어졌습니다", p: "8개 행성은 황도면에서 7° 안쪽이지만, 명왕성은 17°, 에리스는 더 기울어 있습니다. 이들은 다른 지역(카이퍼벨트)에서 형성됐거나 중력 산란을 받은 것으로 봅니다." },
+      ],
+      mis: "태양계 평면은 은하 원반과 약 60° 기울어져 있습니다. 은하 적도와 황도면은 다릅니다.",
+      learn: ["태양계와 지구의 형성"],
+      rel: "flat-plane",
+    },
+    {
+      id: "venus-bright", cat: "moonsun", tag: "\ubc18\uc0ac\uc728 \u00b7 \uc704\uc0c1",
+      q: "금성은 왜 가장 밝은 행성일까?",
+      one: "두꺼운 구름이 햇빛의 약 70%를 반사하고, 지구에 가까이 오기 때문입니다. 최대 밝기는 −4.9등급입니다.",
+      why: [
+        { h: "반사율이 매우 높습니다", p: "금성의 구름은 황산 방울로 이루어져 반사율(알베도)이 0.7에 달합니다. 같은 크기라도 반사율이 높으면 훨씬 밝게 보입니다." },
+        { h: "지구 가까이 옵니다", p: "금성은 지구에서 0.28~1.7 AU 사이를 오갑니다. 가장 가까울 때는 약 4천만 km까지 접근해, 목성(최대 −2.9등)보다 훨씬 밝습니다." },
+      ],
+      mis: "금성이 \"별\"처럼 보이는 것은 스스로 빛을 내서가 아니라 햇빛을 강하게 반사하기 때문입니다.",
+    },
+    {
+      id: "mercury-hard", cat: "moonsun", tag: "\ub0b4\ud589\uc131 \u00b7 \ud669\ub3c4",
+      q: "수성은 왜 보기 어려울까?",
+      one: "태양에서 가장 가까워 하늘에서 태양과 28° 이상 떨어지지 않고, 항상 박명 속에 있기 때문입니다.",
+      why: [
+        { h: "태양 곁에서만 보입니다", p: "수성의 이각은 최대 28°라, 해 진 뒤나 뜨기 전 잠깐 서쪽·동쪽 낮은 하늘에 있습니다. 박명이 밝을 때 지평선 가까이 있어 건물·나무에 가리기 쉽습니다." },
+        { h: "기회가 짧습니다", p: "수성이 가장 잘 보이는 시기는 이각이 최대이고 황도가 지평선과 가파른 봄·가을 몇 주입니다. 그마저도 30~60분 안에 지평선 아래로 사라집니다." },
+      ],
+      mis: "수성은 맨눈으로 볼 수 있습니다. 다만 태양 가까이 있어 태양을 직접 보지 않도록 조심해야 합니다.",
+    },
+    {
+      id: "star-made-of", cat: "star", tag: "\uc218\uc18c \u00b7 \ud5ec\ub968",
+      q: "별은 무엇으로 만들어져 있을까?",
+      one: "대부분 수소와 헬륨입니다. 태양 질량의 약 73%가 수소, 25%가 헬륨이고 나머지 2%가 탄소·산소·철 같은 무거운 원소입니다.",
+      why: [
+        { h: "우주에서 가장 흔한 원소입니다", p: "빅뱅 뒤 우주의 약 75%가 수소, 25%가 헬륨이었습니다. 별은 그 가스를 모아 만들어졌으므로 수소가 주성분입니다." },
+        { h: "무거운 원소는 별이 만듭니다", p: "탄소·산소·철 같은 원소는 별 내부의 핵융합과 초신성 폭발로 만들어져 우주로 퍼졌습니다. 우리 몸의 탄소도 옛 별에서 나온 것입니다." },
+      ],
+      mis: "별은 \"불타는 가스 덩어리\"라기보다, 중력으로 압축된 플라스마 덩어리입니다.",
+      learn: ["🔥 별의 핵융합과 원소의 기원 — 수소에서 철까지"],
+      rel: "sun-shine",
+    },
+    {
+      id: "star-shine", cat: "star", tag: "\ud575\uc735\ud569 \u00b7 \uc911\ub825",
+      q: "별은 왜 오랫동안 빛날 수 있을까?",
+      one: "중력이 별을 압축하고, 중심부의 핵융합이 그 압력을 버티며 에너지를 꾸준히 내기 때문입니다. 태양은 약 100억 년 동안 빛납니다.",
+      why: [
+        { h: "중력과 압력이 균형을 이룹니다", p: "별의 무게가 중심을 압축하면 온도가 1,000만 K 이상 올라가 수소 핵융합이 일어납니다. 융합이 내는 압력이 중력을 버티는 상태가 주계열입니다." },
+        { h: "연료가 엄청나게 많습니다", p: "태양 질량은 2×10³⁰ kg으로, 초당 6억 톤의 수소를 태워도 100억 년을 버팁니다. 질량이 큰 별은 연료가 많지만 밝기가 훨씬 커서 오히려 짧게 삽니다." },
+      ],
+      mis: "별이 빛나는 것은 산소 연소가 아니라 수소 핵융합입니다. 별에는 산소가 거의 없습니다.",
+      learn: ["🔥 별의 핵융합과 원소의 기원 — 수소에서 철까지"],
+      rel: "star-life",
+    },
+    {
+      id: "star-mass-measure", cat: "star", tag: "\uc30d\uc131 \u00b7 \ucf00\ud50c\ub7ec",
+      q: "별의 질량은 어떻게 잴까?",
+      one: "서로 도는 쌍성의 궤도 주기와 거리를 케플러 법칙에 넣어 질량을 계산합니다. 단독 별은 모델로 추정합니다.",
+      why: [
+        { h: "쌍성이 유일한 직접 측정입니다", p: "두 별의 공전 주기 P와 궤도 장반경 a를 알면 (M₁+M₂) = a³/P²로 합을 구합니다. 각 별의 질량 중심 비율로 각각의 질량을 나눕니다." },
+        { h: "단독 별은 간접 추정입니다", p: "별의 온도·광도·반지름을 측정해 항성 진화 모델과 비교합니다. 최근에는 중력렌즈·별진동(아스테로세이스몰로지)으로 정밀도를 높이고 있습니다." },
+      ],
+      mis: "별의 질량은 수명과 최후를 정하는 가장 중요한 값입니다. 질량이 2배면 수명은 약 1/5로 줄어듭니다.",
+      learn: ["쌍성·항성계 — 별의 질량을 직접 재는 유일한 방법"],
+      rel: "star-life",
+    },
+    {
+      id: "star-lifetime-diff", cat: "star", tag: "\uc9c8\ub7c9 \u00b7 \uc218\uba85",
+      q: "별마다 수명이 다른 이유는?",
+      one: "질량이 큰 별일수록 연료를 훨씬 빠르게 태우기 때문입니다. 질량 10배면 밝기는 약 3,000배, 수명은 1/300로 줄어듭니다.",
+      why: [
+        { h: "광도가 질량의 3.5제곱", p: "주계열 별의 광도는 대략 L ∝ M³·⁵입니다. 질량이 2배면 광도는 약 11배, 수명은 2/11 ≈ 1/5.5이 됩니다." },
+        { h: "그래서 파란 별은 짧게 삽니다", p: "태양 같은 별은 100억 년, 20 M☉ 별은 약 800만 년, 0.2 M☉ 적색왜성은 1조 년 넘게 삽니다. 우주 나이 138억 년보다 오래 살 별도 있습니다." },
+      ],
+      mis: "별의 크기(반지름)보다 질량이 수명을 결정합니다. 적색거성은 크지만 수명이 짧고, 적색왜성은 작지만 오래 삽니다.",
+      learn: ["⭐ 항성의 진화 — 질량이 정하는 운명"],
+      rel: "star-life",
+    },
+    {
+      id: "supernova", cat: "star", tag: "\ud3ed\ubc1c \u00b7 \uc794\ud574",
+      q: "초신성은 무엇이고 왜 폭발할까?",
+      one: "무거운 별이 철 핵을 만들고 더는 에너지를 못 내면 중력이 이겨 중심이 붕괴하며 폭발하는 것입니다. 또는 백색왜성이 동반성 물질을 너무 많이 먹어 폭발하기도 합니다.",
+      why: [
+        { h: "철은 더 융합되지 않습니다", p: "철 핵은 가장 안정해 융합해도 에너지가 나오지 않습니다. 중심핵이 철로 차면 중력에 버티지 못하고 1초 안에 붕괴합니다." },
+        { h: "잔해가 남습니다", p: "폭발 후 중심은 중성자별이나 블랙홀이 됩니다. 1054년 초신성은 지금의 게성운을 남겼고, 그 중심에는 초당 30번 도는 펄서가 있습니다." },
+      ],
+      mis: "초신성은 별이 \"다 타서\" 폭발하는 것이 아니라, 중심이 붕괴하며 외피를 날려 보내는 것입니다.",
+      learn: ["💫 중성자별 · 펄서 · 킬로노바"],
+      rel: "star-life",
+    },
+    {
+      id: "neutron-star", cat: "star", tag: "\uc911\uc131\uc790 \u00b7 \ud384\uc11c",
+      q: "중성자별은 무엇일까?",
+      one: "무거운 별이 초신성으로 폭발한 뒤 남은 중심핵이 양성자와 전자가 합쳐져 중성자로 이루어진, 지름 약 20 km의 극도로 밀도 높은 천체입니다.",
+      why: [
+        { h: "티스푼 하나가 산처럼 무겁습니다", p: "중성자별의 밀도는 1cm³에 약 4억 톤입니다. 태양 질량을 지름 20 km 공에 넣은 셈이라, 원자핵이 서로 맞닿은 상태입니다." },
+        { h: "펄서는 회전하는 중성자별입니다", p: "자기장이 강한 중성자별이 빠르게 돌면 양극에서 전파·X선 빔을 내고, 그 빔이 지구를 스치면 규칙적인 펄스로 관측됩니다. 게펄서는 초당 30번 돕니다." },
+      ],
+      mis: "모든 중성자별이 펄서로 보이는 것은 아닙니다. 빔이 지구를 향할 때만 펄서로 관측됩니다.",
+      learn: ["💫 중성자별 · 펄서 · 킬로노바"],
+      rel: "supernova",
+    },
+    {
+      id: "blackhole-born", cat: "star", tag: "\uc911\ub825 \ubd95\uad34 \u00b7 \uc0ac\uac74\uc758 \uc9c0\ud3c9\uc120",
+      q: "블랙홀은 어떻게 만들어질까?",
+      one: "아주 무거운 별이 연료를 다 쓰고 붕괴할 때, 중력을 이길 힘이 없어 한 점으로 무너지면 블랙홀이 됩니다.",
+      why: [
+        { h: "탈출 속도가 광속을 넘습니다", p: "질량이 반지름 약 3 km(태양 질량 기준) 안에 들어가면 탈출 속도가 광속과 같아집니다. 그 경계(사건의 지평선) 안에서는 빛도 나올 수 없습니다." },
+        { h: "여러 크기가 있습니다", p: "별의 붕괴로 생기는 항성질량 블랙홀(5~100 M☉), 은하 중심의 초대질량 블랙홀(수백만~수십억 M☉), 그리고 원시 블랙홀 이론이 있습니다." },
+      ],
+      mis: "블랙홀은 우주를 빨아들이는 진공청소기가 아닙니다. 같은 거리에서는 같은 질량의 별과 똑같이 중력만 작용합니다.",
+      learn: ["🕳️ 블랙홀 — 사건의 지평선 · 시간 지연 · 호킹 복사"],
+      rel: "neutron-star",
+    },
+    {
+      id: "white-dwarf", cat: "star", tag: "\uc794\ud574 \u00b7 \uc804\uc790 \ucd95\ud1f4",
+      q: "백색왜성은 무엇일까?",
+      one: "태양 같은 별이 적색거성 단계를 지나 외피를 날려 보낸 뒤 남은, 지구 크기에 질량은 태양의 절반쯤인 뜨거운 핵입니다.",
+      why: [
+        { h: "전자 축퇴압이 버팁니다", p: "더는 핵융합을 하지 않지만, 전자가 양자역학적으로 겹치지 않으려는 압력(전자 축퇴압)이 중력을 버팁니다. 그래서 지구 크기로 압축돼도 무너지지 않습니다." },
+        { h: "천천히 식습니다", p: "처음에는 10만 K가 넘지만 빛을 내며 식어, 수십억 년 뒤에는 빛을 거의 내지 않는 흑색왜성이 됩니다. 우리은하에도 수십억 개가 있을 것으로 봅니다." },
+      ],
+      mis: "백색왜성은 \"하얀 별\"이 아니라, 표면이 뜨거워 푸르스름하게 보이는 작은 잔해입니다. 크기는 지구 정도입니다.",
+      learn: ["별의 잔해 비교"],
+    },
+    {
+      id: "star-rotation", cat: "star", tag: "\uac01\uc6b4\ub3d9\ub7c9",
+      q: "별도 회전할까?",
+      one: "모든 별이 회전합니다. 성간 구름이 수축할 때 각운동량이 보존되어 점점 빨라지기 때문입니다.",
+      why: [
+        { h: "각운동량 보존입니다", p: "회전하는 구름이 작아지면 회전 속도가 빨라집니다(피겨 스케이터가 팔을 당기는 것과 같음). 태양은 약 25일(적도)에 한 바퀴 돕니다." },
+        { h: "회전이 자기장을 만듭니다", p: "별 내부의 대류와 회전이 발전기처럼 작용해 자기장을 만듭니다. 회전이 빠른 젊은 별일수록 자기장이 강하고 흑점·플레어가 많습니다." },
+      ],
+      mis: "별의 회전 속도는 표면 흡수선의 도플러 넓어짐으로 잽니다. 빠르게 도는 별일수록 스펙트럼 선이 넓어집니다.",
+    },
+    {
+      id: "star-magnetic", cat: "star", tag: "\uc790\uae30\uc7a5 \u00b7 \ud50c\ub77c\ub808",
+      q: "별에도 자기장이 있을까?",
+      one: "있습니다. 태양 흑점·플레어가 자기장의 증거이고, 자세한 자기장 지도는 제만 효과로 관측합니다.",
+      why: [
+        { h: "태양 자기장은 11년 주기로 뒤집힙니다", p: "태양 표면 자기장은 약 11년마다 극성이 바뀝니다. 흑점이 자기장의 다발이고, 자기장이 끊어지면 플레어와 코로나 질량 방출이 일어납니다." },
+        { h: "다른 별도 관측합니다", p: "강한 자기장을 가진 별은 스펙트럼 선이 갈라지는 제만 효과로 자기장을 잽니다. 어떤 별은 지구 자기장의 수천 배에 이릅니다." },
+      ],
+      mis: "별의 자기장은 지구처럼 단단한 핵이 아니라, 움직이는 플라스마의 대류와 회전으로 만들어집니다.",
+    },
+    {
+      id: "star-temperature", cat: "star", tag: "\uc2a4\ud399\ud2b8\ub7fc \u00b7 \ud751\uccb4\ubcf5\uc0ac",
+      q: "별의 표면 온도는 어떻게 알까?",
+      one: "별빛을 프리즘으로 나눈 스펙트럼의 색과 흡수선으로 압니다. 흑체복사 법칙(빈의 법칙)으로 온도에 맞는 색이 정해집니다.",
+      why: [
+        { h: "색이 온도를 말해 줍니다", p: "푸른 별은 2만~4만 K, 노란 태양은 5,772 K, 붉은 별은 3,000 K 안팎입니다. 빈의 법칙에 따라 최대 복사 파장이 온도에 반비례합니다." },
+        { h: "흡수선이 원소와 온도를 알려 줍니다", p: "수소·헬륨·철 등의 흡수선 세기가 온도에 따라 달라, 분광형(O B A F G K M)을 정할 수 있습니다. 이 분류가 온도 순서라는 것은 20세기에 밝혀졌습니다." },
+      ],
+      mis: "별의 색은 표면 온도로 정해지며, 별이 우주를 향해 움직여 생기는 도플러 효과는 색이 아니라 선의 위치를 바꿉니다.",
+      learn: ["별빛을 읽는 법 — 흑체복사와 스펙트럼"],
+      rel: "star-color",
+    },
+    {
+      id: "star-age", cat: "star", tag: "\uc131\ub2e8 \u00b7 \uc0c9\ub4f1\uae09\ub3c4",
+      q: "별의 나이는 어떻게 알까?",
+      one: "성단의 색등급도에서 별들이 주계열을 떠나는 지점(전향점)을 보고 나이를 계산합니다. 무거운 별이 먼저 떠나기 때문입니다.",
+      why: [
+        { h: "같은 성단은 같은 나이입니다", p: "한 성단의 별은 거의 같은 시기에 같은 가스에서 태어났습니다. 그래서 밝기와 색을 그리면 이론적 진화 곡선과 비교해 나이를 정할 수 있습니다." },
+        { h: "전향점이 시계입니다", p: "질량이 큰 별일수록 빨리 진화해 주계열을 떠납니다. 전향점의 별 질량이 크면 젊은 성단, 작으면 늙은 성단입니다. 플레이아데스는 약 1억 년, M13은 약 120억 년입니다." },
+      ],
+      mis: "단독 별의 나이는 정밀하게 알기 어렵습니다. 성단 단위로 재는 것이 가장 정확합니다.",
+      learn: ["성단과 나이 — 색등급도 전향점이 알려 주는 것"],
+    },
+    {
+      id: "sun-die", cat: "star", tag: "\uc801\uc0c9\uac70\uc131 \u00b7 \ud589\uc131\uc0c1\uc131\uc6b4",
+      q: "태양도 언젠가 죽을까?",
+      one: "네. 약 50억 년 뒤 수소 연료가 줄면 적색거성이 되고, 외피를 날려 행성상성운을 만든 뒤 백색왜성으로 남습니다.",
+      why: [
+        { h: "50억 년 뒤 적색거성", p: "태양은 중심의 수소를 다 쓰면 부풀어 적색거성이 되며, 수성·금성 궤도까지 삼킬 수 있습니다. 지구는 바위만 남거나 사라질 것으로 계산됩니다." },
+        { h: "마지막은 조용합니다", p: "무거운 별과 달리 태양은 초신성으로 폭발하지 않습니다. 외피를 천천히 날려 보내고, 중심핵은 지구 크기의 백색왜성으로 식어 갑니다." },
+      ],
+      mis: "태양이 \"폭발\"해 지구를 파괴하지는 않습니다. 다만 적색거성 단계에서 지구 환경은 완전히 바뀝니다.",
+      learn: ["⭐ 항성의 진화 — 질량이 정하는 운명"],
+      rel: "sun-lifetime",
+    },
+    {
+      id: "exoplanet-find", cat: "star", tag: "\ud2b8\ub79c\uc9d3 \u00b7 \uc2dc\uc120\uc18d\ub3c4",
+      q: "외계행성은 어떻게 발견할까?",
+      one: "주로 두 가지입니다. 행성이 별 앞을 지나며 별빛이 살짝 줄어드는 트랜짓, 그리고 행성의 중력으로 별이 흔들려 스펙트럼이 오르내리는 시선속도법입니다.",
+      why: [
+        { h: "트랜짓은 밝기 변화를 봅니다", p: "행성이 별 앞을 지나면 별빛이 0.01~1% 줄어듭니다. 케플러·TESS가 이 방법으로 수천 개를 찾았습니다. 궤도 주기와 크기를 알 수 있습니다." },
+        { h: "시선속도는 흔들림을 봅니다", p: "행성이 별을 돌면 별도 작은 원을 그리며, 스펙트럼 선이 주기적으로 치우칩니다. 이로 행성 질량의 하한을 압니다. 51 Pegasi b가 이 방법으로 발견된 첫 외계행성입니다." },
+      ],
+      mis: "외계행성을 직접 사진으로 찍는 것은 아주 어렵습니다. 대부분은 별빛의 미세한 변화로 간접적으로 찾습니다.",
+      learn: ["외계행성 트랜짓 광도곡선"],
+    },
+    {
+      id: "star-vs-planet", cat: "star", tag: "\ud575\uc735\ud569 \u00b7 \uc815\uc758",
+      q: "별과 행성은 무엇이 다를까?",
+      one: "별은 스스로 핵융합으로 빛을 내고, 행성은 스스로 빛을 내지 못해 별빛을 반사합니다. 경계는 대략 목성 질량의 13배입니다.",
+      why: [
+        { h: "핵융합이 가능한가", p: "중심 온도가 수소 핵융합에 필요한 1,000만 K에 이르려면 질량이 태양의 약 0.08배(목성의 80배)는 되어야 합니다. 그보다 작으면 갈색왜성이나 행성입니다." },
+        { h: "행성은 별을 돕니다", p: "행성은 별 주위를 돌고, 별은 스스로 빛납니다. 다만 목성도 내부 열을 내며 적외선을 내지만, 핵융합은 하지 않습니다." },
+      ],
+      mis: "목성은 \"별이 되다 만 행성\"이라고 하지만, 실제로는 별이 되기에는 질량이 훨씬 부족합니다(목성 1 M_J ≈ 태양의 1/1000).",
+      rel: "planet-plane",
+    },
+    {
+      id: "galaxy-shape", cat: "galaxy", tag: "\ub098\uc120\uc740\ud558 \u00b7 \uc6b0\ub9ac\uc740\ud558",
+      q: "우리은하는 어떤 모양일까?",
+      one: "막대가 있는 나선은하입니다. 지름 약 10만~12만 광년, 별 1,000억~4,000억 개, 태양계는 중심에서 약 2만 6천 광년 떨어진 원반에 있습니다.",
+      why: [
+        { h: "우리는 안에서 봅니다", p: "우리은하를 밖에서 본 사진은 없습니다. 별의 분포·가스 운동·적외선 지도로 나선팔 구조를 추정합니다. 은하 중심은 궁수자리 방향에 있습니다." },
+        { h: "막대와 나선팔", p: "중심에는 별의 막대가 있고, 그 끝에서 나선팔이 뻗습니다. 태양계는 오리온 팔(국부 팔)에 있습니다." },
+      ],
+      mis: "우리은하가 \"은하수\"로 보이는 것은 은하 원반을 안쪽에서 옆으로 본 것이며, 은하 전체 모양과는 다릅니다.",
+      learn: ["은하의 생성과 진화 — 계층적 병합과 허블 분류"],
+      rel: "milkyway-visible",
+    },
+    {
+      id: "galaxy-center", cat: "galaxy", tag: "Sgr A* \u00b7 \ucd08\ub300\uc9c8\ub7c9 \ube14\ub799\ud640",
+      q: "은하 중심에는 무엇이 있을까?",
+      one: "우리은하 중심에는 태양 질량의 약 400만 배인 초대질량 블랙홀 궁수자리 A*(Sgr A*)가 있습니다.",
+      why: [
+        { h: "별의 궤도가 증거입니다", p: "중심 주변 별들이 16년 주기로 빠르게 도는 궤도를 관측해, 보이지 않는 거대 질량을 확인했습니다. 2020년 노벨 물리학상의 근거입니다." },
+        { h: "EHT가 사진을 찍었습니다", p: "2022년 사건의 지평선 망원경(EHT)이 Sgr A* 주변의 빛 고리를 촬영했습니다. 지구 크기의 가상 망원경으로 전파를 모은 결과입니다." },
+      ],
+      mis: "은하 중심은 별과 가스가 빽빽하지만, 블랙홀이 은하 전체를 빨아들이지는 않습니다. 은하의 별들은 궤도를 돌 뿐입니다.",
+      learn: ["🕳️ 블랙홀 — 사건의 지평선 · 시간 지연 · 호킹 복사"],
+      rel: "blackhole-born",
+    },
+    {
+      id: "galaxy-formation", cat: "galaxy", tag: "\uacc4\uce35\uc801 \ubcd1\ud569",
+      q: "은하는 어떻게 만들어질까?",
+      one: "작은 가스 덩어리와 왜소은하가 중력으로 합쳐지며 점점 커지는 계층적 병합으로 만들어졌다는 것이 표준 설명입니다.",
+      why: [
+        { h: "작은 것부터 합쳐집니다", p: "빅뱅 뒤 암흑물질의 밀도 요동이 작은 덩어리를 만들고, 가스가 그 안으로 모여 첫 별과 왜소은하가 됩니다. 이후 서로 합쳐져 큰 은하가 됩니다." },
+        { h: "우리은하도 합쳐졌습니다", p: "우리은하 헤일로의 별 분포는 과거 병합 흔적을 보여 줍니다. 약 100억 년 전 가이아-엔켈라두스 은하와 합쳤다는 연구가 있고, 지금도 소마젤란은하를 잡아당기고 있습니다." },
+      ],
+      mis: "은하가 한 번에 거대한 가스 구름에서 생긴 것이 아니라, 작은 은하들이 합쳐지며 자랐습니다.",
+      learn: ["은하의 생성과 진화 — 계층적 병합과 허블 분류"],
+    },
+    {
+      id: "galaxy-collision", cat: "galaxy", tag: "\uc548\ub4dc\ub85c\uba54\ub2e4 \u00b7 \ubcd1\ud569",
+      q: "은하끼리 충돌하면 별이 부딪히지 않을까?",
+      one: "거의 부딪히지 않습니다. 별 사이 거리가 너무 멀어, 은하가 합쳐져도 개별 별의 충돌 확률은 극히 낮습니다. 대신 가스가 압축되어 별이 왕성히 태어납니다.",
+      why: [
+        { h: "별 사이는 텅 비어 있습니다", p: "태양에서 가장 가까운 별까지 4.2광년입니다. 은하 두 개가 겹쳐도 별끼리 만날 확률은 매우 낮고, 궤도만 바뀝니다." },
+        { h: "안드로메다는 다가옵니다", p: "안드로메다은하는 초속 약 110 km로 접근해, 약 45억 년 뒤 우리은하와 합쳐질 것으로 예상됩니다. 그때 태양계가 다른 곳으로 튕겨 나갈 가능성은 낮습니다." },
+      ],
+      mis: "은하 충돌은 \"별이 부딪히는 사고\"가 아니라, 가스와 중력이 상호작용하며 모양이 바뀌는 사건입니다.",
+      rel: "galaxy-shape",
+    },
+    {
+      id: "universe-size", cat: "galaxy", tag: "\uad00\uce21 \uac00\ub2a5\ud55c \uc6b0\uc8fc",
+      q: "우주는 얼마나 클까?",
+      one: "관측 가능한 우주는 지름 약 930억 광년입니다. 전체 우주는 그보다 크거나 무한할 수 있지만, 아직 알 수 없습니다.",
+      why: [
+        { h: "빛이 138억 년 동안 온 거리보다 큽니다", p: "우주가 팽창하는 동안 빛이 오는 공간도 늘어났기 때문에, 지금 그 은하는 138억 광년이 아니라 약 465억 광년 떨어져 있습니다. 그래서 지름 930억 광년입니다." },
+        { h: "그 너머는 보이지 않습니다", p: "우주 나이보다 오래 걸리는 빛은 아직 우리에게 닿지 못합니다. 전체 우주의 크기는 곡률 측정으로 추정하며, 지금 관측은 거의 평평함을 가리킵니다." },
+      ],
+      mis: "우주의 나이(138억 년)와 관측 가능한 우주의 크기(반지름 465억 광년)는 다릅니다. 팽창 때문입니다.",
+      learn: ["우주의 시작 — 입자·핵·원자가 만들어지기까지"],
+      rel: "universe-edge",
+    },
+    {
+      id: "universe-content", cat: "galaxy", tag: "\uc554\ud751\ubb3c\uc9c8 \u00b7 \uc554\ud751\uc5d0\ub108\uc9c0",
+      q: "우주는 무엇으로 가득 차 있을까?",
+      one: "우리가 아는 원자는 약 5%뿐입니다. 암흑물질이 약 27%, 암흑에너지가 약 68%를 차지합니다.",
+      why: [
+        { h: "보이지 않는 질량이 있습니다", p: "은하 회전 속도와 은하단의 중력렌즈는 보이는 질량보다 훨씬 큰 중력을 보여 줍니다. 빛을 내지 않는 암흑물질이 있어야 설명됩니다." },
+        { h: "팽창을 가속하는 에너지", p: "1998년 먼 초신성 관측으로 우주 팽창이 가속함이 밝혀졌습니다. 이 가속을 설명하는 것이 암흑에너지이며, 아직 정체를 모릅니다." },
+      ],
+      mis: "암흑물질은 검은 먼지나 구름이 아닙니다. 빛을 흡수하지도 내지도 않고 중력으로만 영향을 줍니다.",
+      learn: ["🌑 암흑물질 · 암흑에너지 · 우주의 팽창"],
+      rel: "cosmic-budget",
+    },
+    {
+      id: "bigbang-where", cat: "galaxy", tag: "\uacf5\uac04\uc758 \ud33d\ucc3d",
+      q: "빅뱅은 우주의 어디에서 일어났을까?",
+      one: "어디에서도 아닙니다. 빅뱅은 한 점에서 폭발한 것이 아니라, 공간 자체가 모든 곳에서 동시에 팽창하기 시작한 것입니다.",
+      why: [
+        { h: "중심이 없습니다", p: "우주는 균일하게 팽창합니다. 어떤 은하에서 봐도 다른 은하가 멀어지는 모습이 같으므로, 특별한 중심이 없습니다." },
+        { h: "모든 곳이 \"빅뱅 자리\"입니다", p: "138억 년 전 우주는 지금 우주 전체가 아주 뜨겁고 빽빽한 상태였습니다. 그래서 지금 우주 어느 점이나 그 시작의 흔적을 품고 있습니다." },
+      ],
+      mis: "빅뱅은 폭발이 아니라 공간의 팽창입니다. 폭발이라면 파편이 퍼지는 중심과 가장자리가 있어야 합니다.",
+      learn: ["우주의 시작 — 입자·핵·원자가 만들어지기까지"],
+      rel: "universe-edge",
+    },
+    {
+      id: "universe-age", cat: "galaxy", tag: "\uc6b0\uc8fc\ubc30\uacbd\ubcf5\uc0ac \u00b7 \ud5c8\ube14 \uc0c1\uc218",
+      q: "우주의 나이는 어떻게 알까?",
+      one: "우주가 팽창하는 속도(허블 상수)를 거꾸로 계산하고, 우주배경복사와 원소 비율로 확인해 약 138억 년으로 정했습니다.",
+      why: [
+        { h: "팽창 속도로 거꾸로 셉니다", p: "허블 상수 H₀ ≈ 67~73 km/s/Mpc를 쓰면 1/H₀ ≈ 138억 년입니다. 우주 구성(물질·암흑물질·암흑에너지)을 넣은 ΛCDM 모형으로 더 정밀하게 계산합니다." },
+        { h: "여러 증거가 맞습니다", p: "우주배경복사의 온도 요동, 수소·헬륨 비율, 가장 오래된 별의 나이가 모두 138억 년과 일치합니다. 플랑크 위성은 138억 년으로 측정했습니다." },
+      ],
+      mis: "허블 상수의 측정값에는 아직 5~8% 차이(허블 긴장)가 있어, 우주론의 큰 미해결 문제로 남아 있습니다.",
+      learn: ["허블-르메트르 법칙과 우주 팽창"],
+      rel: "universe-edge",
+    },
+    {
+      id: "universe-expand", cat: "galaxy", tag: "\ud5c8\ube14-\ub974\uba54\ud2b8\ub974",
+      q: "우주는 왜 팽창할까?",
+      one: "초기 우주의 팽창 관성과 암흑에너지가 공간을 늘리기 때문입니다. 멀리 있는 은하일수록 더 빨리 멀어지는 것으로 관측됩니다.",
+      why: [
+        { h: "공간 자체가 늘어납니다", p: "은하가 공간 속을 달려서가 아니라, 은하 사이의 공간이 늘어납니다. 그래서 멀리 있는 은하의 후퇴 속도가 거리에 비례합니다(v = H₀d)." },
+        { h: "지금은 가속합니다", p: "먼 초신성 관측으로 팽창이 느려지지 않고 가속함이 밝혀졌습니다. 암흑에너지가 공간을 밀어내는 힘으로 작용한다는 설명이 가장 잘 맞습니다." },
+      ],
+      mis: "팽창의 중심은 없습니다. 모든 은하가 서로 멀어지며, 국소적으로는 중력으로 묶인 은하단은 팽창하지 않습니다.",
+      learn: ["허블-르메트르 법칙과 우주 팽창"],
+      rel: "redshift",
+    },    {
+      id: "aliens", cat: "galaxy", tag: "\ud398\ub974\ubbf8 \uc5ed\uc124 \u00b7 \ub4dc\ub808\uc774\ud06c",
+      q: "외계인은 있을까?",
+      one: "아직 증거는 없습니다. 우주에 행성이 수천억 개 있어 생명이 있을 가능성은 높지만, 페르미 역설처럼 \"왜 아직 만나지 못했는가\"가 큰 질문입니다.",
+      why: [
+        { h: "행성은 흔합니다", p: "확정 외계행성이 6,000개를 넘었고, 통계적으로 우리은하에만 수천억 개의 행성이 있습니다. 생명 가능지대의 암석 행성도 많습니다." },
+        { h: "그런데 신호가 없습니다", p: "1970년대부터 전파 신호를 찾았지만 확실한 인공 신호는 없습니다. 우주가 너무 넓고 문명의 수명이 짧을 수 있다는 설명, 우리가 너무 일찍 왔다는 설명 등이 있습니다." },
+      ],
+      mis: "UFO 목격담이나 미확인 항공현상(UAP)은 대부분 항공기·기상·위성으로 설명되며, 외계 문명의 증거로 확인된 것은 없습니다.",
+      learn: ["🛸 페르미 역설 · 드레이크 방정식 · 카르다쇼프 척도"],
+    },
+    {
+      id: "dark-matter", cat: "galaxy", tag: "\uc911\ub825\ub80c\uc988 \u00b7 \ud68c\uc804\uace1\uc120",
+      q: "암흑물질은 정말 있을까?",
+      one: "여러 독립적인 관측이 같은 결론을 가리킵니다. 은하 회전곡선, 은하단 질량, 중력렌즈, 우주배경복사 요동이 모두 보이지 않는 질량을 요구합니다.",
+      why: [
+        { h: "은하 바깥쪽이 너무 빠릅니다", p: "은하 원반 바깥 별은 보이는 물질만 있다면 더 느리게 돌아야 하지만, 실제로는 거의 같은 속도로 돕니다. 보이지 않는 질량이 필요합니다." },
+        { h: "중력렌즈가 질량을 보여 줍니다", p: "은하단이 뒤 은하의 빛을 휘게 하는 정도로 질량을 재면 보이는 질량의 5~10배입니다. 충돌하는 은하단에서 암흑물질이 가스와 분리된 관측(총알 은하단)도 유명합니다." },
+      ],
+      mis: "암흑물질의 정체는 아직 모릅니다. WIMP, 액시온, 원시 블랙홀 등 후보가 있고, 지하 실험과 입자가속기로 찾고 있습니다.",
+      learn: ["🌑 암흑물질 · 암흑에너지 · 우주의 팽창"],
+      rel: "cosmic-budget",
+    },
+    {
+      id: "galaxy-distance", cat: "galaxy", tag: "\uc138\ud398\uc774\ub4dc \u00b7 \ud45c\uc900\ucd09\uad11",
+      q: "은하까지의 거리는 어떻게 잴까?",
+      one: "가까운 은하는 세페이드 변광성의 주기-광도 관계로, 먼 은하는 Ia형 초신성의 밝기로 잽니다. 이를 우주 거리 사다리라고 합니다.",
+      why: [
+        { h: "세페이드가 첫 자입니다", p: "세페이드 변광성은 주기가 길수록 실제 밝기가 큽니다. 겉보기 밝기와 비교하면 거리가 나옵니다. 허블이 안드로메다가 은하 밖임을 밝힌 방법입니다." },
+        { h: "더 먼 곳은 초신성", p: "Ia형 초신성은 같은 밝기로 폭발해 수십억 광년까지 거리를 잴 수 있습니다. 적색편이와 함께 우주 팽창을 측정합니다." },
+      ],
+      mis: "적색편이로 거리를 구하는 것은 가까운 우주에서는 근사이고, 먼 우주에서는 우주론 모형에 의존합니다.",
+      learn: ["우주 거리 사다리"],
+      rel: "redshift",
+    },
+    {
+      id: "universe-boundary", cat: "galaxy", tag: "\uc9c0\ud3c9\uc120 \u00b7 \uc720\ud55c/\ubb34\ud55c",
+      q: "우주의 끝은 있을까?",
+      one: "관측 가능한 우주의 끝(지평선)은 있습니다. 그 너머는 빛이 아직 닿지 못해 볼 수 없고, 전체 우주가 유한한지 무한한지는 아직 모릅니다.",
+      why: [
+        { h: "빛의 한계가 지평선입니다", p: "우주 나이 138억 년 동안 빛이 올 수 있는 최대 거리가 관측 가능한 우주의 경계입니다. 그 너머는 원리적으로 아직 볼 수 없습니다." },
+        { h: "곡률이 답을 줍니다", p: "우주의 공간 곡률을 재면 유한·무한을 판별할 수 있습니다. 현재 관측은 거의 평평(무한에 가까움)을 가리키지만, 오차가 남아 있습니다." },
+      ],
+      mis: "우주의 끝을 향해 계속 가도 벽에 부딪히지 않습니다. 공간이 휘어 있거나 끝이 없을 수 있습니다.",
+      learn: ["우주의 시작 — 입자·핵·원자가 만들어지기까지"],
+      rel: "universe-size",
+    },
+    {
+      id: "redshift-why", cat: "galaxy", tag: "\ub3c4\ud50c\ub7ec \u00b7 \uc6b0\uc8fc\ub860\uc801 \uc801\uc0c9\ud3b8\uc774",
+      q: "먼 은하의 빛은 왜 붉게 보일까?",
+      one: "빛이 오는 동안 공간이 늘어나 파장이 길어지기 때문입니다. 가까운 별의 도플러 효과와 달리, 먼 은하는 우주론적 적색편이입니다.",
+      why: [
+        { h: "공간 팽창이 파장을 늘립니다", p: "빛이 이동하는 동안 우주가 팽창하면 파장도 함께 늘어납니다. z = (λ관측 − λ기준)/λ기준이며, z가 클수록 먼 우주입니다." },
+        { h: "그래서 과거를 봅니다", p: "먼 은하의 빛은 오래전에 출발했습니다. z=1은 약 77억 년 전, z=10은 약 132억 년 전 모습입니다. 제임스 웹이 적외선으로 보는 이유입니다." },
+      ],
+      mis: "적색편이는 은하가 공간 속을 빠르게 달려서만 생기는 것이 아닙니다. 먼 우주에서는 공간 자체의 팽창이 주된 원인입니다.",
+      learn: ["허블-르메트르 법칙과 우주 팽창"],
+    },
+    {
+      id: "telescope-magnification", cat: "obs", tag: "\uad6c\uacbd \u00b7 \ubc30\uc728",
+      q: "망원경은 배율이 높을수록 좋은 걸까?",
+      one: "아닙니다. 구경(렌즈·거울 지름)이 더 중요합니다. 배율은 구경이 허락하는 한계까지만 올릴 수 있고, 그 이상은 흐려지기만 합니다.",
+      why: [
+        { h: "구경이 빛을 모읍니다", p: "구경이 클수록 더 많은 빛을 모아 어두운 천체가 보이고, 회절 때문에 생기는 분해능도 좋아집니다. 이론 한계는 약 116/D(보기 나쁨 138/D) 각초입니다(D는 mm)." },
+        { h: "배율은 초점거리 비율", p: "배율 = 망원경 초점거리 ÷ 접안렌즈 초점거리입니다. 100 mm 망원경에 200배면 1 mm당 2배로, 실용 상한(구경 mm의 2배)에 가깝습니다." },
+      ],
+      mis: "배율만 높이면 상이 커질 뿐 더 자세히 보이지 않습니다. 흐린 하늘에서는 오히려 더 나빠집니다.",
+    },
+    {
+      id: "aperture-matters", cat: "obs", tag: "\uc9d1\uad11\ub825 \u00b7 \ubd84\ud574\ub2a5",
+      q: "망원경 구경이 왜 중요할까?",
+      one: "빛을 모으는 면적이 구경의 제곱에 비례해, 구경이 2배면 4배 많은 빛을 모으고 분해능도 2배 좋아지기 때문입니다.",
+      why: [
+        { h: "집광력이 밝기를 정합니다", p: "사람 눈의 동공(7 mm)보다 100 mm 망원경은 약 200배 많은 빛을 모읍니다. 그래서 10등급 별도 보입니다." },
+        { h: "분해능이 세부를 보여 줍니다", p: "회절 한계는 구경에 반비례합니다. 100 mm는 약 1.2각초, 200 mm는 약 0.6각초까지 분해합니다. 목성 줄무늬·토성 고리·이중성 분리에서 차이가 납니다." },
+      ],
+      mis: "구경이 커지면 무게·가격·냉각 시간이 늘어납니다. 관측 대상과 이동성에 맞춰 고르는 것이 중요합니다.",
+    },
+    {
+      id: "good-weather", cat: "obs", tag: "\ud22c\uba85\ub3c4 \u00b7 \uc2dc\uc0c1",
+      q: "별 보기 좋은 날씨는 어떤 날일까?",
+      one: "구름이 없고, 습도가 낮고, 대기가 안정된 날입니다. 비 온 뒤 맑게 갠 밤은 투명도가 좋지만 시상은 나쁠 수 있습니다.",
+      why: [
+        { h: "구름과 습도", p: "구름이 없어야 하고, 습도가 높으면 수증기가 빛을 흩어 하늘이 뿌옇게 됩니다. 이슬이 맺히면 렌즈가 흐려집니다." },
+        { h: "시상(대기 안정도)", p: "별이 반짝임 없이 또렷하면 시상이 좋습니다. 제트기류가 강한 날은 별이 흔들립니다. 행성·달 관측은 시상이, 성운·은하는 투명도가 중요합니다." },
+      ],
+      mis: "맑은 날이 항상 좋은 것은 아닙니다. 바람이 강하거나 제트기류가 지나면 맑아도 상이 흔들립니다.",
+      rel: "twinkle",
+    },
+    {
+      id: "seeing", cat: "obs", tag: "\uc2dc\uc0c1 \u00b7 \ub09c\ub958",
+      q: "시상(seeing)이란 무엇일까?",
+      one: "대기 난류 때문에 별의 상이 흔들리고 퍼지는 정도입니다. 보통 각초 단위로 말하며, 값이 작을수록 좋습니다.",
+      why: [
+        { h: "대기 셀이 빛을 꺾습니다", p: "지상 10 km까지의 공기 밀도 차이가 빛을 조금씩 꺾어, 점이어야 할 별이 흔들리는 원반이 됩니다. 좋은 관측지의 시상은 1각초 안팎입니다." },
+        { h: "고도와 지형이 중요합니다", p: "높고 건조하며 난류가 적은 산 위가 좋습니다. 허블·제임스 웹 같은 우주망원경은 대기가 없어 시상의 영향을 받지 않습니다." },
+      ],
+      mis: "시상은 망원경 성능이 아니라 대기 상태입니다. 같은 망원경도 밤에 따라 다르게 보입니다.",
+    },
+    {
+      id: "long-exposure", cat: "obs", tag: "\uc7a5\ub178\ucd9c \u00b7 \uc13c\uc11c",
+      q: "사진으로 찍은 성운이 눈으로 볼 때보다 잘 보이는 이유는?",
+      one: "카메라 센서가 빛을 오랫동안 모아 쌓기 때문입니다. 눈은 0.1초마다 갱신되지만, 사진은 수십 분의 빛을 합칩니다.",
+      why: [
+        { h: "빛을 쌓습니다", p: "1초 노출 100장을 합성하면 100초 동안 온 빛을 모은 것과 비슷합니다. 어두운 성운의 미세한 빛도 쌓여 보입니다." },
+        { h: "눈은 색을 잘 못 봅니다", p: "어두운 곳에서는 눈의 간상세포가 흑백으로만 반응합니다. 카메라는 색을 기록하므로 성운의 붉은 수소빛이 사진에 나타납니다." },
+      ],
+      mis: "사진에 보이는 화려한 색은 대부분 실제 색이지만, 후처리로 대비·채도를 높인 경우가 많습니다. 맨눈에는 흐린 회색으로 보입니다.",
+      rel: "nebula-color",
+    },    {
+      id: "reflector-refractor", cat: "obs", tag: "\ubc18\uc0ac \u00b7 \uad74\uc808",
+      q: "반사망원경과 굴절망원경은 무엇이 다를까?",
+      one: "반사식은 거울로 빛을 모으고, 굴절식은 렌즈로 모읍니다. 큰 구경은 반사식이 유리하고, 작은 휴대용은 굴절식이 편합니다.",
+      why: [
+        { h: "반사식은 색수차가 없습니다", p: "거울은 파장에 따라 꺾임이 달라지지 않아 색 번짐(색수차)이 없습니다. 같은 가격에 큰 구경을 만들 수 있습니다." },
+        { h: "굴절식은 관리가 쉽습니다", p: "렌즈는 거울처럼 정렬을 자주 맞출 필요가 없고 밀폐되어 먼지가 덜 들어갑니다. 다만 큰 구경은 무겁고 비쌉니다." },
+      ],
+      mis: "초보용으로는 80~100 mm 굴절식이나 130~150 mm 반사식이 흔히 권장됩니다. 구경과 휴대성의 균형이 중요합니다.",
+    },
+    {
+      id: "eyepiece", cat: "obs", tag: "\uc811\uc548\ub80c\uc988 \u00b7 \uc2dc\uc57c",
+      q: "접안렌즈(아이피스)는 무엇이고 어떻게 고를까?",
+      one: "망원경이 만든 상을 눈으로 확대해 보는 렌즘이며, 초점거리로 배율과 시야가 달라집니다.",
+      why: [
+        { h: "배율을 정합니다", p: "배율 = 망원경 초점거리 ÷ 접안렌즈 초점거리. 1000 mm 망원경에 25 mm는 40배, 10 mm는 100배입니다." },
+        { h: "시야와 편안함도 다릅니다", p: "초점거리가 긴 접안렌즈는 넓고 밝게 보여 성운·은하에 좋고, 짧은 것은 행성·이중성 확대에 좋습니다. 눈과의 거리(아이릴리프)도 중요합니다." },
+      ],
+      mis: "배율을 올리려면 접안렌즈를 여러 개 사기보다, 2~3개의 초점거리와 발로우 렌즈로 조합하는 것이 효율적입니다.",
+    },
+    {
+      id: "moon-photo", cat: "obs", tag: "\ub178\ucd9c \u00b7 \ucd08\uc810",
+      q: "달 사진은 어떻게 찍나요?",
+      one: "밝기가 태양의 반사광이라 노출을 짧게 하고, 초점을 정확히 맞추는 것이 핵심입니다. 맨눈 카메라로도 찍을 수 있습니다.",
+      why: [
+        { h: "노출을 낮춥니다", p: "보름달은 1/125초, f/8, ISO 100 정도가 기준입니다. 자동 노출은 달이 하얗게 날아가므로 수동으로 낮춰야 표면 무늬가 보입니다." },
+        { h: "초점과 흔들림", p: "망원경·망원 렌즈는 삼각대에 고정하고 10초 타이머나 릴리즈를 씁니다. 달은 빠르게 움직여 1분에 약 0.25° 이동합니다." },
+      ],
+      mis: "달 사진은 노출이 짧아 성운 사진보다 쉽습니다. 다만 접안렌즈를 통한 확대 촬영은 초점·정렬이 어렵습니다.",
+      rel: "moon-face",
+    },
+    {
+      id: "milkyway-photo", cat: "obs", tag: "\uc7a5\ub178\ucd9c \u00b7 \ucd94\uc801",
+      q: "은하수 사진은 어떻게 찍나요?",
+      one: "어두운 곳에서 넓은 렌즈로 15~30초 장노출하고, 여러 장을 합성합니다. 지구 자전 때문에 별이 흐르지 않도록 노출 시간을 제한합니다.",
+      why: [
+        { h: "500 법칙", p: "별이 점으로 찍히는 최대 노출(초) ≈ 500 ÷ 초점거리(mm)입니다. 24 mm면 약 20초, 50 mm면 약 10초입니다." },
+        { h: "여러 장을 쌓습니다", p: "같은 구도를 10~100장 찍어 합성하면 노이즈가 줄고 은하수가 진해집니다. 추적 마운트를 쓰면 더 길게 찍을 수 있습니다." },
+      ],
+      mis: "은하수 사진은 어두운 하늘(보틀 4 이하)이 가장 중요합니다. 장비보다 장소와 날짜가 결과를 크게 바꿉니다.",
+      rel: "light-pollution",
+    },
+    {
+      id: "light-pollution-filter", cat: "obs", tag: "\ud544\ud130 \u00b7 \uad11\uacf5\ud574",
+      q: "광공해 필터는 효과가 있을까?",
+      one: "일부 도시 빛(나트륨·수은)에는 도움이 되지만, LED 조명과 천체 자체 빛을 구분하지 못해 만능은 아닙니다. 가장 좋은 필터는 어두운 곳으로 이동하는 것입니다.",
+      why: [
+        { h: "도시 조명을 줄입니다", p: "광공해 필터는 나트륨·수은 램프의 특정 파장을 막아 하늘 배경을 어둡게 합니다. 성운의 일부 파장도 함께 막아 색이 변할 수 있습니다." },
+        { h: "LED에는 효과가 적습니다", p: "최근 도시 조명은 넓은 파장의 백색 LED라 필터로 걸러내기 어렵습니다. 결국 관측지의 하늘 밝기가 가장 중요합니다." },
+      ],
+      mis: "광공해 필터는 \"도시에서 은하수를 보이게\" 하는 마법이 아닙니다. 이동이 가장 효과적입니다.",
+      rel: "light-pollution",
+    },
+    {
+      id: "binocular-targets", cat: "obs", tag: "\uc30d\uc548\uacbd \u00b7 \uc785\ubb38",
+      q: "쌍안경으로 무엇을 볼 수 있을까?",
+      one: "달 크레이터, 플레이아데스, 오리온 대성운, 안드로메다은하, 은하수 잔별, 이중성 등이 잘 보입니다. 입문에 가장 효율적인 장비입니다.",
+      why: [
+        { h: "7×50이 표준입니다", p: "7배 확대, 구경 50 mm는 밝고 손으로 들기 좋습니다. 10×50은 더 크게 보이지만 흔들림이 늘어 삼각대가 도움이 됩니다." },
+        { h: "성운·성단에 강합니다", p: "넓은 시야로 성운과 성단을 한눈에 담을 수 있어, 망원경보다 오히려 찾기 쉽습니다. 플레이아데스는 쌍안경이 가장 아름답습니다." },
+      ],
+      mis: "쌍안경 배율이 높다고 무조건 좋은 것은 아닙니다. 20배 이상은 손으로 들기 어려워 삼각대가 필요합니다.",
+    },
+    {
+      id: "red-light", cat: "obs", tag: "\uc554\uc21c\uc751 \u00b7 \ub9dd\ub9c9",
+      q: "별을 볼 때 왜 빨간 손전등을 쓸까?",
+      one: "붉은 빛은 망막의 간상세포(어두운 곳에서 보는 세포)를 덜 자극해, 어두운 순응을 유지하기 때문입니다.",
+      why: [
+        { h: "간상세포는 붉은 빛에 둔합니다", p: "간상세포는 청록색에 민감하고 붉은색에는 반응이 약합니다. 그래서 붉은 빛을 써도 20~40분 걸린 어두운 순응이 크게 풀리지 않습니다." },
+        { h: "밝기도 낮춥니다", p: "빨간 손전등은 밝기를 최소로 하고, 종이 지도에 비추는 정도로 씁니다. 휴대폰 화면은 밝고 푸른 빛이 많아 순응을 깨뜨립니다." },
+      ],
+      mis: "붉은 빛이 아예 안 보이는 것은 아닙니다. 밝기가 강하면 순응이 풀리므로, 약한 빨강을 써야 합니다.",
+    },
+    {
+      id: "find-polaris", cat: "obs", tag: "\uae38\uc7a1\uc774 \u00b7 \ubc29\uc704",
+      q: "북극성은 어떻게 찾나요?",
+      one: "북두칠성 국자 바깥쪽 두 별(두베·메라크)을 이어 다섯 배 늘리면 북극성입니다. 카시오페이아 W 모양으로도 찾을 수 있습니다.",
+      why: [
+        { h: "북두칠성으로", p: "국자 끝 두 별을 잇는 선을 국자 입구에서 바깥으로 5배 늘리면 작은곰자리 끝의 북극성에 닿습니다. 북쪽 하늘에서 거의 움직이지 않습니다." },
+        { h: "카시오페이아로", p: "가을·겨울에는 북두칠성이 낮게 있어 찾기 어렵습니다. 그때는 카시오페이아의 W 가운데를 기준으로 북쪽을 보면 북극성이 있습니다." },
+      ],
+      mis: "북극성은 나침반처럼 정확한 진북을 가리키지만, 자전축이 조금 흔들려(세차) 수백 년 뒤에는 다른 별이 됩니다.",
+      rel: "polaris",
+    },
+    {
+      id: "how-app-knows-sky", cat: "obs", tag: "\uc13c\uc11c \u00b7 \uc88c\ud45c \ubcc0\ud658",
+      q: "별자리 앱은 어떻게 폰을 든 방향의 하늘을 알까?",
+      one: "폰의 나침반·자이로·GPS로 방위·고도·위치를 재고, 그 시각의 천체 좌표를 계산해 화면에 투영하기 때문입니다.",
+      why: [
+        { h: "센서가 자세를 잽니다", p: "자이로스코프가 회전을, 가속도계가 중력 방향을, 나침반이 북쪽을 알려 줍니다. 이 셋을 합쳐 폰이 향한 방위·고도를 계산합니다." },
+        { h: "위치와 시각으로 하늘을 계산합니다", p: "GPS 위도·경도와 현재 시각으로 별의 적경·적위를 지평선 좌표(방위·고도)로 바꿉니다. 지구 자전과 대기 굴절까지 보정합니다." },
+      ],
+      mis: "나침반은 금속·전자기기 근처에서 틀릴 수 있습니다. 앱이 방향을 못 잡으면 8자로 흔들어 보정하거나 방위를 직접 맞춰 주세요.",
     }
   ];
 
@@ -38540,9 +40320,7 @@ window.ShareBoard = (function () {
       '<p class="lu-search-note" id="qnaNote" role="status" aria-live="polite"></p>' +
       '</div>' +
       '<div class="qna-cats chip-row" id="qnaCats" role="group" aria-label="질문 분류"></div>' +
-      '<p class="qna-intro">하늘을 보다 한 번쯤 궁금했던 질문 ' + total + '개를 모았습니다. ' +
-      '한 줄 결론으로 먼저 답하고, 쉬운 이유 2~3가지와 함께 관련 학습 단원·도감으로 이어 집니다. ' +
-      '흔한 오해는 「오개념 짚기」에서 따로 짚었습니다.</p>' +
+      '<p class="qna-intro">궁금했던 질문 ' + total + '개를 한 줄 결론과 쉬운 이유로 정리했습니다. 흔한 오해는 「오개념 짚기」에서 따로 짚었습니다.</p>' +
       '<div class="qna-list" id="qnaList"></div>';
 
     var box = host.querySelector('#qnaSearch');
@@ -39058,7 +40836,7 @@ window.ShareBoard = (function () {
 
   function simSeasons(host) {
     createSim(host, {
-      id: 'seasons', title: '🌍 계절은 지구의 기울기 때문에 생깁니다', height: 312,
+      id: 'seasons', title: '🌍 계절 — 지구 자전축의 기울기', height: 312,
       controls: [
         { k: 'month', label: '지구의 공전 위치', min: 1, max: 12, step: 1, value: 6, cycle: true, sub: '12개월', fmt: function (v) { return v + '월'; } },
         { k: 'lat', label: '관측 위도', min: -66, max: 66, step: 1, value: 37, fmt: function (v) { return (v >= 0 ? '북위 ' : '남위 ') + Math.abs(v) + '°'; } }
@@ -39926,7 +41704,7 @@ window.ShareBoard = (function () {
       label: '초등', icon: '🌱', sub: '밤하늘을 처음 만나는 단계 · 그림과 손으로 익히기',
       units: [
         {
-          title: '낮과 밤은 지구가 돌기 때문에 생깁니다',
+          title: '낮과 밤 — 지구의 자전',
           principle: '지구는 서에서 동으로 24시간에 한 바퀴 자전합니다. 그래서 태양이 비치는 쪽은 낮, 등지는 쪽은 밤이 됩니다. 해가 뜨고 지는 것은 태양이 지구를 도는 것처럼 보이지만, 실제로는 지구가 도는 것입니다.',
           formula: '자전 주기 1일 = 24시간 · 360° ÷ 24시간 = 1시간에 15°',
           misconcept: ['해가 하늘을 가로질러 가는 것처럼 보이지만, 실제로 움직이는 것은 지구입니다.', '낮과 밤의 길이는 계절에 따라 달라집니다. 여름에는 낮이 길고 겨울에는 짧습니다.'],
@@ -39962,14 +41740,14 @@ window.ShareBoard = (function () {
       label: '중등', icon: '🔭', sub: '중학교 과학 「별과 우주」 — 관측과 계산으로 확인하는 단계',
       units: [
         {
-          title: '별의 연주 운동은 지구의 공전 때문입니다',
+          title: '별의 연주 운동 — 지구 공전의 시선 차이',
           principle: '같은 시각에 같은 별을 계속 관찰하면 계절에 따라 위치가 조금씩 달라집니다. 지구가 태양 둘레를 공전하기 때문에 생기는 겉보기 운동을 연주 운동이라고 합니다. 북극성 주변 별들은 북극성을 중심으로 원을 그리며 돌아갑니다.',
           formula: '지구 공전 속도 ≈ 29.8 km/s · 1년에 약 9.4억 km 이동',
           misconcept: ['별이 실제로 그 자리에서 크게 움직이는 것이 아닙니다. 아주 가까운 별을 빼면 별의 고유 운동은 1년 동안 눈에 띄지 않습니다.', '북극성은 하늘에서 가장 밝은 별이 아니라, 북쪽 하늘에서 거의 움직이지 않는 별입니다.'],
           question: ['여름과 겨울에 같은 시각 보이는 별자리가 다른 이유는 무엇일까요?', '북극성의 고도가 관측지의 위도와 같은 이유를 설명해 보세요.']
         },
         {
-          title: '연주시차로 별까지의 거리를 잽니다',
+          title: '연주시차 거리 측정',
           principle: '지구가 공전하면서 6개월 사이에 3억 km를 이동하면, 가까운 별은 먼 배경 별에 대해 조금 움직여 보입니다. 이 각도의 절반이 연주시차 p입니다. p가 클수록 별은 가깝습니다.',
           formula: 'd(pc) = 1 / p(″) · 1 pc ≈ 3.26광년 ≈ 3.09×10¹³ km',
           misconcept: ['연주시차는 별의 실제 크기가 아니라 거리를 재는 방법입니다.', '가까운 별일수록 시차가 크고, 아주 먼 별은 시차가 너무 작아 지구에서는 잘 보이지 않습니다.'],
@@ -40712,7 +42490,7 @@ window.ShareBoard = (function () {
     },
     /* ---------------------------------------------------------------- 9 */
     {
-      title: '⭐ 항성의 진화 — 질량이 운명을 가릅니다',
+      title: '⭐ 항성의 진화 — 질량이 정하는 운명',
       badge: '대학 · 심화',
       keywords: ['항성 진화', '주계열', '적색거성', '초거성', '행성상성운', '백색왜성', '중성자별', '블랙홀', '주계열 수명', '8 태양질량'],
       oneliner: '같은 가스에서 태어나도 질량이 다르면 백색왜성과 블랙홀로 갈립니다.',
@@ -40878,6 +42656,30 @@ window.ShareBoard = (function () {
   ];
 
   var ERA_LABEL = { cosmic: '🌌 우주 초기', ancient: '🏺 고대·중세', modern: '🔭 근대·현대', today: '✨ 오늘' };
+
+  /* v3.121 — 천문학자별 보기. 시대순 타임라인의 같은 기록을 인물로 묶어 보여 줍니다.
+     (제목 → 인물. 여러 인물이 함께한 기록은 둘 다 적습니다.) */
+  var HISTORY_WHO = {
+    '에라토스테네스, 지구 둘레를 재다': ['에라토스테네스', '고대 그리스 · 기원전 3세기'],
+    '프톨레마이오스의 《알마게스트》': ['프톨레마이오스', '고대 알렉산드리아 · 2세기'],
+    '코페르니쿠스, 태양을 중심에 놓다': ['니콜라우스 코페르니쿠스', '1473~1543 · 폴란드'],
+    '케플러의 세 가지 법칙': ['요하네스 케플러', '1571~1630 · 독일'],
+    '갈릴레이, 목성의 위성을 보다': ['갈릴레오 갈릴레이', '1564~1642 · 이탈리아'],
+    '뉴턴의 《프린키피아》': ['아이작 뉴턴', '1643~1727 · 영국'],
+    '허셜, 천왕성을 발견하다': ['윌리엄 허셜', '1738~1822 · 영국'],
+    '프라운호퍼의 스펙트럼 연구': ['요제프 폰 프라운호퍼', '1787~1826 · 독일'],
+    '리비트, 세페이드의 주기-광도 관계': ['헨리에타 스완 리비트', '1868~1921 · 미국'],
+    '아인슈타인의 일반상대성이론': ['알베르트 아인슈타인', '1879~1955 · 독일·미국'],
+    '허블, 우주가 팽창함을 보이다': ['에드윈 허블', '1889~1953 · 미국'],
+    '펜지어스와 윌슨, 우주배경복사를 찾다': ['아르노 펜지어스 · 로버트 윌슨', '1965 · 미국'],
+    '첫 외계행성, 51 Pegasi b': ['미셸 마요르 · 디디에 켈로즈', '1995 · 스위스'],
+    '지금 이 순간의 천문학': ['오늘의 천문학자들', '전 세계 · 2026']
+  };
+  HISTORY.forEach(function (h) {
+    var w = HISTORY_WHO[h.title];
+    h.who = w ? w[0] : '';
+    h.whoSub = w ? w[1] : '';
+  });
 
   /* ======================================================================
      화면 만들기
@@ -41181,7 +42983,11 @@ window.ShareBoard = (function () {
   }
 
   function buildHistory(root) {
+    var view = 'era';      // era(시대순) | who(천문학자별)
     root.innerHTML =
+      '<div class="history-views" role="tablist" aria-label="천문학사 보기">' +
+      '<button class="chip is-active" type="button" data-hview="era" role="tab" aria-selected="true">🕐 시대순</button>' +
+      '<button class="chip" type="button" data-hview="who" role="tab" aria-selected="false">👤 천문학자별</button></div>' +
       '<div class="learn-eras chip-row" role="group" aria-label="시대 선택">' +
       '<button class="chip is-active" data-era="">전체</button>' +
       Object.keys(ERA_LABEL).map(function (k) {
@@ -41190,22 +42996,61 @@ window.ShareBoard = (function () {
       '<div class="timeline" id="historyTimeline"></div>';
 
     function render(era) {
+      var host = $('#historyTimeline');
       var list = HISTORY.filter(function (h) { return !era || h.era === era; });
-      $('#historyTimeline').innerHTML = list.map(function (h, i) {
+      if (view === 'who') {
+        /* 인물별 — 같은 인물의 기록을 한 카드에 모으고, 처음 등장한 순서로 놓습니다. */
+        var order = [], by = {};
+        list.forEach(function (h) {
+          if (!h.who) return;
+          if (!by[h.who]) { by[h.who] = { name: h.who, sub: h.whoSub, items: [] }; order.push(h.who); }
+          by[h.who].items.push(h);
+        });
+        host.innerHTML = order.length ? order.map(function (k) {
+          var p = by[k];
+          return '<article class="tl-item who-item">' +
+            '<div class="tl-dot" aria-hidden="true"></div>' +
+            '<div class="tl-body">' +
+            '<div class="tl-meta"><span class="tl-era">👤 천문학자</span><span class="tl-when">' + esc(p.sub || '') + '</span></div>' +
+            '<h4>' + esc(p.name) + '</h4>' +
+            p.items.map(function (h) {
+              return '<div class="who-ach"><span class="wa-when">' + esc(h.when) + '</span>' +
+                '<b>' + esc(h.title) + '</b><p>' + esc(h.text) + '</p></div>';
+            }).join('') +
+            '</div></article>';
+        }).join('') : '<p class="timeline-empty">이 시대에는 인물 기록이 없습니다. 「전체」로 바꿔 보세요.</p>';
+        return;
+      }
+      host.innerHTML = list.map(function (h) {
         return '<article class="tl-item" data-era="' + h.era + '">' +
           '<div class="tl-dot" aria-hidden="true"></div>' +
           '<div class="tl-body">' +
           '<div class="tl-meta"><span class="tl-era">' + ERA_LABEL[h.era] + '</span><span class="tl-when">' + esc(h.when) + '</span></div>' +
           '<h4>' + esc(h.title) + '</h4><p>' + esc(h.text) + '</p>' +
+          (h.who ? '<p class="tl-who">👤 ' + esc(h.who) + '</p>' : '') +
           '<div class="tl-tags">' + h.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' +
           '</div></article>';
       }).join('');
     }
+    var era = '';
     root.addEventListener('click', function (e) {
+      var v = e.target.closest('[data-hview]');
+      if (v) {
+        view = v.getAttribute('data-hview');
+        $$('[data-hview]', root).forEach(function (x) {
+          var on = x === v;
+          x.classList.toggle('is-active', on);
+          x.setAttribute('aria-selected', String(on));
+        });
+        root.classList.toggle('is-who', view === 'who');
+        render(era);
+        return;
+      }
       var b = e.target.closest('[data-era]');
       if (!b) return;
-      $$('.chip', root).forEach(function (x) { x.classList.toggle('is-active', x === b); });
-      render(b.getAttribute('data-era'));
+      era = b.getAttribute('data-era');
+      $$('[data-era]', root).forEach(function (x) { x.classList.toggle('is-active', x === b); });
+      render(era);
     });
     render('');
   }
@@ -41407,7 +43252,7 @@ window.LabSims = (function () {
       var act = b.getAttribute('data-act');
       if (act === 'play') {
         T.playing = !T.playing;
-        b.textContent = T.playing ? '⏸ 멈춤' : '▶ ' + (cfg.playLabel || '재생');
+        b.textContent = T.playing ? '⏸ ' + (cfg.pauseLabel || '멈춤') : '▶ ' + (cfg.playLabel || '재생');
         b.classList.toggle('is-on', T.playing);
         if (T.playing) { T.last = 0; loop(0); } else if (T.raf) { cancelAnimationFrame(T.raf); T.raf = null; }
       } else if (act === 'reset') {
@@ -41494,7 +43339,7 @@ window.LabSims = (function () {
     }
 
     return makeSim(host, {
-      id: 'mass', title: '⭐ 별의 질량 → 수명 · 최후', playLabel: '수명 흐름 보기',
+      id: 'mass', title: '⭐ 별의 질량 → 수명 · 최후', playLabel: '수명 흐름 보기', pauseLabel: '수명 흐름 멈춤',
       label: '별의 질량에 따른 HR도 위치',
       controls: [{ k: 'm', label: '별의 질량 (태양 = 1)', min: 0.5, max: 40, step: 0.5, value: 1, fmt: function (v) { return nf(v, 1) + ' M☉'; } }],
       hint: '태양(1 M☉)의 주계열 수명을 약 100억 년(10 Gyr)으로 두면 <b>수명 ≈ 10 Gyr × (질량)^−2.5</b>입니다. 질량이 10배면 연료는 10배지만 밝기는 3,000배가 넘어 수명은 1/300로 줄어듭니다. 그래서 파란 별은 짧게 살고, 빨간 왜성은 우주 나이보다 오래 삽니다.',
@@ -41573,7 +43418,7 @@ window.LabSims = (function () {
     var GM = 4 * Math.PI * Math.PI;   // AU³/yr² (태양 질량 기준)
     function speedAt(r) { return Math.sqrt(GM * (2 / r - 1)); }   // AU/yr
     return makeSim(host, {
-      id: 'kepler', title: '🪐 케플러 타원 궤도 · 면적속도 일정', playLabel: '공전 재생',
+      id: 'kepler', title: '🪐 케플러 타원 궤도 · 면적속도 일정', playLabel: '공전 재생', pauseLabel: '공전 멈춤',
       label: '타원 궤도 위 행성의 공전',
       controls: [{ k: 'e', label: '이심률 e', min: 0, max: 0.8, step: 0.02, value: 0.5, fmt: function (v) { return nf(v, 2); } }],
       hint: '이심률이 커질수록 근일점에서 빠르게, 원일점에서 느리게 움직입니다 — 쓸고 지나간 <b>면적</b>은 같습니다(케플러 제2법칙). 태양은 타원의 중심이 아니라 <b>초점</b>에 있습니다.',
@@ -41583,11 +43428,19 @@ window.LabSims = (function () {
       },
       draw: function (ctx, W, H, S, T) {
         var e = S.e, a = 1, b = a * Math.sqrt(1 - e * e), cxa = a * e;
-        var sc = Math.min((W - 70) / (2 * a), (H - 70) / (2 * b)) * 1.0;
-        var cx = W / 2, cy = H / 2;
-        function P(nu) {   // 진근점이각 → 화면 좌표(태양 = 초점이 원점)
+        /* v3.121 — 이심률이 커져도 궤도가 캔버스를 벗어나지 않게.
+           화면에는 초점(태양)이 아니라 **타원 전체**가 들어와야 합니다. 타원의 가로 폭은
+           2a(1+e)까지 벌어지므로 그 폭과 세로 폭(2b)으로 배율을 잡고, 타원 중심을 화면
+           가운데에 둡니다(초점은 그 왼쪽으로 a·e만큼 치우침). */
+        var padX = 34, padY = 30;
+        var sc = Math.min((W - padX * 2) / (2 * a * (1 + e)), (H - padY * 2) / (2 * b));
+        var cy = H / 2;
+        /* 타원 전체가 화면 가운데에 오도록 초점(태양)을 오른쪽으로 a·e·sc 만큼 옮깁니다.
+           궤도 x 범위는 초점 기준 −a(1+e) ~ +a(1−e) 이므로, 이렇게 두면 좌우가 대칭입니다. */
+        var focusX = W / 2 + a * e * sc;
+        function P(nu) {   // 진근점이각 → 화면 좌표(태양 = 초점)
           var r = a * (1 - e * e) / (1 + e * Math.cos(nu));
-          return { x: cx + (r * Math.cos(nu) - cxa) * sc * 1, y: cy - r * Math.sin(nu) * sc };
+          return { x: focusX + r * Math.cos(nu) * sc, y: cy - r * Math.sin(nu) * sc };
         }
         /* 궤도 */
         ctx.beginPath();
@@ -41596,7 +43449,7 @@ window.LabSims = (function () {
         /* 같은 시간 → 같은 면적: 근일점·원일점에서 각각 1/12 주기를 칠합니다 */
         var nuFromE = function (E) { return 2 * Math.atan2(Math.sqrt(1 + e) * Math.sin(E / 2), Math.sqrt(1 - e) * Math.cos(E / 2)); };
         var n1 = nuFromE(0.0), n2 = nuFromE(2 * Math.PI / 12);
-        var sunX2 = cx - cxa * sc;
+        var sunX2 = focusX;
         ctx.save();
         ctx.strokeStyle = 'rgba(126,224,192,.85)'; ctx.lineWidth = 1.2;
         ctx.beginPath();
@@ -41668,7 +43521,7 @@ window.LabSims = (function () {
   function simRedshift(host) {
     var C = 299792.458, H0 = 70;
     return makeSim(host, {
-      id: 'redshift', title: '🌈 도플러 효과 · 우주 적색편이', playLabel: '은하 흐름 보기',
+      id: 'redshift', title: '🌈 도플러 효과 · 우주 적색편이', playLabel: '은하 흐름 보기', pauseLabel: '은하 흐름 멈춤',
       label: '흡수선이 이동하는 스펙트럼',
       controls: [
         { k: 'v', label: '후퇴 속도 (광속 대비)', min: 0, max: 0.95, step: 0.01, value: 0.03, fmt: function (v) { return nf(v * 100, 0) + '% c'; } }
@@ -41676,7 +43529,10 @@ window.LabSims = (function () {
       hint: '은하가 멀어지면 빛의 파장이 늘어나 흡수선이 <b>붉은 쪽(오른쪽)</b>으로 밀립니다. z 는 파장이 늘어난 비율(λ_obs/λ_rest − 1)이고, 가까운 은하에서는 허블 법칙으로 거리와 이어집니다(먼 우주는 우주론적 적색편이).',
       tick: function (S, T, dt) { T.t += dt; },
       draw: function (ctx, W, H, S, T) {
-        var beta = clamp(S.v, 0, 0.95);
+        /* v3.121 — 재생을 누르면 실제로 움직입니다. 슬라이더 값까지 후퇴 속도를
+           0 → 최대값으로 왕복시키며, 흡수선이 붉은 쪽으로 밀렸다 돌아옵니다. */
+        var wave = T.playing ? (0.5 - 0.5 * Math.cos(T.t * 0.9)) : 1;
+        var beta = clamp(S.v * wave, 0, 0.95);
         var z = Math.sqrt((1 + beta) / (1 - beta)) - 1;
         var lam0 = 380, lam1 = 900;
         var padX = 12, barY = H * 0.42, barH = 54;
@@ -41704,9 +43560,12 @@ window.LabSims = (function () {
             ctx.setLineDash([]);
           }
         });
-        ctx.fillStyle = faint(); ctx.font = '600 9px system-ui, sans-serif'; ctx.textAlign = 'center';
-        ['400', '500', '600', '700', '800', '900'].forEach(function (nm) {
-          ctx.fillText(nm + ' nm', xOf(Number(nm)), barY + barH + 12);
+        ctx.fillStyle = faint(); ctx.font = '600 9px system-ui, sans-serif';
+        ['400', '500', '600', '700', '800', '900'].forEach(function (nm, ni, arr) {
+          var x = xOf(Number(nm));
+          /* 오른쪽 끝 「900 nm」가 잘리지 않게 양 끝은 안쪽으로 정렬합니다. */
+          ctx.textAlign = ni === 0 ? 'left' : ni === arr.length - 1 ? 'right' : 'center';
+          ctx.fillText(nm + ' nm', x, barY + barH + 12);
         });
         /* 흡수선 이름 — 관측된 자리 아래에 두 줄로 엇갈려 적습니다(겹침 방지). */
         ctx.font = '700 9px system-ui, sans-serif';
@@ -41726,8 +43585,11 @@ window.LabSims = (function () {
         ctx.beginPath(); ctx.moveTo(x0, barY - 26); ctx.lineTo(Math.max(x0 + 2, x1), barY - 26); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(Math.max(x0 + 2, x1), barY - 30); ctx.lineTo(Math.max(x0 + 2, x1) + 5, barY - 26);
         ctx.lineTo(Math.max(x0 + 2, x1), barY - 22); ctx.fillStyle = 'rgba(255,138,138,.9)'; ctx.fill();
-        ctx.fillStyle = 'rgba(255,138,138,.95)'; ctx.font = '700 9px system-ui, sans-serif'; ctx.textAlign = 'left';
-        ctx.fillText('Hα ' + nf(hA * (1 + z), 1) + ' nm', Math.max(x0 + 6, x1 + 8), barY - 30);
+        ctx.fillStyle = 'rgba(255,138,138,.95)'; ctx.font = '700 9px system-ui, sans-serif';
+        var haTxt = 'Hα ' + nf(hA * (1 + z), 1) + ' nm';
+        var haX = Math.max(x0 + 6, x1 + 8);
+        if (haX + ctx.measureText(haTxt).width > W - 4) { ctx.textAlign = 'right'; haX = W - 4; } else ctx.textAlign = 'left';
+        ctx.fillText(haTxt, haX, barY - 30);
         /* 아래: 파장 늘어남 비율 막대 */
         var by = H - 26, bw = W - padX * 2;
         ctx.fillStyle = 'rgba(255,255,255,.10)'; ctx.fillRect(padX, by, bw, 6);
@@ -41772,7 +43634,7 @@ window.LabSims = (function () {
     host.dataset.built = '1';
     host.innerHTML =
       '<div class="lsim-intro">' +
-      '  <p>글과 그림으로만 보면 손이 근질거리죠. 아래 세 실험은 <b>슬라이더를 직접 움직이는 순간 결과가 바뀝니다</b> — 별의 질량을 올리면 수명이 줄고 최후가 블랙홀로 바뀌고, 이심률을 키우면 궤도가 길쭉해지며 근일점에서 빨라집니다. 스펙트럼 실험에서는 흡수선이 붉은 쪽으로 밀리는 것을 눈으로 확인할 수 있습니다.</p>' +
+      '  <p><b>슬라이더를 움직이는 순간 결과가 바뀝니다</b> — 별의 수명·최후, 이심률에 따른 궤도, 흡수선의 적색 이동을 직접 확인하세요.</p>' +
       '</div>' +
       '<div class="lsim-grid"><div data-lsim="mass" class="lsim-slot"></div>' +
       '<div data-lsim="kepler" class="lsim-slot"></div>' +
@@ -41799,6 +43661,14 @@ window.LabSims = (function () {
       var a = 1, r = a * (1 - e * e) / (1 + e * Math.cos(nuDeg * DEG));
       var GM = 4 * Math.PI * Math.PI;
       return { r: r, vKm: Math.sqrt(GM * (2 / r - 1)) * 4.74047 };
+    },
+    /* 검증용 — 이심률 e·캔버스 W×H 에서 궤도(타원)가 차지하는 화면 범위. */
+    keplerFit: function (e, W, H) {
+      var a = 1, b = Math.sqrt(1 - e * e), padX = 34, padY = 30;
+      var sc = Math.min((W - padX * 2) / (2 * a * (1 + e)), (H - padY * 2) / (2 * b));
+      var cy = H / 2, focusX = W / 2 + a * e * sc;
+      return { minX: focusX - a * (1 + e) * sc, maxX: focusX + a * (1 - e) * sc,
+        minY: cy - b * sc, maxY: cy + b * sc, W: W, H: H };
     },
     redshift: function (beta) {
       var z = Math.sqrt((1 + beta) / (1 - beta)) - 1;
@@ -45538,6 +47408,49 @@ window.LabSims = (function () {
     }
   }
 
+  /* ------------------------------------ 하단 탭바 좌우 스와이프 (v3.121)
+     남현님 요청 「하단 탭바 위에서만 스와이프로 오늘 밤↔지도↔라이브↔도감 전환」.
+     · 탭바(#tabBar) 안에서 시작한 손가락만 받습니다 — 라이브 하늘 캔버스 드래그와 겹치지 않습니다.
+     · 가로 이동이 46px을 넘고 세로보다 클 때만 전환, 그 아래는 평소 탭으로 동작합니다.
+     · 탭바에는 스크롤할 내용이 없어 가로 이동 중 기본 스크롤만 막습니다. */
+  function wireTabSwipe() {
+    var bar = document.getElementById('tabBar');
+    if (!bar || bar.dataset.swipe) return;
+    bar.dataset.swipe = '1';
+    var ORDER = ['today', 'skymap', 'live', 'catalog'];
+    var sx = 0, sy = 0, active = false;
+    function neighbor(dir) {
+      var i = ORDER.indexOf(current);
+      if (i < 0) i = dir > 0 ? 0 : ORDER.length - 1;
+      else i = Math.max(0, Math.min(ORDER.length - 1, i + dir));
+      var target = ORDER[i];
+      if (target !== current) go(target);
+    }
+    bar.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 1) { active = false; return; }
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; active = true;
+    }, { passive: true });
+    bar.addEventListener('touchmove', function (e) {
+      if (!active || !e.touches || e.touches.length !== 1) return;
+      var dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+      if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
+        bar.classList.add('is-swiping');
+        if (e.cancelable) e.preventDefault();
+      }
+    }, { passive: false });
+    bar.addEventListener('touchend', function (e) {
+      bar.classList.remove('is-swiping');
+      if (!active) return;
+      active = false;
+      var t = (e.changedTouches && e.changedTouches[0]) || null;
+      if (!t) return;
+      var dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Math.abs(dx) < 46 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      neighbor(dx < 0 ? 1 : -1);      // 왼쪽으로 밀면 다음 탭
+    }, { passive: true });
+    bar.addEventListener('touchcancel', function () { active = false; bar.classList.remove('is-swiping'); });
+  }
+
   /* ------------------------------------------------------------- 초기화 */
   function init() {
     // space-ui가 만든 자료관 섹션도 하나의 화면으로
@@ -45548,6 +47461,7 @@ window.LabSims = (function () {
     list.forEach(function (s) { if (!s.classList.contains('is-active')) s.hidden = true; });
     document.documentElement.classList.add('has-views');
     wireLive();
+    wireTabSwipe();
     var key = (location.hash || '').replace('#', '');
     show(MAP[key] || DEFAULT, key || null, false);
     document.addEventListener('visibilitychange', function () {

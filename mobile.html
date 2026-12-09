@@ -273,7 +273,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.120</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.121</p>
         </div>
       </div>
     </div>
@@ -554,6 +554,8 @@
         </div>
         <!-- 🌌 딥스카이 확장 ON/OFF — 라이브 뷰·전천 지도·확장 도감에 함께 적용됩니다 -->
         <button class="live-deep-chip" id="liveDeepChip" type="button" aria-pressed="true" title="딥스카이 확장을 켜고 끕니다 (끄면 확장 타일·Gaia를 불러오지 않습니다)"><span class="dt-dot" aria-hidden="true"></span>딥스카이 <b id="liveDeepState">ON</b></button>
+        <!-- ✨ 별자리 그림 ON/OFF (v3.121) — Stellarium 별자리 그림 85종을 선 뒤에 은은하게 -->
+        <button class="live-deep-chip live-art-chip" id="liveArtChip" type="button" aria-pressed="false" title="별자리 그림(실루엣)을 켜고 끕니다 — 오리온의 사냥꾼, 물고기자리의 두 물고기처럼 별자리 모습을 은은하게 겹쳐 보여 줍니다"><span class="art-ico" aria-hidden="true">✨</span>별자리 그림 <b id="liveArtState">OFF</b></button>
         <!-- 🎯 찾기 안내 — 보낸 목표를 ✕ 로 끌 때까지 따라갑니다 -->
         <div class="live-guide" id="liveGuide" hidden>
           <div class="lguide-bar" id="liveGuideBar">
@@ -1489,7 +1491,7 @@
     <div class="section-head">
       <p class="eyebrow">천문 학습관 · 직접 만지며 배우기</p>
       <h2>교과서의 <span class="grad">천문학</span>을 손으로 돌려 보세요</h2>
-      <p class="section-sub">초등부터 대학 심화까지 단계별 단원을 고르고, 다이얼과 슬라이더를 직접 움직여 연주시차·달의 위상과 식·계절·케플러 법칙·흑체복사·외계행성 트랜짓을 실험할 수 있습니다. 직접 그린 개념 도해로 원리를 눈으로 확인하고, 개념 검색으로 궁금한 낱말을 바로 찾아보세요. 두 번째 탭 <b>「🤔 왜 그럴까? 천문 Q&amp;A」</b>에는 밤하늘이 어두운 이유(올베르스의 역설)처럼 한 번쯤 궁금했던 질문 30개를 한 줄 결론과 쉬운 이유로 정리했습니다. 세 번째 탭은 빅뱅부터 제임스 웹까지의 천문학사, 네 번째 탭 <b>「🧪 인터랙티브 실험실」</b>에서는 슬라이더로 별의 일생·케플러 궤도·적색편이를 직접 실험합니다.</p>
+      <p class="section-sub">초등부터 대학 심화까지 직접 실험하고, <b>천문 Q&amp;A 100문항</b>·천문학사·실험실 3종을 함께 봅니다.</p>
     </div>
     <a class="learn-xlink" href="#records">
       <span class="lx-ico" aria-hidden="true">🏆</span>
@@ -1503,7 +1505,7 @@
       </button>
       <button type="button" class="learn-tab" data-learn-tab="qna" role="tab" aria-selected="false">
         <span class="lt-ico" aria-hidden="true">🤔</span>
-        <span><b>왜 그럴까? 천문 Q&amp;A</b><small>궁금증 30개 · 한 줄 결론 · 쉬운 이유</small></span>
+        <span><b>왜 그럴까? 천문 Q&amp;A</b><small>궁금증 100개 · 한 줄 결론 · 쉬운 이유</small></span>
       </button>
       <button type="button" class="learn-tab" data-learn-tab="history" role="tab" aria-selected="false">
         <span class="lt-ico" aria-hidden="true">🌌</span>
@@ -1918,6 +1920,7 @@
 
 <script src="data.js"></script>
 <script src="data-extra.js"></script>
+<script src="data-conalias.js"></script>
 <script src="regions-kr.js"></script>
 <script src="data-catalog.js"></script>
 <script src="space-data.js"></script>
@@ -1927,6 +1930,8 @@
 <script src="gallery.js"></script>
 <script src="sky-weather.js"></script>
 <script src="astro.js"></script>
+<script src="conart.js"></script>
+<script src="stars-deep.js"></script>
 <script src="dial.js"></script>
 <script src="deep.js"></script>
 <script src="hist.js"></script>

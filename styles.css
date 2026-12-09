@@ -5809,3 +5809,156 @@ body.red .dev-tab.is-active { color: #1a0402; }
   .dev-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; overflow: visible; }
   .dev-tab { justify-content: center; }
 }
+
+/* =========================================================================
+   v3.121 — 별자리 그림 칩 · 천체 종류별 카드 색 · 상세 창 가독성 · 도감 탭 2×2
+   ========================================================================= */
+
+/* ✨ 별자리 그림 ON/OFF — 딥스카이 칩과 같은 줄, 왼쪽에 붙입니다. */
+.live-art-chip {
+  left: 12px; right: auto; width: max-content; max-width: 46%;
+  color: #dfe6ff; border-color: rgba(170, 190, 255, .38);
+  background: rgba(12, 18, 34, .62);
+}
+.live-art-chip[aria-pressed="true"] {
+  color: #fff3d0; border-color: rgba(255, 212, 121, .55);
+  background: rgba(40, 31, 12, .66);
+}
+.live-art-chip .art-ico { font-size: .76rem; filter: saturate(.9); }
+.live-art-chip b { color: #ffd479; }
+.live-art-chip[aria-pressed="false"] b { color: #9aa6c0; }
+body.red .live-art-chip { color: #ffd0bd; border-color: rgba(255, 150, 110, .40); background: rgba(28, 7, 4, .64); }
+body.red .live-art-chip[aria-pressed="true"] { background: rgba(52, 12, 6, .72); }
+@media (max-width: 560px) {
+  .live-art-chip { left: 10px; right: auto; width: max-content; max-width: 46%; font-size: .64rem; padding: 4px 8px; }
+}
+html[data-layout="mobile"] #live .live-art-chip { left: 10px; right: auto; width: max-content; }
+
+/* 🎨 천체 종류별 카드 포인트 색 — 왼쪽 얇은 선 + 유형 배지 색 */
+.c2-card { position: relative; }
+.c2-card[data-tone]::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px;
+  border-radius: 3px; background: var(--tone, rgba(255, 255, 255, .18));
+  opacity: .85;
+}
+.c2-card[data-tone="galaxy"] { --tone: #b39dff; }
+.c2-card[data-tone="nebula"] { --tone: #ff9db0; }
+.c2-card[data-tone="cluster"] { --tone: #7ee0c0; }
+.c2-card[data-tone="star"] { --tone: #ffd479; }
+.c2-card[data-tone="solar"] { --tone: #8ab6ff; }
+.c2-card[data-tone="con"] { --tone: #9fd8ff; }
+.c2-card[data-tone="meteor"] { --tone: #ffb27a; }
+.c2-card[data-tone="etc"] { --tone: #9aa6c0; }
+.c2-card[data-tone="galaxy"] .c2-type { color: #cbb8ff; }
+.c2-card[data-tone="nebula"] .c2-type { color: #ffb6c4; }
+.c2-card[data-tone="cluster"] .c2-type { color: #9fe9d0; }
+.c2-card[data-tone="star"] .c2-type { color: #ffdf9a; }
+.c2-card[data-tone="solar"] .c2-type { color: #a9c8ff; }
+body.red .c2-card[data-tone]::before { background: rgba(255, 150, 110, .8); }
+body.red .c2-card[data-tone] .c2-type { color: #ffc9b6; }
+
+/* 검색 결과 맨 위 별자리 카드 */
+.obj-card-con { border-color: rgba(159, 216, 255, .30); background: linear-gradient(160deg, rgba(90, 140, 210, .10), rgba(255, 255, 255, .02)); }
+.obj-card-con::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 3px;
+  background: #9fd8ff;
+}
+.obj-card-con { position: relative; }
+.type-tag.t-con { background: rgba(159, 216, 255, .16); color: #cbe8ff; }
+
+/* 별자리 카드의 별칭 줄 */
+.con-alias {
+  display: inline-block; margin: 2px 0 4px; padding: 2px 8px; border-radius: 99px;
+  font-size: .68rem; font-weight: 700; color: #cfe0ff; background: rgba(159, 216, 255, .10);
+  border: 1px solid rgba(159, 216, 255, .18);
+}
+.md-alias { margin-top: 6px; font-size: .76rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 5px 6px; align-items: center; }
+.md-alias span {
+  padding: 2px 8px; border-radius: 99px; background: rgba(159, 216, 255, .10);
+  border: 1px solid rgba(159, 216, 255, .18); color: #cfe0ff; font-weight: 700;
+}
+
+/* 🌌 천체 상세 창 — 표 아래에 여백 있는 설명, 「다른 이름」 영역 */
+.sm-info .sm-facts { margin-bottom: 12px; }
+.sm-info .sm-facts > div { padding: 6px 0; }
+.sm-info .sm-facts dt { color: var(--muted); }
+.sm-info .sm-desc {
+  margin: 0 0 12px; line-height: 1.78; font-size: .92rem; color: var(--text);
+  letter-spacing: -.005em; word-break: keep-all;
+}
+.sm-alias {
+  display: flex; flex-wrap: wrap; gap: 6px 7px; align-items: center;
+  margin: 2px 0 14px; padding: 10px 12px; border-radius: 12px;
+  background: rgba(159, 216, 255, .06); border: 1px solid rgba(159, 216, 255, .14);
+}
+.sm-alias .sma-label { font-size: .72rem; font-weight: 800; color: var(--muted); margin-right: 2px; }
+.sm-alias .sma-chip {
+  padding: 3px 9px; border-radius: 99px; font-size: .76rem; font-weight: 700;
+  color: #dfe9ff; background: rgba(140, 180, 255, .12); border: 1px solid rgba(140, 180, 255, .20);
+}
+body.red .sm-alias { background: rgba(255, 150, 110, .05); border-color: rgba(255, 150, 110, .16); }
+body.red .sm-alias .sma-chip { color: #ffd6c6; background: rgba(255, 150, 110, .10); border-color: rgba(255, 150, 110, .22); }
+
+/* 도감 상단 4개 서브탭 — 좁은 화면에서는 2×2 격자 (IMG_2806) */
+@media (max-width: 620px) {
+  .cat-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    width: 100%; overflow: visible;
+  }
+  .cat-tab { justify-content: center; padding: 9px 8px; font-size: .8rem; min-width: 0; }
+  .cat-tab .cat-tab-num { font-size: .62rem; padding: 1px 6px; }
+}
+
+/* 하단 탭바 스와이프 — 손가락을 따라 살짝 흔들리는 피드백 */
+.tabbar { touch-action: pan-y; }
+.tabbar.is-swiping { background-image: linear-gradient(90deg, rgba(255, 212, 121, .10), rgba(159, 216, 255, .12)); }
+.tabbar.is-swiping .tab-item { transition: transform .12s ease-out; }
+body.red .tabbar.is-swiping { background-image: linear-gradient(90deg, rgba(255, 150, 110, .10), rgba(255, 120, 90, .12)); }
+
+/* 천문학사 — 천문학자별 보기 */
+.history-views { display: flex; gap: 6px; margin: 0 0 10px; flex-wrap: wrap; }
+.who-item .who-ach { margin: 8px 0 0; padding: 8px 0 0; border-top: 1px dashed var(--border); }
+.who-item .who-ach:first-of-type { border-top: 0; padding-top: 0; }
+.who-ach .wa-when { display: inline-block; margin-right: 7px; font-size: .72rem; font-weight: 800; color: var(--accent); }
+.who-ach b { font-size: .92rem; }
+.who-ach p { margin: 3px 0 0; color: var(--muted); font-size: .86rem; line-height: 1.65; }
+.tl-who { margin: 4px 0 0; font-size: .78rem; color: #9fd8ff; font-weight: 700; }
+.timeline-empty { color: var(--muted); font-size: .9rem; padding: 14px 4px; }
+body.red .tl-who { color: #ffc9b6; }
+
+/* 대표 도감·검색 카드도 종류별 포인트 색 (v3.121) */
+.obj-card[data-tone] { position: relative; }
+.obj-card[data-tone]::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px;
+  border-radius: 3px; background: var(--tone, rgba(255, 255, 255, .2)); opacity: .9;
+}
+.obj-card[data-tone="galaxy"] { --tone: #b39dff; }
+.obj-card[data-tone="nebula"] { --tone: #ff9db0; }
+.obj-card[data-tone="cluster"] { --tone: #7ee0c0; }
+.obj-card[data-tone="star"] { --tone: #ffd479; }
+.obj-card[data-tone="solar"] { --tone: #8ab6ff; }
+.obj-card[data-tone="meteor"] { --tone: #ffb27a; }
+.obj-card[data-tone="etc"] { --tone: #9aa6c0; }
+body.red .obj-card[data-tone]::before { background: rgba(255, 150, 110, .8); }
+
+/* v3.121 — 전천 지도 시간 도크: 360~390px 에서 「지금」 칩과 시간 다이얼이 겹치던 문제.
+   좁은 화면에서는 시계 아래로 빠른 칩(◀/▶·일몰부터·지금)을 한 줄 더 두고,
+   오른쪽 다이얼과 사이를 8px 띄웁니다. 칩이 넘치면 다음 줄로 접힙니다. */
+@media (max-width: 400px) {
+  .tm-dock {
+    grid-template-columns: 42px minmax(0, 1fr) 50px;
+    column-gap: 8px;
+  }
+  .tm-readout {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+  }
+  .tm-quick { flex-wrap: wrap; row-gap: 3px; max-width: 100%; }
+  .tm-readout .tm-clock { font-size: .86rem; }
+  .tm-dial { width: 50px; }
+  .tm-dial svg { width: 48px; height: 38px; }
+  .tm-dial-val { font-size: .55rem; }
+}

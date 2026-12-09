@@ -137,7 +137,9 @@ def run():
         print('local', BASE)
 
     # ------------------------------------------------------------- A · 파일
-    ok('A1 app.js — 판 %s' % VER, VER == 'PARALLAX v3.120', VER)
+    _mm = re.match(r'PARALLAX v(\d+)\.(\d+)$', VER)
+    _vnum = (int(_mm.group(1)), int(_mm.group(2))) if _mm else (0, 0)
+    ok('A1 app.js — 판 %s (v3.120 이상)' % VER, _vnum >= (3, 120), VER)
     ok('A2 sw.js — VERSION 2026-12-09.11 이상',
        re.fullmatch(r'\d{4}-\d{2}-\d{2}\.\d+', _swv) is not None and
        ((_swv.split('.')[0], int(_swv.split('.')[1])) >= ('2026-12-09', 11)), _swv)
@@ -163,7 +165,7 @@ def run():
        'function nowSkyLabel(' in _app and "return '흐림';" in _app
        and "return '구름 많음';" in _app and "return '비';" in _app
        and "'고도 좋음 · ' + skyNow" in _app)
-    ok('A9 README — %s 기록' % VER_RD, VER_RD in _rd and '상태바' in _rd.split('\n')[0:6][0] + _rd[:4000])
+    ok('A9 README — %s 기록' % VER_RD, VER_RD in _rd and _rd.lstrip().startswith('##') )
     for name in PAGES:
         txt = (ROOT / name).read_text(encoding='utf-8')
         ok('A10 %s — %s' % (name, VER), VER in txt)

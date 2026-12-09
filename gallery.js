@@ -255,6 +255,22 @@
     return out;
   }
 
+  /* v3.121 — 🌈 컬러 우선 후보. 별·은하·성운 모두 DSS2 **컬러** 합성을 SkyView 단색보다
+     먼저 시도합니다. 실패하면 기존 단색 후보들이 이어서 채웁니다. */
+  function colorCandidates(d) {
+    if (isSolarSystem(d) || d.ra == null || d.dec == null) return [];
+    var size = fovFor(d);
+    var u = hipsUrl(d, 'DSS2/color', size, 480, 480);
+    if (!u) return [];
+    return [{
+      src: u, thumb: u,
+      title: d.label + ' · 실제 하늘 (가시광 컬러 · DSS2)',
+      credit: 'CDS HiPS · Digitized Sky Survey 2 컬러 합성 (STScI) · 좌표 기반 실제 촬영',
+      link: hipsUrl(d, 'DSS2/color', size, 1024, 1024),
+      rank: 150, hips: true, to: 16000
+    }];
+  }
+
   function surveyCandidates(d) {
     if (isSolarSystem(d) || d.ra == null || d.dec == null) return [];
     var size = fovFor(d);
@@ -486,7 +502,8 @@
         credit: '사진: ' + (e.mission || 'NASA') + ' · ' + (e.credit || '') +
           (e.date && e.date !== '—' ? ' (' + e.date + ')' : ''),
         link: e.nasa ? 'https://images.nasa.gov/details/' + encodeURIComponent(e.nasa) : '',
-        rank: 1
+        /* v3.121 — 로컬 사진도 DSS(단색)면 컬러 DSS2(rank 150)보다 뒤로 — 첫 사진이 컬러가 되게 */
+        rank: e.survey ? 180 : 1
       });
     }
     return out;
@@ -693,7 +710,9 @@
 
     function start() {
       var local = localCandidates(d);
-      local.forEach(function (c, i) { c.rank = i; });
+      /* v3.121 — 각 후보가 정한 rank 를 지킵니다(단색 DSS 는 180, 컬러 NASA 는 1 등).
+         rank 가 없는 후보만 순서대로 0,1,2… 를 줍니다. */
+      local.forEach(function (c, i) { if (c.rank == null) c.rank = i; });
 
       runQueue(local, 5, stop, addItem).then(function () {
         if (stop()) return null;
@@ -767,6 +786,12 @@
           return runQueue(hc, 3, stop, addItem);
         }
         return null;
+      }).then(function () {
+        if (stop()) return null;
+        /* v3.121 — 컬러 사진을 단색 SkyView보다 먼저 (카드·상세 창의 첫 사진이 컬러가 되게) */
+        var cc = colorCandidates(d);
+        cc.forEach(function (c) { c.rank = 150; });
+        return runQueue(cc, 2, stop, addItem);
       }).then(function () {
         if (stop()) return null;
         // 별자리는 이미 5장 이상이면 SkyView(느리고 가끔 막힘)를 건너뜁니다.

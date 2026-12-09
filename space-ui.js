@@ -911,6 +911,7 @@
       '    <span class="sm-kind" id="smKind">NASA</span>' +
       '    <h3 id="smTitle">—</h3>' +
       '    <dl class="sm-facts" id="smFacts"></dl>' +
+      '    <div class="sm-alias" id="smAlias" hidden></div>' +
       '    <p class="sm-desc" id="smDesc"></p>' +
       '    <div class="sm-actions" id="smActions"></div>' +
       '    <p class="sm-src" id="smSrc"></p>' +
@@ -1077,7 +1078,7 @@
     box.id = 'cat2';
     box.innerHTML =
       '<div class="cat2-head">' +
-      '  <div><h3>🌌 하늘 전체 도감 <span class="cat2-badge" id="c2total">' + SC.meta.count.toLocaleString('en-US') + '종</span></h3>' +
+      '  <div><h3>🌌 전체 도감 <span class="cat2-badge" id="c2total">' + SC.meta.count.toLocaleString('en-US') + '종</span></h3>' +
       '  <p>메시에 110종 전체 + NGC/IC 전체 + 6등급보다 밝은 별 + 외계행성계까지, 공개 카탈로그(OpenNGC·HYG·NASA/IPAC)의 좌표를 그대로 담았습니다. 카드를 누르면 상세 정보와 찾기 버튼이 열립니다. <b>내장 ' + (SC.meta.count || 0).toLocaleString('en-US') + '종은 인터넷 없이도, 온라인 확장까지는 2만 3천여 종을 한자리에서 찾아볼 수 있습니다.</b></p></div>' +
       '</div>' +
       '<div class="cat2-controls">' +
@@ -1102,7 +1103,13 @@
     refreshConOptions();
 
     $('#c2q').addEventListener('input', debounce(function (e) { C2.q = e.target.value.trim().toLowerCase(); C2.page = 0; renderCat2(); }, 160));
-    $('#c2q').addEventListener('focus', function () { loadCatalogIndex(); });
+    $('#c2q').addEventListener('focus', function () { loadCatalogIndex(); if (window.StarIndex) StarIndex.load(); });
+    $('#c2q').addEventListener('input', function () { if (window.StarIndex) StarIndex.load(); });
+    if (window.StarIndex) StarIndex.onReady(function (ok) {
+      if (!ok) return;
+      updateCatalogCount(C2.rows.length);
+      if (C2.q) renderCat2();
+    });
     $('#c2con').addEventListener('change', function (e) { C2.con = e.target.value; C2.page = 0; renderCat2(); });
     $('#c2sort').addEventListener('change', function (e) { C2.sort = e.target.value; C2.page = 0; renderCat2(); });
     $('#c2chips').addEventListener('click', function (e) {
@@ -1145,6 +1152,12 @@
 
   function findRow(id) {
     for (var i = 0; i < C2.rows.length; i++) if (C2.rows[i].i === id) return C2.rows[i];
+    /* v3.121 — HYG 11만 6천 별 색인에서도 찾습니다. */
+    if (window.StarIndex && StarIndex.ready) {
+      var st = StarIndex.find(String(id || ''));
+      if (st) return { i: st.i, ko: st.ko, nm: st.nm, en: st.en, t: st.t, m: st.m, c: st.c,
+        s: null, M: '', ch: -1, dec: st.dec, o: st, star: true };
+    }
     return null;
   }
 
@@ -1165,19 +1178,50 @@
   }
 
   function updateCatalogCount(n) {
+    var stars = (window.StarIndex && StarIndex.ready) ? StarIndex.indexed() : 0;
+    var all = n + stars;
     var badge = $('#c2total');
-    if (badge) badge.textContent = '전체 ' + n.toLocaleString('en-US') + '종';
+    if (badge) {
+      badge.textContent = '전체 ' + all.toLocaleString('en-US') + '종';
+      badge.title = '도감 ' + n.toLocaleString('en-US') + '종 + HYG 별 ' + stars.toLocaleString('en-US') +
+        '종 (HYG 116,006별 중 이미 도감에 있는 별은 한 번만) — 검색하면 모두 찾을 수 있습니다';
+    }
     var tot = document.querySelector('.views-meta-catalog, #tabCatalogMeta');
-    if (tot) tot.textContent = n.toLocaleString('en-US');
+    if (tot) tot.textContent = all.toLocaleString('en-US');
   }
+
+  /* 내장 도감의 별 이름 — 확장 목록의 「별 Vega」가 「베가」와 겹치면 카드는 내장 하나만 냅니다. */
+  var BUILT_STAR_KEYS = null;
+  function builtStarKeys() {
+    if (BUILT_STAR_KEYS) return BUILT_STAR_KEYS;
+    BUILT_STAR_KEYS = {};
+    (SC.items || []).forEach(function (o) {
+      if (o.k !== 's') return;
+      [o.en, o.ko, o.i, o.en ? '별 ' + o.en : ''].forEach(function (v) {
+        var k = qnorm(v);
+        if (k) BUILT_STAR_KEYS[k] = o.i;
+      });
+    });
+    return BUILT_STAR_KEYS;
+  }
+
+  function isStarRow(r) { return r && (r.t === 'star' || r.t === 'var' || r.t === 'dstar'); }
 
   function mergeIndex(idx) {
     var per = (C2.manifest && C2.manifest.chunkSize) || 800;
     var added = 0;
+    var built = builtStarKeys();
     for (var p = 0; p < idx.items.length; p++) {
       var r = indexRow(idx.items[p], p, per);
       /* 내장 목록에 있으면 한국어 이름·설명을 그대로 씁니다 — 색인의 번호로 덮어쓰지 않습니다. */
       if (C2.byId[r.i]) continue;
+      /* v3.121 — 별은 이름으로 중복을 제거합니다(「별 Vega」 vs 「베가」).
+         같은 카드가 두 번 나오면 검색 결과가 지저분해집니다. */
+      if (isStarRow(r)) {
+        var dupKey = qnorm(r.en || '');
+        if (dupKey && built[dupKey]) continue;
+        if (built[qnorm(String(r.i).replace(/^별\s*/, ''))]) continue;
+      }
       C2.rows.push(r);
       C2.byId[r.i] = r;
       added += 1;
@@ -1309,6 +1353,19 @@
 
   function magOf(r) { return (r.m == null || r.m >= 90) ? 99 : r.m; }
 
+  /* v3.121 — 천체 종류별 카드 포인트 색 (레드라이트에서는 CSS 가 붉은 계열로 바꿉니다). */
+  function toneOf(t) {
+    t = String(t || '');
+    if (/^G/.test(t)) return 'galaxy';
+    if (/Neb|HII|PN|RfN|EmN|DrkN|SNR|Cl\+N/.test(t)) return 'nebula';
+    if (/OCl|GCl|\*Ass/.test(t)) return 'cluster';
+    if (/star|var|dstar|exo/.test(t)) return 'star';
+    if (/planet|dwarf|moon|sun/.test(t)) return 'solar';
+    if (t === 'con') return 'con';
+    if (t === 'meteor') return 'meteor';
+    return 'etc';
+  }
+
   /* 검색어 정리 — 공백을 지우고 소문자로. 「NGC 0891」·「NGC891」·「ngc891」을 같게 봅니다. */
   function qnorm(s) {
     return String(s == null ? '' : s).toLowerCase()
@@ -1319,6 +1376,14 @@
   /** 한 항목의 검색 열쇠들 — 카탈로그 번호 · 한국어 이름 · 영문 이름 · 메시에 번호 · 설명 */
   function rowKeys(o) {
     var keys = [o.i, o.M, o.nm, o.ko, o.en];
+    /* v3.121 — 기존 도감 별의 다른 이름(HIP/HD·바이어·한글 별칭)과 별자리 이름·별칭. */
+    if (window.StarIndex && StarIndex.ready) {
+      keys = keys.concat(StarIndex.aliasesOf('e', o.i), StarIndex.aliasesOf('b', o.i));
+    }
+    if (o.c) {
+      var A = window.CON_ALIAS && window.CON_ALIAS[o.c];
+      if (A) keys = keys.concat([A.ko, A.en], A.a || []);
+    }
     return keys.filter(Boolean).map(qnorm);
   }
 
@@ -1331,6 +1396,16 @@
     var n = qnorm(q);
     var m = n.match(/^(?:메시에|messier|m)(\d{1,3})$/);
     return m ? Number(m[1]) : null;
+  }
+
+  /* HYG 11만 6천 별 색인 결과 — 「HIP 1234」·「거문고자리」·별 이름으로 찾을 때.
+     도감에 이미 있는 별은 색인에서 빠져 있어 카드가 두 번 나오지 않습니다. */
+  function starRowsFor(q) {
+    if (!q || !window.StarIndex || !StarIndex.ready) return [];
+    return StarIndex.search(q, 60).map(function (st) {
+      return { i: st.i, ko: st.ko, nm: st.nm, en: st.en, t: st.t, m: st.m, c: st.c,
+        s: null, M: '', ch: -1, dec: st.dec, o: st, star: true };
+    });
   }
 
   function catFiltered() {
@@ -1354,6 +1429,12 @@
       if (o.x && qnorm(o.x).indexOf(nq) >= 0) return true;
       return false;
     });
+    /* 별 색인 결과 — 유형 필터가 항성 계열이거나 없을 때만 붙입니다. */
+    if (q && (!groups || groups.indexOf('star') >= 0)) {
+      var have = {};
+      out.forEach(function (o) { have[o.i] = 1; });
+      starRowsFor(q).forEach(function (r) { if (!have[r.i]) out.push(r); });
+    }
     if (C2.sort === 'm') out.sort(function (a, b) { return (a.M ? 0 : 1) - (b.M ? 0 : 1) || magOf(a) - magOf(b); });
     else if (C2.sort === 'mag') out.sort(function (a, b) { return magOf(a) - magOf(b); });
     else if (C2.sort === 'name') out.sort(function (a, b) { return (a.nm || a.i).localeCompare(b.nm || b.i, 'ko'); });
@@ -1402,7 +1483,7 @@
     grid.innerHTML = slice.map(function (o) {
       var t = TYPE_KO[o.t] || TYPE_LABEL[o.t] || o.t;
       var nm = o.nm || displayId(o.i);
-      return '<article class="c2-card" data-c2="' + esc(o.i) + '" tabindex="0" role="button" aria-label="' + esc(nm) + ' 상세">' +
+      return '<article class="c2-card" data-c2="' + esc(o.i) + '" data-tone="' + toneOf(o.t) + '" tabindex="0" role="button" aria-label="' + esc(nm) + ' 상세">' +
         '<div class="c2-top"><span class="c2-name">' + esc(nm) + '</span>' +
         (o.M ? '<span class="c2-m">' + esc(o.M) + '</span>' : '') + '</div>' +
         '<div class="c2-meta"><span class="c2-type">' + esc(t) + '</span>' +
@@ -1477,10 +1558,19 @@
     /* v3.110 — 제목에 메시에 번호를 함께: 「전갈자리 구상성단 (M4)」 */
     $('#smTitle').textContent = nmMain + (o.M ? ' (' + displayId(o.M) + ')' : '') +
       (o.en && o.en !== o.ko && o.en !== nmMain ? ' · ' + o.en : '');
+    /* v3.121 — 절대등급 M = m − 5(log10 d[pc] − 1). 거리(광년)가 있는 천체만 계산합니다. */
+    var absM = null;
+    if (typeof o.d === 'number' && o.d > 0 && o.m != null && o.m < 90) {
+      var pc = o.d / 3.26156;
+      absM = o.m - 5 * (Math.log10(pc) - 1);
+    } else if (o.absm != null) {
+      absM = o.absm;
+    }
     var rows = [
       ['적경 (J2000)', o.ra != null ? fmtRA(o.ra) : '—'],
       ['적위 (J2000)', o.dec != null ? fmtDec(o.dec) : '—'],
       ['겉보기 등급', o.m == null || o.m >= 90 ? '—' : (o.m > 0 ? '+' : '') + o.m.toFixed(2) + '등'],
+      ['절대 등급', absM == null ? '—' : (absM > 0 ? '+' : '') + absM.toFixed(2) + '등'],
       ['별자리', o.c ? conName(o.c) : '—'],
       ['거리', o.d ? (o.d >= 1000000 ? (o.d / 1000000).toFixed(2) + '백만 광년' : o.d >= 1000 ? Math.round(o.d).toLocaleString('en-US') + '광년' : o.d + '광년') : '—'],
       ['겉보기 크기', o.s ? (o.s >= 60 ? (o.s / 60).toFixed(2) + '°' : o.s.toFixed(1) + '′') : '—'],
@@ -1494,6 +1584,25 @@
       if (g2.why) rows.push(['참고', g2.why]);
     }
     $('#smFacts').innerHTML = rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
+    /* v3.121 — 「다른 이름」 — 한글·영문·바이어·HIP/HD 를 한곳에 모아 보여 줍니다(검색도 같은 이름으로 됩니다). */
+    var aliasNames = [];
+    if (o.ko && o.ko !== nmMain) aliasNames.push(o.ko);
+    if (o.en && o.en !== nmMain && aliasNames.indexOf(o.en) < 0) aliasNames.push(o.en);
+    if (window.StarIndex) {
+      StarIndex.aliasesOf('b', o.i).concat(StarIndex.aliasesOf('e', o.i)).forEach(function (v) {
+        if (v && v !== nmMain && aliasNames.indexOf(v) < 0) aliasNames.push(v);
+      });
+    }
+    if (o.bf && aliasNames.indexOf(o.bf) < 0) aliasNames.push(o.bf);
+    if (o.hip && aliasNames.indexOf('HIP ' + o.hip) < 0) aliasNames.push('HIP ' + o.hip);
+    if (o.hd && aliasNames.indexOf('HD ' + o.hd) < 0) aliasNames.push('HD ' + o.hd);
+    var aliasEl = document.getElementById('smAlias');
+    if (aliasEl) {
+      aliasEl.innerHTML = aliasNames.length
+        ? '<span class="sma-label">다른 이름</span>' + aliasNames.map(function (v) { return '<span class="sma-chip">' + esc(v) + '</span>'; }).join('')
+        : '';
+      aliasEl.hidden = !aliasNames.length;
+    }
     var desc = o.x || '';
     var tdesc = {
       G: '은하입니다. 수백만~수억 광년 밖의 거대한 별의 집합으로, 밝은 중심과 나선팔·먼지띠가 보입니다.',
@@ -2802,7 +2911,14 @@
     // 전체 도감(내장 2,589종 + 확장) 항목의 상세 카드를 id로 엽니다 — 도감 퀴즈 결과 등에서 사용
     openCatalogObject: function (id) {
       var row = findRow(String(id || ''));
-      if (!row) return false;
+      if (!row) {
+        /* v3.121 — HYG 11만 6천 별 색인(HIP/HD/HYG 번호)의 별도 같은 카드로 엽니다. */
+        if (window.StarIndex && StarIndex.ready) {
+          var st = StarIndex.find(String(id || ''));
+          if (st) { openCatalogModal(st); return true; }
+        }
+        return false;
+      }
       resolveObject(row, function (o) { if (o) openCatalogModal(o); });
       return true;
     },
@@ -2828,6 +2944,12 @@
           if (rank > 2) continue;
         }
         hits.push({ o: o, rank: rank });
+      }
+      /* v3.121 — HYG 11만 6천 별 색인에서도 찾습니다(번호·이름). */
+      if (window.StarIndex && StarIndex.ready) {
+        StarIndex.search(q, lim).forEach(function (st) {
+          hits.push({ o: { i: st.i, nm: st.nm, en: st.en, M: '', t: st.t, c: st.c, m: st.m, ch: -1, star: true }, rank: 0 });
+        });
       }
       hits.sort(function (a, b) {
         if (messAll || messNo != null) {
@@ -2855,8 +2977,12 @@
       });
       return true;
     },
-    /* 확장 목록을 미리 받아 둡니다(라이브뷰 검색이 2만 3천여 종까지 찾도록). */
-    loadIndex: function () { return loadCatalogIndex(); },
+    /* 확장 목록을 미리 받아 둡니다(라이브뷰 검색이 2만 3천여 종 + HYG 11만 6천 별까지 찾도록). */
+    loadIndex: function () {
+      if (window.StarIndex) StarIndex.load();
+      return loadCatalogIndex();
+    },
+    starsIndexed: function () { return window.StarIndex ? StarIndex.indexed() : 0; },
     catalogCount: function () { return C2.rows.length; },
     openGallery: function () {
       closeAll();
