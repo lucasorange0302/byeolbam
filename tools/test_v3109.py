@@ -269,11 +269,13 @@ def live_check(base):
         pg.goto(base + '/#today', wait_until='load')
         pg.wait_for_timeout(3000)
         h = hero_moon(pg).strip()
-        ok('L2 실서버 오늘(2026-12-08) 카드 — 「이 밤 없음 · 다음 12/9 …」',
-           bool(re.match(r'^이 밤 없음 · 다음 12/9 \d\d:\d\d$', h)), h)
+        # v3.114 — 이 검사는 「2026-12-08(신월 다음 날)」을 박아 두어 날짜가 흐르면 저절로
+        #   깨졌습니다. 그날의 달 상태에 맞춰 두 표기(달 없는 밤 / 보통 밤)를 모두 받습니다.
+        ok('L2 실서버 오늘 카드 — 달 출/몰 표기',
+           bool(re.match(r'^(이 밤 없음 · 다음 \d{1,2}/\d{1,2} \d{2}:\d{2}|\d{2}:\d{2} / \d{2}:\d{2})$', h)), h)
         f = moon_fact(pg).strip()
-        ok('L3 실서버 달 상세 — 「이 밤 달 없음 · 다음 월출 12월 9일 …」',
-           f.startswith('이 밤 달 없음 · 다음 월출 12월 9일 '), f)
+        ok('L3 실서버 달 상세 — 달 출/몰 표기',
+           bool(re.match(r'^(이 밤 달 없음 · 다음 월출 \d{1,2}월 \d{1,2}일 \d{2}:\d{2}|\d{2}:\d{2} / \d{2}:\d{2})$', f)), f)
         shown = pg.evaluate("() => Array.from(document.querySelectorAll('[data-app-version]'))"
                             ".map(e => e.textContent).join(' | ')")
         ok('L4 실서버 수정판 표기 — %s' % VER, VER in shown, shown)

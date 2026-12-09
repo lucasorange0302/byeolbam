@@ -743,7 +743,9 @@
       if (pos.hor.alt >= 25) { why = dirName(pos.hor.az) + ' ' + Math.round(pos.hor.alt) + '°'; stateLabel = sunAlt > 0 ? '낮 하늘' : '지금 좋음'; }
       else if (pos.hor.alt >= 8) { why = dirName(pos.hor.az) + ' ' + Math.round(pos.hor.alt) + '°'; stateLabel = sunAlt > 0 ? '낮 하늘' : '낮은 하늘'; }
       else if (pos.hor.alt >= 0) { why = dirName(pos.hor.az) + ' ' + Math.round(pos.hor.alt) + '°'; stateLabel = '지평선'; }
-      else if (ni.riseJd && ni.riseJd > jd) { why = A.fmtClock(ni.riseJd) + ' 뜸'; stateLabel = '곧 뜸'; }
+      /* v3.114 — 「곧 뜸」은 8시간 뒤에 뜨는 대상에도 붙어 오해를 샀습니다(2026-12-09
+         12:00 점검에서 남긴 판단). 아직 지평선 아래라는 사실만 정확히 적습니다. */
+      else if (ni.riseJd && ni.riseJd > jd) { why = A.fmtClock(ni.riseJd) + ' 뜸'; stateLabel = '뜨기 전'; }
       else { why = '최고 ' + Math.round(ni.maxAlt) + '° · ' + A.fmtClock(ni.maxJd); stateLabel = '밤중'; }
       if (o.group === 'meteor') why = '복사점 ' + why;
 
@@ -5592,7 +5594,15 @@
       const bx = align === 'center' ? { x: x - w / 2, y: y - 9, w: w, h: 13 } : { x: x, y: y - 9, w: w, h: 13 };
       for (let i = 0; i < labelBoxes.length; i++) {
         const b = labelBoxes[i];
-        if (bx.x < b.x + b.w && bx.x + bx.w > b.x && bx.y < b.y + b.h && bx.y + bx.h > b.y) return false;
+        /* v3.114 — 같은 줄에 나란히 놓인 이름표가 **맞닿아 한 낱말처럼** 읽히던 것
+           (2026-12-09 14:00 점검 — 「카우스 아우스트랄리스」+「나비성단」 이
+            「카우스 아우스트랄리스나비성단」 으로 보였습니다).
+           상자 경계가 0px 로 딱 붙어도 통과해 실제 글자 잉크가 겹쳤습니다.
+           같은 줄(세로 중심 차 6px 이내)일 때만 좌우 3px 여유를 두고 겹침을 봅니다 —
+           위아래로 나뉜 이름표는 지금처럼 그대로 둡니다. */
+        const mx = Math.abs((bx.y + bx.h / 2) - (b.y + b.h / 2)) < 6 ? 3 : 0;
+        if (bx.x - mx < b.x + b.w && bx.x + bx.w + mx > b.x &&
+          bx.y < b.y + b.h && bx.y + bx.h > b.y) return false;
       }
       labelBoxes.push(bx);
       ctx.textAlign = align === 'center' ? 'center' : 'left';
@@ -6757,7 +6767,7 @@
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '23';
+  const APP_PATCH = '24';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;

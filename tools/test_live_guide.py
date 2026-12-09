@@ -54,10 +54,20 @@ JS_PRELUDE = """
   try { window.DeviceOrientationEvent.requestPermission = undefined; } catch (e) {}
   try { window.DeviceMotionEvent.requestPermission = undefined; } catch (e) {}
   window.__mod360 = (v) => ((v % 360) + 360) % 360;
-  window.__pose = (az, alt, heading) => ({
-    alpha: window.__mod360(360 - az), beta: 90 + alt, gamma: 0,
-    heading: window.__mod360(heading == null ? az : heading)
-  });
+  /* v3.114 — v3.92 부터 앱은 나침반(자북) 값을 자북 편각만큼 진북으로 옮깁니다.
+     이 도구는 오랫동안 자세의 heading 을 **진북 방위**로 넣어 왔기 때문에, 앱이 그 값을
+     한 번 더 보정해 목표에서 약 9°(서울 편각) 어긋난 자리에 섰습니다 — F(도착 강조)만
+     계속 FAIL(잔차 7.8~8.5°) 이었습니다. 이제 앱이 실제로 받는 값처럼 자북으로 바꿔 넣습니다. */
+  window.__decl = () => {
+    try { return L.magDecl() ? (L.declination() || 0) : 0; } catch (e) { return 0; }
+  };
+  window.__pose = (az, alt, heading) => {
+    const D = window.__decl();
+    return {
+      alpha: window.__mod360(360 - az), beta: 90 + alt, gamma: 0,
+      heading: window.__mod360((heading == null ? az : heading) - D)
+    };
+  };
   /* 센서 트래킹을 켜고 지정한 자세로 정착시킵니다(실제 onOrientation·onMotion 경로). */
   window.__track = (az, alt, frames) => {
     L.disableSensor(true); L.enableSensor(); L.pause();
