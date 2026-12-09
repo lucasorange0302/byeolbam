@@ -116,8 +116,9 @@ def run(base):
     ok('A3 상세 창 aim 클릭 — closeModal → aimObject', "ev.target.closest('[data-obj-aim]')" in _app
        and 'aimObject(objAim.getAttribute' in _app)
     ok('A4 styles.css — .md-aim-row', '.md-aim-row {' in _css)
-    ok('A5 버전 표기 %s' % VER, VER == 'PARALLAX v3.112', VER)
-    ok('A6 sw.js VERSION 2026-12-09.1', _sw == '2026-12-09.1', _sw)
+    # A5·A6 은 판 번호를 박지 않고 지금 값의 형식만 봅니다(배포마다 깨지던 검사 — v3.112 회차 정리)
+    ok('A5 버전 표기 형식 %s' % VER, bool(re.fullmatch(r'PARALLAX v3\.\d{2,3}', VER)), VER)
+    ok('A6 sw.js VERSION 형식', bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}\.\d+', _sw)), _sw)
     for f in PAGES:
         s = (ROOT / f).read_text(encoding='utf-8')
         ok('A7 %s — %s' % (f, VER), VER in s, VER)

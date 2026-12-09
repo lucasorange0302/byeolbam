@@ -1403,6 +1403,9 @@
     }
     box.innerHTML = recs.map(function (r) {
       const o = r.obj;
+      /* v3.113 — 행성 등급은 「지금 행성」 표처럼 그 시각 계산값을 씁니다. 예전엔 카탈로그 평균값
+         (금성 -4.2)을 써서 같은 화면의 표(-4.6)와 다른 숫자가 나란히 보였습니다. */
+      const mg = (o.dynamic && r.pos && typeof r.pos.mag === 'number') ? r.pos.mag : o.mag;
       const flags = (r.flags || []).map(function (f) {
         return '<span class="flag' + (f === '달빛 주의' ? ' flag-warn' : '') + '">' + esc(f) + '</span>';
       }).join('');
@@ -1411,7 +1414,7 @@
         '<span class="state-tag">' + esc(r.state) + '</span>' +
         '<div class="t-sub">' + esc(o.brief) + '</div>' +
         (flags ? '<div class="t-flags">' + flags + '</div>' : '') + '</div>' +
-        '<div class="t-geo">' + esc(r.why) + '<br><span class="small">' + (o.mag > 0 ? '+' : '') + nf(o.mag, 1) + '등</span>' +
+        '<div class="t-geo">' + esc(r.why) + '<br><span class="small">' + (mg > 0 ? '+' : '') + nf(mg, 1) + '등</span>' +
         '<br><button class="aim-btn" data-aim="' + esc(o.id) + '" type="button">🎯 라이브뷰에서 찾기</button></div>' +
         '</div>';
     }).join('');
@@ -4273,7 +4276,8 @@
     if (aim.arrived) {
       ctx.font = '800 ' + Math.round(12 * dpr) + 'px system-ui, sans-serif';
       ctx.fillStyle = 'rgba(' + col + ',.98)';
-      ctx.fillText('🎯 찾았어요!', x, y - R - 12 * dpr);
+      /* 지평선 아래 대상은 방향만 맞은 것이라 「찾았어요!」 대신 「방향 도착」 (v3.113) */
+      ctx.fillText(g.below ? '🎯 방향 도착' : '🎯 찾았어요!', x, y - R - 12 * dpr);
     }
     if (aim.name) {
       ctx.font = '700 ' + Math.round(11 * dpr) + 'px system-ui, sans-serif';
@@ -4322,8 +4326,10 @@
       bar.classList.toggle('is-inview', g.inView && !aim.arrived);
       bar.classList.toggle('is-arrived', aim.arrived);
     }
+    /* v3.113 — 지평선 아래 대상: 방향은 맞았지만 그 자리에 천체가 없으므로 「찾았어요!」가 아니라
+       「방향 도착」. 뒤에 「· 지평선 아래」가 붙습니다. (2026-12-09 09:00 점검에서 남긴 관찰) */
     const stateTxt = aim.arrived
-      ? '찾았어요!'
+      ? (g.below ? '방향 도착' : '찾았어요!')
       : (g.inView ? '시야 안 · 남은 ' : '시야 밖 · 남은 ') + nf(g.angDist, 0) + '°';
     if (aim.stateKey !== stateTxt) {
       aim.stateKey = stateTxt;
@@ -6751,7 +6757,7 @@
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '22';
+  const APP_PATCH = '23';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
