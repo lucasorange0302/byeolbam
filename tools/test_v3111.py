@@ -246,7 +246,8 @@ def run(base):
     for f in PAGES:
         s = (ROOT / f).read_text(encoding='utf-8')
         ok('F1 %s — %s' % (f, VER), VER in s, VER)
-    ok('F2 sw.js VERSION', _sw == '2026-12-08.3', _sw)
+    # 배포마다 캐시 판이 오르므로 값은 박지 않고 형식만 봅니다(2026-12-09).
+    ok('F2 sw.js VERSION 형식', bool(re.fullmatch(r'\d{4}-\d{2}-\d{2}\.\d+', _sw)), _sw)
     readme = (ROOT / 'README.md').read_text(encoding='utf-8')
     ok('F3 README v3.111 항목', 'v3.111' in readme, readme[:60])
 

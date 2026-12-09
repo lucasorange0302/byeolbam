@@ -199,6 +199,10 @@ def run(base):
         pg3 = ctx2.new_page()
         pg3.goto(base + '/mobile.html#live', wait_until='load')
         pg3.wait_for_timeout(3000)
+        # 날짜가 흐르면 이 검사가 저절로 깨집니다 — 2026-12-08 밤을 고정해 둡니다.
+        pg3.evaluate("""() => { const el = document.getElementById('dateInput');
+            if (el) { el.value = '2026-12-08'; el.dispatchEvent(new Event('change', { bubbles: true })); } }""")
+        pg3.wait_for_timeout(1400)
         pg3.evaluate("() => SpaceUI.openAI()")
         pg3.wait_for_timeout(500)
         pg3.fill('#aiInput', '오늘 밤 달 언제 떠?')

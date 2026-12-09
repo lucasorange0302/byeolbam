@@ -5221,6 +5221,8 @@ body.au-open .cookie-float { display: none; }
 .fav-btn { white-space: nowrap; }
 .fav-btn.is-on { color: #ffd479; border-color: rgba(255, 212, 121, .55); background: rgba(255, 212, 121, .1); }
 .md-fav-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 4px; }
+.md-aim-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 2px; }
+.md-aim-row .btn { white-space: nowrap; }
 .md-fav-note { font-size: .7rem; color: var(--muted); }
 .si-actions .si-fav { margin-left: 2px; }
 

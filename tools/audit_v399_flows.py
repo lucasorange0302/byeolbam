@@ -48,9 +48,11 @@ with sync_playwright() as pw:
         got = pg.evaluate("""() => { const host = document.getElementById('objectGrid') || document.getElementById('panelObjects');
           if (!host) return null;
           const txt = host.innerText.replace(/\\s+/g, ' ');
-          const m = txt.match(/지금\\s*(\\d+)\\s*개\\s*표시/);
+          /* v3.110 — 결과 줄 문구가 「지금 N개 표시」 → 「모두 N개 중 M개 표시」 로 바뀌었습니다.
+             두 표기를 모두 읽습니다. */
+          const m = txt.match(/지금\\s*(\\d+)\\s*개\\s*표시/) || txt.match(/모두\\s*(\\d+)\\s*개\\s*중\\s*(\\d+)\\s*개\\s*표시/);
           return { n: host.querySelectorAll(':scope > *').length,
-                   shown: m ? Number(m[1]) : null, txt: txt.slice(0, 600) }; }""")
+                   shown: m ? Number(m[m.length - 1]) : null, txt: txt.slice(0, 600) }; }""")
         ok('도감 검색 「%s」 — 결과 %s' % (q, got['shown'] if got else '?'),
            bool(done and got and (got['shown'] or 0) >= 1 and want in got['txt']), got)
 

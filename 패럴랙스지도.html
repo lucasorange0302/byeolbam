@@ -5292,6 +5292,8 @@ body.au-open .cookie-float { display: none; }
 .fav-btn { white-space: nowrap; }
 .fav-btn.is-on { color: #ffd479; border-color: rgba(255, 212, 121, .55); background: rgba(255, 212, 121, .1); }
 .md-fav-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 4px; }
+.md-aim-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0 2px; }
+.md-aim-row .btn { white-space: nowrap; }
 .md-fav-note { font-size: .7rem; color: var(--muted); }
 .si-actions .si-fav { margin-left: 2px; }
 
@@ -6045,7 +6047,7 @@ body.red .more-item-lead .mi-ico { background: rgba(255, 106, 61, .16); }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.111</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.112</p>
         </div>
       </div>
     </div>
@@ -17005,6 +17007,10 @@ window.SkyHist = (function () {
       )) +
       '</div>' +
       '<div class="md-now">' + nowLine + '</div>' +
+      /* v3.112 — 상세 창에서도 바로 「🎯 라이브뷰에서 찾기」 (카드·전체 도감 모달과 같은 이름) */
+      '<div class="md-aim-row">' +
+        '<button class="btn btn-primary btn-sm" type="button" data-obj-aim="' + esc(o.id) + '">🎯 라이브뷰에서 찾기</button>' +
+      '</div>' +
       /* v3.87 — 로그인하면 계정에 담아 두는 천체 즐겨찾기 */
       (window.SkyFav ? '<div class="md-actions md-fav-row">' + SkyFav.button({
         id: 'cat:' + o.id, name: o.name, sub: (o.sub || '') + (o.type ? ' · ' + o.type : ''),
@@ -21790,7 +21796,7 @@ window.SkyHist = (function () {
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '21';
+  const APP_PATCH = '22';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -26602,6 +26608,9 @@ window.SkyHist = (function () {
       if (conAim) { closeModal(); aimAt('con', conAim.getAttribute('data-con-aim')); return; }
       const objOpen = ev.target.closest ? ev.target.closest('[data-obj-open]') : null;
       if (objOpen) { openObject(objOpen.getAttribute('data-obj-open')); return; }
+      /* v3.112 — 도감 상세 창의 「🎯 라이브뷰에서 찾기」 */
+      const objAim = ev.target.closest ? ev.target.closest('[data-obj-aim]') : null;
+      if (objAim) { closeModal(); aimObject(objAim.getAttribute('data-obj-aim')); return; }
     });
     $$('#modal [data-close]').forEach(function (el) { el.addEventListener('click', closeModal); });
     document.addEventListener('keydown', function (e) {
@@ -26982,6 +26991,17 @@ window.SkyHist = (function () {
           return;
         }
         const href = item.getAttribute('href');
+        /* v3.112 — 「화면 버전」처럼 **다른 문서로 가는 링크**(desktop.html · index.html?view=auto)는
+           메뉴를 닫으면서 기록 칸을 정리하면 안 됩니다. closeMenu() → SkyHist.dismiss() 가
+           다음 틱에 부르는 history.back() 이 그 이동을 취소했습니다(실측: 폰에서 「데스크톱판」을
+           누르면 desktop.html 요청이 net::ERR_ABORTED 로 끊기고 mobile.html 에 그대로 머묾).
+           화면 이동이 기록 칸을 그대로 이어받게 두고, 메뉴만 닫습니다. */
+        if (href && href.charAt(0) !== '#') {
+          if (window.SkyHist) SkyHist.takeForNav();
+          menu.hidden = true;                       // SkyHist 가 없거나 칸이 없을 때도 닫히게
+          btn.setAttribute('aria-expanded', 'false');
+          return;                                   // 링크의 기본 이동을 그대로 진행
+        }
         closeMenu();
         if (href && href.charAt(0) === '#') {
           e.preventDefault();
