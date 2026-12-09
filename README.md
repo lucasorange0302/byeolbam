@@ -53,7 +53,7 @@
 - 기존: `audit_v3112_devices` **59/59**(Vercel, 5뷰포트 17화면+흐름) · `sweep_v399_live` **m390 41/41 · d1280 39/39**(콘솔 오류 0 · 가로 넘침 0 · 자체 자산 실패 0) · `test_v3117` **90/90** · `test_v3116` **19/19** · `test_v3115` **51/51** — 모두 Vercel 실서버.
 - `/api/gaia` — **200 · 3.0초 · DR4(esa-dr4) 60별**, `diag=1` 흔적 `heidelberg 400(1.0초) → esa-dr4 200(3.0초)` · `no-store` · 좌표 오류 **400 `field=ra`**.
 - HTTP — `parallax-kr.vercel.app` **200** · `lucasorange0302.github.io/parallax/` **200** · 옛 `byeolneoul.vercel.app` **200**.
-- 스크린샷 — `/workspace/screenshots/v3118/v3118-live-desk.png` · `v3118-live-phone.png` · `v3118-ph390-manual.png` · `v3118-desk1280-manual.png`.
+- 스크린샷 — `/workspace/screenshots/v3118/v3118-live-desk.png`(이름표 판) · `v3118-live-phone.png` · `v3118-ai-429.png`(AI 한도 42초·남은 초 40초) · `v3118-ph390-manual.png` · `v3118-desk1280-manual.png`.
 - `sw.js` `VERSION` **2026-12-09.9** · 앱 **PARALLAX v3.118**.
 
 ---
