@@ -2,7 +2,7 @@
 """별너울 도감 퀴즈 v2 검증 — 문제 범위 × 난이도 분리 · 색다른 유형 · 기록 · 도감/조준 연결.
 
   LD_LIBRARY_PATH=/workspace/tmp/pwlibs python3 tools/test_quiz_v2.py
-  LD_LIBRARY_PATH=/workspace/tmp/pwlibs python3 tools/test_quiz_v2.py https://byeolneoul.vercel.app/q.html
+  LD_LIBRARY_PATH=/workspace/tmp/pwlibs python3 tools/test_quiz_v2.py https://parallax-kr.vercel.app/q.html
 
 기본은 로컬 `mobile.html` 을 임시 http 서버로 띄워 검사합니다.
 """

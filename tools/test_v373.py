@@ -39,8 +39,8 @@ OUT = ROOT / 'tools' / 'out'
 OUT.mkdir(parents=True, exist_ok=True)
 UA = ('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 '
       '(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1')
-VERCEL = 'https://byeolneoul.vercel.app'
-PAGES = 'https://lucasorange0302.github.io/byeolbam/'
+VERCEL = 'https://parallax-kr.vercel.app'
+PAGES = 'https://lucasorange0302.github.io/parallax/'
 VIEWS = ['today', 'live', 'skymap', 'catalog', 'spacearchive', 'calendar', 'sites',
          'lab', 'guide', 'science', 'learn', 'records', 'news', 'plan']
 RES = []

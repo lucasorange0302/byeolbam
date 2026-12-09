@@ -2,7 +2,7 @@
 """별너울 — 뉴스 카드 「🌐 번역」 검증 (Spaceflight API·Google 번역은 가짜 응답으로 대체)
 
   로컬:   python3 tools/test_news_translate.py
-  실서버: python3 tools/test_news_translate.py https://byeolneoul.vercel.app/
+  실서버: python3 tools/test_news_translate.py https://parallax-kr.vercel.app/
 """
 import sys, json, re, threading, functools, http.server, socketserver, pathlib
 

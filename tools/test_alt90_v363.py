@@ -25,7 +25,7 @@
 
   로컬 : LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
          python3 tools/test_alt90_v363.py
-  실서버: python3 tools/test_alt90_v363.py https://byeolneoul.vercel.app/
+  실서버: python3 tools/test_alt90_v363.py https://parallax-kr.vercel.app/
 """
 import functools
 import http.server

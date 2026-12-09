@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """라이브 사이트 추가 확인: 설치 가능성(CDP), 데스크톱판, 단일 파일판.
 
-    python3 tools/verify_pwa_extra.py https://byeolneoul.vercel.app/
+    python3 tools/verify_pwa_extra.py https://parallax-kr.vercel.app/
 """
 import json
 import sys
 
 from playwright.sync_api import sync_playwright
 
-URL = sys.argv[1] if len(sys.argv) > 1 else 'https://byeolneoul.vercel.app/'
+URL = sys.argv[1] if len(sys.argv) > 1 else 'https://parallax-kr.vercel.app/'
 out = {}
 
 with sync_playwright() as p:

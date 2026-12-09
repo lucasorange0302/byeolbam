@@ -16,7 +16,7 @@
   I  천정(+88°) 진입·체류·하강 — 방위·화면 기준틀 급변 없음
 
   python3 tools/test_live_motion.py                  # 로컬 파일 서버로 검증
-  python3 tools/test_live_motion.py https://byeolneoul.vercel.app
+  python3 tools/test_live_motion.py https://parallax-kr.vercel.app
 """
 import functools
 import http.server

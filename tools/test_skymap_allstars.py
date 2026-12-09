@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # 전천 지도(skymap) 모든 별 터치 정보 표시 검증
 #   로컬:   python3 tools/test_skymap_allstars.py
-#   실서버: python3 tools/test_skymap_allstars.py https://byeolneoul.vercel.app/
+#   실서버: python3 tools/test_skymap_allstars.py https://parallax-kr.vercel.app/
 #   실서버 데스크톱: python3 tools/test_skymap_allstars.py <URL> desktop
 import json, sys, threading, functools, http.server, socketserver, urllib.parse
 from playwright.sync_api import sync_playwright

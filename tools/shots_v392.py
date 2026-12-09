@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """v3.92 실서버 스크린샷 — 🌐 자북 편각 카드 · 🧭 정확도 안내 배너 · 버전.
 
-  python3 tools/shots_v392.py https://byeolneoul.vercel.app
+  python3 tools/shots_v392.py https://parallax-kr.vercel.app
 """
 import json
 import pathlib
@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 
 OUT = pathlib.Path('/workspace/screenshots/v392')
 OUT.mkdir(parents=True, exist_ok=True)
-HOST = (sys.argv[1] if len(sys.argv) > 1 else 'https://byeolneoul.vercel.app').rstrip('/')
+HOST = (sys.argv[1] if len(sys.argv) > 1 else 'https://parallax-kr.vercel.app').rstrip('/')
 
 CLEAN = """() => {
   const w = document.getElementById('bwWelcome');

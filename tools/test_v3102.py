@@ -14,7 +14,7 @@ v3.100 에서 위치가 「한 번 허용하면 계속」(내 위치 · 자동)�
 
   로컬:   LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
           python3 tools/test_v3102.py
-  실서버: python3 tools/test_v3102.py https://byeolneoul.vercel.app
+  실서버: python3 tools/test_v3102.py https://parallax-kr.vercel.app
 """
 import json
 import pathlib

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """별너울 퀴즈 온라인 랭킹 — 실서버(Vercel·GitHub Pages) 검증.
 
-  python3 tools/test_quiz_live.py https://byeolneoul.vercel.app https://lucasorange0302.github.io/byeolbam
+  python3 tools/test_quiz_live.py https://parallax-kr.vercel.app https://lucasorange0302.github.io/parallax
 
 확인하는 것
   1) 인트로에 종목별 내 최고 기록·온라인 TOP 20 이 뜨고, 종목을 바꾸면 함께 바뀝니다

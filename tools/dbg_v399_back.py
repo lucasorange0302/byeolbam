@@ -5,7 +5,7 @@ import json
 import sys
 from playwright.sync_api import sync_playwright
 
-BASE = (sys.argv[1] if len(sys.argv) > 1 else 'https://byeolneoul.vercel.app').rstrip('/')
+BASE = (sys.argv[1] if len(sys.argv) > 1 else 'https://parallax-kr.vercel.app').rstrip('/')
 UA_M = ('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 '
         '(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1')
 

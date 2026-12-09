@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """배포 사이트 검증 — 베가·시리우스·M42·M31·목성 갤러리의 모든 사진 URL/제목/출처를 출력한다.
 
-  python3 tools/live_check.py https://byeolneoul.vercel.app
-  python3 tools/live_check.py https://lucasorange0302.github.io/byeolbam
+  python3 tools/live_check.py https://parallax-kr.vercel.app
+  python3 tools/live_check.py https://lucasorange0302.github.io/parallax
 """
 import json, pathlib, sys
 

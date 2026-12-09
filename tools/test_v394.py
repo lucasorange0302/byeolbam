@@ -14,7 +14,7 @@
 
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \
         python3 tools/test_v394.py
-  실서버: python3 tools/test_v394.py https://byeolneoul.vercel.app
+  실서버: python3 tools/test_v394.py https://parallax-kr.vercel.app
 """
 import json
 import pathlib

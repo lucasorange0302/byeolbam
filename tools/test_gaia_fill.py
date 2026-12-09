@@ -14,7 +14,7 @@ Gaia 응답은 **균일한 합성 카탈로그**(mock)로 답합니다 — 실�
 몰려 있어 '화면 끝까지 고르게'를 잴 수 없습니다.
 
   python3 tools/test_gaia_fill.py                                   # 로컬
-  python3 tools/test_gaia_fill.py https://byeolneoul.vercel.app     # 실서버
+  python3 tools/test_gaia_fill.py https://parallax-kr.vercel.app     # 실서버
 """
 import functools
 import http.server

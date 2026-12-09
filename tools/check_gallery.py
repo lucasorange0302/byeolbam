@@ -7,7 +7,7 @@
 
 사용:
   python3 tools/check_gallery.py                 # 로컬 astronomy-site
-  python3 tools/check_gallery.py --live          # 배포 URL(byeolneoul.vercel.app)
+  python3 tools/check_gallery.py --live          # 배포 URL(parallax-kr.vercel.app)
   python3 tools/check_gallery.py --page mobile.html
 """
 import json, pathlib, threading, http.server, socketserver, functools, sys
@@ -138,7 +138,7 @@ def audit(label, st, results, page):
 
 def main():
     srv = None if LIVE else serve()
-    base = BASE or ('https://byeolneoul.vercel.app' if LIVE else 'http://127.0.0.1:%d' % PORT)
+    base = BASE or ('https://parallax-kr.vercel.app' if LIVE else 'http://127.0.0.1:%d' % PORT)
     errors = []
     results = {}
     with sync_playwright() as p:

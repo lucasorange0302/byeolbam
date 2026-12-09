@@ -2,7 +2,7 @@
 """별너울 학습관 — 새 단원 3개(성단과 나이 / 태양계 소천체 / 쌍성·항성계) 검증
 
   로컬:   python3 tools/test_learn_units.py
-  실서버: python3 tools/test_learn_units.py https://byeolneoul.vercel.app/
+  실서버: python3 tools/test_learn_units.py https://parallax-kr.vercel.app/
 
 확인하는 것
   · 단원이 고등(지구과학Ⅰ·Ⅱ)·대학 심화에 각각 있고, 접혀서 시작한다

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # 별너울 · 라이브 뷰 확장 검증 (별 상세·별자리·조준 마커·별자리 선 클리핑) + 퀴즈 문제 수
 #   로컬:   python3 tools/test_live_extras.py
-#   실서버: python3 tools/test_live_extras.py https://byeolneoul.vercel.app/ https://lucasorange0302.github.io/byeolbam/
+#   실서버: python3 tools/test_live_extras.py https://parallax-kr.vercel.app/ https://lucasorange0302.github.io/parallax/
 #
 # 확인하는 것
 #   A  별을 누르면 소속 별자리가 부제·사실 칸에 바로 보이고 ✨ 별자리 버튼으로 이어짐

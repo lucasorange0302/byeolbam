@@ -15,7 +15,7 @@
   J  프레임 비용 — 시선을 돌릴 때 p50 이 20ms 아래(헤드리스 소프트웨어 렌더 기준).
 
   python3 tools/test_milkyway.py                       # 로컬 파일 서버
-  python3 tools/test_milkyway.py https://byeolneoul.vercel.app https://lucasorange0302.github.io/byeolbam/
+  python3 tools/test_milkyway.py https://parallax-kr.vercel.app https://lucasorange0302.github.io/parallax/
 """
 import functools
 import http.server

@@ -18,7 +18,7 @@
   F11 실서버 — 더보기 「별너울 v3.72」 · sw.js 캐시 2026-11-29.12 · 실서버에서도 0%→단조 증가
 
   로컬(실제 로컬 타일) : LD_LIBRARY_PATH=... python3 tools/test_deep_fade_v361.py
-  실서버               : python3 tools/test_deep_fade_v361.py https://byeolneoul.vercel.app/
+  실서버               : python3 tools/test_deep_fade_v361.py https://parallax-kr.vercel.app/
 """
 import functools
 import http.server

@@ -2,7 +2,7 @@
 """별너울 — 라이브 하늘 「해(태양)」·지평선 아래 시야·낮 땅 투명도·별/별자리 시인성 검증
 
   로컬:   python3 tools/test_live_sun.py
-  실서버: python3 tools/test_live_sun.py https://byeolneoul.vercel.app/
+  실서버: python3 tools/test_live_sun.py https://parallax-kr.vercel.app/
 
 확인하는 것
   1) 낮(10:00) 라이브 하늘에 태양이 그려지고, 눌러서 정보 카드가 열린다

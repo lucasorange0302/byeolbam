@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """별너울 실서버 점검 — 화면별 콘솔 오류·가로 넘침 0, 실제 뉴스 번역 경로(가짜 응답 없이).
 
-  python3 tools/test_live_server.py https://byeolneoul.vercel.app/
+  python3 tools/test_live_server.py https://parallax-kr.vercel.app/
 """
 import sys, re, pathlib
 from playwright.sync_api import sync_playwright
 
-URL = sys.argv[1] if len(sys.argv) > 1 else 'https://byeolneoul.vercel.app/'
+URL = sys.argv[1] if len(sys.argv) > 1 else 'https://parallax-kr.vercel.app/'
 BASE = URL if URL.endswith('/') else URL + '/'
 SHOTS = pathlib.Path('/workspace/screenshots'); SHOTS.mkdir(parents=True, exist_ok=True)
 VIEWS = ['today', 'skymap', 'live', 'catalog', 'news', 'spacearchive', 'calendar', 'sites', 'lab', 'guide', 'science', 'learn', 'plan']

@@ -5,7 +5,7 @@
   A 「더보기 → 별너울 공유하기」를 누르면 카드가 뜨고 QR SVG 가 실제로 그려집니다
   B QR 은 흰 바탕 + 검정 모듈(레드라이트에서도 흰 바탕) — 폰 카메라 인식 조건
   C 모듈 격자가 29×29, 검정 칸 400개 이상, 조용한 여백 4모듈
-  D 링크 복사 버튼이 QR 아래에 있고, 주소가 byeolneoul.vercel.app
+  D 링크 복사 버튼이 QR 아래에 있고, 주소가 parallax-kr.vercel.app
   E 닫기(✕·바깥)로 사라지고 콘솔 오류 0건 · 가로 넘침 0px
 
   python3 tools/test_share_qr.py            # 로컬
@@ -117,7 +117,7 @@ def main():
                   (tag, info['subs'], info['viewBox']),
                   info['viewBox'] == '0 0 37 37' and info['subs'] >= 200, info)
             check('%s — 주소·링크 복사 버튼이 QR 아래에' % tag,
-                  info['url'] == 'https://byeolneoul.vercel.app' and info['copyBtn'] and info['copyBelowQr'], info)
+                  info['url'] == 'https://parallax-kr.vercel.app' and info['copyBtn'] and info['copyBelowQr'], info)
             pg.screenshot(path='/workspace/screenshots/share-qr/share-%s.png' % ('red' if red else 'dark'))
             # 닫기
             pg.evaluate("() => { const b = document.querySelector('[data-share-close]'); if (b) b.click(); }")

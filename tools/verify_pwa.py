@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """별너울 PWA 검증 — 모바일 390×844 헤드리스 Chromium으로 라이브(또는 로컬) 사이트를 열어 확인합니다.
 
-    python3 tools/verify_pwa.py https://byeolneoul.vercel.app/
+    python3 tools/verify_pwa.py https://parallax-kr.vercel.app/
     python3 tools/verify_pwa.py http://127.0.0.1:8765/
 
 확인 항목
@@ -23,7 +23,7 @@ import urllib.request
 
 from playwright.sync_api import sync_playwright
 
-URL = sys.argv[1] if len(sys.argv) > 1 else 'https://byeolneoul.vercel.app/'
+URL = sys.argv[1] if len(sys.argv) > 1 else 'https://parallax-kr.vercel.app/'
 OUT = pathlib.Path('/workspace/work')
 OUT.mkdir(parents=True, exist_ok=True)
 report = {'url': URL, 'checks': {}, 'errors': [], 'warnings': []}

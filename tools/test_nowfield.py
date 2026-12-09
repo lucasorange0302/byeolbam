@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # 별너울 · 오늘 밤 화면 「지금」 시각 표시 검증 (로컬·실서버 공용)
 #   로컬:   python3 tools/test_nowfield.py
-#   실서버: python3 tools/test_nowfield.py https://byeolneoul.vercel.app/ https://lucasorange0302.github.io/byeolbam/
+#   실서버: python3 tools/test_nowfield.py https://parallax-kr.vercel.app/ https://lucasorange0302.github.io/parallax/
 import sys, threading, functools, http.server, socketserver, datetime, re
 from playwright.sync_api import sync_playwright
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # 별너울 · 도감 검색 순위 검증
 #   로컬:   python3 tools/test_catalog_search.py
-#   실서버: python3 tools/test_catalog_search.py https://byeolneoul.vercel.app/ https://lucasorange0302.github.io/byeolbam/
+#   실서버: python3 tools/test_catalog_search.py https://parallax-kr.vercel.app/ https://lucasorange0302.github.io/parallax/
 #
 # 확인하는 것
 #   A  '달' → 1순위 달 (금성 설명문 "달 다음으로"가 위로 오지 않음)

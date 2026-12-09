@@ -15,7 +15,7 @@
   H  레이아웃 — 320 / 390 / 1280 px · 레드라이트: 가로 넘침 0 · HUD·버튼과 겹침 0
 
   python3 tools/test_live_guide.py                       # 로컬 파일 서버
-  python3 tools/test_live_guide.py https://byeolneoul.vercel.app
+  python3 tools/test_live_guide.py https://parallax-kr.vercel.app
 """
 import functools
 import http.server

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """🔭 별너울 실서버 실브라우저 점검 (2026-11-30 낮 12시 회차)
 
-Vercel 실서버(https://byeolneoul.vercel.app)를 모바일 390×844 · 데스크톱 1280×800 으로 열어
+Vercel 실서버(https://parallax-kr.vercel.app)를 모바일 390×844 · 데스크톱 1280×800 으로 열어
   1) 14개 화면 전부 — 콘솔 오류·페이지 예외·4xx/5xx·깨진 이미지·가로 넘침
   2) 하단 탭 / 더보기 메뉴 / 지역(시·도→시·군·구) / 도감 검색·퀴즈 / 사진 갤러리
      / 관측 명소(필터·공식 링크 34) / AI 도우미 / 계산기 / 시각 다이얼 흐름
@@ -24,7 +24,7 @@ OUT = ROOT / 'tools' / 'out'
 OUT.mkdir(parents=True, exist_ok=True)
 UA_M = ('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 '
         '(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1')
-BASE = 'https://byeolneoul.vercel.app'
+BASE = 'https://parallax-kr.vercel.app'
 EXPECT_VER = '별너울 v3.74'
 VIEWS = ['live', 'today', 'skymap', 'catalog', 'spacearchive', 'calendar', 'sites',
          'lab', 'guide', 'science', 'learn', 'records', 'news', 'plan']

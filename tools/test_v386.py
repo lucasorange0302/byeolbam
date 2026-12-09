@@ -15,7 +15,7 @@
   G  390px 가로 넘침 0 · 콘솔 오류 0
 
   LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu python3 tools/test_v386.py
-  실서버: python3 tools/test_v386.py https://byeolneoul.vercel.app
+  실서버: python3 tools/test_v386.py https://parallax-kr.vercel.app
 """
 import json
 import pathlib

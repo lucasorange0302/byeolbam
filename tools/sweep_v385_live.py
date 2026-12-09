@@ -3,7 +3,7 @@
 """🔭 별너울 v3.85 — 실서버 전 화면 전수 점검 (2026-12-01 12:00 정기 점검)
 
   LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \
-  python3 tools/sweep_v385_live.py https://byeolneoul.vercel.app 390
+  python3 tools/sweep_v385_live.py https://parallax-kr.vercel.app 390
   ... 1280
 
 보는 것
@@ -21,7 +21,7 @@ import sys
 import time
 from playwright.sync_api import sync_playwright
 
-BASE = (sys.argv[1] if len(sys.argv) > 1 else 'https://byeolneoul.vercel.app').rstrip('/')
+BASE = (sys.argv[1] if len(sys.argv) > 1 else 'https://parallax-kr.vercel.app').rstrip('/')
 W = int(sys.argv[2]) if len(sys.argv) > 2 else 390
 VP = 'm390' if W < 600 else 'd1280'
 OUT = '/workspace/screenshots/sweep1201'

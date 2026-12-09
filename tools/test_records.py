@@ -2,7 +2,7 @@
 """별너울 🏆 우주 최고 기록관 — 화면·필터·도해·조준·도감 연결 검증
 
   로컬:   python3 tools/test_records.py
-  실서버: python3 tools/test_records.py https://byeolneoul.vercel.app/
+  실서버: python3 tools/test_records.py https://parallax-kr.vercel.app/
 
 확인하는 것
   · ☰ 더보기 메뉴와 학습관에서 기록관으로 들어갈 수 있다 (#records 화면)

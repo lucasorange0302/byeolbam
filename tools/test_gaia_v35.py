@@ -10,7 +10,7 @@
   P7 ☰ 더보기 하단 「별너울 v3.72」 · 콘솔 오류 0건
 
   로컬(목)  : python3 tools/test_gaia_v35.py
-  실서버    : python3 tools/test_gaia_v35.py https://byeolneoul.vercel.app/
+  실서버    : python3 tools/test_gaia_v35.py https://parallax-kr.vercel.app/
               (실서버는 HF·/api 를 실제로 부르고, 모바일/데스크톱 0.8°·3° 스크린샷을 남깁니다)
 """
 import base64

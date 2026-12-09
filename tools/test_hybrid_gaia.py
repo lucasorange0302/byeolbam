@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # 별너울 · 🌌 하이브리드 Gaia · 확장 카탈로그 · 딥스카이 ON/OFF 검증
 #   로컬:   python3 tools/test_hybrid_gaia.py
-#   실서버: python3 tools/test_hybrid_gaia.py https://byeolneoul.vercel.app/ https://lucasorange0302.github.io/byeolbam/
+#   실서버: python3 tools/test_hybrid_gaia.py https://parallax-kr.vercel.app/ https://lucasorange0302.github.io/parallax/
 #
 # 확인하는 것
 #   ① 상단 「딥스카이 확장 OFF」 — 확대(라이브 15°·전천 지도 3.5×·확장 도감 검색)해도

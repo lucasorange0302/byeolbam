@@ -18,8 +18,8 @@
   H  슬라이더 표시 동기화 · 가로 넘침 0 · 콘솔 오류 0 (320 / 390 / 1280 · 단일 파일판)
 
   python3 tools/test_live_inertia.py                          # 로컬 파일 서버
-  python3 tools/test_live_inertia.py https://byeolneoul.vercel.app
-  python3 tools/test_live_inertia.py https://lucasorange0302.github.io/byeolbam
+  python3 tools/test_live_inertia.py https://parallax-kr.vercel.app
+  python3 tools/test_live_inertia.py https://lucasorange0302.github.io/parallax
 """
 import functools
 import http.server

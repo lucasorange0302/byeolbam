@@ -4,7 +4,7 @@ import pathlib, sys
 from playwright.sync_api import sync_playwright
 
 OUT = pathlib.Path('/workspace/screenshots/live'); OUT.mkdir(parents=True, exist_ok=True)
-SITES = [('vercel', 'https://byeolneoul.vercel.app/'), ('gh', 'https://lucasorange0302.github.io/byeolbam/')]
+SITES = [('vercel', 'https://parallax-kr.vercel.app/'), ('gh', 'https://lucasorange0302.github.io/parallax/')]
 
 with sync_playwright() as pw:
     b = pw.chromium.launch()

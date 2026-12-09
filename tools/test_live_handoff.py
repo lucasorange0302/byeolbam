@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # 별너울 · 라이브 하늘 관성 시작의 「손 떼는 순간 걸림」 검증
 #   로컬:   python3 tools/test_live_handoff.py
-#   실서버: python3 tools/test_live_handoff.py https://byeolneoul.vercel.app/
+#   실서버: python3 tools/test_live_handoff.py https://parallax-kr.vercel.app/
 #
 # 확인하는 것
 #   A  손을 뗀 첫 프레임에 이미 하늘이 그려짐 — 관성 스텝과 그리기가 같은 프레임

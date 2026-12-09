@@ -310,8 +310,17 @@ def run(base):
          re.search(r'<button type="button" class="au-pw-toggle" id="auPwToggle"', _auth) is not None)
     T.ok('A2 styles.css — .au-pw-toggle 규칙(44×44·오른쪽 여백)', '.au-pw-toggle' in _css
          and 'width: 44px; height: 44px' in _css and '.au-card .au-pw-wrap input { padding-right: 52px; }' in _css)
-    T.ok('A3 버전 — app.js APP_PATCH 27 → %s' % VER, VER == 'PARALLAX v3.117', {'ver': VER})
-    T.ok('A4 서비스 워커 — 2026-12-09.6', _sw == '2026-12-09.6', _sw)
+    # v3.118 — 다음 회차에도 깨지지 않게 README 최신 기록에서 기대 판을 읽습니다.
+    _rd_ver = re.search(r'「v(\d+\.\d+)」', RD)
+    _rd_sw = None
+    for _ln in RD.splitlines():
+        if '`sw.js` `VERSION`' in _ln and '**' in _ln:
+            _rd_sw = _ln.split('**')[1]
+            break
+    _want = 'PARALLAX v' + (_rd_ver.group(1) if _rd_ver else '')
+    T.ok('A3 버전 — app.js APP_PATCH 가 README 최신 판(%s)' % _want, VER == _want, {'ver': VER, 'readme': _want})
+    T.ok('A4 서비스 워커 — README 최신 sw 판(%s)' % (_rd_sw if _rd_sw else ''),
+         bool(_rd_sw) and _sw == _rd_sw, {'sw': _sw, 'readme': _rd_sw if _rd_sw else ''})
     T.ok('A5 README — %s 기록' % VER_RD, VER_RD in RD)
     for name in PAGES:
         txt = (ROOT / name).read_text(encoding='utf-8')

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # 별너울 · 「📅 이번 주말」·「🌟 별 보기 좋은 날」 검증
 #   로컬:   python3 tools/test_weekend_preset.py
-#   실서버: python3 tools/test_weekend_preset.py https://byeolneoul.vercel.app/ https://lucasorange0302.github.io/byeolbam/
+#   실서버: python3 tools/test_weekend_preset.py https://parallax-kr.vercel.app/ https://lucasorange0302.github.io/parallax/
 #
 # 확인하는 것
 #   A  실제 오늘(토요일) — 칩 2개(토·일), 금요일 없음, 더 좋은 밤 자동 선택

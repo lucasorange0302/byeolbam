@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """📸 별너울 v3.72 — 🤖 AI 천문 도우미 실제 AI 답변 화면 캡처 (실서버)
 
-  · https://byeolneoul.vercel.app — AI 도우미 열고 질문 → 실제 AI 답변 말풍선
+  · https://parallax-kr.vercel.app — AI 도우미 열고 질문 → 실제 AI 답변 말풍선
   · 무료 AI 한도(약 45초에 1회)에 걸리면 50초 뒤 다시 시도 (최대 3회)
   · 모바일(390×844) · 데스크톱(1280×900) 두 장
 """
@@ -15,7 +15,7 @@ from playwright.sync_api import sync_playwright
 
 OUT = pathlib.Path(__file__).resolve().parent / 'out'
 OUT.mkdir(parents=True, exist_ok=True)
-BASE = sys.argv[1] if len(sys.argv) > 1 else 'https://byeolneoul.vercel.app/'
+BASE = sys.argv[1] if len(sys.argv) > 1 else 'https://parallax-kr.vercel.app/'
 UA = ('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 '
       '(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1')
 

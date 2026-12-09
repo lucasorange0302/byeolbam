@@ -15,7 +15,7 @@
   F  레이아웃 — 320 / 390 / 1280px 가로 넘침 0px · 콘솔 오류 0건.
 
   python3 tools/test_live_top_safe.py                        # 로컬 파일 서버
-  python3 tools/test_live_top_safe.py https://byeolneoul.vercel.app https://lucasorange0302.github.io/byeolbam/
+  python3 tools/test_live_top_safe.py https://parallax-kr.vercel.app https://lucasorange0302.github.io/parallax/
 """
 import functools
 import http.server

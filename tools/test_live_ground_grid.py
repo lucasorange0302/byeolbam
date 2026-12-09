@@ -2,7 +2,7 @@
 """별너울 — 라이브 하늘 반투명 땅 · 구면 투영 · 두 손가락 핀치 · 격자 ON/OFF·진하기 검증
 
   로컬:   python3 tools/test_live_ground_grid.py
-  실서버: python3 tools/test_live_ground_grid.py https://byeolneoul.vercel.app/
+  실서버: python3 tools/test_live_ground_grid.py https://parallax-kr.vercel.app/
 """
 import sys, os, re, json, math, threading, functools, http.server, socketserver, pathlib
 

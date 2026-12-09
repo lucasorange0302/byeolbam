@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Vercel Edge CDN 의 /api/gaia 캐시를 인기 천체 구역으로 미리 채웁니다.
 
-  python3 tools/warm_gaia_edge.py [https://byeolneoul.vercel.app]
+  python3 tools/warm_gaia_edge.py [https://parallax-kr.vercel.app]
 
 · 클라이언트 선로딩과 **같은 규칙**으로 좌표를 0.05° 격자로 맞추고,
   r=0.75(선로딩) · r=0.70(1.2° 시야 상한) 두 원뿔을 요청합니다.
@@ -13,7 +13,7 @@ import time
 import urllib.parse
 import urllib.request
 
-BASE = (sys.argv[1] if len(sys.argv) > 1 else 'https://byeolneoul.vercel.app').rstrip('/')
+BASE = (sys.argv[1] if len(sys.argv) > 1 else 'https://parallax-kr.vercel.app').rstrip('/')
 GRID = 0.05
 
 # 이름 · 적경(도) · 적위(도) — J2000

@@ -2,7 +2,7 @@
 """별너울 v3.6 — 학습관 「🤔 왜 그럴까? 천문 Q&A」 코너 검증
 
   로컬    : python3 tools/test_learn_qna_v36.py
-  실서버  : python3 tools/test_learn_qna_v36.py https://byeolneoul.vercel.app/
+  실서버  : python3 tools/test_learn_qna_v36.py https://parallax-kr.vercel.app/
 
 확인하는 것
   [1] 학습관 탭 3개(교육과정 · 🤔 Q&A · 천문학사) — 코너 전환이 서로를 가리지 않는다

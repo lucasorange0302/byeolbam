@@ -3,7 +3,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import test_v38 as T
 from playwright.sync_api import sync_playwright
 OUT = pathlib.Path(__file__).resolve().parent / 'out'
-SITES = [('vercel', 'https://byeolneoul.vercel.app'), ('pages', 'https://lucasorange0302.github.io/byeolbam')]
+SITES = [('vercel', 'https://parallax-kr.vercel.app'), ('pages', 'https://lucasorange0302.github.io/parallax')]
 
 def run(br, name, base):
     ctx = br.new_context(viewport={'width':390,'height':844}, device_scale_factor=2, is_mobile=True, has_touch=True,

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """v3.93 실서버 스크린샷 — 지평선 아래 큰부리새자리 이름 · 전천 지도 이름 · 버전.
 
-  python3 tools/shots_v393.py https://byeolneoul.vercel.app
+  python3 tools/shots_v393.py https://parallax-kr.vercel.app
 """
 import json
 import pathlib
@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 
 OUT = pathlib.Path('/workspace/screenshots/v393')
 OUT.mkdir(parents=True, exist_ok=True)
-HOST = (sys.argv[1] if len(sys.argv) > 1 else 'https://byeolneoul.vercel.app').rstrip('/')
+HOST = (sys.argv[1] if len(sys.argv) > 1 else 'https://parallax-kr.vercel.app').rstrip('/')
 
 CLEAN = """() => {
   const w = document.getElementById('bwWelcome');

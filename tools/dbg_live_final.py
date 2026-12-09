@@ -4,7 +4,7 @@ import test_v382 as T
 from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     br=p.chromium.launch()
-    ctx,pg,errs=T.open_page(br,'https://byeolneoul.vercel.app','#today',viewport=(390,844))
+    ctx,pg,errs=T.open_page(br,'https://parallax-kr.vercel.app','#today',viewport=(390,844))
     print('ver', pg.evaluate("document.getElementById('appVer').textContent"))
     print('site', pg.evaluate("JSON.stringify(window.OneulBam.state.site)"))
     # 지금 버튼: 시각을 과거로 바꾼 뒤 지금 누르기

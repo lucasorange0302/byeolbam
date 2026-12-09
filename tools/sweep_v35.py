@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """별너울 v3.5 — 실서버 전 화면 전수 점검 (모바일 390 · 데스크톱 1280)
 
-  python3 tools/sweep_v35.py https://byeolneoul.vercel.app 390
-  python3 tools/sweep_v35.py https://lucasorange0302.github.io/byeolbam 1280
+  python3 tools/sweep_v35.py https://parallax-kr.vercel.app 390
+  python3 tools/sweep_v35.py https://lucasorange0302.github.io/parallax 1280
 
 화면마다 보는 것
   · 콘솔 오류(JS)·페이지 오류 0건
@@ -18,7 +18,7 @@ import sys
 import time
 from playwright.sync_api import sync_playwright
 
-BASE = (sys.argv[1] if len(sys.argv) > 1 else 'https://byeolneoul.vercel.app').rstrip('/')
+BASE = (sys.argv[1] if len(sys.argv) > 1 else 'https://parallax-kr.vercel.app').rstrip('/')
 W = int(sys.argv[2]) if len(sys.argv) > 2 else 390
 VP = 'm390' if W < 600 else 'd1280'
 OUT = '/workspace/screenshots/sweep35'

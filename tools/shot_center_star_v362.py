@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 OUT = pathlib.Path(__file__).resolve().parent / 'out'
 UA = ('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 '
       '(KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1')
-base = sys.argv[1] if len(sys.argv) > 1 else 'https://byeolneoul.vercel.app'
+base = sys.argv[1] if len(sys.argv) > 1 else 'https://parallax-kr.vercel.app'
 host = base.split('//')[1].split('.')[0].replace('lucasorange0302', 'pages')
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=['--no-sandbox'])

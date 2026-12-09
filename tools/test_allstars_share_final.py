@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # 라이브 뷰 모든 별 터치 + 더보기 공유 버튼 최종 검증
 #   로컬:  python3 tools/test_allstars_share_final.py
-#   실서버: python3 tools/test_allstars_share_final.py https://byeolneoul.vercel.app/
+#   실서버: python3 tools/test_allstars_share_final.py https://parallax-kr.vercel.app/
 import json, sys, threading, functools, http.server, socketserver
 from playwright.sync_api import sync_playwright
 

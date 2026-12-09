@@ -2,7 +2,7 @@
 """별너울 v3.3 — 학습관 심화 11단원 · 새 도해 18종 검증
 
   로컬:   python3 tools/test_learn_v33.py
-  실서버: python3 tools/test_learn_v33.py https://byeolneoul.vercel.app/
+  실서버: python3 tools/test_learn_v33.py https://parallax-kr.vercel.app/
 
 확인하는 것
   · 대학 심화 단계가 「관측·측정·항성물리」 + 「천체물리·우주론 심화(11단원)」 두 묶음으로 나뉜다
