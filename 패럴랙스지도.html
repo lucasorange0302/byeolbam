@@ -6274,7 +6274,7 @@ body.red .dev-tab.is-active { color: #1a0402; }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.115</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.116</p>
         </div>
       </div>
     </div>
@@ -22039,7 +22039,7 @@ window.SkyHist = (function () {
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '25';
+  const APP_PATCH = '26';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -45938,11 +45938,13 @@ window.ParallaxDev = (function () {
     var arr = [];
     var base = Date.parse((todayStr || kstDay()) + 'T00:00:00+09:00');
     for (var i = days - 1; i >= 0; i--) {
-      var iso = new Date(base - i * 86400000).toISOString().slice(0, 10);
+      /* v3.116 — KST 자정(base)을 UTC 로 찍으면 하루 전 날짜가 됩니다.
+         +9시간을 더해 KST 날짜 문자열을 만들고, 요일도 그 날짜에서 셉니다. */
+      var iso = new Date(base - i * 86400000 + 9 * 3600000).toISOString().slice(0, 10);
       var d = map[iso] || {};
       arr.push({
         day: iso, label: Number(iso.slice(5, 7)) + '/' + Number(iso.slice(8, 10)),
-        v: num(d.v), u: num(d.u), wd: new Date(base - i * 86400000).getUTCDay()
+        v: num(d.v), u: num(d.u), wd: new Date(iso + 'T00:00:00Z').getUTCDay()
       });
     }
     return arr;

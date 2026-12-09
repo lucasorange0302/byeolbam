@@ -818,11 +818,13 @@ window.ParallaxDev = (function () {
     var arr = [];
     var base = Date.parse((todayStr || kstDay()) + 'T00:00:00+09:00');
     for (var i = days - 1; i >= 0; i--) {
-      var iso = new Date(base - i * 86400000).toISOString().slice(0, 10);
+      /* v3.116 — KST 자정(base)을 UTC 로 찍으면 하루 전 날짜가 됩니다.
+         +9시간을 더해 KST 날짜 문자열을 만들고, 요일도 그 날짜에서 셉니다. */
+      var iso = new Date(base - i * 86400000 + 9 * 3600000).toISOString().slice(0, 10);
       var d = map[iso] || {};
       arr.push({
         day: iso, label: Number(iso.slice(5, 7)) + '/' + Number(iso.slice(8, 10)),
-        v: num(d.v), u: num(d.u), wd: new Date(base - i * 86400000).getUTCDay()
+        v: num(d.v), u: num(d.u), wd: new Date(iso + 'T00:00:00Z').getUTCDay()
       });
     }
     return arr;

@@ -77,6 +77,9 @@ AIM = """([kind]) => {
   const jd = A.jdFromDate(new Date());
   let raH, dec, name;
   if (kind === 'jupiter') { const p = A.planetPos('jupiter', jd); raH = p.raH; dec = p.decD; name = '목성'; }
+  /* B3 은 시각에 따라 달이 지평선 아래로 내려가므로(2026-12-09 18시 달 고도 −14°)
+     언제나 지평선 위인 북극성을 씁니다. */
+  else if (kind === 'polaris') { raH = 2.5302; dec = 89.2641; name = '북극성'; }
   else { const m = A.moonPos(jd); raH = m.raH; dec = m.decD; name = '달'; }
   const hor = A.equatorialToHorizontal(raH, dec, 37.5665, 126.9780, jd);
   window.OneulBam.aimRaDec(raH * 15, dec, name);
@@ -133,10 +136,10 @@ def run(base):
            d['state'] and '방향 도착' in d['state'] and '찾았어요' not in d['state']
            and '지평선 아래' in d['state'], d)
         ok('B2 그때도 「지평선 아래」 배지가 보입니다', d['belowShown'] is True or '지평선 아래' in (d['state'] or ''), d)
-        m = pg.evaluate(AIM, ['moon'])
+        m = pg.evaluate(AIM, ['polaris'])
         pg.wait_for_timeout(600)
         d2 = pg.evaluate(READ)
-        ok('B3 지평선 위(달 %.1f°) — 그대로 「찾았어요!」' % m['alt'],
+        ok('B3 지평선 위(%s %.1f°) — 그대로 「찾았어요!」' % (m['name'], m['alt']),
            d2['state'] and '찾았어요' in d2['state'] and '지평선 아래' not in d2['state'], d2)
         ok('B4 찾기 흐름 콘솔 오류 0', not errs, errs[:3])
         ctx.close()
