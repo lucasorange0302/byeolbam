@@ -399,6 +399,19 @@ html[data-layout="mobile"] .field-time input {
   height: 44px; padding: 0 10px; font-size: .88rem;
 }
 html[data-layout="mobile"] .field-time input { padding-right: 54px; }
+/* v3.112 — 360~375px 폰에서 시각 입력칸이 좁아 「AM」이 「지금」 버튼에 가려 잘렸습니다
+   (실측 360 「10:16 A」 · 375 「10:17 AM」 끝 잘림 · 390 은 3px 여유). 버튼을 조금 줄여
+   글자 자리를 넓히고, 더 좁은 화면(≤384px)은 날짜·시각을 각각 한 줄로 내립니다. */
+@media (max-width: 400px) {
+  html[data-layout="mobile"] .field-time .mini-btn { right: 4px; padding: 0 7px; }
+  html[data-layout="mobile"] .field-time input { padding-right: 44px; }
+}
+@media (max-width: 384px) {
+  html[data-layout="mobile"] .control-row-region {
+    grid-template-areas: "prov prov" "dist geo" "date date" "time time";
+  }
+  html[data-layout="mobile"] .control-row-region .field-time { max-width: 100%; }
+}
 html[data-layout="mobile"] #btnGeo { min-height: 44px; padding: 0 12px; }
 html[data-layout="mobile"] .tab-ico svg { width: 21px; height: 21px; display: block; }
 html[data-layout="mobile"] .tab-txt { white-space: nowrap; font-size: .62rem; letter-spacing: -0.01em; }

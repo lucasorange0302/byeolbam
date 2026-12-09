@@ -31,6 +31,7 @@ PAGES = ('index.html', 'mobile.html', 'desktop.html', '패럴랙스지도.html')
 
 _app = (ROOT / 'app.js').read_text(encoding='utf-8')
 _css = (ROOT / 'styles.css').read_text(encoding='utf-8')
+_lm = (ROOT / 'layout-mobile.css').read_text(encoding='utf-8')
 _sw = re.search(r"var VERSION = '([^']+)'", (ROOT / 'sw.js').read_text(encoding='utf-8')).group(1)
 _n = int(re.search(r"const APP_RELEASE = '(\d+)'", _app).group(1))
 _p = int(re.search(r"const APP_PATCH = '(\d*)'", _app).group(1) or 0)
@@ -120,6 +121,11 @@ def run(base):
     for f in PAGES:
         s = (ROOT / f).read_text(encoding='utf-8')
         ok('A7 %s — %s' % (f, VER), VER in s, VER)
+    ok('A9 layout-mobile.css — 좁은 폰 시각칸 여유(≤400px padding 44 · 버튼 7px)',
+       '@media (max-width: 400px)' in _lm and '.field-time input { padding-right: 44px; }' in _lm
+       and '.field-time .mini-btn { right: 4px; padding: 0 7px; }' in _lm)
+    ok('A10 layout-mobile.css — ≤384px 날짜·시각 한 줄씩', '@media (max-width: 384px)' in _lm
+       and 'grid-template-areas: "prov prov" "dist geo" "date date" "time time";' in _lm)
     readme = (ROOT / 'README.md').read_text(encoding='utf-8')
     ok('A8 README v3.112 항목', 'v3.112' in readme, readme[:40])
 
@@ -240,6 +246,27 @@ def run(base):
             ok('D3 %s — 화면 문구에 「조준」 0 (v3.110 회귀)' % name, '조준' not in txt,
                txt.count('조준'))
             ok('D4 %s — 상세 창 aim 흐름 콘솔 오류 0' % name, not errs, errs[:3])
+            ctx.close()
+
+        # ------------------------------------------- F · 좁은 폰 날짜·시각 칸
+        for name, w, want_stack in [('320', 320, True), ('360', 360, True),
+                                    ('375', 375, True), ('390', 390, False)]:
+            ctx, pg, errs = open_vp(br, base, w, 800, True, UA_IPHONE, 'mobile', '#today')
+            m = pg.evaluate("""() => { const t = document.getElementById('timeInput'), d = document.getElementById('dateInput'),
+                b = document.getElementById('btnNow');
+              const rt = t.getBoundingClientRect(), rd = d.getBoundingClientRect(), rb = b.getBoundingClientRect();
+              const cs = getComputedStyle(t);
+              return {tw: Math.round(rt.width), dw: Math.round(rd.width), ty: Math.round(rt.y), dy: Math.round(rd.y),
+                      pad: parseFloat(cs.paddingRight), bw: Math.round(rb.width),
+                      inField: rb.x >= rt.x && rb.right <= rt.right + 1,
+                      pad: parseFloat(cs.paddingRight),
+                      content: Math.round(rt.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)),
+                      ovf: Math.max(0, document.documentElement.scrollWidth - innerWidth)}; }""")
+            stacked = abs(m['dy'] - m['ty']) > 10
+            ok('F %spx — %s · 시각칸 글자 자리 %dpx · 「지금」 버튼 %dpx 칸 안'
+               % (name, '날짜·시각 한 줄씩' if want_stack else '나란히(390)', m['content'], m['bw']),
+               stacked == want_stack and m['inField'] and m['content'] >= (150 if want_stack else 95)
+               and m['bw'] <= 40 and m['ovf'] == 0, m)
             ctx.close()
 
         # ------------------------------------------------ E · 다섯 뷰포트 × 17화면
