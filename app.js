@@ -438,10 +438,12 @@
       top.innerHTML = '<div class="top3-item">지금 이 시간대에 맨눈으로 볼 만한 대상이 없습니다. 시각을 22시로 바꿔 보세요.</div>';
     } else {
       top.innerHTML = recs.map(function (r, i) {
+        const band = nightBandHtml(c, r.obj, false);
         return '<div class="top3-item" data-obj="' + esc(r.obj.id) + '">' +
           '<span class="top3-rank">' + (i + 1) + '</span>' +
           '<strong>' + esc(r.obj.name) + '</strong>' +
-          '<span class="top3-why">' + esc(r.why) + '</span></div>';
+          '<span class="top3-why">' + esc(r.why) + '</span>' +
+          (band ? '<span class="top3-band">' + band + '</span>' : '') + '</div>';
       }).join('');
       $$('.top3-item[data-obj]').forEach(function (el) {
         el.style.cursor = 'pointer';
@@ -648,6 +650,79 @@
     }
     c._ni[o.id] = ni;
     return ni;
+  }
+
+  /* ------------------------------------------------ 밤 사이 보이는 시간 (v3.119)
+     오늘 밤(일몰 → 일출) 사이 그 천체가 고도 20°보다 높이 오르는 가장 긴 구간을 막대로 보여 줍니다.
+     20°에 못 미치면 지평선 위 구간을 옅게, 아예 없으면 「이 밤엔 지평선 아래」로 적습니다.
+     행성·달은 그 시각 실제 위치로(달은 하룻밤에 5° 넘게 움직임), 별·성운은 고정 좌표로 셉니다. */
+  function nightBandCache(c, o) {
+    if (!c._nb) c._nb = {};
+    if (c._nb[o.id]) return c._nb[o.id];
+    const n = c.night || {};
+    const lat = state.site.lat, lon = state.site.lon;
+    let res = null;
+    if (n.sunset != null && n.sunrise != null) {
+      const hi = o.dynamic
+        ? A.nightSpan(o.dynamic, 0, 0, lat, lon, n.sunset, n.sunrise, 20)
+        : A.nightSpan(null, o.raH, o.decD, lat, lon, n.sunset, n.sunrise, 20);
+      let lo = null;
+      if (!hi || hi.startJd == null) {
+        lo = o.dynamic
+          ? A.nightSpan(o.dynamic, 0, 0, lat, lon, n.sunset, n.sunrise, 0)
+          : A.nightSpan(null, o.raH, o.decD, lat, lon, n.sunset, n.sunrise, 0);
+      }
+      res = { hi: hi, lo: lo };
+    }
+    c._nb[o.id] = res;
+    return res;
+  }
+
+  function nightBandHtml(c, o, big) {
+    const nb = nightBandCache(c, o);
+    const n = (c && c.night) || {};
+    if (!nb || n.sunset == null || n.sunrise == null) return '';
+    const use = (nb.hi && nb.hi.startJd != null) ? nb.hi
+      : (nb.lo && nb.lo.startJd != null ? nb.lo : null);
+    const isLow = use && use === nb.lo;
+    const span0 = n.sunrise - n.sunset;
+    const pc = function (jd) { return clamp((jd - n.sunset) / span0 * 100, 0, 100); };
+    const sunsetT = A.fmtClock(n.sunset), sunriseT = A.fmtClock(n.sunrise);
+    let fillL = 0, fillW = 0, txt, head, foot, cls = '';
+    if (use) {
+      const a = A.fmtClock(use.startJd), b = A.fmtClock(use.endJd);
+      const peak = Math.round(use.peakAlt) + '° (' + A.fmtClock(use.peakJd) + ')';
+      if (use.covered >= 0.96) { txt = '밤새 보임'; fillL = 0; fillW = 100; }
+      else { txt = (isLow ? '지평선 위 ' : '') + a + '–' + b; fillL = pc(use.startJd); fillW = Math.max(1.5, pc(use.endJd) - fillL); }
+      if (isLow) {
+        cls = ' is-low';
+        head = '고도 20°에는 못 미침';
+        foot = '최고 ' + peak;
+      } else {
+        head = '고도 20° 이상';
+        foot = '최고 ' + peak;
+      }
+    } else {
+      txt = '이 밤엔 지평선 아래';
+      cls = ' is-none';
+      head = '이 밤에는 뜨지 않음';
+      foot = '';
+    }
+    let nowPct = null;
+    if (state.dateStr === todayKST()) {
+      const nowJd = A.jdFromDate(new Date());
+      if (nowJd > n.sunset && nowJd < n.sunrise) nowPct = pc(nowJd);
+    }
+    const title = '오늘 밤(일몰 ' + sunsetT + '~일출 ' + sunriseT + ') ' +
+      (use ? (isLow ? txt + (foot ? ' · ' + foot : '') : '고도 20° 이상: ' + txt)
+        : txt);
+    return '<span class="vb' + cls + (big ? ' vb-big' : '') + '" role="img" aria-label="' + esc(title) + '" title="' + esc(title) + '">' +
+      (big ? '<span class="vb-head">🌙 오늘 밤 보이는 시간 <em>' + esc(head) + '</em></span>' : '') +
+      '<span class="vb-track"><span class="vb-fill" style="left:' + fillL.toFixed(1) + '%;width:' + fillW.toFixed(1) + '%"></span>' +
+      (nowPct != null ? '<span class="vb-now" style="left:' + nowPct.toFixed(1) + '%"></span>' : '') + '</span>' +
+      '<span class="vb-txt">' + esc(txt) + (big && isLow && foot ? ' · ' + esc(foot) : '') + '</span>' +
+      (big ? '<span class="vb-ends"><span>일몰 ' + sunsetT + '</span><span>일출 ' + sunriseT + '</span></span>' : '') +
+      '</span>';
   }
 
   function isDeepSky(o) {
@@ -1411,6 +1486,7 @@
       const flags = (r.flags || []).map(function (f) {
         return '<span class="flag' + (f === '달빛 주의' ? ' flag-warn' : '') + '">' + esc(f) + '</span>';
       }).join('');
+      const band = nightBandHtml(c, o, false);
       return '<div class="target-item" data-obj="' + esc(o.id) + '" role="button" tabindex="0">' +
         '<div><strong>' + esc(o.name) + '</strong> <span class="type-tag t-' + esc(o.type.replace(/ /g, '-')) + '">' + esc(o.type) + '</span>' +
         '<span class="state-tag">' + esc(r.state) + '</span>' +
@@ -1418,6 +1494,7 @@
         (flags ? '<div class="t-flags">' + flags + '</div>' : '') + '</div>' +
         '<div class="t-geo">' + esc(r.why) + '<br><span class="small">' + (mg > 0 ? '+' : '') + nf(mg, 1) + '등</span>' +
         '<br><button class="aim-btn" data-aim="' + esc(o.id) + '" type="button" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button></div>' +
+        (band ? '<div class="t-when">' + band + '</div>' : '') +
         '</div>';
     }).join('');
     $$('#tonightTargets .target-item').forEach(function (el) {
@@ -1967,6 +2044,8 @@
       )) +
       '</div>' +
       '<div class="md-now">' + nowLine + '</div>' +
+      /* v3.119 — 이 밤 언제 보이는지(고도 20° 이상 구간)를 막대로 */
+      (function () { const b = nightBandHtml(c, o, true); return b ? '<div class="md-when">' + b + '</div>' : ''; })() +
       /* v3.112 — 상세 창에서도 바로 「🎯 라이브뷰에서 찾기」 (카드·전체 도감 모달과 같은 이름) */
       '<div class="md-aim-row">' +
         '<button class="btn btn-primary btn-sm" type="button" data-obj-aim="' + esc(o.id) + '" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button>' +
@@ -6801,7 +6880,7 @@
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '28';
+  const APP_PATCH = '29';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -10712,6 +10791,17 @@
   }
 
   /* ---------------------------------------------------------- 공유 텍스트 */
+  function nightBandShort(c, o) {
+    const nb = nightBandCache(c, o);
+    const n = (c && c.night) || {};
+    if (!nb || n.sunset == null) return '';
+    const use = (nb.hi && nb.hi.startJd != null) ? nb.hi
+      : (nb.lo && nb.lo.startJd != null ? nb.lo : null);
+    if (!use) return '밤엔 지평선 아래';
+    if (use.covered >= 0.96) return '밤새 보임';
+    return A.fmtClock(use.startJd) + '–' + A.fmtClock(use.endJd) + ' 보임';
+  }
+
   function buildShareText(c) {
     const n = c.night;
     const site = state.site;
@@ -10731,7 +10821,8 @@
     lines.push('🌇 일몰 ' + A.fmtClock(n.sunset) + ' → 천문박명 ' + A.fmtClock(n.astro.dusk) + (c.darkEnd ? ' → 새벽 ' + A.fmtClock(c.darkEnd) : ''));
     if (recs.length) {
       lines.push('⭐ 추천: ' + recs.map(function (r, i) {
-        return (i + 1) + ') ' + r.obj.name + ' (' + r.why + ')';
+        const band = nightBandShort(c, r.obj);
+        return (i + 1) + ') ' + r.obj.name + ' (' + r.why + (band ? ' · ' + band : '') + ')';
       }).join(' / '));
     }
     lines.push('📊 관측 지수 ' + c.score + '/100 · Bortle ' + (site.bortle || '?') + (c.cloud != null ? ' · 구름 ' + Math.round(c.cloud) + '%' : ''));

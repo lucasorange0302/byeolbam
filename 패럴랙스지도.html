@@ -432,7 +432,7 @@ body.red #btnNow[aria-pressed="true"] { background: rgba(255, 106, 61, .18); col
 #scoreArc { transition: stroke-dashoffset .9s cubic-bezier(.2, .8, .2, 1); }
 .sum-top3 { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
 .top3-item {
-  display: flex; align-items: center; gap: 10px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 10px;
   background: rgba(255, 255, 255, .045); border: 1px solid var(--border);
   border-radius: 12px; padding: 8px 12px; font-size: .88rem;
 }
@@ -443,6 +443,26 @@ body.red #btnNow[aria-pressed="true"] { background: rgba(255, 106, 61, .18); col
 }
 .top3-item strong { font-size: .92rem; }
 .top3-why { color: var(--muted); font-size: .78rem; margin-left: auto; text-align: right; white-space: nowrap; }
+.top3-band { grid-column: 1 / -1; margin-left: 32px; }
+
+/* --------------------------------------------- 밤 사이 보이는 시간 띠 (v3.119) */
+.vb { display: inline-flex; align-items: center; gap: 7px; min-width: 0; max-width: 100%; }
+.vb-track {
+  position: relative; width: 54px; height: 5px; flex: 0 0 auto;
+  border-radius: 3px; background: rgba(255, 255, 255, .10); overflow: hidden;
+}
+.vb-fill { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, #ffd479 0%, #7fe6cf 100%); }
+.vb-now { position: absolute; top: -2px; bottom: -2px; width: 1px; background: rgba(255, 255, 255, .62); }
+.vb-txt { font-size: .7rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vb.is-low .vb-fill { background: rgba(255, 212, 121, .38); }
+.vb.is-none .vb-txt { color: var(--faint); }
+.vb-big { display: flex; flex-direction: column; align-items: stretch; gap: 5px; }
+.vb-big .vb-head { font-size: .78rem; font-weight: 700; color: var(--text); }
+.vb-big .vb-head em { font-style: normal; font-weight: 600; font-size: .72rem; color: var(--faint); margin-left: 4px; }
+.vb-big .vb-track { width: 100%; height: 9px; border-radius: 5px; }
+.vb-big .vb-txt { font-size: .76rem; color: var(--muted); }
+.vb-big .vb-ends { display: flex; justify-content: space-between; font-size: .68rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+.md-when { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: rgba(255, 255, 255, .03); }
 .summary-side {
   border-left: 1px solid var(--border); padding: 20px;
   display: flex; flex-direction: column; gap: 7px;
@@ -582,14 +602,17 @@ body.red #btnNow[aria-pressed="true"] { background: rgba(255, 106, 61, .18); col
 .target-item strong { font-size: .92rem; }
 .target-item .t-sub { font-size: .76rem; color: var(--muted); }
 .target-item .t-geo { font-size: .76rem; color: var(--faint); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.target-item .t-when { grid-column: 1 / -1; margin-top: 2px; }
 .state-tag {
   font-size: .64rem; font-weight: 800; padding: 2px 7px; border-radius: 99px;
   background: var(--accent-soft); color: var(--accent); margin-left: 4px; vertical-align: 1px;
+  white-space: nowrap;
 }
 .t-flags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
 .flag {
   font-size: .64rem; font-weight: 700; padding: 1px 7px; border-radius: 99px;
   background: rgba(255, 255, 255, .07); color: var(--muted); border: 1px solid var(--border);
+  white-space: nowrap;
 }
 .flag-warn { background: rgba(255, 122, 110, .12); color: #ffa396; border-color: rgba(255, 122, 110, .28); }
 
@@ -1078,8 +1101,9 @@ body.red .modal-card { background: linear-gradient(170deg, #1f0603, #0c0100); }
   .log-row { grid-template-columns: 1fr; }
   .steps { grid-template-columns: 1fr; }
   .modal-card { padding: 22px 16px; border-radius: 18px; }
-  .top3-item { align-items: flex-start; }
-  .top3-why { white-space: normal; font-size: .72rem; }
+  .top3-item { align-items: start; }
+  .top3-why { white-space: nowrap; font-size: .72rem; }
+  .top3-band { margin-left: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2728,8 +2752,11 @@ body.red input[type="date"], body.red input[type="time"] { background-color: rgb
    ========================================================================= */
 main > section[data-view] { display: none; }
 main > section[data-view].is-active { display: block; }
-main > section[data-view].is-active { animation: viewIn .18s ease-out; }
-@keyframes viewIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+main > section[data-view].is-active { animation: viewIn .22s cubic-bezier(.22, 1, .36, 1); }
+@keyframes viewIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  main > section[data-view].is-active { animation: none; }
+}
 .grid-1 { display: grid; gap: 16px; margin-top: 16px; }
 .moon-row { margin-top: 16px; }
 .moon-row .panel { margin-top: 0; }
@@ -6319,7 +6346,7 @@ body.red .dev-tab.is-active { color: #1a0402; }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.118</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.119</p>
         </div>
       </div>
     </div>
@@ -6563,7 +6590,7 @@ body.red .dev-tab.is-active { color: #1a0402; }
     <div class="panel" data-dash="targets">
       <div class="panel-head">
         <h2>오늘 밤 추천 천체</h2>
-        <span class="panel-note">장비 단계를 고르면 그에 맞는 대상만 보여드립니다</span>
+        <span class="panel-note">장비 단계별 추천 · 막대는 오늘 밤 고도 20° 이상 시간</span>
       </div>
       <div class="tier-tabs" id="tierTabs" role="tablist"></div>
       <div class="target-list" id="tonightTargets"></div>
@@ -7900,6 +7927,7 @@ body.red .dev-tab.is-active { color: #1a0402; }
 
       <p class="op-sub">🌙 야외에서 알아 두면 좋은 것</p>
       <ul class="mn-tips">
+        <li><span aria-hidden="true">🌙</span><span><b>밤 사이 보이는 시간</b> — 추천 카드·상세 창의 막대는 그 천체가 오늘 밤 <b>고도 20° 이상</b>으로 보이는 시간입니다. 옅은 막대는 20° 아래(지평선 위) 시간, 흰 세로줄은 지금 시각입니다.</span></li>
         <li><span aria-hidden="true">📲</span><span><b>홈 화면에 추가</b> — <kbd>더보기 → 📲 앱</kbd>으로 설치하면 주소창 없는 전체 화면으로 열립니다.</span></li>
         <li><span aria-hidden="true">🌐</span><span><b>데이터 · 배터리</b> — 헤더 <kbd>딥스카이 OFF</kbd>로 어두운 별·Gaia 조회를 끄면 야외에서 오래 갑니다.</span></li>
         <li><span aria-hidden="true">🔗</span><span><b>계획 공유</b> — 헤더 <kbd>공유</kbd>로 오늘 밤 관측 계획을 한 번에 복사해 보냅니다.</span></li>
@@ -13354,6 +13382,44 @@ window.Astro = (function () {
     };
   }
 
+  /**
+   * nightSpan: 한 밤(일몰 → 일출) 사이 고도가 minAlt 이상인 가장 긴 구간 (v3.119)
+   *   body 가 있으면 그 천체(달·행성)의 그 시각 실제 위치로, 없으면 고정 적경/적위로 셉니다.
+   *   - 5분 간격 표본이라 시각은 1분 단위로 반올림해도 어긋나지 않습니다.
+   *   - 밤 전체가 조건을 채우면 covered 1, 한 번도 못 채우면 startJd=null.
+   */
+  function nightSpan(body, raH, decD, lat, lon, sunsetJd, sunriseJd, minAlt) {
+    if (sunsetJd == null || sunriseJd == null || !(sunriseJd > sunsetJd)) return null;
+    const step = 5 / 1440;
+    const n = Math.max(1, Math.round((sunriseJd - sunsetJd) / step));
+    let bestA = null, bestB = null;
+    let curA = null;
+    let peakAlt = -99, peakJd = sunsetJd;
+    for (let k = 0; k <= n; k++) {
+      const jd = sunsetJd + k * step;
+      const alt = body
+        ? altitudeOf(body, jd, lat, lon)
+        : equatorialToHorizontal(raH, decD, lat, lon, jd).alt;
+      if (alt > peakAlt) { peakAlt = alt; peakJd = jd; }
+      if (alt >= minAlt) {
+        if (curA == null) curA = jd;
+      } else if (curA != null) {
+        const b = sunsetJd + (k - 1) * step;
+        if (bestA == null || (b - curA) > (bestB - bestA)) { bestA = curA; bestB = b; }
+        curA = null;
+      }
+    }
+    if (curA != null) {
+      const b = sunsetJd + n * step;
+      if (bestA == null || (b - curA) > (bestB - bestA)) { bestA = curA; bestB = b; }
+    }
+    return {
+      startJd: bestA, endJd: bestB,
+      peakAlt: peakAlt, peakJd: peakJd,
+      covered: bestA == null ? 0 : (bestB - bestA) / (sunriseJd - sunsetJd)
+    };
+  }
+
   /* --------------------------------------------------- 관측 가능성 지수 */
   function observingScore(moonIllum, bortle, darkHours, cloud, rain) {
     // 달 영향(0~1), 광공해(0~1), 어두운 시간(0~1)
@@ -13385,7 +13451,7 @@ window.Astro = (function () {
     gmstHours: gmstHours, lstHours: lstHours,
     equatorialToHorizontal: equatorialToHorizontal,
     moonPhase: moonPhase,
-    altitudeOf: altitudeOf, scanDay: scanDay, objectNight: objectNight,
+    altitudeOf: altitudeOf, scanDay: scanDay, objectNight: objectNight, nightSpan: nightSpan,
     observingScore: observingScore,
     mod: mod
   };
@@ -15790,10 +15856,12 @@ window.SkyHist = (function () {
       top.innerHTML = '<div class="top3-item">지금 이 시간대에 맨눈으로 볼 만한 대상이 없습니다. 시각을 22시로 바꿔 보세요.</div>';
     } else {
       top.innerHTML = recs.map(function (r, i) {
+        const band = nightBandHtml(c, r.obj, false);
         return '<div class="top3-item" data-obj="' + esc(r.obj.id) + '">' +
           '<span class="top3-rank">' + (i + 1) + '</span>' +
           '<strong>' + esc(r.obj.name) + '</strong>' +
-          '<span class="top3-why">' + esc(r.why) + '</span></div>';
+          '<span class="top3-why">' + esc(r.why) + '</span>' +
+          (band ? '<span class="top3-band">' + band + '</span>' : '') + '</div>';
       }).join('');
       $$('.top3-item[data-obj]').forEach(function (el) {
         el.style.cursor = 'pointer';
@@ -16000,6 +16068,79 @@ window.SkyHist = (function () {
     }
     c._ni[o.id] = ni;
     return ni;
+  }
+
+  /* ------------------------------------------------ 밤 사이 보이는 시간 (v3.119)
+     오늘 밤(일몰 → 일출) 사이 그 천체가 고도 20°보다 높이 오르는 가장 긴 구간을 막대로 보여 줍니다.
+     20°에 못 미치면 지평선 위 구간을 옅게, 아예 없으면 「이 밤엔 지평선 아래」로 적습니다.
+     행성·달은 그 시각 실제 위치로(달은 하룻밤에 5° 넘게 움직임), 별·성운은 고정 좌표로 셉니다. */
+  function nightBandCache(c, o) {
+    if (!c._nb) c._nb = {};
+    if (c._nb[o.id]) return c._nb[o.id];
+    const n = c.night || {};
+    const lat = state.site.lat, lon = state.site.lon;
+    let res = null;
+    if (n.sunset != null && n.sunrise != null) {
+      const hi = o.dynamic
+        ? A.nightSpan(o.dynamic, 0, 0, lat, lon, n.sunset, n.sunrise, 20)
+        : A.nightSpan(null, o.raH, o.decD, lat, lon, n.sunset, n.sunrise, 20);
+      let lo = null;
+      if (!hi || hi.startJd == null) {
+        lo = o.dynamic
+          ? A.nightSpan(o.dynamic, 0, 0, lat, lon, n.sunset, n.sunrise, 0)
+          : A.nightSpan(null, o.raH, o.decD, lat, lon, n.sunset, n.sunrise, 0);
+      }
+      res = { hi: hi, lo: lo };
+    }
+    c._nb[o.id] = res;
+    return res;
+  }
+
+  function nightBandHtml(c, o, big) {
+    const nb = nightBandCache(c, o);
+    const n = (c && c.night) || {};
+    if (!nb || n.sunset == null || n.sunrise == null) return '';
+    const use = (nb.hi && nb.hi.startJd != null) ? nb.hi
+      : (nb.lo && nb.lo.startJd != null ? nb.lo : null);
+    const isLow = use && use === nb.lo;
+    const span0 = n.sunrise - n.sunset;
+    const pc = function (jd) { return clamp((jd - n.sunset) / span0 * 100, 0, 100); };
+    const sunsetT = A.fmtClock(n.sunset), sunriseT = A.fmtClock(n.sunrise);
+    let fillL = 0, fillW = 0, txt, head, foot, cls = '';
+    if (use) {
+      const a = A.fmtClock(use.startJd), b = A.fmtClock(use.endJd);
+      const peak = Math.round(use.peakAlt) + '° (' + A.fmtClock(use.peakJd) + ')';
+      if (use.covered >= 0.96) { txt = '밤새 보임'; fillL = 0; fillW = 100; }
+      else { txt = (isLow ? '지평선 위 ' : '') + a + '–' + b; fillL = pc(use.startJd); fillW = Math.max(1.5, pc(use.endJd) - fillL); }
+      if (isLow) {
+        cls = ' is-low';
+        head = '고도 20°에는 못 미침';
+        foot = '최고 ' + peak;
+      } else {
+        head = '고도 20° 이상';
+        foot = '최고 ' + peak;
+      }
+    } else {
+      txt = '이 밤엔 지평선 아래';
+      cls = ' is-none';
+      head = '이 밤에는 뜨지 않음';
+      foot = '';
+    }
+    let nowPct = null;
+    if (state.dateStr === todayKST()) {
+      const nowJd = A.jdFromDate(new Date());
+      if (nowJd > n.sunset && nowJd < n.sunrise) nowPct = pc(nowJd);
+    }
+    const title = '오늘 밤(일몰 ' + sunsetT + '~일출 ' + sunriseT + ') ' +
+      (use ? (isLow ? txt + (foot ? ' · ' + foot : '') : '고도 20° 이상: ' + txt)
+        : txt);
+    return '<span class="vb' + cls + (big ? ' vb-big' : '') + '" role="img" aria-label="' + esc(title) + '" title="' + esc(title) + '">' +
+      (big ? '<span class="vb-head">🌙 오늘 밤 보이는 시간 <em>' + esc(head) + '</em></span>' : '') +
+      '<span class="vb-track"><span class="vb-fill" style="left:' + fillL.toFixed(1) + '%;width:' + fillW.toFixed(1) + '%"></span>' +
+      (nowPct != null ? '<span class="vb-now" style="left:' + nowPct.toFixed(1) + '%"></span>' : '') + '</span>' +
+      '<span class="vb-txt">' + esc(txt) + (big && isLow && foot ? ' · ' + esc(foot) : '') + '</span>' +
+      (big ? '<span class="vb-ends"><span>일몰 ' + sunsetT + '</span><span>일출 ' + sunriseT + '</span></span>' : '') +
+      '</span>';
   }
 
   function isDeepSky(o) {
@@ -16763,6 +16904,7 @@ window.SkyHist = (function () {
       const flags = (r.flags || []).map(function (f) {
         return '<span class="flag' + (f === '달빛 주의' ? ' flag-warn' : '') + '">' + esc(f) + '</span>';
       }).join('');
+      const band = nightBandHtml(c, o, false);
       return '<div class="target-item" data-obj="' + esc(o.id) + '" role="button" tabindex="0">' +
         '<div><strong>' + esc(o.name) + '</strong> <span class="type-tag t-' + esc(o.type.replace(/ /g, '-')) + '">' + esc(o.type) + '</span>' +
         '<span class="state-tag">' + esc(r.state) + '</span>' +
@@ -16770,6 +16912,7 @@ window.SkyHist = (function () {
         (flags ? '<div class="t-flags">' + flags + '</div>' : '') + '</div>' +
         '<div class="t-geo">' + esc(r.why) + '<br><span class="small">' + (mg > 0 ? '+' : '') + nf(mg, 1) + '등</span>' +
         '<br><button class="aim-btn" data-aim="' + esc(o.id) + '" type="button" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button></div>' +
+        (band ? '<div class="t-when">' + band + '</div>' : '') +
         '</div>';
     }).join('');
     $$('#tonightTargets .target-item').forEach(function (el) {
@@ -17319,6 +17462,8 @@ window.SkyHist = (function () {
       )) +
       '</div>' +
       '<div class="md-now">' + nowLine + '</div>' +
+      /* v3.119 — 이 밤 언제 보이는지(고도 20° 이상 구간)를 막대로 */
+      (function () { const b = nightBandHtml(c, o, true); return b ? '<div class="md-when">' + b + '</div>' : ''; })() +
       /* v3.112 — 상세 창에서도 바로 「🎯 라이브뷰에서 찾기」 (카드·전체 도감 모달과 같은 이름) */
       '<div class="md-aim-row">' +
         '<button class="btn btn-primary btn-sm" type="button" data-obj-aim="' + esc(o.id) + '" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button>' +
@@ -22153,7 +22298,7 @@ window.SkyHist = (function () {
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '28';
+  const APP_PATCH = '29';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -26064,6 +26209,17 @@ window.SkyHist = (function () {
   }
 
   /* ---------------------------------------------------------- 공유 텍스트 */
+  function nightBandShort(c, o) {
+    const nb = nightBandCache(c, o);
+    const n = (c && c.night) || {};
+    if (!nb || n.sunset == null) return '';
+    const use = (nb.hi && nb.hi.startJd != null) ? nb.hi
+      : (nb.lo && nb.lo.startJd != null ? nb.lo : null);
+    if (!use) return '밤엔 지평선 아래';
+    if (use.covered >= 0.96) return '밤새 보임';
+    return A.fmtClock(use.startJd) + '–' + A.fmtClock(use.endJd) + ' 보임';
+  }
+
   function buildShareText(c) {
     const n = c.night;
     const site = state.site;
@@ -26083,7 +26239,8 @@ window.SkyHist = (function () {
     lines.push('🌇 일몰 ' + A.fmtClock(n.sunset) + ' → 천문박명 ' + A.fmtClock(n.astro.dusk) + (c.darkEnd ? ' → 새벽 ' + A.fmtClock(c.darkEnd) : ''));
     if (recs.length) {
       lines.push('⭐ 추천: ' + recs.map(function (r, i) {
-        return (i + 1) + ') ' + r.obj.name + ' (' + r.why + ')';
+        const band = nightBandShort(c, r.obj);
+        return (i + 1) + ') ' + r.obj.name + ' (' + r.why + (band ? ' · ' + band : '') + ')';
       }).join(' / '));
     }
     lines.push('📊 관측 지수 ' + c.score + '/100 · Bortle ' + (site.bortle || '?') + (c.cloud != null ? ' · 구름 ' + Math.round(c.cloud) + '%' : ''));

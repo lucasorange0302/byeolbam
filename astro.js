@@ -468,6 +468,44 @@ window.Astro = (function () {
     };
   }
 
+  /**
+   * nightSpan: 한 밤(일몰 → 일출) 사이 고도가 minAlt 이상인 가장 긴 구간 (v3.119)
+   *   body 가 있으면 그 천체(달·행성)의 그 시각 실제 위치로, 없으면 고정 적경/적위로 셉니다.
+   *   - 5분 간격 표본이라 시각은 1분 단위로 반올림해도 어긋나지 않습니다.
+   *   - 밤 전체가 조건을 채우면 covered 1, 한 번도 못 채우면 startJd=null.
+   */
+  function nightSpan(body, raH, decD, lat, lon, sunsetJd, sunriseJd, minAlt) {
+    if (sunsetJd == null || sunriseJd == null || !(sunriseJd > sunsetJd)) return null;
+    const step = 5 / 1440;
+    const n = Math.max(1, Math.round((sunriseJd - sunsetJd) / step));
+    let bestA = null, bestB = null;
+    let curA = null;
+    let peakAlt = -99, peakJd = sunsetJd;
+    for (let k = 0; k <= n; k++) {
+      const jd = sunsetJd + k * step;
+      const alt = body
+        ? altitudeOf(body, jd, lat, lon)
+        : equatorialToHorizontal(raH, decD, lat, lon, jd).alt;
+      if (alt > peakAlt) { peakAlt = alt; peakJd = jd; }
+      if (alt >= minAlt) {
+        if (curA == null) curA = jd;
+      } else if (curA != null) {
+        const b = sunsetJd + (k - 1) * step;
+        if (bestA == null || (b - curA) > (bestB - bestA)) { bestA = curA; bestB = b; }
+        curA = null;
+      }
+    }
+    if (curA != null) {
+      const b = sunsetJd + n * step;
+      if (bestA == null || (b - curA) > (bestB - bestA)) { bestA = curA; bestB = b; }
+    }
+    return {
+      startJd: bestA, endJd: bestB,
+      peakAlt: peakAlt, peakJd: peakJd,
+      covered: bestA == null ? 0 : (bestB - bestA) / (sunriseJd - sunsetJd)
+    };
+  }
+
   /* --------------------------------------------------- 관측 가능성 지수 */
   function observingScore(moonIllum, bortle, darkHours, cloud, rain) {
     // 달 영향(0~1), 광공해(0~1), 어두운 시간(0~1)
@@ -499,7 +537,7 @@ window.Astro = (function () {
     gmstHours: gmstHours, lstHours: lstHours,
     equatorialToHorizontal: equatorialToHorizontal,
     moonPhase: moonPhase,
-    altitudeOf: altitudeOf, scanDay: scanDay, objectNight: objectNight,
+    altitudeOf: altitudeOf, scanDay: scanDay, objectNight: objectNight, nightSpan: nightSpan,
     observingScore: observingScore,
     mod: mod
   };

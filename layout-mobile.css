@@ -142,7 +142,9 @@ html[data-layout="mobile"] .score-basis { font-size: .66rem; }
 html[data-layout="mobile"] .sum-top3 { margin-top: 12px; gap: 5px; }
 html[data-layout="mobile"] .top3-item { padding: 8px 10px; gap: 8px; font-size: .82rem; align-items: center; }
 html[data-layout="mobile"] .top3-item strong { font-size: .86rem; }
-html[data-layout="mobile"] .top3-why { font-size: .68rem; white-space: normal; max-width: 44%; line-height: 1.35; }
+html[data-layout="mobile"] .top3-why { font-size: .68rem; white-space: nowrap; line-height: 1.35; }
+html[data-layout="mobile"] .top3-band { margin-left: 0; }
+html[data-layout="mobile"] .vb-txt { font-size: .68rem; }
 html[data-layout="mobile"] .summary-side {
   display: grid; grid-template-columns: 1fr 1fr; gap: 7px 8px;
   padding: 12px 14px 14px; border-top: 1px solid var(--border);
