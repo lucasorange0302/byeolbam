@@ -1070,84 +1070,32 @@
              ch: Math.floor(pos / per), o: null };
   }
 
+  /* v3.122 — 예전에는 이 함수가 「전체 도감」 구역을 따로 그렸습니다(검색창·필터 중복).
+     이제 그 구역은 없어지고, 목록 UI 는 app.js 의 **통합 천체 도감**이 한 벌로 그립니다.
+     여기서는 데이터(내장 2,589 + 확장 색인 2만 3천)와 상세 카드(청크)만 준비합니다. */
   function buildCatalogBlock() {
-    var wrap = $('#panelObjects') || $('#catalog .wrap');
-    if (!wrap || !SC.items.length) return;
-    var box = document.createElement('div');
-    box.className = 'cat2';
-    box.id = 'cat2';
-    box.innerHTML =
-      '<div class="cat2-head">' +
-      '  <div><h3>🌌 전체 도감 <span class="cat2-badge" id="c2total">' + SC.meta.count.toLocaleString('en-US') + '종</span></h3>' +
-      '  <p>메시에 110종 전체 + NGC/IC 전체 + 6등급보다 밝은 별 + 외계행성계까지, 공개 카탈로그(OpenNGC·HYG·NASA/IPAC)의 좌표를 그대로 담았습니다. 카드를 누르면 상세 정보와 찾기 버튼이 열립니다. <b>내장 ' + (SC.meta.count || 0).toLocaleString('en-US') + '종은 인터넷 없이도, 온라인 확장까지는 2만 3천여 종을 한자리에서 찾아볼 수 있습니다.</b></p></div>' +
-      '</div>' +
-      '<div class="cat2-controls">' +
-      '  <input type="search" id="c2q" class="cat2-search" placeholder="이름·번호로 찾기 (메시에, M42, NGC 7000, 말머리 성운…)" aria-label="전체 도감 검색">' +
-      '  <select id="c2con" aria-label="별자리 필터"><option value="">모든 별자리</option></select>' +
-      '  <select id="c2sort" aria-label="정렬"><option value="m">메시에 우선</option><option value="mag">밝은 순</option><option value="name">이름 순</option><option value="size">큰 순</option></select>' +
-      '</div>' +
-      '<div class="chip-row" id="c2chips">' + TYPE_GROUPS.map(function (g) {
-        return '<button class="chip' + (g[0] === '' ? ' is-active' : '') + '" data-c2t="' + g[0] + '">' + g[1] + '</button>';
-      }).join('') + '</div>' +
-      '<p class="result-count" id="c2count">—</p>' +
-      '<p class="lazy-note" id="c2lazy"><span class="lz-badge" id="c2lazyBadge">전체 목록</span><span id="c2lazyTxt">아래로 내리면 목록이 이어집니다</span></p>' +
-      '<p class="c2-loading" id="c2loading" hidden>목록을 불러오는 중…</p>' +
-      '<div class="cat2-grid" id="c2grid"></div>' +
-      '<div class="cat2-pager"><button class="mini-btn" id="c2prev">← 이전</button><span id="c2page">—</span><button class="mini-btn" id="c2next">다음 →</button></div>' +
-      '<p class="cat2-src">좌표·등급 출처: OpenNGC (CC BY-SA 4.0), HYG Database v4.1 (CC BY-SA 2.5), NASA/IPAC 외계행성 아카이브, d3-celestial Messier. 적색편이로 계산한 거리는 추정값입니다.</p>';
-    wrap.appendChild(box);
-
+    if (!SC.items.length) return;
     // 내장 2,589종으로 즉시 시작합니다.
     C2.rows = SC.items.map(baseRow);
     C2.rows.forEach(function (r) { C2.byId[r.i] = r; });
     refreshConOptions();
-
-    $('#c2q').addEventListener('input', debounce(function (e) { C2.q = e.target.value.trim().toLowerCase(); C2.page = 0; renderCat2(); }, 160));
-    $('#c2q').addEventListener('focus', function () { loadCatalogIndex(); if (window.StarIndex) StarIndex.load(); });
-    $('#c2q').addEventListener('input', function () { if (window.StarIndex) StarIndex.load(); });
     if (window.StarIndex) StarIndex.onReady(function (ok) {
       if (!ok) return;
       updateCatalogCount(C2.rows.length);
-      if (C2.q) renderCat2();
+      catalogChanged();
     });
-    $('#c2con').addEventListener('change', function (e) { C2.con = e.target.value; C2.page = 0; renderCat2(); });
-    $('#c2sort').addEventListener('change', function (e) { C2.sort = e.target.value; C2.page = 0; renderCat2(); });
-    $('#c2chips').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-c2t]'); if (!b) return;
-      $$('#c2chips .chip').forEach(function (x) { x.classList.toggle('is-active', x === b); });
-      C2.type = b.getAttribute('data-c2t'); C2.page = 0; renderCat2();
-    });
-    $('#c2prev').addEventListener('click', function () { if (C2.page > 0) { C2.page--; renderCat2(); } });
-    $('#c2next').addEventListener('click', function () {
-      var pages = Math.max(1, Math.ceil(catFiltered().length / C2.per));
-      if (C2.page < pages - 1) { C2.page++; renderCat2(); }
-    });
-    $('#c2grid').addEventListener('click', function (e) {
-      var aim = e.target.closest('[data-c2aim]');
-      if (aim) {
-        var row = findRow(aim.getAttribute('data-c2aim'));
-        if (!row) return;
-        resolveObject(row, function (o) { if (o) aimAtCatalog(o); });
-        return;
-      }
-      var card = e.target.closest('[data-c2]');
-      if (!card) return;
-      var r2 = findRow(card.getAttribute('data-c2'));
-      if (!r2) return;
-      resolveObject(r2, function (o) { if (o) openCatalogModal(o); });
-    });
-    renderCat2();
-    bindPhotoPrefetch();
+  }
 
-    // 도감이 화면에 가까워지면 확장 목록을 지연 로딩합니다.
-    if (window.IntersectionObserver) {
-      var io = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) { if (en.isIntersecting) { loadCatalogIndex(); io.disconnect(); } });
-      }, { rootMargin: '600px' });
-      io.observe(box);
-      var sec = $('#catalog');
-      if (sec) io.observe(sec);      // 도감 화면을 열면 미리 목록을 받아 둡니다
-    }
+  /** 도감 데이터가 늘었을 때(확장 색인·HYG 별) — 통합 도감이 다시 그리도록 알립니다. */
+  function catalogChanged() {
+    try { document.dispatchEvent(new CustomEvent('parallax:catalog')); } catch (e) { }
+  }
+
+  /** 통합 도감이 필요할 때 부르는 한 줄 — 확장 색인과 HYG 별 색인을 함께 받아 둡니다. */
+  function ensureCatalog() {
+    loadCatalogIndex();
+    if (window.StarIndex) StarIndex.load();
+    return true;
   }
 
   function findRow(id) {
@@ -1162,14 +1110,14 @@
   }
 
   function refreshConOptions() {
-    var sel = $('#c2con');
-    if (!sel) return;
     var set = {};
     C2.rows.forEach(function (r) { if (r.c) set[r.c] = 1; });
     /* v3.110 — 별자리 필터를 「Sco」 대신 「전갈자리」로 보여 줍니다(값은 약자 그대로). */
     C2.conList = Object.keys(set).sort(function (a, b) {
       return conName(a).localeCompare(conName(b), 'ko') || a.localeCompare(b);
     });
+    var sel = $('#c2con');
+    if (!sel) return;                       // v3.122 — 셀렉트는 app.js 통합 도감이 그립니다
     var cur = C2.con;
     sel.innerHTML = '<option value="">모든 별자리</option>' + C2.conList.map(function (c) {
       var nm = conName(c);
@@ -1228,33 +1176,23 @@
     }
     refreshConOptions();
     updateCatalogCount(C2.rows.length);
-    var badge = $('#c2lazyBadge');
-    if (badge) { badge.textContent = '전체 목록'; badge.classList.add('is-on'); }
-    var txt = $('#c2lazyTxt');
-    if (txt) txt.textContent = C2.rows.length.toLocaleString('en-US') + '종 전체 목록 · 카드를 누르면 상세 정보가 열립니다';
+    catalogChanged();
     renderCat2();
   }
 
   function loadCatalogIndex() {
     if (C2.indexState) return C2.indexState;
-    var ld = $('#c2loading');
-    var badge = $('#c2lazyBadge');
-    if (badge) badge.textContent = '목록 불러오는 중';
-    if (ld) ld.hidden = false;
     C2.indexState = fetchJSON(CAT_BASE + 'manifest.json').then(function (man) {
       C2.manifest = man;
       return fetchJSON(CAT_BASE + 'index.json');
     }).then(function (idx) {
       C2.index = idx;
-      if (ld) ld.hidden = true;
       mergeIndex(idx);
       return true;
     }).catch(function () {
-      if (ld) ld.hidden = true;
       C2.indexState = null;
-      if (badge) badge.textContent = '내장 ' + SC.items.length.toLocaleString('en-US') + '종';
-      var txt = $('#c2lazyTxt');
-      if (txt) txt.textContent = '지금은 확장 목록을 불러오지 못했습니다. 인터넷에 연결하면 2만 3천여 종이 열립니다. (내장 목록은 그대로 쓸 수 있습니다)';
+      /* 내장 목록은 그대로 쓸 수 있습니다 — 통합 도감이 그 사실을 안내합니다. */
+      try { document.dispatchEvent(new CustomEvent('parallax:catalog-fail')); } catch (e) { }
       return false;
     });
     return C2.indexState;
@@ -1479,7 +1417,7 @@
     if (C2.page < 0) C2.page = 0;
     var slice = list.slice(C2.page * C2.per, (C2.page + 1) * C2.per);
     var grid = $('#c2grid');
-    if (!grid) return;
+    if (!grid) return;                     // v3.122 — 목록 UI 는 app.js 통합 도감이 그립니다
     grid.innerHTML = slice.map(function (o) {
       var t = TYPE_KO[o.t] || TYPE_LABEL[o.t] || o.t;
       var nm = o.nm || displayId(o.i);
@@ -2907,6 +2845,16 @@
     },
     setCookieFloatHidden: function (h) { cfSetHidden(!!h); },
     moveCookieFloat: function (x, y) { CFM.x = Number(x) || 0; CFM.y = Number(y) || 0; cfApplyPos(); cfCheckOver(); },
+    /* v3.122 — 통합 도감 쪽에 넘기는 문 — 목록 데이터·상세 카드·사진 미리 받기. */
+    catalogAllRows: function () { return C2.rows; },
+    ensureCatalog: ensureCatalog,
+    catalogChanged: catalogChanged,
+    conList: function () { return C2.conList; },
+    prefetchId: function (id) {
+      var row = findRow(String(id || ''));
+      if (!row || !window.SkyPhoto) return;
+      resolveObject(row, function (o) { if (o) SkyPhoto.prefetch(o); });
+    },
     openAI: openAI,
     // 전체 도감(내장 2,589종 + 확장) 항목의 상세 카드를 id로 엽니다 — 도감 퀴즈 결과 등에서 사용
     openCatalogObject: function (id) {

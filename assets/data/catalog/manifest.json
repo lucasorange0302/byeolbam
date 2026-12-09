@@ -1,5 +1,5 @@
 {
- "version": "2026-11-27.1",
+ "version": "2026-12-10.2",
  "total": 23129,
  "chunkSize": 800,
  "chunks": [
@@ -124,5 +124,16 @@
   "OpenNGC (CC BY-SA 4.0) — NGC/IC 전체",
   "HYG Database v4.1 (CC BY-SA 2.5) — 6등급보다 밝은 별",
   "NASA/IPAC 외계행성 아카이브 — 확정 행성 모항성 좌표"
+ ],
+ "indexRow": [
+  "i",
+  "t",
+  "m",
+  "c",
+  "s",
+  "M",
+  "en",
+  "dec",
+  "ra"
  ]
 }

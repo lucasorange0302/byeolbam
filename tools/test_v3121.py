@@ -39,11 +39,16 @@ _gallery = (ROOT / 'gallery.js').read_text(encoding='utf-8')
 
 
 def files_and_version():
-    ok('A1 app.js 수정판 3.121 (APP_PATCH 31)', "const APP_PATCH = '31'" in _app)
-    ok('A2 sw VERSION 2026-12-10.1', "var VERSION = '2026-12-10.1'" in _sw)
+    # v3.122 — 판 번호를 박아 두면 배포마다 깨지므로 '이번 판 이상' 형식 검사로 바꿨습니다.
+    m_patch = re.search(r"const APP_PATCH = '(\d+)'", _app)
+    ok('A1 app.js 수정판 v3.122 이상 (APP_PATCH ≥ 32)', bool(m_patch) and int(m_patch.group(1)) >= 32,
+       m_patch.group(1) if m_patch else '')
+    m_sw = re.search(r"var VERSION = '(\d{4}-\d{2}-\d{2}\.\d+)'", _sw)
+    ok('A2 sw VERSION 2026-12-10.1 이상', bool(m_sw) and m_sw.group(1) >= '2026-12-10.1',
+       m_sw.group(1) if m_sw else '')
     ok('A3 sw 코어에 conart·stars-deep·data-conalias', './conart.js' in _sw and './stars-deep.js' in _sw and './data-conalias.js' in _sw)
     ok('A4 index.html 스크립트 태그 3종', 'src="conart.js"' in _html and 'src="stars-deep.js"' in _html and 'src="data-conalias.js"' in _html)
-    ok('A5 정적 판 표기 v3.121', 'PARALLAX v3.121' in _html)
+    ok('A5 정적 판 표기 v3.122', 'PARALLAX v3.122' in _html)
     ok('A6 data-catalog 은 그대로(원본 보존)', (ROOT / 'data-catalog.js').stat().st_size > 800000)
 
 
@@ -139,19 +144,18 @@ def catalog_search(br, base):
     names = pg.evaluate("[...document.querySelectorAll('#catalogGrid .obj-name')].map(x=>x.textContent).slice(0,8)")
     cnt = pg.evaluate("document.querySelector('#catalogCount').textContent")
     ok('D7 「거문고자리」→ 별자리+별 30개', names[0].startswith('거문고자리') and 'HYG 별' in cnt and '30' in cnt, {'names': names[:4], 'cnt': cnt[:90]})
-    # 전체 도감 검색
-    pg.fill('#searchInput', '')
-    pg.wait_for_timeout(500)
-    pg.evaluate("document.querySelector('#c2q') && document.querySelector('#c2q').scrollIntoView()")
-    pg.fill('#c2q', 'HIP 91262')
+    # v3.122 — 위·아래 두 목록이 하나로 합쳐져, 검색창도 #searchInput 하나입니다.
+    pg.fill('#searchInput', 'HIP 91262')
     pg.wait_for_timeout(1400)
-    c2 = pg.evaluate("[...document.querySelectorAll('#c2grid .c2-name')].map(x=>x.textContent)")
-    ok('D8 전체 도감 「HIP 91262」→ 베가 하나', c2 == ['베가'], c2[:3])
-    pg.evaluate("document.querySelector('#c2q').blur()")
+    one = pg.evaluate("[...document.querySelectorAll('#catalogGrid .obj-name')].map(x=>x.textContent).slice(0,4)")
+    ok('D8 통합 도감 「HIP 91262」→ 베가 하나', one == ['베가'], one)
+    pg.fill('#searchInput', '')
     pg.wait_for_timeout(2600)
     total = pg.evaluate("document.querySelector('#c2total').textContent")
-    ok('D9 전체 도감 135,7xx (HYG 별 포함)', bool(re.search(r'135,7\d\d', total)), total)
-    ok('D10 전체 도감 안내에 116,006', '116,006' in pg.evaluate("document.querySelector('#c2total').title || ''"))
+    ok('D9 통합 도감 총수 135,7xx (HYG 별 포함)', bool(re.search(r'135,7\d\d', total)), total)
+    ok('D10 총수 안내에 116,006', '116,006' in pg.evaluate("document.querySelector('#c2total').title || ''"))
+    ok('D11 위·아래 두 목록이 하나 (검색창 하나 · 목록 하나)',
+       pg.evaluate("document.querySelectorAll('#searchInput').length === 1 && !document.querySelector('#c2q') && document.querySelectorAll('#catalogGrid').length === 1"))
     ctx.close()
 
 
@@ -265,7 +269,7 @@ def server_checks():
             code = 200
         except Exception as e:  # noqa: BLE001
             html, sw, code = '', '', str(e)
-        ok('H 주소 %s 200 · v3.121 · sw' % url, code == 200 and 'PARALLAX v3.121' in html and '2026-12-10.1' in sw, code)
+        ok('H 주소 %s 200 · v3.122 · sw' % url, code == 200 and 'PARALLAX v3.122' in html and '2026-12-10.2' in sw, code)
     for f in ('stars-deep.js', 'conart.js', 'assets/data/stars/nums.json', 'assets/data/conart/index.json'):
         try:
             r = urllib.request.urlopen(BASE + '/' + f, timeout=30)

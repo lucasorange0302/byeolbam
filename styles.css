@@ -5962,3 +5962,59 @@ body.red .obj-card[data-tone]::before { background: rgba(255, 150, 110, .8); }
   .tm-dial svg { width: 48px; height: 38px; }
   .tm-dial-val { font-size: .55rem; }
 }
+
+/* ===================================================================
+   v3.122 — 통합 천체 도감 (대표 도감 + 전체 도감을 한 목록으로)
+   · 머리: 「🌌 천체 도감 · 전체 N종」·한 줄 안내 / 수 표기는 #catalogCount 한 곳
+   · 목록: 60개씩 페이지, 아래 가운데 ← 이전 · 1 / 2,263 · 다음 →
+   · 카드: 대표·내장·확장·HYG 별 모두 같은 obj-card 모양 + 종류별 포인트 색
+   =================================================================== */
+.uc-head { display: flex; flex-direction: column; gap: 4px; margin: 0 0 8px; }
+.uc-title { margin: 0; font-size: 18px; line-height: 1.35; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.uc-note { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--muted); max-width: 880px; word-break: keep-all; }
+.uc-pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 16px; }
+.uc-pager[hidden] { display: none; }
+.uc-pager span { font: 600 12.5px/1 var(--mono); color: var(--muted); }
+.uc-pager .mini-btn:disabled { opacity: .35; cursor: default; }
+
+/* 종류별 포인트 색 — 통합 목록의 모든 카드(.obj-card)에 같은 규칙 */
+.obj-card[data-tone]::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px;
+  border-radius: 3px; background: var(--tone, rgba(255, 255, 255, .18)); opacity: .85;
+}
+.obj-card[data-tone="galaxy"] { --tone: #b39dff; }
+.obj-card[data-tone="nebula"] { --tone: #ff9db0; }
+.obj-card[data-tone="cluster"] { --tone: #7ee0c0; }
+.obj-card[data-tone="star"] { --tone: #ffd479; }
+.obj-card[data-tone="solar"] { --tone: #8ab6ff; }
+.obj-card[data-tone="meteor"] { --tone: #ffb27a; }
+.obj-card[data-tone="etc"] { --tone: #9aa6c0; }
+.obj-card[data-tone="galaxy"] .type-tag { color: #cbb8ff; }
+.obj-card[data-tone="nebula"] .type-tag { color: #ffb6c4; }
+.obj-card[data-tone="cluster"] .type-tag { color: #9fe9d0; }
+.obj-card[data-tone="star"] .type-tag { color: #ffdf9a; }
+.obj-card[data-tone="solar"] .type-tag { color: #a9c8ff; }
+.obj-card[data-tone="meteor"] .type-tag { color: #ffc79b; }
+body.red .obj-card[data-tone]::before { background: rgba(255, 150, 110, .8); }
+body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
+
+/* 두 드롭다운(별자리·정렬)이 360px 에서도 한 줄로 들어가게 */
+.sort-row .field-inline select { max-width: 42vw; }
+@media (max-width: 430px) {
+  .uc-title { font-size: 16px; }
+  .uc-pager { gap: 10px; }
+  .uc-pager span { font-size: 11.5px; }
+  .sort-row { gap: 8px 10px; }
+  .sort-row .field-inline { flex: 1 1 auto; }
+  .sort-row .field-inline select { width: 100%; }
+  .sort-row .check-inline { order: 5; }
+}
+
+/* v3.122 — 폰(≤620px)에서 「별자리 · 정렬」 두 드롭다운을 한 줄에 반씩, 체크·초기화는 아래 줄 */
+@media (max-width: 620px) {
+  .sort-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; width: 100%; align-items: end; }
+  .sort-row .field-inline { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; }
+  .sort-row .field-inline select { width: 100%; max-width: none; }
+  .sort-row .check-inline { grid-column: 1 / -1; }
+  .sort-row #filterReset { grid-column: 1 / -1; justify-self: start; }
+}

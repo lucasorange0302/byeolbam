@@ -256,9 +256,14 @@ html[data-layout="mobile"] .chip-row {
 }
 html[data-layout="mobile"] .chip-row::-webkit-scrollbar { display: none; }
 html[data-layout="mobile"] .chip { flex: 0 0 auto; padding: 7px 12px; font-size: .76rem; min-height: 34px; }
-html[data-layout="mobile"] .sort-row { display: grid; grid-template-columns: 1fr auto; gap: 6px 8px; align-items: center; margin-top: 2px; }
-html[data-layout="mobile"] .sort-row .field-inline { grid-column: 1; grid-row: 1; }
-html[data-layout="mobile"] .sort-row .mini-btn { grid-column: 2; grid-row: 1; justify-self: end; }
+/* v3.122 — 도감 필터 줄: 「별자리 · 정렬」 드롭다운을 한 줄에 반씩, 체크·초기화는 아래 줄 */
+html[data-layout="mobile"] .sort-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; align-items: end; margin-top: 2px; }
+html[data-layout="mobile"] .sort-row .field-inline { grid-column: auto; grid-row: auto; flex-direction: column; align-items: stretch; gap: 3px; min-width: 0; }
+html[data-layout="mobile"] .sort-row .field-inline:nth-of-type(1) { grid-column: 1; grid-row: 1; }
+html[data-layout="mobile"] .sort-row .field-inline:nth-of-type(2) { grid-column: 2; grid-row: 1; }
+html[data-layout="mobile"] .sort-row .field-inline > .field-label { flex: 0 0 auto; white-space: nowrap; font-size: .72rem; color: var(--muted); }
+html[data-layout="mobile"] .sort-row select { width: 100%; min-width: 0; flex: 1 1 auto; }
+html[data-layout="mobile"] .sort-row .mini-btn { grid-column: 1 / -1; grid-row: 3; justify-self: start; }
 html[data-layout="mobile"] .sort-row .check-inline { grid-column: 1 / -1; grid-row: 2; font-size: .76rem; }
 html[data-layout="mobile"] .result-count { font-size: .74rem; margin-bottom: 9px; }
 html[data-layout="mobile"] .catalog-grid { grid-template-columns: 1fr; gap: 9px; }

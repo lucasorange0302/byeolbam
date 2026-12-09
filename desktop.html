@@ -273,7 +273,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.121</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.122</p>
         </div>
       </div>
     </div>
@@ -826,11 +826,11 @@
     <div class="section-head">
       <p class="eyebrow">천체 · 별자리 도감</p>
       <h2>오늘 밤 볼 수 있는 것들, <span class="grad">전부</span> 여기 있습니다</h2>
-      <p class="section-sub">대표 천체 52종과 내장 도감 2,589종, IAU 별자리 88종을 한자리에 모았습니다. 확장 성도(온라인 2만 3천여 종)까지 함께 검색되고, 위 탭에서 <b>천체</b>·<b>별자리</b>·<b>퀴즈</b>·<b>확장 도감</b>을 바꿔 보고, 카드를 누르면 사진과 상세 정보·라이브뷰에서 찾기가 함께 열립니다.</p>
+      <p class="section-sub">대표 천체 52종 · 내장 도감 2,589종 · 확장 성도(OpenNGC·IC·외계행성) · HYG 별 11만 6천 · IAU 별자리 88종을 <b>위 검색창 하나</b>로 전부 찾습니다. 카드를 누르면 사진과 상세 정보·라이브뷰에서 찾기가 함께 열립니다.</p>
     </div>
 
     <div class="cat-tabs" role="tablist" aria-label="도감 보기 전환">
-      <button class="cat-tab is-active" type="button" id="tabObjects" role="tab" aria-selected="true" aria-controls="panelObjects" data-cat-tab="objects">🌌 천체 도감 <span class="cat-tab-num">2,589종</span></button>
+      <button class="cat-tab is-active" type="button" id="tabObjects" role="tab" aria-selected="true" aria-controls="panelObjects" data-cat-tab="objects">🌌 천체 도감 <span class="cat-tab-num">13만 5천 종</span></button>
       <button class="cat-tab" type="button" id="tabConst" role="tab" aria-selected="false" aria-controls="panelConstellations" data-cat-tab="const" tabindex="-1">✨ 별자리 88 <span class="cat-tab-num">IAU 전체</span></button>
       <button class="cat-tab" type="button" id="tabDeep" role="tab" aria-selected="false" aria-controls="panelDeep" data-cat-tab="deep" tabindex="-1">🌌 확장 성도 · Gaia <span class="cat-tab-num">11만 + 20억</span></button>
       <button class="cat-tab" type="button" id="tabQuiz" role="tab" aria-selected="false" aria-controls="panelQuiz" data-cat-tab="quiz" tabindex="-1">🎯 퀴즈 <span class="cat-tab-num">5~100문제</span></button>
@@ -840,29 +840,45 @@
       <div class="filter-bar">
         <div class="search-box">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <input type="search" id="searchInput" placeholder="천체 이름 검색 (예: 오리온, M42, 목성)" aria-label="천체 검색">
+          <input type="search" id="searchInput" placeholder="천체·별자리 이름 검색 (예: 오리온, M42, HIP 91262, 백조)" aria-label="천체 검색">
           <button class="clear-btn" id="searchClear" type="button" aria-label="검색어 지우기" hidden>×</button>
         </div>
         <div class="chip-row" id="typeFilters" data-group="type"></div>
         <div class="chip-row" id="equipFilters" data-group="equip"></div>
         <div class="chip-row" id="seasonFilters" data-group="season"></div>
         <div class="sort-row">
+          <label class="field field-inline"><span class="field-label">별자리</span>
+            <select id="conSelect" aria-label="별자리로 거르기">
+              <option value="">모든 별자리</option>
+            </select>
+          </label>
           <label class="field field-inline"><span class="field-label">정렬</span>
             <select id="sortSelect">
+              <option value="mess">메시에 우선</option>
               <option value="mag">밝은 순</option>
               <option value="alt">지금 높은 순</option>
               <option value="diff">쉬운 순</option>
               <option value="name">이름 순</option>
+              <option value="size">큰 순</option>
             </select>
           </label>
           <label class="check-inline"><input type="checkbox" id="onlyVisible"> 오늘 밤 지평선 위에 뜨는 것만</label>
           <button class="mini-btn" id="filterReset" type="button">필터 초기화</button>
         </div>
       </div>
+      <!-- v3.122 — 대표 도감과 「전체 도감」을 한 목록으로. 수·안내는 여기 한 곳에서만 보여 줍니다. -->
+      <div class="uc-head">
+        <h3 class="uc-title">🌌 천체 도감 <span class="cat2-badge" id="c2total">—</span></h3>
+        <p class="uc-note" id="ucNote">대표 천체·내장 도감·확장 성도·HYG 별·별자리 88개를 한 목록에서 함께 찾습니다.</p>
+      </div>
       <p class="result-count" id="catalogCount">—</p>
       <div class="catalog-grid" id="catalogGrid"></div>
-      <!-- 검색어가 있을 때만 — 하늘 전체 도감(2,589종)에서 더 찾은 결과 -->
-      <div class="catalog-wide-hits" id="wideHits" hidden></div>
+      <div class="uc-pager" id="ucPager">
+        <button class="mini-btn" type="button" id="ucPrev">← 이전</button>
+        <span id="ucPage">1 / 1</span>
+        <button class="mini-btn" type="button" id="ucNext">다음 →</button>
+      </div>
+      <p class="cat2-src">좌표·등급 출처: OpenNGC (CC BY-SA 4.0), HYG Database v4.1 (CC BY-SA 2.5), NASA/IPAC 외계행성 아카이브, d3-celestial Messier, Stellarium 별자리 선. 적색편이로 계산한 거리는 추정값입니다.</p>
     </div>
 
     <div class="cat-panel" id="panelConstellations" role="tabpanel" aria-labelledby="tabConst" hidden>
@@ -1609,7 +1625,7 @@
         </a>
         <a class="mn-tab" href="#catalog">
           <span class="mn-tab-ico" aria-hidden="true">🔭</span>
-          <span class="mn-tab-txt"><b>도감</b><small>천체 2,589 · 별자리 88</small></span>
+          <span class="mn-tab-txt"><b>도감</b><small>천체 13만 5천 · 별자리 88</small></span>
           <span class="mn-tab-go" aria-hidden="true">→</span>
         </a>
         <button class="mn-tab" type="button" data-manual-more>

@@ -1703,6 +1703,7 @@
         state.filter[key] = b.getAttribute('data-v');
         $$(sel + ' .chip').forEach(function (x) { x.classList.remove('is-active'); });
         b.classList.add('is-active');
+        UC.page = 0;                       // v3.122 — 필터를 바꾸면 첫 페이지부터
         renderCatalog(state.last);
       });
     });
@@ -1839,123 +1840,450 @@
     return out;
   }
 
-  /* HYG 11만 6천 별 검색 — 색인이 아직 없으면 받기 시작하고, 도착하면 다시 그립니다. */
-  function starSearchList(q, limit) {
-    if (!window.StarIndex) return [];
-    if (!StarIndex.ready) {
-      StarIndex.load();
-      return [];
+  /* ===================================================== 통합 천체 도감 (v3.122)
+     남현님 요청 「일반도감 전체도감 합쳐줘」 — 예전에는 도감 탭 위쪽(대표 도감 52종)과
+     아래쪽(전체 도감 2만 3천 종)이 검색창·필터·목록까지 두 벌이라 같은 일을 두 번 했습니다.
+     이제 **한 검색창·한 필터 줄·한 목록·한 페이지 넘김**으로 13만 5천여 종을 봅니다.
+       · 대표 52 + 내장 2,589 + 확장(OpenNGC/IC·외계행성) + HYG 별 11만 6천 + 별자리 88
+       · 기본 정렬 「메시에 우선」 — 대표 천체·메시에가 맨 위, 뒤로 밝은 순
+       · 60개씩 페이지(← 이전 / 다음 →) — 목록을 넘겨 전체를 볼 수 있습니다
+     HYG 11만 6천 별은 숫자 색인 그대로 들고 있다가(메모리 절약) 화면에 보이는 60개만
+     카드로 만듭니다. 이름·번호 검색은 StarIndex 가, 상세 카드는 SpaceUI 가 맡습니다. */
+  const UC = {
+    page: 0, per: 60, con: '', viewKey: '', rows: null, catN: -1, starN: -1,
+    view: null, total: 0, pages: 1, labels: null, starCount: 0
+  };
+  const UC_SEASONS = ['봄', '여름', '가을', '겨울'];
+  const UC_RAD = Math.PI / 180;
+
+  /* 대표 도감의 별자리 이름('오리온자리') → 약자('Ori') */
+  let UC_CON_ABBR = null;
+  function ucConAbbrOf(name) {
+    if (!UC_CON_ABBR) {
+      UC_CON_ABBR = Object.create(null);
+      (D.constellations || []).forEach(function (x) { UC_CON_ABBR[x.name] = x.abbr; });
     }
-    return StarIndex.search(q, limit || 30);
+    return UC_CON_ABBR[name] || '';
   }
 
-  /* ------------------------------------------------------------- 통합 검색
-     대표 도감 52종과 전체 도감(내장 2,589종 + HYG 11만 6천 별)을 **한 목록**으로 합쳐 보여 줍니다.
-     같은 천체는 대표 도감 카드 하나로만 남기고(대표 우선), 나머지는 같은 카드 모양으로 이어 붙입니다.
-       · 「메시에」          → 메시에 110종 전부
-       · 「메시에4」/「M4」  → 메시에 4번
-       · 「말머리 성운」     → 한국어 이름·설명으로 찾기 */
-  function searchWide(repList, q) {
-    const nq = catNumNorm(q);
-    if (!nq) return { hits: [], total: 0, messAll: false };
-    const items = (window.SPACE_CATALOG && window.SPACE_CATALOG.items) || [];
-    const messAll = isMessierQuery(q);
-    const messNo = messierNumberQ(q);
-    const seen = Object.create(null);
-    repList.forEach(function (o) { objectNameKeys(o).forEach(function (k) { seen[k] = 1; }); });
-    /* v3.121 — 기존 도감 별의 다른 이름(HIP/HD·바이어·한글 별칭)으로도 찾습니다.
-       예: 「HIP 91262」·「거문고자리 알파」·「술라파트」 → 그 별 카드 하나.
-       카드가 두 번 나오지 않도록, 별명으로 맞은 항목은 아래 별 색인에서 다시 만들지 않습니다. */
-    const aliasSet = Object.create(null);
-    if (window.StarIndex) (StarIndex.aliasHits(q) || []).forEach(function (k) { aliasSet[k] = 1; });
-    const aliasHitCount = Object.keys(aliasSet).length;
-    /* 별명이 내장 카드(b:)로도 확장 카드(e:)로도 잡힌 같은 별 — 내장 카드 하나만 남깁니다. */
-    const aliasBuiltNames = Object.create(null);
-    Object.keys(aliasSet).forEach(function (k) {
-      if (k.slice(0, 2) !== 'b:') return;
-      const id = k.slice(2);
-      const b = items.find(function (x) { return String(x.i) === id; });
-      if (!b) return;
-      [b.i, b.ko, b.en].forEach(function (v) { const n = catNumNorm(v); if (n) aliasBuiltNames[n] = 1; });
-      /* 대표 도감 카드로도 같은 별이 있으면, 내장 카드는 대표 카드 하나로 합칩니다. */
-      const rep = (D.catalog || []).find(function (x) { return String(x.id).toLowerCase() === String(id).toLowerCase(); });
-      if (rep) objectNameKeys(rep).forEach(function (n) { seen[n] = 1; });
-    });
-    /* 대표 도감에 이미 있는 메시에 번호 — 전체 도감에서 또 보여 주지 않습니다. */
-    const repM = Object.create(null);
+  /* ---------------------------------------------------------- 행 읽기 */
+  function ucStarNums(row) {
+    return (window.StarIndex && StarIndex.ready) ? StarIndex.numsRef()[row] : null;
+  }
+
+  /** 천체 종류 묶음 — 대표 도감(coarseType)과 확장 도감(t 코드)을 같은 이름으로 */
+  function ucCoarse(row) {
+    if (typeof row === 'number') return '항성';
+    if (row.__c) return row.__c;
+    let out;
+    if (row.src === 'rep') out = coarseType(row.o);
+    else {
+      const t = String(row.r.t || '');
+      if (/^(G|GPair|GTrpl|GGroup)$/.test(t)) out = '은하';
+      else if (/^(Neb|EmN|RfN|HII|SNR|Cl\+N|DrkN|PN)$/.test(t)) out = '성운';
+      else if (/^(OCl|GCl|\*Ass)$/.test(t)) out = '성단';
+      else if (/^(star|var|dstar|sun)$/.test(t)) out = '항성';
+      else if (t === 'exo') out = '외계행성';
+      else if (t === 'planet' || t === 'dwarf') out = '행성';
+      else if (t === 'moon') out = '위성';
+      else if (t === 'meteor') out = '유성우';
+      else out = '특이';
+    }
+    row.__c = out;
+    return out;
+  }
+
+  /** 적경으로 계절 — 적경이 자정 무렵 남중하는 계절(quiz.js 와 같은 규칙) */
+  function ucSeasonOfRa(raDeg) {
+    const h = (((raDeg / 15) - 10) % 24 + 24) % 24;
+    return UC_SEASONS[Math.floor(h / 4)];
+  }
+
+  function ucSeasonMatch(row, want) {
+    if (typeof row === 'number') {
+      const n = ucStarNums(row);
+      return n ? ucSeasonOfRa(n[3]) === want : false;
+    }
+    if (row.src === 'rep') {
+      const s = seasonOf(row.o);
+      return s === '사철' || s.split(',').indexOf(want) >= 0;
+    }
+    const ra = ucRa(row);
+    if (ra == null) return want === '사철';
+    return ucSeasonOfRa(ra) === want;
+  }
+
+  function ucRa(row) {
+    if (typeof row === 'number') { const n = ucStarNums(row); return n ? n[3] : null; }
+    if (row.src === 'rep') return row.o.raH == null ? null : row.o.raH * 15;
+    const r = row.r;
+    if (r.ra != null) return Number(r.ra);
+    return (r.o && r.o.ra != null) ? Number(r.o.ra) : null;
+  }
+  function ucDec(row) {
+    if (typeof row === 'number') { const n = ucStarNums(row); return n ? n[4] : null; }
+    if (row.src === 'rep') return row.o.decD;
+    const r = row.r;
+    if (r.dec != null) return Number(r.dec);
+    return (r.o && r.o.dec != null) ? Number(r.o.dec) : null;
+  }
+  function ucMag(row, c) {
+    if (typeof row === 'number') { const n = ucStarNums(row); return n ? n[5] : null; }
+    if (row.src === 'rep') {
+      const o = row.o;
+      if (o.dynamic && c) { try { return dynPos(o.dynamic, c.jd).mag; } catch (e) { } }
+      return o.mag;
+    }
+    const r = row.r;
+    if (r.m != null && r.m < 90) return Number(r.m);
+    return (r.o && r.o.m != null) ? Number(r.o.m) : null;
+  }
+  function ucConOf(row) {
+    if (typeof row === 'number') {
+      const n = ucStarNums(row);
+      return n ? StarIndex.conAbbr(n[7]) : '';
+    }
+    if (row.src === 'rep') return ucConAbbrOf(row.o.con);
+    return row.r.c || '';
+  }
+  function ucId(row) {
+    if (typeof row === 'number') { const it = StarIndex.itemAt(row); return it ? it.i : ''; }
+    return row.src === 'rep' ? row.o.id : row.r.i;
+  }
+  function ucLabel(row) {
+    if (typeof row === 'number') return StarIndex.labelAt ? StarIndex.labelAt(row) : ('HYG ' + row);
+    return row.src === 'rep' ? row.o.name : row.name;
+  }
+  function ucSizeOf(row) {
+    if (typeof row === 'number') return 0;
+    if (row.src === 'rep') {
+      const t = String(row.o.size || '').replace(/,/g, '');
+      const m = t.match(/([\d.]+)\s*([°′'”；"]?)/);
+      if (!m) return 0;
+      const v = Number(m[1]) || 0;
+      return m[2] === '°' ? v * 60 : v;
+    }
+    return typeof row.r.s === 'number' ? row.r.s : 0;
+  }
+  /** 관측 난이도·장비 — 도감 전체가 같은 기준표(ObsGrade)를 씁니다. */
+  function ucGrade(row) {
+    if (typeof row === 'number') {
+      const m = ucMag(row), d = ucDec(row);
+      if (d != null && (90 - Math.abs(37.5 - d)) <= 0.5) return { diff: 5, equip: 5 };
+      const diff = m == null ? 3 : (m <= 3 ? 1 : m <= 6 ? 2 : m <= 9 ? 3 : m <= 11 ? 4 : 5);
+      return { diff: diff, equip: diff };
+    }
+    const it = row.src === 'rep' ? row.o : row.r;
+    if (!it.__g) {
+      it.__g = row.src === 'rep' ? ObsGrade.of(it)
+        : ObsGrade.of({ type: typeNameOf(it.t), t: it.t, mag: it.m, dec: ucDec(row), s: ucSizeOf(row) });
+    }
+    return it.__g;
+  }
+  /** 오늘 밤 이 위도에서 올라오는 최고 고도(도) — 적위만으로 정해집니다. */
+  function ucMaxAlt(row) {
+    const d = ucDec(row);
+    if (d == null) return 90;
+    return 90 - Math.abs(state.site.lat - d);
+  }
+  function ucGeo(ra, dec, c) {
+    if (ra == null || dec == null) return '—';
+    const pos = A.equatorialToHorizontal(ra / 15, dec, state.site.lat, state.site.lon, c.jd);
+    if (pos.alt > 0) return '지금 ' + dirName(pos.az) + ' ' + Math.round(pos.alt) + '°';
+    const mx = 90 - Math.abs(state.site.lat - dec);
+    return mx <= 0 ? '한국에서 안 보임' : '최고 ' + Math.round(mx) + '°';
+  }
+  function ucBrief(it) {
+    if (it.x) return String(it.x).split(/(?<=\.)\s/)[0];
+    const bits = [];
+    if (it.c) bits.push(conNameOf(it.c) + ' 방향');
+    if (it.m != null && it.m < 90) bits.push('겉보기 등급 ' + (it.m > 0 ? '+' : '') + Number(it.m).toFixed(2) + '등');
+    return bits.length ? bits.join(', ') + '입니다.' : (typeNameOf(it.t) || '천체') + '입니다.';
+  }
+  function ucDistTxt(d) {
+    if (d == null || !isFinite(d)) return '—';
+    return d >= 1e6 ? (d / 1e6).toFixed(1) + '백만 광년' : Math.round(d).toLocaleString('en-US') + '광년';
+  }
+
+  /* ---------------------------------------------------------- 행 목록
+     한 번만 만들어 두고, 확장 색인이나 HYG 색인이 늦게 도착하면 그때 다시 만듭니다. */
+  function ucRows() {
+    const cat = (window.SpaceUI && SpaceUI.catalogAllRows) ? SpaceUI.catalogAllRows() : [];
+    const nums = (window.StarIndex && StarIndex.ready) ? StarIndex.numsRef() : null;
+    const starN = nums ? nums.length : 0;
+    if (UC.rows && UC.catN === cat.length && UC.starN === starN) return UC.rows;
+
+    const out = [];
+    const seenName = Object.create(null);
+    const seenM = Object.create(null);
+    /* 1) 대표 도감 52종 — 카드가 가장 자세하므로 같은 천체는 이 카드 하나만 남깁니다. */
     (D.catalog || []).forEach(function (o) {
+      objectNameKeys(o).forEach(function (k) { seenName[k] = 1; });
       const m = String(o.sub || '').match(/\bM(\d{1,3})\b/);
-      if (m) repM[m[1]] = 1;
+      if (m) seenM[Number(m[1])] = 1;
+      out.push({ src: 'rep', o: o, name: o.name });
     });
-    const hits = [];
-    let total = 0;
-    items.forEach(function (it) {
-      if (it.k && it.k !== 'd' && it.k !== 's') return;
-      const nm = wideItemName(it);
-      if (!nm) return;
-      const isMess = !!it.M;
-      const mNo = isMess ? Number(String(it.M).replace(/\D/g, '')) : 0;
-      let rank = 9;
-      if (messNo != null) {
-        if (!isMess || mNo !== messNo) return;
-        rank = 0;
-      } else if (messAll) {
-        if (!isMess) return;
-        rank = 0;
-      } else {
-        if (aliasSet['e:' + it.i] || aliasSet['b:' + it.i]) rank = 0;   // 별명으로 맞은 기존 도감 별 — 그 카드 하나만
-        /* 같은 별을 가리키는 확장 카드(e:)는 내장 카드가 이미 있으면 숨깁니다. */
-        if (rank === 0 && aliasSet['e:' + it.i] &&
-            (aliasBuiltNames[catNumNorm(it.en)] || aliasBuiltNames[catNumNorm(nm)])) return;
-        if (rank === 0 && aliasSet['b:' + it.i] &&
-            (seen[catNumNorm(it.en)] || seen[catNumNorm(nm)])) return;
-        const keys = [it.i, it.M, nm, it.en].filter(Boolean).map(catNumNorm);
-        if (rank > 0) for (let i = 0; i < keys.length; i++) if (seen[keys[i]]) return;   // 대표 도감과 같은 항목
-        if (rank > 0 && keys.indexOf(nq) >= 0) rank = 0;
-        else if (rank > 0) {
-          for (let i = 0; i < keys.length && rank > 1; i++) if (keys[i].indexOf(nq) === 0) rank = 1;
-          if (rank > 2) for (let i = 0; i < keys.length; i++) if (keys[i].indexOf(nq) >= 0) { rank = 2; break; }
-          if (rank > 2 && it.x && searchNorm(it.x).indexOf(nq) >= 0) rank = 3;
-        }
-        if (rank > 3) return;
+    /* 2) 내장 2,589 + 확장(내장과 겹치지 않는 2만여 종) — 메시에·이름이 겹치면 대표 카드만 */
+    cat.forEach(function (r) {
+      if (r.M) { const n = Number(String(r.M).replace(/\D/g, '')); if (seenM[n]) return; }
+      /* 같은 번호(예: M31 = NGC 224)는 대표 카드 한 장으로 */
+      const ik = searchNorm(r.i);
+      if (ik && seenName[ik]) return;
+      /* 별은 이름이 같으면 같은 별(「별 Vega」 vs 「베가」) — 성단·은하는
+         「궁수자리 산개성단」처럼 같은 이름을 여러 천체가 함께 쓰므로 이름으로 합치지 않습니다. */
+      const isStar = /^(star|var|dstar)$/.test(String(r.t || ''));
+      const nm = wideItemName(r);
+      const nk = searchNorm(nm);
+      const ek = r.en ? searchNorm(r.en) : '';
+      if (isStar) {
+        if (nk && seenName[nk]) return;
+        if (ek && seenName[ek]) return;
       }
-      /* 같은 메시에 번호를 대표 도감이 이미 보여 주면 전체 도감 쪽은 숨깁니다(중복 방지).
-         「메시에」 전체 목록일 때는 110종을 번호순으로 한 번에 보여 주려고 숨기지 않습니다. */
-      if (isMess && repM[mNo] && messNo != null) return;
-      total += 1;
-      hits.push({ it: it, name: nm, rank: rank, mNo: mNo, isMess: isMess });
+      out.push({ src: 'cat', r: r, name: nm });
+      if (ik) seenName[ik] = 1;
+      if (isStar) {
+        if (nk) seenName[nk] = 1;
+        if (ek) seenName[ek] = 1;
+      }
     });
-    hits.sort(function (a, b) {
-      if (messAll || messNo != null) return a.mNo - b.mNo;
-      return a.rank - b.rank || (a.it.m == null ? 99 : a.it.m) - (b.it.m == null ? 99 : b.it.m);
-    });
-    return { hits: hits, total: total, messAll: messAll, messNo: messNo };
+    /* 3) HYG 별 11만 6천 — 숫자 색인 그대로(카드는 화면에 보이는 것만 만듭니다) */
+    for (let i = 0; i < starN; i++) out.push(i);
+
+    UC.rows = out;
+    UC.catN = cat.length;
+    UC.starN = starN;
+    return out;
   }
 
-  /** 통합 검색 결과 카드 — 대표 도감 카드(.obj-card)와 같은 모양으로 이어 붙입니다. */
-  function wideCardHtml(h, c) {
-    const it = h.it;
-    const pos = objectPosition({ raH: A.mod(it.ra, 360) / 15, decD: it.dec, mag: it.m }, c.jd, state.site.lat, state.site.lon);
-    const geo = pos.hor.alt > 0
-      ? '지금 ' + dirName(pos.hor.az) + ' ' + Math.round(pos.hor.alt) + '°'
-      : (it.dec != null && state.site.lat + 90 - Math.abs(it.dec) <= 0 ? '한국에서 안 보임' : '지평선 아래');
-    const magTxt = it.m == null ? '—' : (it.m > 0 ? '+' : '') + nf(it.m, 1);
-    const dTxt = it.d ? (it.d >= 1e6 ? (it.d / 1e6).toFixed(1) + '백만 광년' : Math.round(it.d).toLocaleString('en-US') + '광년') : '—';
-    const brief = String(it.x || '').split(/(?<=\.)\s/)[0] || typeNameOf(it.t) + '입니다.';
-    return '<div class="obj-card obj-card-wide" role="button" tabindex="0" data-wide-obj="' + esc(it.i) + '">' +
-      '<div class="obj-card-top"><div><div class="obj-name">' + esc(h.name) +
-      (h.isMess ? ' <span class="obj-mbadge">' + esc(displayIdOf(it.M)) + '</span>' : '') + '</div>' +
-      '<div class="obj-sub">' + esc([displayIdOf(it.i), it.en].filter(function (v) { return v && v !== h.name; }).join(' · ')) + '</div></div>' +
-      '<span class="type-tag">' + esc(typeNameOf(it.t)) + '</span></div>' +
-      '<p class="obj-brief">' + esc(brief) + '</p>' +
-      '<div class="obj-meta"><span>등급 <b>' + magTxt + '</b></span><span>거리 <b>' + esc(dTxt) + '</b></span>' +
-      '<span><b>' + esc(conNameOf(it.c)) + '</b></span></div>' +
-      '<div class="obj-card-foot"><span class="diff"></span><span class="geo-now">' + esc(geo) + '</span></div>' +
-      '<div class="aim-row"><button class="aim-btn" data-wide-aim="' + esc(it.i) + '" type="button" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button></div>' +
-      '</div>';
+  /* ---------------------------------------------------------- 검색 */
+  /* 「NGC0891」과 「NGC 891」을 같은 것으로 — 카탈로그 번호의 앞자리 0 을 지운 꼴도 함께 봅니다. */
+  function ucZeroFree(s) {
+    var n = searchNorm(s);
+    var m = n.match(/^(ngc|ic|m|hip|hd|hr)(\d+)$/);
+    return m ? m[1] + String(Number(m[2])) : n;
+  }
+  function ucHay(row) {
+    if (typeof row === 'number') return '';
+    if (row.__h != null) return row.__h;
+    let parts;
+    if (row.src === 'rep') {
+      const o = row.o;
+      parts = [o.name, o.sub, o.id, o.en, o.con, o.type, o.brief, o.detail, o.science, o.tips, o.find];
+    } else {
+      const it = row.r;
+      parts = [row.name, it.en, it.i, it.M, it.ko, it.x, ucZeroFree(it.i), ucZeroFree(it.M)];
+    }
+    row.__h = searchNorm(parts.filter(Boolean).join(' ')).slice(0, 260);
+    return row.__h;
+  }
+  function ucKeys(row) {
+    if (row.__k) return row.__k;
+    let keys;
+    if (row.src === 'rep') keys = objectNameKeys(row.o).slice();
+    else {
+      const it = row.r;
+      keys = [];
+      [row.name, it.en, it.i, it.M, it.ko].forEach(function (v) {
+        String(v == null ? '' : v).split(/[/|·,]/).forEach(function (piece) {
+          const n = searchNorm(piece);
+          if (n && keys.indexOf(n) < 0) keys.push(n);
+          const z = ucZeroFree(piece);
+          if (z && keys.indexOf(z) < 0) keys.push(z);
+        });
+      });
+    }
+    row.__k = keys;
+    return keys;
+  }
+  /* 별명(HIP/HD·한글)으로 맞은 기존 도감 별 — {'Vega':1} 처럼 id 로 표시 */
+  function ucAliasSet(q) {
+    const set = Object.create(null);
+    (StarIndex.aliasHits(q) || []).forEach(function (k) {
+      if (k.slice(0, 2) === 'b:' || k.slice(0, 2) === 'e:') set[k.slice(2).toLowerCase()] = 1;
+    });
+    return set;
+  }
+  function ucRank(row, nq, aliasSet) {
+    if (aliasSet && aliasSet[String(ucId(row)).toLowerCase()]) return 0;
+    const keys = ucKeys(row);
+    if (keys.indexOf(nq) >= 0) return 0;
+    for (let i = 0; i < keys.length; i++) if (keys[i].indexOf(nq) === 0) return 1;
+    for (let j = 0; j < keys.length; j++) if (keys[j].indexOf(nq) >= 0) return 2;
+    const con = ucConOf(row), conName = con ? conNameOf(con) : '';
+    if (searchNorm(ucTypeName(row)).indexOf(nq) >= 0 || (conName && searchNorm(conName).indexOf(nq) >= 0)) return 3;
+    if (ucHay(row).indexOf(nq) >= 0) return 4;
+    return 5;
+  }
+  function ucTypeName(row) {
+    if (typeof row === 'number') return '항성';
+    return row.src === 'rep' ? row.o.type : typeNameOf(row.r.t);
+  }
+  /* HYG 11만 6천 별 — 이름·번호로 찾은 것(최대 30개) */
+  function ucStarHits(q) {
+    if (!window.StarIndex) return [];
+    if (!StarIndex.ready) { StarIndex.load(); return []; }
+    return StarIndex.search(q, 30);
   }
 
-  /* 천체 종류 → 카드 포인트 색 (v3.121) */
+  /* ---------------------------------------------------------- 목록 만들기 */
+  /** 행의 메시에 번호 (없으면 0) — 「메시에」·「M4」 검색과 번호순 정렬에 씁니다. */
+  function ucMessNo(row) {
+    if (typeof row === 'number') return 0;
+    if (row.src === 'rep') {
+      const m = String(row.o.sub || '').match(/\bM(\d{1,3})\b/);
+      return m ? Number(m[1]) : 0;
+    }
+    return row.r.M ? Number(String(row.r.M).replace(/\D/g, '')) : 0;
+  }
+
+  function ucSortMode() {
+    const s = $('#sortSelect');
+    return (s && s.value) || 'mess';
+  }
+
+  function ucView(c) {
+    const q = state.filter.q.trim();
+    const nq = searchNorm(q);
+    const rows = ucRows();
+    const onlyVis = !!($('#onlyVisible') && $('#onlyVisible').checked);
+    const typeF = state.filter.type, equipF = state.filter.equip, seasonF = state.filter.season;
+    const conSel = UC.con;
+    const mode = ucSortMode();
+    const list = [];
+    const ranks = nq ? new Map() : null;
+    const aliasSet = (nq && window.StarIndex && StarIndex.ready) ? ucAliasSet(q) : null;
+    const messAll = !!nq && isMessierQuery(q);
+    const messNo = nq ? messierNumberQ(q) : null;
+
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i];
+      const isStar = typeof row === 'number';
+      if (nq && isStar) continue;                       // 별은 StarIndex.search 가 맡습니다
+      if (conSel && ucConOf(row) !== conSel) continue;
+      if (typeF !== 'all' && ucCoarse(row) !== typeF) continue;
+      if (seasonF !== 'all' && !ucSeasonMatch(row, seasonF)) continue;
+      if (onlyVis && ucMaxAlt(row) <= 5) continue;
+      if (equipF !== 'all' && ucGrade(row).equip > Number(equipF)) continue;
+      if (messNo != null || messAll) {
+        const mn = ucMessNo(row);
+        if (messNo != null ? mn !== messNo : !mn) continue;
+        ranks.set(row, 0);
+        list.push(row);
+        continue;
+      }
+      if (nq) {
+        const aliasHit = aliasSet && aliasSet[String(ucId(row)).toLowerCase()];
+        if (!aliasHit && ucHay(row).indexOf(nq) < 0) continue;   // 빠른 거르기(별명은 통과)
+        const rank = ucRank(row, nq, aliasSet);
+        if (rank > 4) continue;
+        ranks.set(row, rank);
+      }
+      list.push(row);
+    }
+
+    ucSortList(list, mode, c, ranks, (messAll || messNo != null));
+
+    if (!nq) return { list: list, total: list.length, con: [], stars: [] };
+    const conHits = conSearchList(q).slice(0, 6).map(function (h) { return h.con; });
+    /* HYG 별 검색 결과 가운데 이미 목록에 있는 별(같은 번호·같은 이름)은 빼서 카드가 두 번 나오지 않게 */
+    const haveId = Object.create(null), haveName = Object.create(null);
+    list.forEach(function (row) {
+      const id = searchNorm(ucId(row));
+      if (id) haveId[id] = 1;
+      const nm = searchNorm(ucLabel(row));
+      if (nm) haveName[nm] = 1;
+    });
+    const stars = ucStarHits(q).filter(function (it) {
+      return !haveId[searchNorm(it.i)] && !haveName[searchNorm(it.nm)];
+    });
+    const entries = [];
+    conHits.forEach(function (con) { entries.push({ k: 'con', con: con }); });
+    list.forEach(function (row) { entries.push({ k: 'row', row: row }); });
+    stars.forEach(function (it) { entries.push({ k: 'star', it: it }); });
+    return { list: entries, total: entries.length, con: conHits, stars: stars };
+  }
+
+  function ucSortList(list, mode, c, ranks, messSort) {
+    const starN = UC.starN || 0;
+    const nums = (window.StarIndex && StarIndex.ready) ? StarIndex.numsRef() : null;
+    let starKey = null, labelCache = null;
+    const sinLat = Math.sin(state.site.lat * UC_RAD), cosLat = Math.cos(state.site.lat * UC_RAD);
+    const lst = A.lstHours(c.jd, state.site.lon);
+    const altOf = function (raDeg, decDeg) {
+      return Math.asin(Math.sin(decDeg * UC_RAD) * sinLat +
+        Math.cos(decDeg * UC_RAD) * cosLat * Math.cos((lst - raDeg / 15) * 15 * UC_RAD)) / UC_RAD;
+    };
+
+    if (mode === 'alt' || mode === 'diff' || mode === 'size') {
+      if (nums) {
+        starKey = new Float64Array(starN);
+        for (let i = 0; i < starN; i++) {
+          const n = nums[i];
+          if (mode === 'alt') starKey[i] = altOf(n[3], n[4]);
+          else if (mode === 'diff') starKey[i] = (n[4] != null && (90 - Math.abs(37.5 - n[4])) <= 0.5) ? 5
+            : (n[5] <= 3 ? 1 : n[5] <= 6 ? 2 : n[5] <= 9 ? 3 : n[5] <= 11 ? 4 : 5);
+          else starKey[i] = 0;
+        }
+      }
+    }
+    const objKey = function (row) {
+      if (mode === 'alt') {
+        const ra = ucRa(row), dec = ucDec(row);
+        return (ra == null || dec == null) ? -99 : altOf(ra, dec);
+      }
+      if (mode === 'diff') return ucGrade(row).diff;
+      return ucSizeOf(row);
+    };
+    if (mode === 'alt' || mode === 'diff' || mode === 'size') {
+      for (let i = 0; i < list.length; i++) {
+        const row = list[i];
+        if (typeof row === 'number') continue;
+        row.__s = objKey(row);
+      }
+    }
+    if (mode === 'name') {
+      labelCache = new Array(starN);
+      for (let i = 0; i < starN; i++) labelCache[i] = StarIndex.labelAt ? StarIndex.labelAt(i) : ('HYG ' + i);
+    }
+
+    const key = function (row) {
+      if (typeof row === 'number') return starKey ? starKey[row] : 0;
+      return row.__s != null ? row.__s : 0;
+    };
+    const magOfRow = function (row) { return ucMag(row, c); };
+    const magCmp = function (a, b) {
+      const am = magOfRow(a), bm = magOfRow(b);
+      return (am == null ? 99 : am) - (bm == null ? 99 : bm);
+    };
+
+    list.sort(function (a, b) {
+      if (messSort) {
+        const am = ucMessNo(a), bm = ucMessNo(b);
+        if (am !== bm) return am - bm;
+      }
+      if (ranks) {
+        const ra = ranks.get(a), rb = ranks.get(b);
+        if (ra !== rb) return ra - rb;
+      }
+      if (mode === 'mess') {
+        const am = (typeof a === 'number') ? 2 : (a.src === 'rep' ? 0 : (a.r.M ? 1 : 2));
+        const bm = (typeof b === 'number') ? 2 : (b.src === 'rep' ? 0 : (b.r.M ? 1 : 2));
+        if (am !== bm) return am - bm;
+        return magCmp(a, b);
+      }
+      if (mode === 'alt' || mode === 'size') return key(b) - key(a) || magCmp(a, b);
+      if (mode === 'diff') return key(a) - key(b) || magCmp(a, b);
+      if (mode === 'name') {
+        const an = typeof a === 'number' ? labelCache[a] : ucLabel(a);
+        const bn = typeof b === 'number' ? labelCache[b] : ucLabel(b);
+        return String(an).localeCompare(String(bn), 'ko');
+      }
+      return magCmp(a, b);
+    });
+  }
+
+  /* ---------------------------------------------------------- 카드 */
+  /* 대표 도감의 한글 종류 → 카드 포인트 색 (v3.121 규칙 그대로) */
   function toneOfKo(t) {
     t = String(t || '');
     if (/은하/.test(t)) return 'galaxy';
@@ -1966,135 +2294,194 @@
     if (/행성|달|태양|왜소|위성/.test(t)) return 'solar';
     return 'etc';
   }
+  function ucTone(it) {
+    const t = typeof it === 'number' ? 'star' : (it.t || '');
+    if (typeof it !== 'number' && /은하|^G/.test(String(t))) return 'galaxy';
+    if (typeof it !== 'number' && /성운|Neb|HII|PN|RfN|EmN|DrkN|SNR/.test(String(t))) return 'nebula';
+    if (typeof it !== 'number' && /성단|OCl|GCl/.test(String(t))) return 'cluster';
+    if (typeof it !== 'number' && /행성|달|태양|planet|moon|sun|dwarf/.test(String(t))) return 'solar';
+    if (typeof it !== 'number' && /유성우|meteor/.test(String(t))) return 'meteor';
+    if (typeof it !== 'number' && /은하/.test(String(t))) return 'galaxy';
+    return 'star';
+  }
+
+  function ucRepCard(o, c) {
+    const pos = objectPosition(o, c.jd, state.site.lat, state.site.lon);
+    const ni = nightInfoCache(c, o);
+    let geo;
+    if (o.group === 'meteor') {
+      const mi = meteorInfo(o, state.dateStr);
+      const st = !mi.active ? '활동 시기 아님' : mi.daysToPeak === 0 ? '오늘 극대' : mi.daysToPeak > 0 ? '극대 D-' + mi.daysToPeak : '극대 지남';
+      geo = st + ' · 복사점 ' + (pos.hor.alt > 0 ? dirName(pos.hor.az) + ' ' + Math.round(pos.hor.alt) + '°' : '지평선 아래');
+    } else if (pos.hor.alt > 0) geo = '지금 ' + dirName(pos.hor.az) + ' ' + Math.round(pos.hor.alt) + '°';
+    else geo = ni.neverUp ? '한국에서 안 보임' : (ni.maxAlt > 8 ? '최고 ' + Math.round(ni.maxAlt) + '°' : '낮음');
+    const moonRisk = c.phase.illum > 0.55 && c.moonHor.alt > 0 && isDeepSky(o) && o.mag > 5;
+    if (moonRisk) geo = '달빛 주의 · ' + geo;
+    return '<div class="obj-card" role="button" tabindex="0" data-tone="' + toneOfKo(o.type) + '" data-obj="' + esc(o.id) + '">' +
+      '<div class="obj-card-top"><div><div class="obj-name">' + esc(o.name) + '</div>' +
+      '<div class="obj-sub">' + esc(o.sub) + '</div></div>' +
+      '<span class="type-tag t-' + esc(o.type.replace(/ /g, '-')) + '">' + esc(o.type) + '</span></div>' +
+      '<p class="obj-brief">' + esc(o.brief) + '</p>' +
+      '<div class="obj-meta">' + (o.group === 'meteor'
+        ? '<span>ZHR <b>' + o.meteor.zhr + '</b></span><span>모천체 <b>' + esc(o.meteor.parent) + '</b></span>'
+        : '<span>등급 <b>' + (pos.mag > 0 ? '+' : '') + nf(pos.mag, 1) + '</b></span><span>거리 <b>' + esc(o.dist) + '</b></span>') +
+      '<span><b>' + esc(o.con) + '</b></span></div>' +
+      '<div class="obj-card-foot"><span class="diff">' +
+      [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= o.diff ? 'on' : '') + '"></i>'; }).join('') +
+      '</span><span class="geo-now">' + esc(geo) + '</span></div>' +
+      '<div class="aim-row"><button class="aim-btn" data-aim="' + esc(o.id) + '" type="button" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button></div>' +
+      '</div>';
+  }
+
+  /** 내장·확장·HYG 별 공통 카드 — 한 모양으로 이어 붙입니다. */
+  function ucItemCard(it, name, c, row) {
+    const ra = row ? ucRa(row) : it.ra;
+    const dec = row ? ucDec(row) : it.dec;
+    const g = row ? ucGrade(row) : { diff: 3 };
+    const magTxt = (it.m == null || it.m >= 90) ? '—' : (it.m > 0 ? '+' : '') + nf(it.m, 1);
+    const size = (typeof it.s === 'number' && it.s > 0) ? it.s : 0;
+    const sizeTxt = size ? (size >= 60 ? (size / 60).toFixed(1) + '°' : Math.round(size) + '′') : '';
+    const sub = [displayIdOf(it.M || it.i), it.en && it.en !== name ? it.en : ''].filter(Boolean).join(' · ');
+    const tone = ucTone(it);
+    return '<div class="obj-card obj-card-wide" role="button" tabindex="0" data-tone="' + tone + '" data-wide-obj="' + esc(it.i) + '">' +
+      '<div class="obj-card-top"><div><div class="obj-name">' + esc(name) +
+      (it.M ? ' <span class="obj-mbadge">' + esc(displayIdOf(it.M)) + '</span>' : '') + '</div>' +
+      '<div class="obj-sub">' + esc(sub) + '</div></div>' +
+      '<span class="type-tag">' + esc(typeNameOf(it.t) || '천체') + '</span></div>' +
+      '<p class="obj-brief">' + esc(ucBrief(it)) + '</p>' +
+      '<div class="obj-meta"><span>등급 <b>' + esc(magTxt) + '</b></span>' +
+      (sizeTxt ? '<span>크기 <b>' + esc(sizeTxt) + '</b></span>' : '<span>거리 <b>' + esc(ucDistTxt(it.d)) + '</b></span>') +
+      '<span><b>' + esc(it.c ? conNameOf(it.c) : '—') + '</b></span></div>' +
+      '<div class="obj-card-foot"><span class="diff">' +
+      [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= g.diff ? 'on' : '') + '"></i>'; }).join('') +
+      '</span><span class="geo-now">' + esc(ucGeo(ra, dec, c)) + '</span></div>' +
+      (it.t === 'sun' ? '' : '<div class="aim-row"><button class="aim-btn" data-wide-aim="' + esc(it.i) + '" type="button" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button></div>') +
+      '</div>';
+  }
+
+  function ucRowCard(row, c) {
+    if (typeof row === 'number') {
+      const it = StarIndex.itemAt(row);
+      if (!it) return '';
+      return ucItemCard(it, it.nm, c, row);
+    }
+    if (row.src === 'rep') return ucRepCard(row.o, c);
+    return ucItemCard(row.r, row.name, c, row);
+  }
+
+  /** 검색 결과 맨 위 별자리 카드 (예: 「천칭」 → 천칭자리) */
+  function ucConCard(con, c) {
+    const hor = A.equatorialToHorizontal(con.raH, con.decD, state.site.lat, state.site.lon, c.jd);
+    const aliases = conAliasNames(con.abbr).filter(function (v) { return v !== con.name && v !== con.abbr && v !== con.en; });
+    return '<div class="obj-card obj-card-con" role="button" tabindex="0" data-con-hit="' + esc(con.abbr) + '">' +
+      '<div class="obj-card-top"><div><div class="obj-name">' + esc(con.name) + ' <span class="obj-mbadge">별자리</span></div>' +
+      '<div class="obj-sub">' + esc([con.en, con.abbr].concat(aliases.slice(0, 3)).filter(Boolean).join(' · ')) + '</div></div>' +
+      '<span class="type-tag t-con">별자리</span></div>' +
+      '<p class="obj-brief">' + esc(con.desc) + '</p>' +
+      '<div class="obj-meta"><span>가장 밝은 별 <b>' + esc(con.bright || '—') + (con.brightMag != null ? ' ' + (con.brightMag > 0 ? '+' : '') + nf(con.brightMag, 2) + '등' : '') + '</b></span>' +
+      '<span><b>' + esc(con.season) + ' · ' + con.bestMonth + '월</b></span>' +
+      '<span>' + esc(hor.alt > 0 ? '지금 ' + dirName(hor.az) + ' ' + Math.round(hor.alt) + '°' : '지평선 아래') + '</span></div>' +
+      '<div class="aim-row"><button class="aim-btn" data-con-hit-aim="' + esc(con.abbr) + '" type="button">🎯 라이브뷰에서 찾기</button></div>' +
+      '</div>';
+  }
+
+  /* ---------------------------------------------------------- 그리기 */
+  function ucSortLabel(mode) {
+    const map = { mess: '메시에 우선', mag: '밝은 순', alt: '지금 높은 순', diff: '쉬운 순', name: '이름 순', size: '큰 순' };
+    return map[mode] || '메시에 우선';
+  }
 
   function renderCatalog(c) {
-    if (!c) { c = computeNight(); }
+    if (!c) c = computeNight();
     buildChips();
-    const list = filteredCatalog();
     const grid = $('#catalogGrid');
-    const searchQ = state.filter.q.trim();
-    const wide = searchQ ? searchWide(list, searchQ) : { hits: [], total: 0, messAll: false, messNo: null };
-    /* 「메시에」·「M4」처럼 메시에 번호로 찾을 때는 대표 도감 카드도 메시에 번호로만 거릅니다.
-       (설명문에 우연히 「M4」가 들어간 카드가 섞이지 않게) */
-    const messQ = searchQ ? messierNumberQ(searchQ) : null;
-    if (searchQ && wide.messAll) {
-      list.length = 0;                       // 110종을 번호순 카드로 한 번에
-    } else if (messQ != null) {
-      for (let i = list.length - 1; i >= 0; i--) {
-        const m = String(list[i].sub || '').match(/\bM(\d{1,3})\b/);
-        if (!m || Number(m[1]) !== messQ) list.splice(i, 1);
-      }
+    if (!grid) return;
+    /* 별자리 드롭다운 — 88개를 한 번만 채웁니다 */
+    const sel = $('#conSelect');
+    if (sel && !sel.getAttribute('data-filled')) {
+      const list = (D.constellations || []).slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
+      sel.innerHTML = '<option value="">모든 별자리</option>' + list.map(function (x) {
+        return '<option value="' + esc(x.abbr) + '">' + esc(x.name) + '</option>';
+      }).join('');
+      sel.setAttribute('data-filled', '1');
     }
-    const WIDE_CAP = 60;                       // 한 화면에 붙이는 전체 도감 카드 수
-    const wideShown = wide.hits.slice(0, Math.max(0, WIDE_CAP - list.length));
-    /* v3.121 — 별자리 카드는 검색 결과 맨 위, HYG 11만 6천 별은 기존 카드 뒤에 붙입니다. */
-    const conHits = searchQ ? conSearchList(searchQ).slice(0, 6) : [];
-    const starHits = searchQ ? starSearchList(searchQ, 30) : [];
-    /* 별명(HIP/HD·한글)으로 찾은 대표 도감 별 — 아래 카드와 개수 표기가 같은 목록을 씁니다. */
-    const aliasRepObjs = (searchQ && window.StarIndex)
-      ? (StarIndex.aliasHits(searchQ) || []).filter(function (k) { return k.slice(0, 2) === 'b:'; })
-        .map(function (k) { const id = k.slice(2); return (D.catalog || []).find(function (x) { return String(x.id).toLowerCase() === String(id).toLowerCase(); }); })
-        .filter(Boolean)
-      : [];
-    /* 도감 탭의 수 표기 — 대표 도감과 전체 도감을 함께 적고, 검색·필터 중에는 결과 수를 앞에 붙입니다. */
-    const allRep = (D.catalog || []).length;
-    const allWide = (SPACE_CATALOG_META_COUNT() || 0);
-    if (searchQ) {
-      const starTotal = (window.StarIndex && StarIndex.ready) ? starHits.length : 0;
-      const repAlias = aliasRepObjs.length;
-      const shown = conHits.length + list.length + repAlias + wideShown.length + starTotal;
-      const starTxt = (window.StarIndex && StarIndex.ready)
-        ? 'HYG 별 <b>' + starTotal.toLocaleString('en-US') + '개</b>'
-        : (window.StarIndex ? 'HYG 별 <b>불러오는 중…</b>' : 'HYG 별 <b>—</b>');
-      $('#catalogCount').innerHTML = '🔎 <b>' + esc(searchQ) + '</b> — 별자리 <b>' + conHits.length.toLocaleString('en-US') +
-        '</b> · 대표 도감 <b>' + (list.length + repAlias).toLocaleString('en-US') +
-        '개</b> · 전체 도감 <b>' + wide.total.toLocaleString('en-US') + '개</b> · ' + starTxt +
-        ' 중 ' + shown.toLocaleString('en-US') + '개 표시' +
-        ((wide.messAll || wide.messNo != null) ? ' · 메시에 번호순' : ' · 이름이 맞는 순');
-    } else {
-      const narrowed = state.filter.type !== 'all' || state.filter.equip !== 'all' || state.filter.season !== 'all';
-      $('#catalogCount').innerHTML = '대표 <b>' + allRep.toLocaleString('en-US') + '종</b>' +
-        (narrowed ? ' · 지금 <b>' + list.length.toLocaleString('en-US') + '개</b> 표시' : '') +
-        ' · 전체 도감 <b>' + allWide.toLocaleString('en-US') + '종</b>' +
-        '<span class="cc-sort"> · 등급이 밝은 순</span>';
-    }
-    const sortMode = ($('#sortSelect') && $('#sortSelect').value) || 'mag';
+    const mode = ucSortMode();
     const onlyVis = !!($('#onlyVisible') && $('#onlyVisible').checked);
-    let working = list.slice();
-    /* 별명(HIP/HD·한글)으로 찾은 대표 도감 별도 결과에 넣습니다. */
-    aliasRepObjs.forEach(function (o) { if (working.indexOf(o) < 0) working.unshift(o); });
-    if (onlyVis) {
-      working = working.filter(function (o) { return nightInfoCache(c, o).maxAlt > 5; });
-      if (!searchQ) {
-        $('#catalogCount').textContent = '대표 ' + allRep.toLocaleString('en-US') + '종 중 ' +
-          working.length.toLocaleString('en-US') + '개 표시 · 오늘 밤 지평선 위에 뜨는 것만 · 전체 도감 ' +
-          allWide.toLocaleString('en-US') + '종';
+    const key = [state.filter.q, state.filter.type, state.filter.equip, state.filter.season,
+      UC.con, mode, onlyVis ? 1 : 0, c.dateStr,
+      Math.round(state.site.lat * 1000), Math.round(state.site.lon * 1000),
+      (mode === 'alt') ? Math.round(c.jd * 1440) : 0].join('|');
+    if (UC.view && UC.viewKey === key) { ucPaint(c); return; }
+
+    const v = ucView(c);
+    UC.view = v.list;
+    UC.total = v.total;
+    UC.viewKey = key;
+    UC.conHits = v.con || [];
+    UC.starHits = v.stars || [];
+    UC.pages = Math.max(1, Math.ceil(v.total / UC.per));
+    if (UC.page >= UC.pages) UC.page = UC.pages - 1;
+    if (UC.page < 0) UC.page = 0;
+    ucPaint(c);
+  }
+
+  function ucPaint(c) {
+    const grid = $('#catalogGrid');
+    if (!grid || !UC.view) return;
+    const q = state.filter.q.trim();
+    const start = UC.page * UC.per;
+    const end = Math.min(UC.total, start + UC.per);
+    const slice = UC.view.slice(start, end);
+    grid.innerHTML = slice.map(function (entry) {
+      if (entry && entry.k === 'con') return ucConCard(entry.con, c);
+      if (entry && entry.k === 'star') return ucItemCard(entry.it, entry.it.nm, c, null);
+      if (entry && entry.k === 'row') return ucRowCard(entry.row, c);
+      return ucRowCard(entry, c);
+    }).join('') || '<p class="muted">조건에 맞는 천체가 없습니다. 검색어나 필터를 바꿔 보세요.</p>';
+
+    /* 수 표기 — 한 곳에서만 */
+    const cc = $('#catalogCount');
+    if (cc) {
+      if (q) {
+        const stars = UC.starHits ? UC.starHits.length : 0;
+        cc.innerHTML = '🔎 <b>' + esc(q) + '</b> — 별자리 <b>' + (UC.conHits ? UC.conHits.length : 0) +
+          '</b> · 천체 <b>' + (UC.total - stars - (UC.conHits ? UC.conHits.length : 0)).toLocaleString('en-US') +
+          '개</b> · HYG 별 <b>' + stars + '개</b> 중 <b>' + UC.total.toLocaleString('en-US') + '개</b> 표시';
+      } else {
+        const narrowed = state.filter.type !== 'all' || state.filter.equip !== 'all' || state.filter.season !== 'all' ||
+          !!UC.con || !!($('#onlyVisible') && $('#onlyVisible').checked);
+        const span = (UC.total ? (start + 1) : 0).toLocaleString('en-US') + '–' + end.toLocaleString('en-US');
+        cc.innerHTML = (narrowed
+          ? '조건에 맞는 <b>' + UC.total.toLocaleString('en-US') + '종</b> 중 <b>' + span + '</b> 표시'
+          : '전체 <b>' + UC.total.toLocaleString('en-US') + '종</b> 중 <b>' + span + '</b> 표시') +
+          '<span class="cc-sort"> · ' + ucSortLabel(ucSortMode()) + '</span>';
       }
     }
-    const sorted = working.sort(function (a, b) {
-      if (searchQ) {
-        const ra = searchRank(a, searchQ), rb = searchRank(b, searchQ);
-        if (ra !== rb) return ra - rb;          // 이름 일치가 항상 먼저
-      }
-      if (sortMode === 'name') return a.name.localeCompare(b.name, 'ko');
-      if (sortMode === 'diff') return (a.diff - b.diff) || (a.mag - b.mag);
-      if (sortMode === 'alt') {
-        const aa = objectPosition(a, c.jd, state.site.lat, state.site.lon).hor.alt;
-        const bb = objectPosition(b, c.jd, state.site.lat, state.site.lon).hor.alt;
-        return bb - aa;
-      }
-      const am = a.dynamic ? (dynPos(a.dynamic, c.jd).mag) : a.mag;
-      const bm = b.dynamic ? (dynPos(b.dynamic, c.jd).mag) : b.mag;
-      return am - bm;
-    });
-    /* 🌌 검색 결과 맨 위 — 별자리 카드 (천칭 → 천칭자리) */
-    const conHitHtml = conHits.map(function (h) {
-      const con = h.con;
-      const hor = A.equatorialToHorizontal(con.raH, con.decD, state.site.lat, state.site.lon, c.jd);
-      const aliases = conAliasNames(con.abbr).filter(function (v) { return v !== con.name && v !== con.abbr && v !== con.en; });
-      return '<div class="obj-card obj-card-con" role="button" tabindex="0" data-con-hit="' + esc(con.abbr) + '">' +
-        '<div class="obj-card-top"><div><div class="obj-name">' + esc(con.name) + ' <span class="obj-mbadge">별자리</span></div>' +
-        '<div class="obj-sub">' + esc([con.en, con.abbr].concat(aliases.slice(0, 3)).filter(Boolean).join(' · ')) + '</div></div>' +
-        '<span class="type-tag t-con">별자리</span></div>' +
-        '<p class="obj-brief">' + esc(con.desc) + '</p>' +
-        '<div class="obj-meta"><span>가장 밝은 별 <b>' + esc(con.bright || '—') + (con.brightMag != null ? ' ' + (con.brightMag > 0 ? '+' : '') + nf(con.brightMag, 2) + '등' : '') + '</b></span>' +
-        '<span><b>' + esc(con.season) + ' · ' + con.bestMonth + '월</b></span>' +
-        '<span>' + esc(hor.alt > 0 ? '지금 ' + dirName(hor.az) + ' ' + Math.round(hor.alt) + '°' : '지평선 아래') + '</span></div>' +
-        '<div class="aim-row"><button class="aim-btn" data-con-hit-aim="' + esc(con.abbr) + '" type="button">🎯 라이브뷰에서 찾기</button></div>' +
-        '</div>';
-    }).join('');
-    grid.innerHTML = conHitHtml + sorted.map(function (o) {
-      const pos = objectPosition(o, c.jd, state.site.lat, state.site.lon);
-      let geo;
-      if (o.group === 'meteor') {
-        const mi = meteorInfo(o, state.dateStr);
-        const st = !mi.active ? '활동 시기 아님' : mi.daysToPeak === 0 ? '오늘 극대' : mi.daysToPeak > 0 ? '극대 D-' + mi.daysToPeak : '극대 지남';
-        geo = st + ' · 복사점 ' + (pos.hor.alt > 0 ? dirName(pos.hor.az) + ' ' + Math.round(pos.hor.alt) + '°' : '지평선 아래');
-      } else if (pos.hor.alt > 0) geo = '지금 ' + dirName(pos.hor.az) + ' ' + Math.round(pos.hor.alt) + '°';
-      else {
-        const ni = nightInfoCache(c, o);
-        geo = ni.neverUp ? '한국에서 안 보임' : (ni.maxAlt > 8 ? '최고 ' + Math.round(ni.maxAlt) + '°' : '낮음');
-      }
-      const moonRisk = c.phase.illum > 0.55 && c.moonHor.alt > 0 && isDeepSky(o) && o.mag > 5;
-      if (moonRisk) geo = '달빛 주의 · ' + geo;
-      return '<div class="obj-card" role="button" tabindex="0" data-tone="' + toneOfKo(o.type) + '" data-obj="' + esc(o.id) + '">' +
-        '<div class="obj-card-top"><div><div class="obj-name">' + esc(o.name) + '</div>' +
-        '<div class="obj-sub">' + esc(o.sub) + '</div></div>' +
-        '<span class="type-tag t-' + esc(o.type.replace(/ /g, '-')) + '">' + esc(o.type) + '</span></div>' +
-        '<p class="obj-brief">' + esc(o.brief) + '</p>' +
-        '<div class="obj-meta">' + (o.group === 'meteor'
-          ? '<span>ZHR <b>' + o.meteor.zhr + '</b></span><span>모천체 <b>' + esc(o.meteor.parent) + '</b></span>'
-          : '<span>등급 <b>' + (pos.mag > 0 ? '+' : '') + nf(pos.mag, 1) + '</b></span><span>거리 <b>' + esc(o.dist) + '</b></span>') +
-        '<span><b>' + esc(o.con) + '</b></span></div>' +
-        '<div class="obj-card-foot"><span class="diff">' +
-        [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= o.diff ? 'on' : '') + '"></i>'; }).join('') +
-        '</span><span class="geo-now">' + esc(geo) + '</span></div>' +
-        '<div class="aim-row"><button class="aim-btn" data-aim="' + esc(o.id) + '" type="button" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button></div>' +
-        '</div>';
-    }).join('') + wideShown.map(function (h) { return wideCardHtml(h, c); }).join('') +
-      starHits.map(function (st) { return wideCardHtml({ it: st, name: st.nm, rank: 0, mNo: 0, isMess: false }, c); }).join('') ||
-      '<p class="muted">조건에 맞는 천체가 없습니다. 검색어나 필터를 바꿔 보세요.</p>';
+    const badge = $('#c2total');
+    if (badge) {
+      const stars = UC.starN || 0;
+      const fullTotal = (UC.rows ? UC.rows.length : UC.total);
+      badge.textContent = '전체 ' + fullTotal.toLocaleString('en-US') + '종';
+      badge.title = '도감 ' + (UC.catN || 0).toLocaleString('en-US') + '종 + HYG 별 ' + stars.toLocaleString('en-US') +
+        '종 = 135,777장. HYG 116,006별 중 이미 도감에 있는 별은 한 번만 넣고, 같은 천체를 가리키는 카드' +
+        '(예: M31 과 NGC 224)도 한 장만 남겨 ' + fullTotal.toLocaleString('en-US') + '장입니다. 60개씩 넘겨 봅니다.';
+    }
+    const note = $('#ucNote');
+    if (note) {
+      note.textContent = '대표 천체·내장 도감·확장 성도(OpenNGC·IC·외계행성)·HYG 별·별자리 88개를 한 목록에서 함께 찾습니다.';
+    }
+    const pager = $('#ucPager');
+    if (pager) pager.hidden = UC.pages <= 1 && !q;
+    const pg = $('#ucPage');
+    if (pg) pg.textContent = (UC.page + 1) + ' / ' + UC.pages.toLocaleString('en-US');
+    const prev = $('#ucPrev'), next = $('#ucNext');
+    if (prev) prev.disabled = UC.page <= 0;
+    if (next) next.disabled = UC.page >= UC.pages - 1;
 
+    ucBindCards(c);
+  }
+
+  function ucBindCards(c) {
     $$('#catalogGrid .obj-card').forEach(function (el) {
       const conHit = el.getAttribute('data-con-hit');
       if (conHit) {
@@ -2110,6 +2497,9 @@
       }
       const wideId = el.getAttribute('data-wide-obj');
       if (wideId) {
+        el.addEventListener('mouseenter', function () {
+          if (window.SpaceUI && SpaceUI.prefetchId) SpaceUI.prefetchId(wideId);
+        });
         el.addEventListener('click', function (ev) {
           const aim = ev.target.closest ? ev.target.closest('[data-wide-aim]') : null;
           if (aim) { ev.stopPropagation(); aimWide(aim.getAttribute('data-wide-aim')); return; }
@@ -2137,30 +2527,42 @@
         if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openObject(el.getAttribute('data-obj')); }
       });
     });
-    renderWideNote(searchQ, list.length, wide);
   }
 
-  /* 검색 결과가 한 화면을 넘을 때 — 아래 「전체 도감」 검색으로 그대로 이어 보게 합니다. */
-  function renderWideNote(searchQ, repCount, wide) {
-    const box = $('#wideHits');
-    if (!box) return;
-    if (!searchQ || !wide.total) { box.hidden = true; box.innerHTML = ''; return; }
-    const rest = Math.max(0, wide.total - Math.max(0, 60 - repCount));
-    box.hidden = false;
-    box.innerHTML = '<p class="wide-hits-head">🌌 전체 도감에서 <b>' + wide.total.toLocaleString('en-US') + '개</b>를 찾았습니다' +
-      (rest ? ' · 그중 <b>' + rest.toLocaleString('en-US') + '개</b>는 아래 「전체 도감」에서 이어 볼 수 있습니다' : '') + '.</p>' +
-      '<button class="mini-btn" type="button" id="wideMoreBtn">🌌 전체 도감에서 「' + esc(searchQ) + '」 이어 보기</button>';
-    const b = $('#wideMoreBtn');
-    if (b) b.addEventListener('click', function () {
-      const q = $('#c2q');
-      const sec = $('#cat2');
-      if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      if (q) {
-        q.value = searchQ;
-        q.dispatchEvent(new Event('input', { bubbles: true }));
-        setTimeout(function () { try { q.focus({ preventScroll: true }); } catch (e) { } }, 350);
-      }
-      if (window.SpaceUI && SpaceUI.loadIndex) SpaceUI.loadIndex();
+  /** 도감 화면이 가까워지면 확장 색인(2만 3천)과 HYG 별 색인(11만 6천)을 한 번 받아 둡니다. */
+  function ucWatchCatalog() {
+    if (!window.IntersectionObserver || UC.watched) return;
+    const sec = $('#catalog');
+    if (!sec) return;
+    UC.watched = true;
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        io.disconnect();
+        if (window.SpaceUI && SpaceUI.ensureCatalog) SpaceUI.ensureCatalog();
+      });
+    }, { rootMargin: '700px' });
+    io.observe(sec);
+  }
+
+  /** 통합 도감의 페이지 넘김·필터 변경 — app.js 초기화에서 한 번만 묶습니다. */
+  function ucBindControls() {
+    ucWatchCatalog();
+    const prev = $('#ucPrev'), next = $('#ucNext');
+    if (prev) prev.addEventListener('click', function () {
+      if (UC.page > 0) { UC.page--; ucPaint(state.last || computeNight()); $('#catalogGrid').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+    if (next) next.addEventListener('click', function () {
+      if (UC.page < UC.pages - 1) { UC.page++; ucPaint(state.last || computeNight()); $('#catalogGrid').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+    const con = $('#conSelect');
+    if (con) con.addEventListener('change', function () {
+      UC.con = con.value; UC.page = 0; renderCatalog(state.last || computeNight());
+    });
+    /* 확장 색인·HYG 별이 늦게 도착하면 다시 그립니다. */
+    document.addEventListener('parallax:catalog', function () {
+      UC.viewKey = '';
+      renderCatalog(state.last || computeNight());
     });
   }
 
@@ -7097,7 +7499,7 @@
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '31';
+  const APP_PATCH = '32';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -10959,7 +11361,9 @@
       if ($('#searchInput')) $('#searchInput').value = '';
       if ($('#searchClear')) $('#searchClear').hidden = true;
       if ($('#onlyVisible')) $('#onlyVisible').checked = false;
-      if ($('#sortSelect')) $('#sortSelect').value = 'mag';
+      if ($('#sortSelect')) $('#sortSelect').value = 'mess';
+      UC.con = ''; UC.page = 0;
+      if ($('#conSelect')) $('#conSelect').value = '';
       renderCatalog(state.last || computeNight());
       toast('도감 필터를 초기화했습니다.');
     });
@@ -11778,8 +12182,8 @@
     initNav();
 
     // 도감 정렬·필터
-    if ($('#sortSelect')) $('#sortSelect').addEventListener('change', function () { renderCatalog(state.last); });
-    if ($('#onlyVisible')) $('#onlyVisible').addEventListener('change', function () { renderCatalog(state.last); });
+    if ($('#sortSelect')) $('#sortSelect').addEventListener('change', function () { UC.page = 0; renderCatalog(state.last); });
+    if ($('#onlyVisible')) $('#onlyVisible').addEventListener('change', function () { UC.page = 0; renderCatalog(state.last); });
     // 명소 거리 정렬
     if ($('#btnSortSites')) $('#btnSortSites').addEventListener('click', function () {
       state.siteSortNear = !state.siteSortNear;
@@ -11803,16 +12207,18 @@
       if (v && window.StarIndex) StarIndex.load();
       searchTimer = setTimeout(function () {
         state.filter.q = v;
+        UC.page = 0;                       // v3.122 — 새 검색은 첫 페이지부터
         renderCatalog(state.last);
       }, 140);
     });
     if (window.StarIndex) {
       StarIndex.onReady(function (ok) {
-        if (ok && state.filter.q) renderCatalog(state.last);
-        const b = $('#c2lazyTxt');
-        if (b) b.textContent = ok ? 'HYG 별 116,006개까지 검색됩니다 · 카드를 누르면 상세 정보가 열립니다' : '';
+        if (ok) UC.viewKey = '';           // v3.122 — HYG 색인이 도착하면 목록을 다시 만듭니다
+        if (ok) renderCatalog(state.last || computeNight());
       });
     }
+    /* v3.122 — 통합 도감의 페이지 넘김·별자리 드롭다운·늦게 온 목록 반영 */
+    ucBindControls();
 
     // 랩 탭
     $$('.lab-tab').forEach(function (t) {
@@ -12181,6 +12587,11 @@
     if (pq) pq.hidden = key !== 'quiz';
     if (pd) pd.hidden = key !== 'deep';
     if (key === 'deep') deepPaintPanel();
+    /* v3.122 — 천체 도감 탭을 열면 확장 색인·HYG 별 색인을 받아 두고 목록을 다시 그립니다. */
+    if (key === 'objects') {
+      if (window.SpaceUI && SpaceUI.ensureCatalog) SpaceUI.ensureCatalog();
+      renderCatalog(state.last || computeNight());
+    }
     const cc = $('#catalogCount');
     if (cc) cc.hidden = key === 'quiz';
     if (scroll && !window.__VIEWS_MODE__) {
@@ -12593,7 +13004,16 @@
     /* 검증용 — 수동 시선 값을 바꾼 뒤 화면·HUD 를 한 번 다시 그립니다. */
     redrawLive: function () { liveDirty = true; kickLive(); },
     version: D.meta.version,
-    release: APP_RELEASE
+    release: APP_RELEASE,
+    /* v3.122 — 통합 도감 상태(검증용). 목록을 한 번 만들고 그 수를 돌려줍니다. */
+    ucStats: function () {
+      ucRows();
+      const mess = [];
+      UC.rows.forEach(function (r) { const n = ucMessNo(r); if (n) mess.push(n); });
+      mess.sort(function (a, b) { return a - b; });
+      return { total: UC.rows.length, catN: UC.catN, starN: UC.starN,
+        mess: mess.length, messNums: mess, view: UC.total, pages: UC.pages };
+    }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

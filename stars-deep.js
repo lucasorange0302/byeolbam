@@ -247,6 +247,38 @@
   function total() { return (S.meta && S.meta.total) || 116006; }
   function indexed() { return (S.meta && S.meta.indexed) || (S.nums ? S.nums.length : 112608); }
 
+  /* v3.122 — 통합 도감용. 11만 6천 별을 **객체로 다 만들지 않고** 숫자 배열 그대로 넘겨
+     메모리를 아끼고, 화면에 보이는 별만 itemAt(i) 으로 카드 재료를 만듭니다. */
+  function numsRef() { return S.state === 2 ? S.nums : null; }
+  function conAbbr(ci) {
+    var cons = (S.meta && S.meta.cons) || [];
+    return cons[ci] || '';
+  }
+  function rowToItemLight(r) {
+    var hygn = r[0], hip = r[1], hd = r[2], ra = r[3], dec = r[4], mag = r[5], pc = r[6], ci = r[7];
+    var abbr = conAbbr(ci);
+    var nmRow = S.namesByHyg && S.namesByHyg[hygn];
+    var ko = (nmRow && nmRow.ko) || '';
+    var en = (nmRow && nmRow.proper) || '';
+    var bf = (nmRow && nmRow.bf) || '';
+    var id = hip ? ('HIP ' + hip) : (hd ? ('HD ' + hd) : ('HYG ' + hygn));
+    return {
+      i: id, k: 's', t: 'star', ko: ko, en: en, nm: ko || en || bf || id,
+      ra: ra, dec: dec, m: mag, c: abbr,
+      d: pc > 0 ? Math.round(pc * 3.26156) : null,
+      hip: hip || null, hd: hd || null, hyg: hygn, bf: bf, light: true
+    };
+  }
+  function itemAt(i) {
+    if (S.state !== 2 || !S.nums) return null;
+    var r = S.nums[i];
+    return r ? rowToItemLight(r) : null;
+  }
+  function labelAt(i) {
+    var it = itemAt(i);
+    return it ? it.nm : ('HYG ' + i);
+  }
+
   window.StarIndex = {
     load: load,
     get ready() { return S.state === 2; },
@@ -257,6 +289,10 @@
     search: search,
     conMatch: conMatch,
     find: find,
+    numsRef: numsRef,
+    itemAt: itemAt,
+    labelAt: labelAt,
+    conAbbr: conAbbr,
     aliasesOf: aliasesOf,
     aliasHits: aliasHits,
     norm: norm,
