@@ -73,7 +73,12 @@ def live_art(br, base):
     pg.reload(wait_until='networkidle')
     pg.wait_for_timeout(2500)
     ok('C1 별자리 그림 스위치 ON(저장)', pg.evaluate("ConArt.on") is True and pg.evaluate("document.querySelector('#liveArtChip').getAttribute('aria-pressed')") == 'true')
-    drew = pg.evaluate("(OneulBam.live.artDrawn||0)")
+    drew = 0
+    for _ in range(14):
+        drew = pg.evaluate("(OneulBam.live.artDrawn||0)")
+        if drew > 0:
+            break
+        pg.wait_for_timeout(500)
     ok('C2 그림이 실제로 그려짐', drew > 0, drew)
     ok('C3 그림 85종 로드', pg.evaluate("ConArt.ready() && Object.keys(ConArt.item('Ori')||{}).length>0"))
     # OFF

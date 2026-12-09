@@ -274,7 +274,7 @@ def run():
                 with urllib.request.urlopen(url.rstrip('/') + '/sw.js', timeout=25) as r:
                     sw = r.read().decode('utf-8', 'replace')
                 v = re.search(r"var VERSION = '([^']+)'", sw)
-                ok('F %s — sw %s' % (name, v.group(1) if v else '?'), bool(v) and v.group(1) == '2026-12-09.11')
+                ok('F %s — sw %s' % (name, v.group(1) if v else '?'), bool(v) and v.group(1) == _swv)
             except Exception as e:
                 ok('F %s — sw' % name, False, str(e)[:120])
 
