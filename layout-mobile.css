@@ -578,7 +578,7 @@ html[data-layout="mobile"] .li-card .sg-shot { max-height: 32dvh; }
     content: ''; position: fixed; left: 0; right: 0; top: 0;
     height: calc(var(--sat-top, 0px) + 12px);
     background: linear-gradient(180deg, #05070f 0%, #05070f 56%, rgba(5, 7, 15, 0) 100%);
-    z-index: 140; pointer-events: none;
+    z-index: 90; pointer-events: none;
   }
   html[data-layout="mobile"] body.red::before {
     background: linear-gradient(180deg, #0b0201 0%, #0b0201 56%, rgba(11, 2, 1, 0) 100%);
@@ -639,7 +639,7 @@ html[data-layout="mobile"][data-standalone="1"] body::before {
   content: ''; position: fixed; left: 0; right: 0; top: 0;
   height: calc(var(--sat-top, 0px) + 12px);
   background: linear-gradient(180deg, #05070f 0%, #05070f 56%, rgba(5, 7, 15, 0) 100%);
-  z-index: 140; pointer-events: none;
+  z-index: 90; pointer-events: none;
 }
 html[data-layout="mobile"][data-standalone="1"] body.red::before {
   background: linear-gradient(180deg, #0b0201 0%, #0b0201 56%, rgba(11, 2, 1, 0) 100%);

@@ -180,8 +180,8 @@ def run():
                    71 <= (m['firstTop'] or 0) <= 76 and m['viewTop'] == 0 and m['sectionPad'] == '71px', m)
                 ok('B %dx%d %s — 가로 넘침 0 · 콘솔 오류 0' % (w, h, view),
                    m['ovf'] == 0 and not errs, {'ovf': m['ovf'], 'errs': errs[:2]})
-                ok('B %dx%d %s — 상태바 그늘 inset+12px · 화면 위(z140)' % (w, h, view),
-                   m['scrimH'] == '71px' and m['scrimZ'] >= 90 and 'gradient' in m['scrimBg'], m['scrimH'])
+                ok('B %dx%d %s — 상태바 그늘 inset+12px · 내용 위·모달(100) 아래(z 90)' % (w, h, view),
+                   m['scrimH'] == '71px' and 90 <= m['scrimZ'] < 100 and 'gradient' in m['scrimBg'], m['scrimH'])
                 if view == 'skymap':
                     pg.screenshot(path=str(SHOT / ('%d-skymap-top.png' % w)),
                                   clip={'x': 0, 'y': 0, 'width': w, 'height': h})
