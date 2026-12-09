@@ -16,7 +16,8 @@
 - `tools/test_v3112.py`(신규) — **로컬 36/36 · Vercel 36/36 · GitHub Pages 36/36**
   · 파일 8(메뉴 takeForNav·상세 창 aim·스타일·네 판 v3.112·sw 형식·README) · 화면 버전 전환 4 · 메뉴 회귀 3 · 도감 상세 창 4(390·768) · 다섯 뷰포트(360·390·768·1024·1280) × 17화면 넘침·쪼개짐·콘솔 오류 0
 - 회귀: `test_v3111` **58/58**(F2 는 sw 판을 박지 않고 형식만) · `test_v3110` **63/63**(G2 같은 정리) · `test_v3109` **28/28**(H2 는 2026-12-08 밤을 고정 — 날짜가 흐르면 깨지던 검사) · `audit_v399_flows` **8/8**(도감 결과 줄이 「모두 N개 중 M개 표시」로 바뀐 것을 읽도록) · `sweep_widths` 640~1280 넘침·쪼개짐 0.
-- 실서버 전 화면(`tools/sweep_v399_live.py`): Vercel 모바일 390 **41/41** · 데스크톱 1280 **39/39** — 콘솔 오류 0 · 가로 넘침 0 · 깨진 이미지 0.
+- 실서버 전 화면(`tools/sweep_v399_live.py`): Vercel 모바일 390 **41/41** · 데스크톱 1280 **38/39** — 유일한 FAIL 은 외부 뉴스 사진 1장이 `live.staticflickr.com` 에서 **429**(우리 자산 아님, 카드는 사진만 숨김). 콘솔 오류 0 · 가로 넘침 0 · 깨진 이미지 0.
+- `/api/gaia` **200 · 3.1초 · DR4(esa-dr4) 400별** · `/api/sat` **200**(0.96초).
 - 관측 명소 34곳 URL(`tools/check_sites_urls_1201.py`): 정상 29 · 방화벽 차단 3(이 환경 IP) · 확인 불가 2(강화 마니산 meta refresh · 김해천문대 시간 초과) — `data.js` 수정 없음.
 - 게시판·사진첩(Supabase `pending_moderation_count()`): **board_posts 0 · board_comments 0 · sky_photos 0** — 정리 대상 없음.
 - `sw.js` `VERSION` **2026-12-09.1** · 앱 **PARALLAX v3.112**.
