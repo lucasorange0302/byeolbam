@@ -1417,7 +1417,7 @@
         '<div class="t-sub">' + esc(o.brief) + '</div>' +
         (flags ? '<div class="t-flags">' + flags + '</div>' : '') + '</div>' +
         '<div class="t-geo">' + esc(r.why) + '<br><span class="small">' + (mg > 0 ? '+' : '') + nf(mg, 1) + '등</span>' +
-        '<br><button class="aim-btn" data-aim="' + esc(o.id) + '" type="button">🎯 라이브뷰에서 찾기</button></div>' +
+        '<br><button class="aim-btn" data-aim="' + esc(o.id) + '" type="button" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button></div>' +
         '</div>';
     }).join('');
     $$('#tonightTargets .target-item').forEach(function (el) {
@@ -1770,7 +1770,7 @@
       '<div class="obj-meta"><span>등급 <b>' + magTxt + '</b></span><span>거리 <b>' + esc(dTxt) + '</b></span>' +
       '<span><b>' + esc(conNameOf(it.c)) + '</b></span></div>' +
       '<div class="obj-card-foot"><span class="diff"></span><span class="geo-now">' + esc(geo) + '</span></div>' +
-      '<div class="aim-row"><button class="aim-btn" data-wide-aim="' + esc(it.i) + '" type="button">🎯 라이브뷰에서 찾기</button></div>' +
+      '<div class="aim-row"><button class="aim-btn" data-wide-aim="' + esc(it.i) + '" type="button" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button></div>' +
       '</div>';
   }
 
@@ -1863,7 +1863,7 @@
         '<div class="obj-card-foot"><span class="diff">' +
         [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= o.diff ? 'on' : '') + '"></i>'; }).join('') +
         '</span><span class="geo-now">' + esc(geo) + '</span></div>' +
-        '<div class="aim-row"><button class="aim-btn" data-aim="' + esc(o.id) + '" type="button">🎯 라이브뷰에서 찾기</button></div>' +
+        '<div class="aim-row"><button class="aim-btn" data-aim="' + esc(o.id) + '" type="button" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button></div>' +
         '</div>';
     }).join('') + wideShown.map(function (h) { return wideCardHtml(h, c); }).join('') ||
       '<p class="muted">조건에 맞는 천체가 없습니다. 검색어나 필터를 바꿔 보세요.</p>';
@@ -1969,7 +1969,7 @@
       '<div class="md-now">' + nowLine + '</div>' +
       /* v3.112 — 상세 창에서도 바로 「🎯 라이브뷰에서 찾기」 (카드·전체 도감 모달과 같은 이름) */
       '<div class="md-aim-row">' +
-        '<button class="btn btn-primary btn-sm" type="button" data-obj-aim="' + esc(o.id) + '">🎯 라이브뷰에서 찾기</button>' +
+        '<button class="btn btn-primary btn-sm" type="button" data-obj-aim="' + esc(o.id) + '" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button>' +
       '</div>' +
       /* v3.87 — 로그인하면 계정에 담아 두는 천체 즐겨찾기 */
       (window.SkyFav ? '<div class="md-actions md-fav-row">' + SkyFav.button({
@@ -2031,7 +2031,7 @@
       '<p class="small muted">NASA SkyView(DSS2)가 이 좌표의 실제 하늘을 찍은 사진입니다. 3~20초 걸릴 수 있습니다.</p></div>' +
       (info.note ? '<div class="md-section"><h3>참고</h3><p>' + esc(info.note) + '</p></div>' : '') +
       '<div class="con-actions">' +
-      '<button class="btn btn-primary btn-sm" type="button" data-card-aim="' + info.raH + ',' + info.decD + '">🎯 라이브뷰에서 찾기</button>' +
+      '<button class="btn btn-primary btn-sm" type="button" data-card-aim="' + info.raH + ',' + info.decD + '" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button>' +
       (window.SkyFav ? SkyFav.button({
         id: wide ? 'wide:' + wide.i : (info.objId ? 'cat:' + info.objId : 'star:' + info.name),
         name: info.name, sub: info.sub || '하늘의 별',
@@ -2738,7 +2738,7 @@
       }).join('') + '</div>' +
       (info.note ? '<p class="si-note">' + esc(info.note) + '</p>' : '') +
       '<div class="si-actions">' +
-      '<button class="aim-btn" type="button" data-si-aim="1">🎯 라이브뷰에서 찾기</button>' +
+      '<button class="aim-btn" type="button" data-si-aim="1" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button>' +
       (window.SkyFav ? SkyFav.button({
         id: info.wideId ? 'wide:' + info.wideId : (info.objId ? 'cat:' + info.objId :
           (info.kind === 'star' ? 'star:' : info.kind + ':') + (info.kind === 'star' ? info.name : info.key)),
@@ -3914,14 +3914,14 @@
       return {
         bg1: '#1d0805', bg2: '#080101', grid: 'rgba(255,120,90,.13)', gridHi: 'rgba(255,150,110,.34)',
         gridMain: 'rgba(255,160,124,.94)', gridSub: 'rgba(255,146,110,.5)',
-        label: '#e2a891', star: '#ffcbb8', con: 'rgba(255,120,90,.42)', dso: '#ff8a5c',
+        label: '#e2a891', star: '#ffcbb8', con: 'rgba(255,120,90,.42)', dso: '#ff8a5c', plate: 'rgba(22,3,1,.5)',
         horizon: 'rgba(255,150,112,.78)', ground: 'rgba(26,4,2,.55)', groundDeep: 'rgba(8,2,1,.88)', planet: '#ffd0b0'
       };
     }
     return {
       bg1: '#0d1c3e', bg2: '#010206', grid: 'rgba(150,180,255,.11)', gridHi: 'rgba(160,200,255,.34)',
       gridMain: 'rgba(182,214,255,.94)', gridSub: 'rgba(162,198,255,.52)',
-      label: '#c3d4f5', star: '#ffffff', con: 'rgba(130,172,255,.45)', dso: '#7ee0c0',
+      label: '#c3d4f5', star: '#ffffff', con: 'rgba(130,172,255,.45)', dso: '#7ee0c0', plate: 'rgba(3,6,14,.52)',
       horizon: 'rgba(158,198,255,.8)', ground: 'rgba(3,6,14,.55)', groundDeep: 'rgba(1,2,6,.88)', planet: '#ffe8c0'
     };
   }
@@ -4115,6 +4115,21 @@
     }
     aim.fitAt = 0;
     aimStart();
+    hintAimOnce();
+  }
+
+  /* v3.118 — 「🎯 라이브뷰에서 찾기」가 무엇을 하는 버튼인지 처음 한 번만 알려 줍니다.
+     (버튼 이름만으로는 “어디로 찾는다는 거지?”가 남습니다 — 도감·기록관·즐겨찾기·퀵버튼이 모두 이 안내를 씁니다.) */
+  function hintAimOnce() {
+    try {
+      if (localStorage.getItem('bw.aim.hint.v1') === '1') return;
+      localStorage.setItem('bw.aim.hint.v1', '1');
+    } catch (e) { return; }
+    setTimeout(function () {
+      try {
+        toast('🎯 화살표를 따라 폰을 돌리면 「' + (aim.name || '찾는 천체') + '」 방향으로 갑니다. 다 찾았으면 안내 바의 ✕ 로 끕니다.');
+      } catch (e2) { }
+    }, 2600);
   }
 
   function aimClear(silent) {
@@ -5591,7 +5606,12 @@
       /* measureText 는 같은 글자·글꼴에도 매번 수십 µs — 프레임마다 40여 번 불립니다.
          글꼴+글자로 캐시해 두고 다시 재지 않습니다. */
       const w = measureW(ctx, f, text);
-      const bx = align === 'center' ? { x: x - w / 2, y: y - 9, w: w, h: 13 } : { x: x, y: y - 9, w: w, h: 13 };
+      /* v3.118 — 화면 오른쪽·아래 끝에 걸린 이름이 잘리지 않게 안쪽으로 당깁니다.
+         (데스크톱 라이브에서 「여성…」처럼 캔버스 밖으로 잘리던 이름표) */
+      let tx = align === 'center' ? x : clamp(x, 10, Math.max(10, W - w - 10));
+      if (align === 'center') tx = clamp(x, w / 2 + 8, Math.max(w / 2 + 8, W - w / 2 - 8));
+      const ty = clamp(y, 22, Math.max(22, H - 6));
+      const bx = align === 'center' ? { x: tx - w / 2, y: ty - 9, w: w, h: 13 } : { x: tx, y: ty - 9, w: w, h: 13 };
       for (let i = 0; i < labelBoxes.length; i++) {
         const b = labelBoxes[i];
         /* v3.114 — 같은 줄에 나란히 놓인 이름표가 **맞닿아 한 낱말처럼** 읽히던 것
@@ -5605,9 +5625,19 @@
           bx.y < b.y + b.h && bx.y + bx.h > b.y) return false;
       }
       labelBoxes.push(bx);
+      /* v3.118 — 은하수·별이 빽빽한 곳에서도 이름이 묻히지 않게 이름표 뒤에 옅은 판을 깝니다.
+         (검은 하늘에서는 거의 보이지 않고, 밝은 띠 위에서만 대비를 올립니다 — 스텔라리움식) */
+      const ga0 = ctx.globalAlpha;
+      if (ga0 > 0.08) {
+        const fs = parseInt((String(f).match(/(\d+(?:\.\d+)?)px/) || [])[1], 10) || 11;
+        ctx.globalAlpha = ga0 * 0.9;
+        ctx.fillStyle = pal.plate || 'rgba(3,6,14,.5)';
+        ctx.fillRect(bx.x - 2, ty - Math.round(fs * 0.92) - 1, bx.w + 4, Math.round(fs * 1.25) + 2);
+        ctx.globalAlpha = ga0;
+      }
       ctx.textAlign = align === 'center' ? 'center' : 'left';
       ctx.fillStyle = color;
-      ctx.fillText(text, x, y);
+      ctx.fillText(text, tx, ty);
       ctx.textAlign = 'left';
       return true;
     }
@@ -6767,7 +6797,7 @@
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '27';
+  const APP_PATCH = '28';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -7675,7 +7705,7 @@
       '  <div class="li-actions">' +
       objBtn +
       (info.starConAbbr ? '<button class="mini-btn" type="button" data-li-con="' + esc(info.starConAbbr) + '">✨ ' + esc(info.starConName) + '</button>' : '') +
-      '    <button class="mini-btn" type="button" data-li-aim>🎯 라이브뷰에서 찾기</button>' +
+      '    <button class="mini-btn" type="button" data-li-aim title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button>' +
       '  </div>' +
       '</div>';
     box.hidden = false;
@@ -7818,7 +7848,7 @@
     }
     if (note) {
       note.innerHTML = track.manualCal
-        ? '좌우 드래그로 맞춘 방위를 <b>자이로가 지키는 중</b>입니다. 나침반이 흔들려도 끌려가지 않아요. 다시 맞추려면 좌우로 드래그, 나침반에 맡기려면 🎯 방향 맞추기나 이 스위치를 켜세요.'
+        ? '좌우 드래그로 맞춘 방위를 <b>자이로가 지키는 중</b>입니다. 나침반이 흔들려도 끌려가지 않아요. 다시 맞추려면 좌우로 드래그, 나침반에 맡기려면 🧭 나침반 맞추기나 이 스위치를 켜세요.'
         : (on
           ? '실내에서 방위가 틀어지면 <b>추적 중 좌우로 드래그</b>해 방위를 직접 맞추세요. 한 번 맞추면 나침반이 흔들려도 자이로가 그 방향을 지킵니다.'
           : '처음 한 번만 나침반으로 방위를 잡고, 그 뒤로는 <b>자이로+중력</b>으로만 추적합니다. 실내에서 나침반이 180° 틀어질 때 가장 안정적입니다.');
@@ -11688,7 +11718,7 @@
       '<p class="small muted">천체 이름을 누르면 그 천체의 상세 정보가 열립니다.</p></div>' +
       '<div class="md-section"><h3>사진</h3><p class="small muted">사진은 별자리 중심 좌표의 NASA SkyView 실제 하늘 탐사 사진(DSS2 등)과, 이 별자리에 속한 대표 천체의 NASA·허블·제임스웹 촬영본입니다. 일러스트·아티스트 컨셉·다른 이름의 천체 사진은 넣지 않습니다.</p></div>' +
       '<div class="con-actions">' +
-      '<button class="btn btn-primary btn-sm" type="button" data-con-aim="' + esc(con.abbr) + '">🎯 라이브뷰에서 찾기</button>' +
+      '<button class="btn btn-primary btn-sm" type="button" data-con-aim="' + esc(con.abbr) + '" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button>' +
       '<button class="mini-btn" type="button" data-close="1">닫기</button></div>';
 
     // 상단 사진 갤러리 — 별자리 중심 실제 하늘 + 대표 천체 사진 5~8장

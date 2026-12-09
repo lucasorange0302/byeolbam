@@ -29,6 +29,14 @@
      캐시가 맞습니다(클라이언트가 `rv=` 로 판을 구분해 보냅니다).
    · 상류 장애는 캐시하지 않습니다(no-store) — 잠깐의 실패가 하루를 막지 않게.
 
+   v3.118 — 진단·오류 안내·빈 결과 캐시 정리
+     · `&diag=1` 을 붙이면 어느 상류가 언제(ms)·어떤 상태로 답했는지 `diag` 에 담아 줍니다
+       (진단 응답은 캐시하지 않습니다 — 개발자 창 「API 연결 점검」에서만 씁니다).
+     · 상류 전멸 502 에 `detail`(사람이 읽는 이유)과 `Retry-After: 20` 을 붙였습니다.
+     · 별이 0개인 정상 응답은 하루가 아니라 1시간만 캐시합니다 — 상류가 잠깐 빈 답을 준
+       구역을 하루 동안 빈 하늘로 굳히지 않게.
+     · 좌표 오류 400 에 어느 값이 틀렸는지(`field`)를 적습니다.
+
    v3.104 — 폴백(DR3) 응답의 캐시를 10분으로 줄였습니다
      · DR4 원뿔 조회는 등급 순 정렬(ORDER BY phot_g_mean_mag) 때문에 무거워,
        2026-12-06 실측에서 TOP 400 은 Heidelberg 40초 초과·ESA 7.8초였습니다.
@@ -40,6 +48,8 @@
 'use strict';
 
 const CACHE_OK = 'public, s-maxage=86400, stale-while-revalidate=604800';
+/* 별 0개 — 정상일 수도 있지만 상류가 잠깐 빈 답을 준 것일 수도 있어 1시간만 굳힙니다. */
+const CACHE_EMPTY = 'public, s-maxage=3600, stale-while-revalidate=86400';
 /* v3.104 — DR3 폴백은 하루 동안 굳히지 않습니다. 상류가 몇 초 느린 순간에 DR3 가 답하면
    그 구역은 24시간 DR3 로 남아, DR4 가 회복된 뒤에도 방문자는 계속 DR3 를 봤습니다.
    폴백만 10분 캐시 → 다음 조회에서 DR4 를 다시 시도합니다. */
@@ -271,12 +281,15 @@ async function fromVizier(base, ra, dec, r, max, lo, hi, ms, name, sort) {
       그 사이 DR4 가 오면 DR4 를 씁니다(늦게라도 진짜 DR4 를 DR4 로 적기 위해).
     · 429 는 그 상류를 90초, "그런 표 없음"은 20분 쉽니다.
     · HARD_MS 가 지나면 지금까지의 DR3 정답(없으면 null)으로 끝냅니다. */
-function race(ra, dec, r, max, lo, hi) {
+function race(ra, dec, r, max, lo, hi, trace) {
   return new Promise((resolve) => {
     let settled = false, dr3 = null, launched = 0, pending = 0;
     const ctrls = [];
     const timers = [];
     let graceTimer = null, capTimer = null;
+    const t0 = Date.now();
+    /* v3.118 — 진단용 흔적. trace 배열을 넘겼을 때만 쌓습니다(일반 응답은 그대로). */
+    const mark = (id, ok, status) => { if (trace) trace.push({ id: id, ok: !!ok, status: status || 0, ms: Date.now() - t0 }); };
 
     const finish = (v) => {
       if (settled) return;
@@ -302,10 +315,11 @@ function race(ra, dec, r, max, lo, hi) {
       const w = withTimeout(job.ms);
       ctrls.push(w);
       fromTap(job, rel, ra, dec, r, max, lo, hi, w.signal)
-        .then((v) => { pending--; w.done(); onOk(v); },
+        .then((v) => { pending--; w.done(); mark(job.id, true, 200); onOk(v); },
           (e) => {
             pending--; w.done();
             const st = e && e.status;
+            mark(job.id, false, st);
             if (st === 429) coolFor(job.id, COOL_429);
             else if (st && looksNoTable(e.body)) coolFor(job.id, COOL_NOTABLE);
             giveUpIfIdle();
@@ -316,8 +330,8 @@ function race(ra, dec, r, max, lo, hi) {
         if (settled) return;
         launched++; pending++;
         fromVizier(base, ra, dec, r, max, lo, hi, ms, name, sort)
-          .then((v) => { pending--; takeDr3(v); giveUpIfIdle(); },
-            () => { pending--; giveUpIfIdle(); });
+          .then((v) => { pending--; mark(name, true, 200); takeDr3(v); giveUpIfIdle(); },
+            (e) => { pending--; mark(name, false, (e && e.status) || 0); giveUpIfIdle(); });
       };
       if (atMs == null) run(); else timers.push(setTimeout(run, atMs));
     };
@@ -345,7 +359,7 @@ module.exports = async function handler(req, res) {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
-      'Access-Control-Expose-Headers': 'X-Gaia-Release, X-Gaia-Source',
+      'Access-Control-Expose-Headers': 'X-Gaia-Release, X-Gaia-Source, X-Gaia-Error, Retry-After',
       'Content-Type': 'application/json; charset=utf-8'
     }, extra || {});
     res.writeHead(code, headers);
@@ -357,7 +371,7 @@ module.exports = async function handler(req, res) {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
-      'Access-Control-Expose-Headers': 'X-Gaia-Release, X-Gaia-Source',
+      'Access-Control-Expose-Headers': 'X-Gaia-Release, X-Gaia-Source, X-Gaia-Error, Retry-After',
       'Access-Control-Max-Age': '86400'
     });
     res.end();
@@ -369,8 +383,11 @@ module.exports = async function handler(req, res) {
   }
 
   let q = {};
-  try { q = new URL(req.url, 'https://byeolneoul.vercel.app').searchParams; } catch (e) { q = {}; }
+  try { q = new URL(req.url, 'https://parallax-kr.vercel.app').searchParams; } catch (e) { q = {}; }
   const get = (k, d) => (q && q.get ? q.get(k) : d);
+  /* v3.118 — 진단 모드(&diag=1)는 개발자 창에서만 씁니다. 응답에 상류별 시간을 담고
+     CDN 캐시에는 남기지 않습니다. */
+  const diag = get('diag', '') === '1';
 
   const ra = num(get('ra'), NaN), dec = num(get('dec'), NaN);
   const r = clamp(num(get('r'), 0.7), 0.02, 1.0);
@@ -378,19 +395,36 @@ module.exports = async function handler(req, res) {
   const lo = clamp(num(get('lo'), 14.0), 6.0, 21.0);
   const hi = clamp(num(get('hi'), 20.8), lo + 0.1, 21.0);
 
-  if (!Number.isFinite(ra) || !Number.isFinite(dec) || ra < 0 || ra >= 360 || dec < -90 || dec > 90) {
-    send(400, { error: 'bad coordinates' }, { 'Cache-Control': 'no-store' });
+  const badField = !Number.isFinite(ra) ? 'ra'
+    : (ra < 0 || ra >= 360) ? 'ra'
+      : !Number.isFinite(dec) ? 'dec'
+        : (dec < -90 || dec > 90) ? 'dec' : '';
+  if (badField) {
+    send(400, {
+      error: 'bad coordinates', field: badField,
+      detail: badField === 'ra' ? '적경(ra)은 0 이상 360 미만의 도 단위입니다.' : '적위(dec)는 -90 이상 90 이하의 도 단위입니다.'
+    }, { 'Cache-Control': 'no-store' });
     return;
   }
 
+  const trace = diag ? [] : null;
   try {
-    const got = await race(ra, dec, r, max, lo, hi);
+    const got = await race(ra, dec, r, max, lo, hi, trace);
     if (!got) {
-      send(502, { error: 'upstream', v: 1 }, { 'Cache-Control': 'no-store' });
+      const allCool = DR4_JOBS.every(function (j) { return cooled(j.id); }) && cooled(DR3_HD.id);
+      send(502, {
+        error: 'upstream', v: 1,
+        detail: allCool
+          ? '상류가 대기열 초과로 잠시 쉬는 중입니다. 1~2분 뒤 다시 시도해 주세요.'
+          : 'Gaia ESA·Heidelberg·VizieR 어느 곳도 제때 답하지 않았습니다. 잠시 뒤 다시 시도해 주세요.',
+        retry_after: 20,
+        diag: diag ? trace : undefined
+      }, { 'Cache-Control': 'no-store', 'Retry-After': '20', 'X-Gaia-Error': 'upstream' });
       return;
     }
     const rel = got.rel === 'DR4' ? 'DR4' : 'DR3';
-    const cache = rel === 'DR4' ? CACHE_OK : CACHE_DR3;
+    const n = got.rows.length;
+    const cache = n === 0 ? CACHE_EMPTY : (rel === 'DR4' ? CACHE_OK : CACHE_DR3);
     send(200, {
       v: 1,
       rel: rel,
@@ -399,18 +433,23 @@ module.exports = async function handler(req, res) {
       r: r,
       lo: lo,
       hi: hi,
-      n: got.rows.length,
+      n: n,
       src: got.src,
-      stars: got.rows
+      stars: got.rows,
+      diag: diag ? { trace: trace, ms: 0 } : undefined
     }, {
-      'Cache-Control': cache,
-      'CDN-Cache-Control': cache,
-      'Vercel-CDN-Cache-Control': cache,
+      'Cache-Control': diag ? 'no-store' : cache,
+      'CDN-Cache-Control': diag ? 'no-store' : cache,
+      'Vercel-CDN-Cache-Control': diag ? 'no-store' : cache,
       'X-Gaia-Release': rel,
       'X-Gaia-Source': got.src
     });
   } catch (e) {
-    send(502, { error: 'upstream', v: 1 }, { 'Cache-Control': 'no-store' });
+    send(502, {
+      error: 'upstream', v: 1,
+      detail: '조회 중 오류가 났습니다. 잠시 뒤 다시 시도해 주세요.',
+      diag: diag ? trace : undefined
+    }, { 'Cache-Control': 'no-store', 'Retry-After': '20' });
   }
 };
 

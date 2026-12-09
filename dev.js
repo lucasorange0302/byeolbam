@@ -34,6 +34,23 @@ window.ParallaxDev = (function () {
   var LOGADMIN_KEY = 'bw.dev.logAdmin';
   var EV_SEEN = 'bw.dev.ev.';      // sessionStorage 접두
   var VISIT_SEEN = 'bw.dev.seen.'; // sessionStorage 접두
+  /* v3.118 — 자동 검사가 남긴 표본. 세션·방문자 키가 이 접두사로 시작하면 통계에서 빼고,
+     관리자가 눌렀을 때만 지웁니다(자동 삭제 없음). */
+  var SAMPLE_PREFIX = ['probe', 'test', 'qa', 'sample', 'autotest', 'e2e', 'playwright'];
+  function isSampleKey(v) {
+    var s = String(v || '').toLowerCase();
+    for (var i = 0; i < SAMPLE_PREFIX.length; i++) {
+      if (s.indexOf(SAMPLE_PREFIX[i] + '-') === 0 || s.indexOf(SAMPLE_PREFIX[i] + '_') === 0) return true;
+    }
+    return false;
+  }
+  function sampleOrFilter() {
+    var parts = [];
+    SAMPLE_PREFIX.forEach(function (p) {
+      parts.push('session_id.like.' + p + '*', 'visitor_key.like.' + p + '*');
+    });
+    return '(' + parts.join(',') + ')';
+  }
 
   var TABS = [
     ['pending', '⏳', '승인 대기'],
@@ -60,6 +77,7 @@ window.ParallaxDev = (function () {
     open: false, tab: 'pending', built: false,
     pending: { state: 'idle', posts: [], comments: [], photos: [], err: '', at: 0, busy: {} },
     stats: { state: 'idle', days: 14, data: null, err: '', at: 0, busy: false },
+    samples: { state: 'idle', visits: [], events: [], err: '', at: 0, busy: false, purge: '' },
     members: { state: 'idle', rows: [], all: [], total: 0, q: '', err: '', at: 0, busy: false },
     apis: { state: 'idle', rows: [], at: 0 },
     menuTries: 0, flashing: 0
@@ -204,8 +222,17 @@ window.ParallaxDev = (function () {
   }
   function telemetryAllowed() {
     if (!online()) return false;
-    /* 자동 검사(Playwright 등)의 방문은 통계를 흐리지 않게 남기지 않습니다. */
+    /* 자동 검사(Playwright 등)의 방문은 통계를 흐리지 않게 남기지 않습니다.
+       v3.118 — webdriver 플래그를 지우는 검사 도구도 있어 UA·주소 표식까지 봅니다. */
     try { if (navigator.webdriver) return false; } catch (e) { }
+    try {
+      var ua = navigator.userAgent || '';
+      if (/HeadlessChrome|Playwright|Puppeteer|PhantomJS|\bHeadless\b/i.test(ua)) return false;
+    } catch (e2) { }
+    try {
+      if (localStorage.getItem('bw.dev.noTelemetry') === '1') return false;   // 검사 도구가 직접 끄는 스위치
+      if (/[?&](probe|autotest)=/.test(location.search) || /^#(probe|autotest)/.test(location.hash)) return false;
+    } catch (e3) { }
     if (isAdminNow() && !logAdminOn()) return false;
     return true;
   }
@@ -501,6 +528,7 @@ window.ParallaxDev = (function () {
     var days = e.target.closest('[data-dev-days]');
     if (days) {
       S.stats.days = Number(days.getAttribute('data-dev-days')) || 14;
+      S.samples.at = 0; S.samples.state = 'idle';
       render(); loadStats(true);
       return;
     }
@@ -514,6 +542,10 @@ window.ParallaxDev = (function () {
     if (api) { runApiTests(); return; }
     var cc = e.target.closest('#devCacheClear');
     if (cc) { clearCaches(); return; }
+    var sp = e.target.closest('#devSamplePurge');
+    if (sp) { purgeSamples(); return; }
+    var sr = e.target.closest('#devSampleReload');
+    if (sr) { loadSamples(true); render(); return; }
     var rs = e.target.closest('#devReset');
     if (rs) { resetSettings(); return; }
     var lg = e.target.closest('#devLogAdmin');
@@ -779,6 +811,8 @@ window.ParallaxDev = (function () {
       S.stats.state = 'ready';
       S.stats.at = Date.now();
       render();
+      /* v3.118 — 합계에서 뺄 검사 표본을 따로 확인합니다(관리자 SELECT). */
+      loadSamples(false);
     }).catch(function (e) {
       S.stats.busy = false;
       S.stats.state = 'err';
@@ -849,8 +883,147 @@ window.ParallaxDev = (function () {
     });
   }
 
+  /* ------------------------------------------- 검사 표본 빼기 (v3.118)
+     RPC dev_dashboard_stats 는 기간 합계를 한 번에 돌려주므로 표본만 뺄 수 없습니다.
+     관리자 세션은 site_visits·site_events 를 직접 읽을 수 있어(RLS: 관리자 SELECT),
+     probe-* · test-* 같은 표본 행만 받아 합계·일별·시간대·기기·기능에서 뺍니다.
+     읽지 못하면 원래 숫자를 그대로 보여 주고 상태만 남깁니다(사이트·통계는 그대로). */
+  function periodStartIso(days) {
+    var start = Date.now() - ((Math.max(1, days) - 1) * 86400000);
+    var k = kstDay(start) + 'T00:00:00+09:00';
+    return new Date(Date.parse(k)).toISOString();
+  }
+  function sampleCount() { return S.samples.visits.length + S.samples.events.length; }
+  function loadSamples(force) {
+    var st = S.samples;
+    if (st.busy || !online()) return;
+    if (!force && st.state === 'ready' && Date.now() - st.at < 120000) return;
+    st.busy = true;
+    st.state = 'loading';
+    var since = encodeURIComponent(periodStartIso(S.stats.days));
+    var or = encodeURIComponent(sampleOrFilter());
+    var jobs = [
+      ['site_visits', 'select=created_at,device_type,visitor_key,session_id'],
+      ['site_events', 'select=created_at,event_name,session_id']
+    ].map(function (t) {
+      return rest(t[0] + '?' + t[1] + '&created_at=gte.' + since + '&or=' + or + '&limit=1000', { auth: true })
+        .then(function (r) {
+          if (r.status === 401 || r.status === 403) return { err: 'forbidden' };
+          if (!r.ok) return { err: 'HTTP ' + r.status };
+          return r.json().then(function (j) { return { rows: Array.isArray(j) ? j : [] }; },
+            function () { return { err: 'json' }; });
+        }, function (e) { return { err: String((e && e.message) || e) }; });
+    });
+    Promise.all(jobs).then(function (res) {
+      st.busy = false;
+      var bad = res.filter(function (x) { return x.err; })[0];
+      if (bad) { st.state = 'err'; st.err = bad.err; }
+      else {
+        st.visits = res[0].rows || [];
+        st.events = res[1].rows || [];
+        st.state = 'ready'; st.err = '';
+        st.at = Date.now();
+      }
+      if (S.tab === 'stats') render();
+    });
+  }
+  /* 표본 행을 빼는 계산 — 원래 객체는 건드리지 않고 복사본을 돌려줍니다. */
+  function adjustStats(d) {
+    var st = S.samples;
+    if (!d || st.state !== 'ready' || !sampleCount()) return d;
+    var today = kstDay();
+    var byDay = {}, dayU = {}, byHour = {}, byDev = {}, keyDay = {}, keyToday = {};
+    st.visits.forEach(function (r) {
+      var t = Date.parse(r.created_at || '');
+      if (!t) return;
+      var day = kstDay(t), hr = new Date(t + 9 * 3600000).getUTCHours();
+      var key = String(r.visitor_key || r.session_id || day + hr + Math.random());
+      byDay[day] = (byDay[day] || 0) + 1;
+      byHour[hr] = (byHour[hr] || 0) + 1;
+      var dev = r.device_type || 'unknown';
+      byDev[dev] = (byDev[dev] || 0) + 1;
+      if (!(key in keyDay)) { keyDay[key] = day; dayU[day] = (dayU[day] || 0) + 1; }
+      if (day === today && !(key in keyToday)) { keyToday[key] = 1; }
+    });
+    var feat = {};
+    st.events.forEach(function (r) {
+      var k = String(r.event_name || '—');
+      feat[k] = (feat[k] || 0) + 1;
+    });
+    var uTotal = Object.keys(keyDay).length, uToday = Object.keys(keyToday).length;
+    var clamp0 = function (v) { return Math.max(0, v); };
+    return {
+      days: d.days,
+      totalV: clamp0(d.totalV - st.visits.length), totalU: clamp0(d.totalU - uTotal),
+      todayV: clamp0(d.todayV - (byDay[today] || 0)), todayU: clamp0(d.todayU - uToday),
+      daily: d.daily.map(function (x) {
+        return { day: x.day, v: clamp0(x.v - (byDay[x.day] || 0)), u: clamp0(x.u - (dayU[x.day] || 0)) };
+      }),
+      hourly: d.hourly.map(function (x) { return { hr: x.hr, v: clamp0(x.v - (byHour[x.hr] || 0)) }; }),
+      devices: d.devices.map(function (x) { return { k: x.k, c: clamp0(x.c - (byDev[x.k] || 0)) }; }),
+      features: d.features.map(function (x) { return { k: x.k, c: clamp0(x.c - (feat[x.k] || 0)) }; }),
+      keyDay: keyDay, dayU: dayU, byDev: byDev, byHour: byHour
+    };
+  }
+  function sampleSql() {
+    var q1 = "delete from public.site_visits\n  where session_id like 'probe-%' or visitor_key like 'probe-%'\n     or session_id like 'test-%'  or visitor_key like 'test-%';";
+    var q2 = "delete from public.site_events\n  where session_id like 'probe-%' or session_id like 'test-%';";
+    return '<pre class="dev-sql">' + esc(q1 + '\n' + q2) + '</pre>';
+  }
+  function sampleNote() {
+    var st = S.samples, n = sampleCount();
+    if (st.state === 'loading') return '<p class="dev-cap dev-sample">검사 표본을 확인하는 중…</p>';
+    if (st.state === 'err') {
+      return '<p class="dev-cap dev-sample">검사 표본 목록을 읽지 못했습니다(' + esc(st.err) + '). ' +
+        '숫자는 서버 RPC 그대로입니다 — 관리자 로그인이면 다시 확인해 주세요.</p>';
+    }
+    if (!n) return '<p class="dev-cap dev-sample">검사 표본(probe-* · test-*)은 없습니다. 자동 검사는 기록 단계에서도 걸러집니다.</p>';
+    var extra = '';
+    if (st.purge === 'deleted') extra = ' 표본을 지웠습니다.';
+    else if (st.purge === 'none') extra = ' 서버 권한상 지우지 못했습니다 — 아래 SQL을 Supabase SQL Editor에서 실행해 주세요.';
+    else if (st.purge && st.purge.indexOf('forbidden') === 0) extra = ' 관리자 세션이 아니라 지울 수 없습니다.';
+    else if (st.purge && st.purge.indexOf('error') === 0) extra = ' 지우기 실패(' + esc(st.purge.slice(6)) + ').';
+    return '<div class="dev-sample"><p><b>검사 표본 ' + comma(n) + '건</b>을 위 숫자에서 뺐습니다' +
+      '(방문 ' + comma(st.visits.length) + ' · 기능 ' + comma(st.events.length) + ').' + extra + '</p>' +
+    (st.purge === 'none' ? sampleSql() : '') +
+      '<div class="dev-acts"><button class="dev-btn dev-btn-del" type="button" id="devSamplePurge"' + (st.busy ? ' disabled' : '') + '>🗑 표본 지우기</button>' +
+      '<button class="dev-btn" type="button" id="devSampleReload">↻ 다시 확인</button></div></div>';
+  }
+  function purgeSamples() {
+    var st = S.samples;
+    if (st.busy) return;
+    var n = sampleCount();
+    if (!n) { toast('지울 검사 표본이 없습니다.'); return; }
+    if (!window.confirm('검사 표본 ' + n + '건을 Supabase에서 지울까요? 되돌릴 수 없습니다.')) return;
+    st.busy = true; st.purge = '';
+    if (S.tab === 'stats') render();
+    var since = encodeURIComponent(periodStartIso(S.stats.days));
+    var or = encodeURIComponent(sampleOrFilter());
+    Promise.all(['site_visits', 'site_events'].map(function (t) {
+      return rest(t + '?created_at=gte.' + since + '&or=' + or, {
+        method: 'DELETE', auth: true, headers: { Prefer: 'return=representation' }
+      }).then(function (r) {
+        if (r.status === 401 || r.status === 403) throw new Error('forbidden');
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json().then(function (j) { return Array.isArray(j) ? j.length : 0; });
+      });
+    })).then(function (ns) {
+      st.busy = false;
+      var total = num(ns[0]) + num(ns[1]);
+      if (!total) { st.purge = 'none'; render(); return; }
+      st.purge = 'deleted';
+      st.visits = []; st.events = []; st.state = 'ready'; st.at = Date.now();
+      toast('검사 표본 ' + total + '건을 지웠습니다.');
+      loadStats(true);
+    }, function (e) {
+      st.busy = false;
+      st.purge = (String((e && e.message) || e) === 'forbidden') ? 'forbidden' : 'error:' + String((e && e.message) || e);
+      render();
+    });
+  }
+
   function viewStats() {
-    var d = S.stats.data;
+    var d = adjustStats(S.stats.data);
     if (S.stats.state === 'forbidden') {
       return '<div class="dev-empty"><b>관리자 세션이 아니라 통계를 받지 못했습니다.</b>' +
         '<p>서버 함수 <code>dev_dashboard_stats</code> 가 <code>forbidden</code> 을 돌려줬습니다. ' +
@@ -934,11 +1107,12 @@ window.ParallaxDev = (function () {
       ]) +
       '<p class="dev-cap">승인 대기 숫자가 회원 활동에 비해 크면 검토가 밀린 것입니다 — 승인 대기 탭에서 바로 정리할 수 있습니다.</p></section>';
 
-    return head + summary + dailyCard + hourCard +
+    return head + summary + sampleNote() + dailyCard + hourCard +
       '<div class="dev-grid2">' + weekCard + devCard + '</div>' +
       '<div class="dev-grid2">' + featCard + commCard + '</div>' +
       '<p class="dev-muted dev-foot-note">개발자 계정의 방문은 기본으로 집계에서 빠집니다(상태·디버그 탭에서 변경). ' +
-      '봇·자동 검사(navigator.webdriver)도 남기지 않습니다.</p>';
+      '봇·자동 검사(navigator.webdriver · HeadlessChrome · Playwright UA)도 남기지 않고, ' +
+      '이미 쌓인 표본(probe-* · test-*)은 위에서 걸러 보여 줍니다.</p>';
   }
 
   function miniKpi(label, value, note) {
@@ -1244,7 +1418,7 @@ window.ParallaxDev = (function () {
     var btn = document.getElementById('devApiRun');
     if (btn) { btn.disabled = true; btn.textContent = '측정 중…'; }
     var list = [
-      { id: 'gaia', label: '/api/gaia', url: '/api/gaia?ra=83.8221&dec=-5.3911&r=0.35&max=60&lo=14&hi=20.8' },
+      { id: 'gaia', label: '/api/gaia', url: '/api/gaia?ra=83.8221&dec=-5.3911&r=0.35&max=60&lo=14&hi=20.8&diag=1' },
       { id: 'sat', label: '/api/sat', url: '/api/sat' },
       { id: 'sb', label: 'Supabase RPC', sb: true }
     ];
@@ -1282,7 +1456,10 @@ window.ParallaxDev = (function () {
         var ms = ((window.performance && performance.now) ? performance.now() : Date.now()) - t0;
         var note = '';
         if (t.id === 'gaia' && r.ok) {
-          return r.clone().json().then(function (j) { return { ok: true, status: r.status, ms: ms, note: (j.rel || '') + ' · 별 ' + (j.n != null ? j.n : '?') + '개' }; })
+          return r.clone().json().then(function (j) {
+            var src = j.src ? ' · ' + j.src : '';
+            return { ok: true, status: r.status, ms: ms, note: (j.rel || '') + src + ' · 별 ' + (j.n != null ? j.n : '?') + '개' };
+          })
             .catch(function () { return { ok: true, status: r.status, ms: ms, note: '' }; });
         }
         if (t.id === 'sat' && r.ok) {

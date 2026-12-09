@@ -9,12 +9,21 @@
    배포할 때마다 아래 VERSION 을 올리세요. 올리면 install 에서 코어 캐시를 새로 받습니다.
    ========================================================================= */
 
-var VERSION = '2026-12-09.6';
-var CORE_CACHE = 'byeolneoul-core-' + VERSION;
-var ASSET_CACHE = 'byeolneoul-assets-v1';
-var DATA_CACHE = 'byeolneoul-data-' + VERSION;   // 도감·쿠키 JSON 청크(지연 로딩)
+var VERSION = '2026-12-09.7';
+/* v3.118 — 캐시 이름도 서비스 이름(PARALLAX)으로 바꿨습니다. 예전 이름(byeolneoul-)으로
+   만들어진 캐시는 activate 에서 함께 지웁니다(LEGACY_PREFIX). 이름만 바뀌고 담는 파일·전략은
+   그대로라 오프라인 동작은 같고, 첫 방문에서 코어 파일을 한 번 더 받습니다. */
+var CACHE_NS = 'parallax-';
+var CORE_CACHE = CACHE_NS + 'core-' + VERSION;
+var ASSET_CACHE = CACHE_NS + 'assets-v1';
+var DATA_CACHE = CACHE_NS + 'data-' + VERSION;   // 도감·쿠키 JSON 청크(지연 로딩)
 var ASSET_LIMIT = 160;                     // 사진 캐시 최대 개수(무한정 커지지 않게)
 var KEEP = [CORE_CACHE, ASSET_CACHE, DATA_CACHE];
+/* 옛 이름(별너울) 시절 캐시 접두사 — 남아 있으면 지웁니다(브라우저 저장소 낭비 방지).
+   단, 사용자가 받아 둔 Gaia 구역 캐시(deep.js 의 byeolneoul-gaia-v1)는 지우지 않습니다 —
+   이름만 옛 것이고 담긴 별 목록은 지금도 쓰는 자료입니다. */
+var LEGACY_PREFIX = ['byeolneoul-'];
+var LEGACY_KEEP = ['byeolneoul-gaia-'];
 
 /* 첫 설치 때 미리 받아 둘 파일 — 네트워크가 없어도 앱 화면과 계산 기능이 뜨도록 */
 var CORE = [
@@ -47,6 +56,10 @@ var CORE = [
   './events.js',
   './space-ui.js',
   './auth.js',
+  './mypage.js',
+  './hist.js',
+  './live-fav.js',
+  './live-find.js',
   './mysky.js',
   './board.js',
   './learn-figs.js',
@@ -85,7 +98,12 @@ self.addEventListener('activate', function (event) {
   event.waitUntil((async function () {
     var names = await caches.keys();
     await Promise.all(names.map(function (name) {
-      if (KEEP.indexOf(name) === -1) return caches.delete(name);   // 지난 버전 코어 캐시 정리
+      /* 지난 버전 코어 캐시 + 옛 이름(byeolneoul-) 캐시 정리 */
+      var keepLegacy = LEGACY_KEEP.some(function (p) { return name.indexOf(p) === 0; });
+      var legacy = !keepLegacy && LEGACY_PREFIX.some(function (p) { return name.indexOf(p) === 0; });
+      /* v3.118 — KEEP 밖 캐시를 지우되, 사용자가 받아 둔 Gaia 구역 캐시는 남깁니다.
+         (예전에는 SW 가 새로 설치될 때마다 이 캐시가 지워져 같은 구역을 다시 조회했습니다) */
+      if (legacy || (KEEP.indexOf(name) === -1 && !keepLegacy)) return caches.delete(name);
     }));
     await self.clients.claim();
   })());

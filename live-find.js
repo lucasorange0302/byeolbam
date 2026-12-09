@@ -131,7 +131,7 @@ window.SkyLiveFind = (function () {
 
   /* -------------------------------------------------------------- 그리기 */
   function rowHtml(h) {
-    return '<button class="lf-find-row" type="button" data-lf-go="' + esc(h.kind + ':' + h.id) + '">' +
+    return '<button class="lf-find-row" type="button" data-lf-go="' + esc(h.kind + ':' + h.id) + '" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">' +
       '<span class="lf-find-txt"><b>' + esc(h.name) +
       (h.M ? ' <span class="lf-mbadge">' + esc(displayId(h.M)) + '</span>' : '') + '</b>' +
       '<small>' + esc(h.sub || typeName('')) + '</small></span>' +

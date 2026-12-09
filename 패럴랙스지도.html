@@ -5748,6 +5748,19 @@ body.dev-open { overflow: hidden; }
 .dev-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .dev-cap { margin: 6px 0 0; font-size: .7rem; color: var(--faint); line-height: 1.55; }
 .dev-cap b { color: var(--text); }
+/* v3.118 — 검사 표본(probe-* · test-*) 빼기 안내 · 지우기 */
+.dev-sample {
+  border: 1px dashed rgba(255, 212, 121, .34); border-radius: 12px; padding: 10px 12px;
+  background: rgba(255, 212, 121, .05); margin: 0 0 10px;
+}
+.dev-sample p { margin: 0; font-size: .72rem; line-height: 1.55; color: var(--muted); }
+.dev-sample p b { color: var(--accent); }
+.dev-sql {
+  margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; overflow-x: auto;
+  background: rgba(0, 0, 0, .32); border: 1px solid var(--border);
+  font-family: var(--mono); font-size: .66rem; line-height: 1.55; color: #cfd8ea; white-space: pre;
+}
+.dev-sample .dev-acts { margin-top: 8px; }
 .dev-legend { display: flex; gap: 10px; font-size: .68rem; color: var(--muted); }
 .dev-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .dev-legend i { width: 12px; height: 8px; border-radius: 2px; display: inline-block; }
@@ -6299,7 +6312,7 @@ body.red .dev-tab.is-active { color: #1a0402; }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.117</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.118</p>
         </div>
       </div>
     </div>
@@ -6615,7 +6628,7 @@ body.red .dev-tab.is-active { color: #1a0402; }
         <div class="live-quick" id="liveQuick">
           <button class="lq-btn" id="liveToolsBtn" type="button" aria-expanded="false" aria-controls="liveControls">⚙ 조작</button>
           <button class="lq-btn lq-time" id="liveTimeBtn" type="button" aria-expanded="false" aria-controls="liveTimeCard" title="하늘 시각 바꾸기">🕒 —</button>
-          <button class="lq-btn" id="liveCalBtnQ" type="button" aria-label="지금 보는 방향으로 나침반 맞추기">🧭 <span class="lq-wide">나침반 맞추기</span><span class="lq-narrow">맞추기</span></button>
+          <button class="lq-btn" id="liveCalBtnQ" type="button" aria-label="지금 보는 방향으로 나침반 맞추기" title="폰이 지금 향한 쪽을 진짜 방위로 잡습니다 — 나침반이 흔들릴 때 한 번 누르세요">🧭 <span class="lq-wide">나침반 맞추기</span><span class="lq-narrow">맞추기</span></button>
           <!-- 실시간 트래킹 바로 켜기/끄기 — ⚙ 조작 안의 센서 버튼과 같은 상태를 씁니다 -->
           <button class="lq-btn lq-track" id="liveTrackBtnQ" type="button" aria-pressed="false" aria-label="실시간 트래킹 켜기" title="실시간 트래킹(센서)을 켜고 끕니다">🧭 추적</button>
         </div>
@@ -6770,7 +6783,7 @@ body.red .dev-tab.is-active { color: #1a0402; }
           <button class="mini-btn" id="liveProofBtn" type="button" title="지금 보이는 하늘 그대로를 사진 카드로 저장합니다">📸 하늘 인증 카드</button>
           <button class="mini-btn" id="liveProofBoard" type="button" title="지금 하늘을 게시판에 바로 올립니다">📤 게시판에 올리기</button>
           <button class="mini-btn" id="liveResetBtn" type="button">↺ 처음 시선</button>
-          <button class="mini-btn" id="liveCalBtn" type="button" title="지금 보는 방향을 기준으로 나침반 오차를 0으로 맞춥니다">🧭 나침반 맞추기</button>
+          <button class="mini-btn" id="liveCalBtn" type="button" title="폰이 지금 향한 쪽을 진짜 방위로 잡습니다 — 나침반이 흔들릴 때 · 방위가 40°쯤 틀어질 때">🧭 나침반 맞추기</button>
           <div class="live-sens" role="group" aria-label="센서 따라오는 정도">
             <button class="sens-btn" type="button" data-sens="0.6">민감</button>
             <button class="sens-btn is-on" type="button" data-sens="1">보통</button>
@@ -7725,7 +7738,7 @@ body.red .dev-tab.is-active { color: #1a0402; }
           </button>
           <a class="mn-row" href="#mypage">
             <span class="mn-row-ico" aria-hidden="true">👤</span>
-            <span class="mn-row-txt"><b>로그인 · 마이페이지</b><small>글쓰기 로그인 · 즐겨찾기 · 내 활동</small></span>
+            <span class="mn-row-txt"><b>로그인 · 마이페이지</b><small>글쓰기 로그인 · 비밀번호 찾기 · 즐겨찾기</small></span>
             <span class="mn-row-go" aria-hidden="true">→</span>
           </a>
         </div>
@@ -7733,7 +7746,7 @@ body.red .dev-tab.is-active { color: #1a0402; }
     </div>
 
     <div class="mn-block">
-      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">4</span>버튼 &amp; 제스처 조작 사전 <small>라이브 13 · 지도 6 · 공통 7</small></h3>
+      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">4</span>버튼 &amp; 제스처 조작 사전 <small>라이브 14 · 지도 6 · 공통 9</small></h3>
 
       <div class="op-legend" role="list" aria-label="제스처 한눈에">
         <span class="op-legend-item" role="listitem"><span class="op-g" aria-hidden="true">👆</span><b>한 손가락</b> 둘러보기 · 방위 보정</span>
@@ -7744,7 +7757,7 @@ body.red .dev-tab.is-active { color: #1a0402; }
 
       <div class="op-cats">
         <div class="op-cat op-cat-live">
-          <p class="op-cat-head"><span aria-hidden="true">🔭</span>라이브 뷰 <span class="op-cat-n">13</span></p>
+          <p class="op-cat-head"><span aria-hidden="true">🔭</span>라이브 뷰 <span class="op-cat-n">14</span></p>
           <ul class="op-list">
             <li class="op-item">
               <span class="op-keys"><kbd>🧭 추적</kbd></span>
@@ -7769,6 +7782,10 @@ body.red .dev-tab.is-active { color: #1a0402; }
             <li class="op-item">
               <span class="op-keys"><kbd>🔍</kbd></span>
               <span class="op-txt"><b>천체 찾기</b><span>이름이나 번호로 찾아 누르면 라이브뷰 시선이 그 천체로 돌아갑니다. 가장자리 화살표가 방향을 알려 줍니다.</span></span>
+            </li>
+            <li class="op-item">
+              <span class="op-keys"><kbd>🎯</kbd></span>
+              <span class="op-txt"><b>도감·기록관의 「라이브뷰에서 찾기」</b><span>누르면 라이브 하늘로 넘어가 그 천체 자리에 화살표와 남은 각도가 뜹니다. 화살표를 따라 폰을 돌리면 「찾았어요!」. 안내는 ✕ 로 끕니다.</span></span>
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>⭐</kbd></span>
@@ -7832,7 +7849,7 @@ body.red .dev-tab.is-active { color: #1a0402; }
         </div>
 
         <div class="op-cat">
-          <p class="op-cat-head"><span aria-hidden="true">✨</span>공통 · 편의 <span class="op-cat-n">7</span></p>
+          <p class="op-cat-head"><span aria-hidden="true">✨</span>공통 · 편의 <span class="op-cat-n">9</span></p>
           <ul class="op-list">
             <li class="op-item">
               <span class="op-keys"><kbd>◀ 뒤로 가기</kbd></span>
@@ -7853,6 +7870,14 @@ body.red .dev-tab.is-active { color: #1a0402; }
             <li class="op-item">
               <span class="op-keys"><kbd>☰ 더보기</kbd></span>
               <span class="op-txt"><b>전체 목차</b><span>달력·명소·학습관·설정까지 한 메뉴에. 맨 위가 이 설명서입니다.</span></span>
+            </li>
+            <li class="op-item">
+              <span class="op-keys"><kbd>👁 비밀번호</kbd></span>
+              <span class="op-txt"><b>비밀번호 보기 · 찾기</b><span>로그인·회원가입 창의 비밀번호 칸 오른쪽 눈 아이콘을 누르면 방금 적은 값이 보입니다(창을 닫으면 다시 가려집니다). 잊었으면 「비밀번호를 잊으셨나요?」 → 재설정 메일 → 링크에서 새 비밀번호를 정합니다.</span></span>
+            </li>
+            <li class="op-item">
+              <span class="op-keys"><kbd>👤 로그인</kbd></span>
+              <span class="op-txt"><b>로그인 · 마이페이지</b><span>게시판 글·사진은 로그인 후 올릴 수 있습니다(읽기는 누구나). 마이페이지에서 즐겨찾기·내 글·로그아웃을 봅니다.</span></span>
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>A−</kbd><kbd>A+</kbd></span>
@@ -13689,6 +13714,14 @@ window.Astro = (function () {
        같은 `source_id` 는 한 번만 그립니다.
      · `decode14()` 는 `doc.mo`(이 층은 14)를 읽어 등급 기준을 파일에서 정합니다.
 
+   2026-12-09 (v3.118) — 조회 순서를 한 길로 정리했습니다
+     · `/api/gaia`(서버 DR4 → DR3)가 유일한 1순위입니다. 예전에는 1.2초만 조용해도
+       브라우저가 VizieR(DR3)를 병렬로 띄워, 서버가 곧 DR4 로 답할 구역도 DR3 로 그렸습니다.
+     · 브라우저 직접 조회(VizieR asu-tsv DR3 → Heidelberg TAP DR3)는 서버가 실패(502·
+       타임아웃)했거나 /api 가 없는 판(GitHub Pages 오프라인 등)에서만 쓰는 **마지막 수단**입니다.
+     · 표기(`rel`)는 언제나 실제로 답한 카탈로그를 따르고, 직접 조회는 `endpoint` 에
+       어느 상류였는지를 남깁니다.
+
    OFF 이면 위 세 단계의 네트워크 요청을 **한 건도** 보내지 않습니다.
    ========================================================================= */
 (function () {
@@ -13764,7 +13797,7 @@ window.Astro = (function () {
      CDN 이 v3.97 이전(DR3 만) 응답을 하루 동안 물고 있지 않게 합니다.
      v3.104 — 서버가 DR3 폴백을 10분만 캐시하도록 바뀌었고, 예전 주소(rv=398)에
      박혀 있던 DR3 응답을 건너뛰도록 판 번호를 올렸습니다(응답 본문 형식은 같음). */
-  var GAIA_API_VER = '3104';
+  var GAIA_API_VER = '3118';
   /* 시야 중앙 예열 — 1.2° < fov ≤ 3.5° 에서만, 시선 중앙 반경 0.75° 한 건.
      (세로 폰 0.8° 는 화면 귀통이까지 r 0.49, 가로 1280px 데스크톱은 r 0.68 — 둘 다 덮도록
       0.75 로 잡았습니다. 앱의 실시간 조회 상한 0.7 보다 조금 넉넉합니다.) */
@@ -13776,6 +13809,9 @@ window.Astro = (function () {
   var PRE_DROP = 0.35;              // 예열 중 시선이 이만큼 떠나면 요청을 끊습니다
   /* 영구 캐시(Cache API) — 새로고침해도 한 번 본 구역은 0ms */
   var DISK_IDX = 'bw.gaia.disk.v1';
+  /* 영구 캐시(Cache API) 이름 — 옛 이름(별너울) 시절 이름을 그대로 둡니다.
+     이름을 바꾸면 이미 받아 둔 사용자의 구역 캐시가 통째로 사라져 다시 조회합니다.
+     화면에 보이지 않는 내부 저장소 이름이라 리브랜딩 대상에서 뺐습니다. */
   var DISK_CACHE = 'byeolneoul-gaia-v1';
   var DISK_MAX = 40;                // 보관 구역 수(약 30KB × 40 ≈ 1.2MB 상한)
   var DISK_HYDRATE = 18;            // 시작할 때 메모리로 되살릴 구역 수(최근 것)
@@ -14674,36 +14710,48 @@ window.Astro = (function () {
     return next();
   }
 
-  /** 한 구역을 실제로 조회합니다 — Edge 프록시(/api/gaia) 우선, 1.8초 안에 답이 없거나
-      실패하면 VizieR 미러와 병렬로 달려 먼저 온 쪽을 쓰고, 그것도 없으면 TAP 순차.
-      @returns {Promise<{rows,endpoint}|null>} */
-  function queryCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax, hedgeMs) {
-    var hedge = hedgeMs == null ? GAIA_HEDGE_MS : hedgeMs;
-    var apiP = apiUsable() ? apiCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax) : Promise.resolve('skip');
-    return new Promise(function (resolve) {
-      var done = false, vizP = null, timer = null;
-      function finish(res) {
-        if (done) return;
-        done = true;
-        if (timer) { clearTimeout(timer); timer = null; }
-        resolve(res);
-      }
-      function startViz() {
-        if (vizP || done) return;
-        vizP = vizCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax);
-        vizP.then(function (v) {
-          if (v) { finish(v); return; }
-          if (sig && sig.aborted) { finish({ rows: [], endpoint: '' }); return; }
-          tapCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax).then(finish);
-        }, function () { finish({ rows: [], endpoint: '' }); });
-      }
-      /* Edge 응답이 늦으면(프록시가 상류에서 기다리는 중) VizieR 도 함께 띄워 이깁니다. */
-      timer = setTimeout(startViz, hedge);
-      apiP.then(function (res) {
-        if (res && res !== 'skip') { finish(res); return; }
-        startViz();
-      }, function () { startViz(); });
+  /** 직접 조회 — 마지막 수단. VizieR asu-tsv 미러(DR3) 경쟁 → Heidelberg TAP(DR3) 순차.
+      /api/gaia 가 아예 없거나(GitHub Pages·오프라인 캐시 없음) 실패했을 때만 부릅니다. */
+  function directCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax) {
+    return vizCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax).then(function (v) {
+      if (v) return v;
+      if (sig && sig.aborted) return { rows: [], endpoint: '' };
+      return tapCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax);
+    }, function () { return { rows: [], endpoint: '' }; });
+  }
+
+  /** 한 구역을 실제로 조회합니다 — **서버(/api/gaia)가 DR4 를 먼저 묻고 DR3 로 폴백**하는
+      한 길을 우선하고, 그 길이 실패했을 때만 브라우저 직접 조회(DR3)로 내려갑니다.
+      v3.118 — 예전에는 1.2초만 조용해도 VizieR(DR3)를 병렬로 띄워, 서버가 곧 DR4 로 답할
+      구역에서도 화면이 먼저 도착한 DR3 를 그렸습니다. 이제 DR3 직접 조회는 서버 응답이
+      실패(502·타임아웃)했을 때만 시작합니다 — 화면의 「Gaia DR4」 표기가 실제 데이터와
+      어긋나지 않게 하기 위해서입니다. 서버 자신도 9초 안에 DR3 로 답하므로 대기는 한정됩니다.
+      @returns {Promise<{rows,endpoint,rel}|null>} */
+  function queryCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax) {
+    if (!apiUsable()) {
+      if (!directUsable()) return Promise.resolve({ rows: [], endpoint: '' });
+      return directCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax);
+    }
+    return apiCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax).then(function (res) {
+      if (res) return res;
+      if (sig && sig.aborted) return { rows: [], endpoint: '' };
+      if (!directUsable()) return { rows: [], endpoint: '' };
+      return directCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax);
+    }, function () {
+      if (!directUsable()) return { rows: [], endpoint: '' };
+      return directCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax);
     });
+  }
+
+  /** 직접 조회 경로를 지금 써도 되는가 — 두 상류가 모두 이 기기에서 실패로 표시됐으면 건너뜁니다. */
+  function directUsable() {
+    for (var i = 0; i < VIZIER.length; i++) {
+      if (epUsable(VIZIER[i].replace(/^https?:\/\//, ''))) return true;
+    }
+    for (var j = 0; j < TAP.length; j++) {
+      if (epUsable(TAP[j].url.replace(/^https?:\/\//, ''))) return true;
+    }
+    return false;
   }
 
   /** 원뿔 반경에 맞는 한 번의 최대 별 수 — 좁게 볼수록 화면에 촘촘히 깔리도록 넉넉히. */
@@ -16714,7 +16762,7 @@ window.SkyHist = (function () {
         '<div class="t-sub">' + esc(o.brief) + '</div>' +
         (flags ? '<div class="t-flags">' + flags + '</div>' : '') + '</div>' +
         '<div class="t-geo">' + esc(r.why) + '<br><span class="small">' + (mg > 0 ? '+' : '') + nf(mg, 1) + '등</span>' +
-        '<br><button class="aim-btn" data-aim="' + esc(o.id) + '" type="button">🎯 라이브뷰에서 찾기</button></div>' +
+        '<br><button class="aim-btn" data-aim="' + esc(o.id) + '" type="button" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button></div>' +
         '</div>';
     }).join('');
     $$('#tonightTargets .target-item').forEach(function (el) {
@@ -17067,7 +17115,7 @@ window.SkyHist = (function () {
       '<div class="obj-meta"><span>등급 <b>' + magTxt + '</b></span><span>거리 <b>' + esc(dTxt) + '</b></span>' +
       '<span><b>' + esc(conNameOf(it.c)) + '</b></span></div>' +
       '<div class="obj-card-foot"><span class="diff"></span><span class="geo-now">' + esc(geo) + '</span></div>' +
-      '<div class="aim-row"><button class="aim-btn" data-wide-aim="' + esc(it.i) + '" type="button">🎯 라이브뷰에서 찾기</button></div>' +
+      '<div class="aim-row"><button class="aim-btn" data-wide-aim="' + esc(it.i) + '" type="button" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button></div>' +
       '</div>';
   }
 
@@ -17160,7 +17208,7 @@ window.SkyHist = (function () {
         '<div class="obj-card-foot"><span class="diff">' +
         [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= o.diff ? 'on' : '') + '"></i>'; }).join('') +
         '</span><span class="geo-now">' + esc(geo) + '</span></div>' +
-        '<div class="aim-row"><button class="aim-btn" data-aim="' + esc(o.id) + '" type="button">🎯 라이브뷰에서 찾기</button></div>' +
+        '<div class="aim-row"><button class="aim-btn" data-aim="' + esc(o.id) + '" type="button" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button></div>' +
         '</div>';
     }).join('') + wideShown.map(function (h) { return wideCardHtml(h, c); }).join('') ||
       '<p class="muted">조건에 맞는 천체가 없습니다. 검색어나 필터를 바꿔 보세요.</p>';
@@ -17266,7 +17314,7 @@ window.SkyHist = (function () {
       '<div class="md-now">' + nowLine + '</div>' +
       /* v3.112 — 상세 창에서도 바로 「🎯 라이브뷰에서 찾기」 (카드·전체 도감 모달과 같은 이름) */
       '<div class="md-aim-row">' +
-        '<button class="btn btn-primary btn-sm" type="button" data-obj-aim="' + esc(o.id) + '">🎯 라이브뷰에서 찾기</button>' +
+        '<button class="btn btn-primary btn-sm" type="button" data-obj-aim="' + esc(o.id) + '" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button>' +
       '</div>' +
       /* v3.87 — 로그인하면 계정에 담아 두는 천체 즐겨찾기 */
       (window.SkyFav ? '<div class="md-actions md-fav-row">' + SkyFav.button({
@@ -17328,7 +17376,7 @@ window.SkyHist = (function () {
       '<p class="small muted">NASA SkyView(DSS2)가 이 좌표의 실제 하늘을 찍은 사진입니다. 3~20초 걸릴 수 있습니다.</p></div>' +
       (info.note ? '<div class="md-section"><h3>참고</h3><p>' + esc(info.note) + '</p></div>' : '') +
       '<div class="con-actions">' +
-      '<button class="btn btn-primary btn-sm" type="button" data-card-aim="' + info.raH + ',' + info.decD + '">🎯 라이브뷰에서 찾기</button>' +
+      '<button class="btn btn-primary btn-sm" type="button" data-card-aim="' + info.raH + ',' + info.decD + '" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button>' +
       (window.SkyFav ? SkyFav.button({
         id: wide ? 'wide:' + wide.i : (info.objId ? 'cat:' + info.objId : 'star:' + info.name),
         name: info.name, sub: info.sub || '하늘의 별',
@@ -18035,7 +18083,7 @@ window.SkyHist = (function () {
       }).join('') + '</div>' +
       (info.note ? '<p class="si-note">' + esc(info.note) + '</p>' : '') +
       '<div class="si-actions">' +
-      '<button class="aim-btn" type="button" data-si-aim="1">🎯 라이브뷰에서 찾기</button>' +
+      '<button class="aim-btn" type="button" data-si-aim="1" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button>' +
       (window.SkyFav ? SkyFav.button({
         id: info.wideId ? 'wide:' + info.wideId : (info.objId ? 'cat:' + info.objId :
           (info.kind === 'star' ? 'star:' : info.kind + ':') + (info.kind === 'star' ? info.name : info.key)),
@@ -19211,14 +19259,14 @@ window.SkyHist = (function () {
       return {
         bg1: '#1d0805', bg2: '#080101', grid: 'rgba(255,120,90,.13)', gridHi: 'rgba(255,150,110,.34)',
         gridMain: 'rgba(255,160,124,.94)', gridSub: 'rgba(255,146,110,.5)',
-        label: '#e2a891', star: '#ffcbb8', con: 'rgba(255,120,90,.42)', dso: '#ff8a5c',
+        label: '#e2a891', star: '#ffcbb8', con: 'rgba(255,120,90,.42)', dso: '#ff8a5c', plate: 'rgba(22,3,1,.5)',
         horizon: 'rgba(255,150,112,.78)', ground: 'rgba(26,4,2,.55)', groundDeep: 'rgba(8,2,1,.88)', planet: '#ffd0b0'
       };
     }
     return {
       bg1: '#0d1c3e', bg2: '#010206', grid: 'rgba(150,180,255,.11)', gridHi: 'rgba(160,200,255,.34)',
       gridMain: 'rgba(182,214,255,.94)', gridSub: 'rgba(162,198,255,.52)',
-      label: '#c3d4f5', star: '#ffffff', con: 'rgba(130,172,255,.45)', dso: '#7ee0c0',
+      label: '#c3d4f5', star: '#ffffff', con: 'rgba(130,172,255,.45)', dso: '#7ee0c0', plate: 'rgba(3,6,14,.52)',
       horizon: 'rgba(158,198,255,.8)', ground: 'rgba(3,6,14,.55)', groundDeep: 'rgba(1,2,6,.88)', planet: '#ffe8c0'
     };
   }
@@ -19412,6 +19460,21 @@ window.SkyHist = (function () {
     }
     aim.fitAt = 0;
     aimStart();
+    hintAimOnce();
+  }
+
+  /* v3.118 — 「🎯 라이브뷰에서 찾기」가 무엇을 하는 버튼인지 처음 한 번만 알려 줍니다.
+     (버튼 이름만으로는 “어디로 찾는다는 거지?”가 남습니다 — 도감·기록관·즐겨찾기·퀵버튼이 모두 이 안내를 씁니다.) */
+  function hintAimOnce() {
+    try {
+      if (localStorage.getItem('bw.aim.hint.v1') === '1') return;
+      localStorage.setItem('bw.aim.hint.v1', '1');
+    } catch (e) { return; }
+    setTimeout(function () {
+      try {
+        toast('🎯 화살표를 따라 폰을 돌리면 「' + (aim.name || '찾는 천체') + '」 방향으로 갑니다. 다 찾았으면 안내 바의 ✕ 로 끕니다.');
+      } catch (e2) { }
+    }, 2600);
   }
 
   function aimClear(silent) {
@@ -20888,7 +20951,12 @@ window.SkyHist = (function () {
       /* measureText 는 같은 글자·글꼴에도 매번 수십 µs — 프레임마다 40여 번 불립니다.
          글꼴+글자로 캐시해 두고 다시 재지 않습니다. */
       const w = measureW(ctx, f, text);
-      const bx = align === 'center' ? { x: x - w / 2, y: y - 9, w: w, h: 13 } : { x: x, y: y - 9, w: w, h: 13 };
+      /* v3.118 — 화면 오른쪽·아래 끝에 걸린 이름이 잘리지 않게 안쪽으로 당깁니다.
+         (데스크톱 라이브에서 「여성…」처럼 캔버스 밖으로 잘리던 이름표) */
+      let tx = align === 'center' ? x : clamp(x, 10, Math.max(10, W - w - 10));
+      if (align === 'center') tx = clamp(x, w / 2 + 8, Math.max(w / 2 + 8, W - w / 2 - 8));
+      const ty = clamp(y, 22, Math.max(22, H - 6));
+      const bx = align === 'center' ? { x: tx - w / 2, y: ty - 9, w: w, h: 13 } : { x: tx, y: ty - 9, w: w, h: 13 };
       for (let i = 0; i < labelBoxes.length; i++) {
         const b = labelBoxes[i];
         /* v3.114 — 같은 줄에 나란히 놓인 이름표가 **맞닿아 한 낱말처럼** 읽히던 것
@@ -20902,9 +20970,19 @@ window.SkyHist = (function () {
           bx.y < b.y + b.h && bx.y + bx.h > b.y) return false;
       }
       labelBoxes.push(bx);
+      /* v3.118 — 은하수·별이 빽빽한 곳에서도 이름이 묻히지 않게 이름표 뒤에 옅은 판을 깝니다.
+         (검은 하늘에서는 거의 보이지 않고, 밝은 띠 위에서만 대비를 올립니다 — 스텔라리움식) */
+      const ga0 = ctx.globalAlpha;
+      if (ga0 > 0.08) {
+        const fs = parseInt((String(f).match(/(\d+(?:\.\d+)?)px/) || [])[1], 10) || 11;
+        ctx.globalAlpha = ga0 * 0.9;
+        ctx.fillStyle = pal.plate || 'rgba(3,6,14,.5)';
+        ctx.fillRect(bx.x - 2, ty - Math.round(fs * 0.92) - 1, bx.w + 4, Math.round(fs * 1.25) + 2);
+        ctx.globalAlpha = ga0;
+      }
       ctx.textAlign = align === 'center' ? 'center' : 'left';
       ctx.fillStyle = color;
-      ctx.fillText(text, x, y);
+      ctx.fillText(text, tx, ty);
       ctx.textAlign = 'left';
       return true;
     }
@@ -22064,7 +22142,7 @@ window.SkyHist = (function () {
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '27';
+  const APP_PATCH = '28';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -22972,7 +23050,7 @@ window.SkyHist = (function () {
       '  <div class="li-actions">' +
       objBtn +
       (info.starConAbbr ? '<button class="mini-btn" type="button" data-li-con="' + esc(info.starConAbbr) + '">✨ ' + esc(info.starConName) + '</button>' : '') +
-      '    <button class="mini-btn" type="button" data-li-aim>🎯 라이브뷰에서 찾기</button>' +
+      '    <button class="mini-btn" type="button" data-li-aim title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button>' +
       '  </div>' +
       '</div>';
     box.hidden = false;
@@ -23115,7 +23193,7 @@ window.SkyHist = (function () {
     }
     if (note) {
       note.innerHTML = track.manualCal
-        ? '좌우 드래그로 맞춘 방위를 <b>자이로가 지키는 중</b>입니다. 나침반이 흔들려도 끌려가지 않아요. 다시 맞추려면 좌우로 드래그, 나침반에 맡기려면 🎯 방향 맞추기나 이 스위치를 켜세요.'
+        ? '좌우 드래그로 맞춘 방위를 <b>자이로가 지키는 중</b>입니다. 나침반이 흔들려도 끌려가지 않아요. 다시 맞추려면 좌우로 드래그, 나침반에 맡기려면 🧭 나침반 맞추기나 이 스위치를 켜세요.'
         : (on
           ? '실내에서 방위가 틀어지면 <b>추적 중 좌우로 드래그</b>해 방위를 직접 맞추세요. 한 번 맞추면 나침반이 흔들려도 자이로가 그 방향을 지킵니다.'
           : '처음 한 번만 나침반으로 방위를 잡고, 그 뒤로는 <b>자이로+중력</b>으로만 추적합니다. 실내에서 나침반이 180° 틀어질 때 가장 안정적입니다.');
@@ -26985,7 +27063,7 @@ window.SkyHist = (function () {
       '<p class="small muted">천체 이름을 누르면 그 천체의 상세 정보가 열립니다.</p></div>' +
       '<div class="md-section"><h3>사진</h3><p class="small muted">사진은 별자리 중심 좌표의 NASA SkyView 실제 하늘 탐사 사진(DSS2 등)과, 이 별자리에 속한 대표 천체의 NASA·허블·제임스웹 촬영본입니다. 일러스트·아티스트 컨셉·다른 이름의 천체 사진은 넣지 않습니다.</p></div>' +
       '<div class="con-actions">' +
-      '<button class="btn btn-primary btn-sm" type="button" data-con-aim="' + esc(con.abbr) + '">🎯 라이브뷰에서 찾기</button>' +
+      '<button class="btn btn-primary btn-sm" type="button" data-con-aim="' + esc(con.abbr) + '" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button>' +
       '<button class="mini-btn" type="button" data-close="1">닫기</button></div>';
 
     // 상단 사진 갤러리 — 별자리 중심 실제 하늘 + 대표 천체 사진 5~8장
@@ -33794,7 +33872,7 @@ window.SkyLiveFind = (function () {
 
   /* -------------------------------------------------------------- 그리기 */
   function rowHtml(h) {
-    return '<button class="lf-find-row" type="button" data-lf-go="' + esc(h.kind + ':' + h.id) + '">' +
+    return '<button class="lf-find-row" type="button" data-lf-go="' + esc(h.kind + ':' + h.id) + '" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">' +
       '<span class="lf-find-txt"><b>' + esc(h.name) +
       (h.M ? ' <span class="lf-mbadge">' + esc(displayId(h.M)) + '</span>' : '') + '</b>' +
       '<small>' + esc(h.sub || typeName('')) + '</small></span>' +
@@ -45504,6 +45582,23 @@ window.ParallaxDev = (function () {
   var LOGADMIN_KEY = 'bw.dev.logAdmin';
   var EV_SEEN = 'bw.dev.ev.';      // sessionStorage 접두
   var VISIT_SEEN = 'bw.dev.seen.'; // sessionStorage 접두
+  /* v3.118 — 자동 검사가 남긴 표본. 세션·방문자 키가 이 접두사로 시작하면 통계에서 빼고,
+     관리자가 눌렀을 때만 지웁니다(자동 삭제 없음). */
+  var SAMPLE_PREFIX = ['probe', 'test', 'qa', 'sample', 'autotest', 'e2e', 'playwright'];
+  function isSampleKey(v) {
+    var s = String(v || '').toLowerCase();
+    for (var i = 0; i < SAMPLE_PREFIX.length; i++) {
+      if (s.indexOf(SAMPLE_PREFIX[i] + '-') === 0 || s.indexOf(SAMPLE_PREFIX[i] + '_') === 0) return true;
+    }
+    return false;
+  }
+  function sampleOrFilter() {
+    var parts = [];
+    SAMPLE_PREFIX.forEach(function (p) {
+      parts.push('session_id.like.' + p + '*', 'visitor_key.like.' + p + '*');
+    });
+    return '(' + parts.join(',') + ')';
+  }
 
   var TABS = [
     ['pending', '⏳', '승인 대기'],
@@ -45530,6 +45625,7 @@ window.ParallaxDev = (function () {
     open: false, tab: 'pending', built: false,
     pending: { state: 'idle', posts: [], comments: [], photos: [], err: '', at: 0, busy: {} },
     stats: { state: 'idle', days: 14, data: null, err: '', at: 0, busy: false },
+    samples: { state: 'idle', visits: [], events: [], err: '', at: 0, busy: false, purge: '' },
     members: { state: 'idle', rows: [], all: [], total: 0, q: '', err: '', at: 0, busy: false },
     apis: { state: 'idle', rows: [], at: 0 },
     menuTries: 0, flashing: 0
@@ -45674,8 +45770,17 @@ window.ParallaxDev = (function () {
   }
   function telemetryAllowed() {
     if (!online()) return false;
-    /* 자동 검사(Playwright 등)의 방문은 통계를 흐리지 않게 남기지 않습니다. */
+    /* 자동 검사(Playwright 등)의 방문은 통계를 흐리지 않게 남기지 않습니다.
+       v3.118 — webdriver 플래그를 지우는 검사 도구도 있어 UA·주소 표식까지 봅니다. */
     try { if (navigator.webdriver) return false; } catch (e) { }
+    try {
+      var ua = navigator.userAgent || '';
+      if (/HeadlessChrome|Playwright|Puppeteer|PhantomJS|\bHeadless\b/i.test(ua)) return false;
+    } catch (e2) { }
+    try {
+      if (localStorage.getItem('bw.dev.noTelemetry') === '1') return false;   // 검사 도구가 직접 끄는 스위치
+      if (/[?&](probe|autotest)=/.test(location.search) || /^#(probe|autotest)/.test(location.hash)) return false;
+    } catch (e3) { }
     if (isAdminNow() && !logAdminOn()) return false;
     return true;
   }
@@ -45971,6 +46076,7 @@ window.ParallaxDev = (function () {
     var days = e.target.closest('[data-dev-days]');
     if (days) {
       S.stats.days = Number(days.getAttribute('data-dev-days')) || 14;
+      S.samples.at = 0; S.samples.state = 'idle';
       render(); loadStats(true);
       return;
     }
@@ -45984,6 +46090,10 @@ window.ParallaxDev = (function () {
     if (api) { runApiTests(); return; }
     var cc = e.target.closest('#devCacheClear');
     if (cc) { clearCaches(); return; }
+    var sp = e.target.closest('#devSamplePurge');
+    if (sp) { purgeSamples(); return; }
+    var sr = e.target.closest('#devSampleReload');
+    if (sr) { loadSamples(true); render(); return; }
     var rs = e.target.closest('#devReset');
     if (rs) { resetSettings(); return; }
     var lg = e.target.closest('#devLogAdmin');
@@ -46249,6 +46359,8 @@ window.ParallaxDev = (function () {
       S.stats.state = 'ready';
       S.stats.at = Date.now();
       render();
+      /* v3.118 — 합계에서 뺄 검사 표본을 따로 확인합니다(관리자 SELECT). */
+      loadSamples(false);
     }).catch(function (e) {
       S.stats.busy = false;
       S.stats.state = 'err';
@@ -46319,8 +46431,147 @@ window.ParallaxDev = (function () {
     });
   }
 
+  /* ------------------------------------------- 검사 표본 빼기 (v3.118)
+     RPC dev_dashboard_stats 는 기간 합계를 한 번에 돌려주므로 표본만 뺄 수 없습니다.
+     관리자 세션은 site_visits·site_events 를 직접 읽을 수 있어(RLS: 관리자 SELECT),
+     probe-* · test-* 같은 표본 행만 받아 합계·일별·시간대·기기·기능에서 뺍니다.
+     읽지 못하면 원래 숫자를 그대로 보여 주고 상태만 남깁니다(사이트·통계는 그대로). */
+  function periodStartIso(days) {
+    var start = Date.now() - ((Math.max(1, days) - 1) * 86400000);
+    var k = kstDay(start) + 'T00:00:00+09:00';
+    return new Date(Date.parse(k)).toISOString();
+  }
+  function sampleCount() { return S.samples.visits.length + S.samples.events.length; }
+  function loadSamples(force) {
+    var st = S.samples;
+    if (st.busy || !online()) return;
+    if (!force && st.state === 'ready' && Date.now() - st.at < 120000) return;
+    st.busy = true;
+    st.state = 'loading';
+    var since = encodeURIComponent(periodStartIso(S.stats.days));
+    var or = encodeURIComponent(sampleOrFilter());
+    var jobs = [
+      ['site_visits', 'select=created_at,device_type,visitor_key,session_id'],
+      ['site_events', 'select=created_at,event_name,session_id']
+    ].map(function (t) {
+      return rest(t[0] + '?' + t[1] + '&created_at=gte.' + since + '&or=' + or + '&limit=1000', { auth: true })
+        .then(function (r) {
+          if (r.status === 401 || r.status === 403) return { err: 'forbidden' };
+          if (!r.ok) return { err: 'HTTP ' + r.status };
+          return r.json().then(function (j) { return { rows: Array.isArray(j) ? j : [] }; },
+            function () { return { err: 'json' }; });
+        }, function (e) { return { err: String((e && e.message) || e) }; });
+    });
+    Promise.all(jobs).then(function (res) {
+      st.busy = false;
+      var bad = res.filter(function (x) { return x.err; })[0];
+      if (bad) { st.state = 'err'; st.err = bad.err; }
+      else {
+        st.visits = res[0].rows || [];
+        st.events = res[1].rows || [];
+        st.state = 'ready'; st.err = '';
+        st.at = Date.now();
+      }
+      if (S.tab === 'stats') render();
+    });
+  }
+  /* 표본 행을 빼는 계산 — 원래 객체는 건드리지 않고 복사본을 돌려줍니다. */
+  function adjustStats(d) {
+    var st = S.samples;
+    if (!d || st.state !== 'ready' || !sampleCount()) return d;
+    var today = kstDay();
+    var byDay = {}, dayU = {}, byHour = {}, byDev = {}, keyDay = {}, keyToday = {};
+    st.visits.forEach(function (r) {
+      var t = Date.parse(r.created_at || '');
+      if (!t) return;
+      var day = kstDay(t), hr = new Date(t + 9 * 3600000).getUTCHours();
+      var key = String(r.visitor_key || r.session_id || day + hr + Math.random());
+      byDay[day] = (byDay[day] || 0) + 1;
+      byHour[hr] = (byHour[hr] || 0) + 1;
+      var dev = r.device_type || 'unknown';
+      byDev[dev] = (byDev[dev] || 0) + 1;
+      if (!(key in keyDay)) { keyDay[key] = day; dayU[day] = (dayU[day] || 0) + 1; }
+      if (day === today && !(key in keyToday)) { keyToday[key] = 1; }
+    });
+    var feat = {};
+    st.events.forEach(function (r) {
+      var k = String(r.event_name || '—');
+      feat[k] = (feat[k] || 0) + 1;
+    });
+    var uTotal = Object.keys(keyDay).length, uToday = Object.keys(keyToday).length;
+    var clamp0 = function (v) { return Math.max(0, v); };
+    return {
+      days: d.days,
+      totalV: clamp0(d.totalV - st.visits.length), totalU: clamp0(d.totalU - uTotal),
+      todayV: clamp0(d.todayV - (byDay[today] || 0)), todayU: clamp0(d.todayU - uToday),
+      daily: d.daily.map(function (x) {
+        return { day: x.day, v: clamp0(x.v - (byDay[x.day] || 0)), u: clamp0(x.u - (dayU[x.day] || 0)) };
+      }),
+      hourly: d.hourly.map(function (x) { return { hr: x.hr, v: clamp0(x.v - (byHour[x.hr] || 0)) }; }),
+      devices: d.devices.map(function (x) { return { k: x.k, c: clamp0(x.c - (byDev[x.k] || 0)) }; }),
+      features: d.features.map(function (x) { return { k: x.k, c: clamp0(x.c - (feat[x.k] || 0)) }; }),
+      keyDay: keyDay, dayU: dayU, byDev: byDev, byHour: byHour
+    };
+  }
+  function sampleSql() {
+    var q1 = "delete from public.site_visits\n  where session_id like 'probe-%' or visitor_key like 'probe-%'\n     or session_id like 'test-%'  or visitor_key like 'test-%';";
+    var q2 = "delete from public.site_events\n  where session_id like 'probe-%' or session_id like 'test-%';";
+    return '<pre class="dev-sql">' + esc(q1 + '\n' + q2) + '</pre>';
+  }
+  function sampleNote() {
+    var st = S.samples, n = sampleCount();
+    if (st.state === 'loading') return '<p class="dev-cap dev-sample">검사 표본을 확인하는 중…</p>';
+    if (st.state === 'err') {
+      return '<p class="dev-cap dev-sample">검사 표본 목록을 읽지 못했습니다(' + esc(st.err) + '). ' +
+        '숫자는 서버 RPC 그대로입니다 — 관리자 로그인이면 다시 확인해 주세요.</p>';
+    }
+    if (!n) return '<p class="dev-cap dev-sample">검사 표본(probe-* · test-*)은 없습니다. 자동 검사는 기록 단계에서도 걸러집니다.</p>';
+    var extra = '';
+    if (st.purge === 'deleted') extra = ' 표본을 지웠습니다.';
+    else if (st.purge === 'none') extra = ' 서버 권한상 지우지 못했습니다 — 아래 SQL을 Supabase SQL Editor에서 실행해 주세요.';
+    else if (st.purge && st.purge.indexOf('forbidden') === 0) extra = ' 관리자 세션이 아니라 지울 수 없습니다.';
+    else if (st.purge && st.purge.indexOf('error') === 0) extra = ' 지우기 실패(' + esc(st.purge.slice(6)) + ').';
+    return '<div class="dev-sample"><p><b>검사 표본 ' + comma(n) + '건</b>을 위 숫자에서 뺐습니다' +
+      '(방문 ' + comma(st.visits.length) + ' · 기능 ' + comma(st.events.length) + ').' + extra + '</p>' +
+    (st.purge === 'none' ? sampleSql() : '') +
+      '<div class="dev-acts"><button class="dev-btn dev-btn-del" type="button" id="devSamplePurge"' + (st.busy ? ' disabled' : '') + '>🗑 표본 지우기</button>' +
+      '<button class="dev-btn" type="button" id="devSampleReload">↻ 다시 확인</button></div></div>';
+  }
+  function purgeSamples() {
+    var st = S.samples;
+    if (st.busy) return;
+    var n = sampleCount();
+    if (!n) { toast('지울 검사 표본이 없습니다.'); return; }
+    if (!window.confirm('검사 표본 ' + n + '건을 Supabase에서 지울까요? 되돌릴 수 없습니다.')) return;
+    st.busy = true; st.purge = '';
+    if (S.tab === 'stats') render();
+    var since = encodeURIComponent(periodStartIso(S.stats.days));
+    var or = encodeURIComponent(sampleOrFilter());
+    Promise.all(['site_visits', 'site_events'].map(function (t) {
+      return rest(t + '?created_at=gte.' + since + '&or=' + or, {
+        method: 'DELETE', auth: true, headers: { Prefer: 'return=representation' }
+      }).then(function (r) {
+        if (r.status === 401 || r.status === 403) throw new Error('forbidden');
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json().then(function (j) { return Array.isArray(j) ? j.length : 0; });
+      });
+    })).then(function (ns) {
+      st.busy = false;
+      var total = num(ns[0]) + num(ns[1]);
+      if (!total) { st.purge = 'none'; render(); return; }
+      st.purge = 'deleted';
+      st.visits = []; st.events = []; st.state = 'ready'; st.at = Date.now();
+      toast('검사 표본 ' + total + '건을 지웠습니다.');
+      loadStats(true);
+    }, function (e) {
+      st.busy = false;
+      st.purge = (String((e && e.message) || e) === 'forbidden') ? 'forbidden' : 'error:' + String((e && e.message) || e);
+      render();
+    });
+  }
+
   function viewStats() {
-    var d = S.stats.data;
+    var d = adjustStats(S.stats.data);
     if (S.stats.state === 'forbidden') {
       return '<div class="dev-empty"><b>관리자 세션이 아니라 통계를 받지 못했습니다.</b>' +
         '<p>서버 함수 <code>dev_dashboard_stats</code> 가 <code>forbidden</code> 을 돌려줬습니다. ' +
@@ -46404,11 +46655,12 @@ window.ParallaxDev = (function () {
       ]) +
       '<p class="dev-cap">승인 대기 숫자가 회원 활동에 비해 크면 검토가 밀린 것입니다 — 승인 대기 탭에서 바로 정리할 수 있습니다.</p></section>';
 
-    return head + summary + dailyCard + hourCard +
+    return head + summary + sampleNote() + dailyCard + hourCard +
       '<div class="dev-grid2">' + weekCard + devCard + '</div>' +
       '<div class="dev-grid2">' + featCard + commCard + '</div>' +
       '<p class="dev-muted dev-foot-note">개발자 계정의 방문은 기본으로 집계에서 빠집니다(상태·디버그 탭에서 변경). ' +
-      '봇·자동 검사(navigator.webdriver)도 남기지 않습니다.</p>';
+      '봇·자동 검사(navigator.webdriver · HeadlessChrome · Playwright UA)도 남기지 않고, ' +
+      '이미 쌓인 표본(probe-* · test-*)은 위에서 걸러 보여 줍니다.</p>';
   }
 
   function miniKpi(label, value, note) {
@@ -46714,7 +46966,7 @@ window.ParallaxDev = (function () {
     var btn = document.getElementById('devApiRun');
     if (btn) { btn.disabled = true; btn.textContent = '측정 중…'; }
     var list = [
-      { id: 'gaia', label: '/api/gaia', url: '/api/gaia?ra=83.8221&dec=-5.3911&r=0.35&max=60&lo=14&hi=20.8' },
+      { id: 'gaia', label: '/api/gaia', url: '/api/gaia?ra=83.8221&dec=-5.3911&r=0.35&max=60&lo=14&hi=20.8&diag=1' },
       { id: 'sat', label: '/api/sat', url: '/api/sat' },
       { id: 'sb', label: 'Supabase RPC', sb: true }
     ];
@@ -46752,7 +47004,10 @@ window.ParallaxDev = (function () {
         var ms = ((window.performance && performance.now) ? performance.now() : Date.now()) - t0;
         var note = '';
         if (t.id === 'gaia' && r.ok) {
-          return r.clone().json().then(function (j) { return { ok: true, status: r.status, ms: ms, note: (j.rel || '') + ' · 별 ' + (j.n != null ? j.n : '?') + '개' }; })
+          return r.clone().json().then(function (j) {
+            var src = j.src ? ' · ' + j.src : '';
+            return { ok: true, status: r.status, ms: ms, note: (j.rel || '') + src + ' · 별 ' + (j.n != null ? j.n : '?') + '개' };
+          })
             .catch(function () { return { ok: true, status: r.status, ms: ms, note: '' }; });
         }
         if (t.id === 'sat' && r.ok) {

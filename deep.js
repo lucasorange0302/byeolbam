@@ -47,6 +47,14 @@
        같은 `source_id` 는 한 번만 그립니다.
      · `decode14()` 는 `doc.mo`(이 층은 14)를 읽어 등급 기준을 파일에서 정합니다.
 
+   2026-12-09 (v3.118) — 조회 순서를 한 길로 정리했습니다
+     · `/api/gaia`(서버 DR4 → DR3)가 유일한 1순위입니다. 예전에는 1.2초만 조용해도
+       브라우저가 VizieR(DR3)를 병렬로 띄워, 서버가 곧 DR4 로 답할 구역도 DR3 로 그렸습니다.
+     · 브라우저 직접 조회(VizieR asu-tsv DR3 → Heidelberg TAP DR3)는 서버가 실패(502·
+       타임아웃)했거나 /api 가 없는 판(GitHub Pages 오프라인 등)에서만 쓰는 **마지막 수단**입니다.
+     · 표기(`rel`)는 언제나 실제로 답한 카탈로그를 따르고, 직접 조회는 `endpoint` 에
+       어느 상류였는지를 남깁니다.
+
    OFF 이면 위 세 단계의 네트워크 요청을 **한 건도** 보내지 않습니다.
    ========================================================================= */
 (function () {
@@ -122,7 +130,7 @@
      CDN 이 v3.97 이전(DR3 만) 응답을 하루 동안 물고 있지 않게 합니다.
      v3.104 — 서버가 DR3 폴백을 10분만 캐시하도록 바뀌었고, 예전 주소(rv=398)에
      박혀 있던 DR3 응답을 건너뛰도록 판 번호를 올렸습니다(응답 본문 형식은 같음). */
-  var GAIA_API_VER = '3104';
+  var GAIA_API_VER = '3118';
   /* 시야 중앙 예열 — 1.2° < fov ≤ 3.5° 에서만, 시선 중앙 반경 0.75° 한 건.
      (세로 폰 0.8° 는 화면 귀통이까지 r 0.49, 가로 1280px 데스크톱은 r 0.68 — 둘 다 덮도록
       0.75 로 잡았습니다. 앱의 실시간 조회 상한 0.7 보다 조금 넉넉합니다.) */
@@ -134,6 +142,9 @@
   var PRE_DROP = 0.35;              // 예열 중 시선이 이만큼 떠나면 요청을 끊습니다
   /* 영구 캐시(Cache API) — 새로고침해도 한 번 본 구역은 0ms */
   var DISK_IDX = 'bw.gaia.disk.v1';
+  /* 영구 캐시(Cache API) 이름 — 옛 이름(별너울) 시절 이름을 그대로 둡니다.
+     이름을 바꾸면 이미 받아 둔 사용자의 구역 캐시가 통째로 사라져 다시 조회합니다.
+     화면에 보이지 않는 내부 저장소 이름이라 리브랜딩 대상에서 뺐습니다. */
   var DISK_CACHE = 'byeolneoul-gaia-v1';
   var DISK_MAX = 40;                // 보관 구역 수(약 30KB × 40 ≈ 1.2MB 상한)
   var DISK_HYDRATE = 18;            // 시작할 때 메모리로 되살릴 구역 수(최근 것)
@@ -1032,36 +1043,48 @@
     return next();
   }
 
-  /** 한 구역을 실제로 조회합니다 — Edge 프록시(/api/gaia) 우선, 1.8초 안에 답이 없거나
-      실패하면 VizieR 미러와 병렬로 달려 먼저 온 쪽을 쓰고, 그것도 없으면 TAP 순차.
-      @returns {Promise<{rows,endpoint}|null>} */
-  function queryCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax, hedgeMs) {
-    var hedge = hedgeMs == null ? GAIA_HEDGE_MS : hedgeMs;
-    var apiP = apiUsable() ? apiCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax) : Promise.resolve('skip');
-    return new Promise(function (resolve) {
-      var done = false, vizP = null, timer = null;
-      function finish(res) {
-        if (done) return;
-        done = true;
-        if (timer) { clearTimeout(timer); timer = null; }
-        resolve(res);
-      }
-      function startViz() {
-        if (vizP || done) return;
-        vizP = vizCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax);
-        vizP.then(function (v) {
-          if (v) { finish(v); return; }
-          if (sig && sig.aborted) { finish({ rows: [], endpoint: '' }); return; }
-          tapCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax).then(finish);
-        }, function () { finish({ rows: [], endpoint: '' }); });
-      }
-      /* Edge 응답이 늦으면(프록시가 상류에서 기다리는 중) VizieR 도 함께 띄워 이깁니다. */
-      timer = setTimeout(startViz, hedge);
-      apiP.then(function (res) {
-        if (res && res !== 'skip') { finish(res); return; }
-        startViz();
-      }, function () { startViz(); });
+  /** 직접 조회 — 마지막 수단. VizieR asu-tsv 미러(DR3) 경쟁 → Heidelberg TAP(DR3) 순차.
+      /api/gaia 가 아예 없거나(GitHub Pages·오프라인 캐시 없음) 실패했을 때만 부릅니다. */
+  function directCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax) {
+    return vizCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax).then(function (v) {
+      if (v) return v;
+      if (sig && sig.aborted) return { rows: [], endpoint: '' };
+      return tapCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax);
+    }, function () { return { rows: [], endpoint: '' }; });
+  }
+
+  /** 한 구역을 실제로 조회합니다 — **서버(/api/gaia)가 DR4 를 먼저 묻고 DR3 로 폴백**하는
+      한 길을 우선하고, 그 길이 실패했을 때만 브라우저 직접 조회(DR3)로 내려갑니다.
+      v3.118 — 예전에는 1.2초만 조용해도 VizieR(DR3)를 병렬로 띄워, 서버가 곧 DR4 로 답할
+      구역에서도 화면이 먼저 도착한 DR3 를 그렸습니다. 이제 DR3 직접 조회는 서버 응답이
+      실패(502·타임아웃)했을 때만 시작합니다 — 화면의 「Gaia DR4」 표기가 실제 데이터와
+      어긋나지 않게 하기 위해서입니다. 서버 자신도 9초 안에 DR3 로 답하므로 대기는 한정됩니다.
+      @returns {Promise<{rows,endpoint,rel}|null>} */
+  function queryCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax) {
+    if (!apiUsable()) {
+      if (!directUsable()) return Promise.resolve({ rows: [], endpoint: '' });
+      return directCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax);
+    }
+    return apiCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax).then(function (res) {
+      if (res) return res;
+      if (sig && sig.aborted) return { rows: [], endpoint: '' };
+      if (!directUsable()) return { rows: [], endpoint: '' };
+      return directCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax);
+    }, function () {
+      if (!directUsable()) return { rows: [], endpoint: '' };
+      return directCone(raDeg, decDeg, rDeg, max, sig, magMin, magMax);
     });
+  }
+
+  /** 직접 조회 경로를 지금 써도 되는가 — 두 상류가 모두 이 기기에서 실패로 표시됐으면 건너뜁니다. */
+  function directUsable() {
+    for (var i = 0; i < VIZIER.length; i++) {
+      if (epUsable(VIZIER[i].replace(/^https?:\/\//, ''))) return true;
+    }
+    for (var j = 0; j < TAP.length; j++) {
+      if (epUsable(TAP[j].url.replace(/^https?:\/\//, ''))) return true;
+    }
+    return false;
   }
 
   /** 원뿔 반경에 맞는 한 번의 최대 별 수 — 좁게 볼수록 화면에 촘촘히 깔리도록 넉넉히. */

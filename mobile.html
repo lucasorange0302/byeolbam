@@ -273,7 +273,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.117</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.118</p>
         </div>
       </div>
     </div>
@@ -589,7 +589,7 @@
         <div class="live-quick" id="liveQuick">
           <button class="lq-btn" id="liveToolsBtn" type="button" aria-expanded="false" aria-controls="liveControls">⚙ 조작</button>
           <button class="lq-btn lq-time" id="liveTimeBtn" type="button" aria-expanded="false" aria-controls="liveTimeCard" title="하늘 시각 바꾸기">🕒 —</button>
-          <button class="lq-btn" id="liveCalBtnQ" type="button" aria-label="지금 보는 방향으로 나침반 맞추기">🧭 <span class="lq-wide">나침반 맞추기</span><span class="lq-narrow">맞추기</span></button>
+          <button class="lq-btn" id="liveCalBtnQ" type="button" aria-label="지금 보는 방향으로 나침반 맞추기" title="폰이 지금 향한 쪽을 진짜 방위로 잡습니다 — 나침반이 흔들릴 때 한 번 누르세요">🧭 <span class="lq-wide">나침반 맞추기</span><span class="lq-narrow">맞추기</span></button>
           <!-- 실시간 트래킹 바로 켜기/끄기 — ⚙ 조작 안의 센서 버튼과 같은 상태를 씁니다 -->
           <button class="lq-btn lq-track" id="liveTrackBtnQ" type="button" aria-pressed="false" aria-label="실시간 트래킹 켜기" title="실시간 트래킹(센서)을 켜고 끕니다">🧭 추적</button>
         </div>
@@ -744,7 +744,7 @@
           <button class="mini-btn" id="liveProofBtn" type="button" title="지금 보이는 하늘 그대로를 사진 카드로 저장합니다">📸 하늘 인증 카드</button>
           <button class="mini-btn" id="liveProofBoard" type="button" title="지금 하늘을 게시판에 바로 올립니다">📤 게시판에 올리기</button>
           <button class="mini-btn" id="liveResetBtn" type="button">↺ 처음 시선</button>
-          <button class="mini-btn" id="liveCalBtn" type="button" title="지금 보는 방향을 기준으로 나침반 오차를 0으로 맞춥니다">🧭 나침반 맞추기</button>
+          <button class="mini-btn" id="liveCalBtn" type="button" title="폰이 지금 향한 쪽을 진짜 방위로 잡습니다 — 나침반이 흔들릴 때 · 방위가 40°쯤 틀어질 때">🧭 나침반 맞추기</button>
           <div class="live-sens" role="group" aria-label="센서 따라오는 정도">
             <button class="sens-btn" type="button" data-sens="0.6">민감</button>
             <button class="sens-btn is-on" type="button" data-sens="1">보통</button>
@@ -1699,7 +1699,7 @@
           </button>
           <a class="mn-row" href="#mypage">
             <span class="mn-row-ico" aria-hidden="true">👤</span>
-            <span class="mn-row-txt"><b>로그인 · 마이페이지</b><small>글쓰기 로그인 · 즐겨찾기 · 내 활동</small></span>
+            <span class="mn-row-txt"><b>로그인 · 마이페이지</b><small>글쓰기 로그인 · 비밀번호 찾기 · 즐겨찾기</small></span>
             <span class="mn-row-go" aria-hidden="true">→</span>
           </a>
         </div>
@@ -1707,7 +1707,7 @@
     </div>
 
     <div class="mn-block">
-      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">4</span>버튼 &amp; 제스처 조작 사전 <small>라이브 13 · 지도 6 · 공통 7</small></h3>
+      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">4</span>버튼 &amp; 제스처 조작 사전 <small>라이브 14 · 지도 6 · 공통 9</small></h3>
 
       <div class="op-legend" role="list" aria-label="제스처 한눈에">
         <span class="op-legend-item" role="listitem"><span class="op-g" aria-hidden="true">👆</span><b>한 손가락</b> 둘러보기 · 방위 보정</span>
@@ -1718,7 +1718,7 @@
 
       <div class="op-cats">
         <div class="op-cat op-cat-live">
-          <p class="op-cat-head"><span aria-hidden="true">🔭</span>라이브 뷰 <span class="op-cat-n">13</span></p>
+          <p class="op-cat-head"><span aria-hidden="true">🔭</span>라이브 뷰 <span class="op-cat-n">14</span></p>
           <ul class="op-list">
             <li class="op-item">
               <span class="op-keys"><kbd>🧭 추적</kbd></span>
@@ -1743,6 +1743,10 @@
             <li class="op-item">
               <span class="op-keys"><kbd>🔍</kbd></span>
               <span class="op-txt"><b>천체 찾기</b><span>이름이나 번호로 찾아 누르면 라이브뷰 시선이 그 천체로 돌아갑니다. 가장자리 화살표가 방향을 알려 줍니다.</span></span>
+            </li>
+            <li class="op-item">
+              <span class="op-keys"><kbd>🎯</kbd></span>
+              <span class="op-txt"><b>도감·기록관의 「라이브뷰에서 찾기」</b><span>누르면 라이브 하늘로 넘어가 그 천체 자리에 화살표와 남은 각도가 뜹니다. 화살표를 따라 폰을 돌리면 「찾았어요!」. 안내는 ✕ 로 끕니다.</span></span>
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>⭐</kbd></span>
@@ -1806,7 +1810,7 @@
         </div>
 
         <div class="op-cat">
-          <p class="op-cat-head"><span aria-hidden="true">✨</span>공통 · 편의 <span class="op-cat-n">7</span></p>
+          <p class="op-cat-head"><span aria-hidden="true">✨</span>공통 · 편의 <span class="op-cat-n">9</span></p>
           <ul class="op-list">
             <li class="op-item">
               <span class="op-keys"><kbd>◀ 뒤로 가기</kbd></span>
@@ -1827,6 +1831,14 @@
             <li class="op-item">
               <span class="op-keys"><kbd>☰ 더보기</kbd></span>
               <span class="op-txt"><b>전체 목차</b><span>달력·명소·학습관·설정까지 한 메뉴에. 맨 위가 이 설명서입니다.</span></span>
+            </li>
+            <li class="op-item">
+              <span class="op-keys"><kbd>👁 비밀번호</kbd></span>
+              <span class="op-txt"><b>비밀번호 보기 · 찾기</b><span>로그인·회원가입 창의 비밀번호 칸 오른쪽 눈 아이콘을 누르면 방금 적은 값이 보입니다(창을 닫으면 다시 가려집니다). 잊었으면 「비밀번호를 잊으셨나요?」 → 재설정 메일 → 링크에서 새 비밀번호를 정합니다.</span></span>
+            </li>
+            <li class="op-item">
+              <span class="op-keys"><kbd>👤 로그인</kbd></span>
+              <span class="op-txt"><b>로그인 · 마이페이지</b><span>게시판 글·사진은 로그인 후 올릴 수 있습니다(읽기는 누구나). 마이페이지에서 즐겨찾기·내 글·로그아웃을 봅니다.</span></span>
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>A−</kbd><kbd>A+</kbd></span>

@@ -5677,6 +5677,19 @@ body.dev-open { overflow: hidden; }
 .dev-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .dev-cap { margin: 6px 0 0; font-size: .7rem; color: var(--faint); line-height: 1.55; }
 .dev-cap b { color: var(--text); }
+/* v3.118 — 검사 표본(probe-* · test-*) 빼기 안내 · 지우기 */
+.dev-sample {
+  border: 1px dashed rgba(255, 212, 121, .34); border-radius: 12px; padding: 10px 12px;
+  background: rgba(255, 212, 121, .05); margin: 0 0 10px;
+}
+.dev-sample p { margin: 0; font-size: .72rem; line-height: 1.55; color: var(--muted); }
+.dev-sample p b { color: var(--accent); }
+.dev-sql {
+  margin: 8px 0 0; padding: 8px 10px; border-radius: 8px; overflow-x: auto;
+  background: rgba(0, 0, 0, .32); border: 1px solid var(--border);
+  font-family: var(--mono); font-size: .66rem; line-height: 1.55; color: #cfd8ea; white-space: pre;
+}
+.dev-sample .dev-acts { margin-top: 8px; }
 .dev-legend { display: flex; gap: 10px; font-size: .68rem; color: var(--muted); }
 .dev-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .dev-legend i { width: 12px; height: 8px; border-radius: 2px; display: inline-block; }
