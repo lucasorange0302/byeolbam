@@ -739,6 +739,8 @@ window.SkyBoard = (function () {
 
   return {
     add: function (p) { B.posts.push(p); save(); render(); },
+    /* v3.115 — 개발자 전용 창에서 사진을 승인·삭제한 뒤 사진첩 화면을 다시 받아옵니다. */
+    reload: function () { return fetchShared(); },
     list: function () {
       return visible().map(function (p) {
         return { id: p.id, title: p.title, target: p.target, date: p.date, time: p.time,

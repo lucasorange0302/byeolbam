@@ -141,6 +141,10 @@
     current = name;
     document.documentElement.setAttribute('data-screen', name);
     document.body.setAttribute('data-screen', name);
+    /* v3.115 — 화면이 바뀔 때마다 알립니다. 개발자 전용 창(dev.js)이 이 사건을
+       받아 "어떤 화면이 실제로 쓰이는지"를 세션당 한 번 기록합니다.
+       (다른 모듈은 이 사건을 쓰지 않으므로 없어도 그대로 동작합니다) */
+    try { document.dispatchEvent(new CustomEvent('parallax:view', { detail: { name: name } })); } catch (e0) { }
     setActive(name);
     /* 화면이 바뀌면 언제나 맨 위에서 열립니다(내부 앵커 딥링크만 예외).
        같은 화면을 다시 누른 경우에도 맨 위로 — 탭바의 '지금 화면 다시 누르기' 관례입니다. */
