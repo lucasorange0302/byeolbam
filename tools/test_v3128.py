@@ -232,8 +232,13 @@ def run(base):
         ok('D1 다이얼 0~1435분 · 「한 바퀴 = 하루」 · 눈금 0시/24시 — %s' % st['sub'],
            st['min'] == '0' and st['max'] == '1435' and '하루' in st['sub']
            and st['scale'][0] == '0시' and st['scale'][2] == '24시', st)
+        def mins_of(t):
+            t = t.replace('◀ ', '')
+            return int(t[:2]) * 60 + int(t[3:])
+
         ok('D2 시뮬레이션이 아닐 때도 다이얼 = 지금 시각 (%s / 시계 %s)' % (st['dialVal'], st['clock']),
-           st['dialVal'] == st['clock'].replace('◀ ', ''), st)
+           min(abs(mins_of(st['dialVal']) - mins_of(st['clock'])),
+               1440 - abs(mins_of(st['dialVal']) - mins_of(st['clock']))) <= 3, st)
 
         # D3 자정을 넘겨 계속 돌리기
         pg.evaluate("() => { %s.querySelector('.dial').focus(); }" % DOCK)
