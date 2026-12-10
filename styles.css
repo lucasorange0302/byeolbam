@@ -6254,3 +6254,88 @@ body.red .nt-card.is-latest { border-color: rgba(255, 138, 92, .45); background:
   .nt-pts li { font-size: .77rem; }
   .nt-chip { padding: 7px 12px; min-height: 38px; font-size: .74rem; }
 }
+
+/* =========================================================================
+   v3.130 — 🔎 기능 찾기 (☰ 더보기 맨 위) · 공지사항 카드 마감 다듬기
+   ========================================================================= */
+
+/* -------------------------------------------------- ☰ 더보기 · 기능 찾기 */
+.more-find {
+  position: sticky; top: -10px; z-index: 2;
+  margin: -2px -2px 0; padding: 2px 2px 10px;
+  background: #080c16; border-radius: 14px 14px 0 0;
+}
+.mf-box {
+  display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px;
+  border: 1px solid var(--border); border-radius: 12px; background: rgba(255, 255, 255, .05);
+  transition: border-color .15s ease, background .15s ease;
+}
+.mf-box:focus-within { border-color: var(--border-hi); background: rgba(255, 255, 255, .08); }
+.mf-box .mf-ico { flex: 0 0 auto; font-size: 14px; opacity: .85; }
+.mf-box input {
+  flex: 1 1 auto; min-width: 0; padding: 10px 0; border: 0; background: none; outline: none;
+  color: var(--text); font: inherit; font-size: .86rem;
+}
+.mf-box input::placeholder { color: var(--faint); }
+.mf-box input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.mf-x {
+  flex: 0 0 auto; width: 26px; height: 26px; display: grid; place-items: center;
+  border: 0; border-radius: 8px; background: rgba(255, 255, 255, .08);
+  color: var(--muted); font: inherit; font-size: .78rem; cursor: pointer;
+}
+.mf-x[hidden] { display: none; }
+.mf-note { margin: 6px 4px 0; font-size: .7rem; color: var(--faint); }
+.mf-note[hidden] { display: none; }
+.mf-list { display: grid; gap: 2px; margin-top: 6px; }
+.mf-list[hidden] { display: none; }
+.mf-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 10px;
+  color: var(--text); text-decoration: none;
+}
+.mf-item:hover, .mf-item.is-act { background: rgba(255, 255, 255, .07); text-decoration: none; }
+.mf-item:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+.mf-item .mf-ico {
+  flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center;
+  border-radius: 9px; background: rgba(255, 255, 255, .06); font-size: 15px;
+}
+.mf-txt { flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.mf-txt b { font-size: .85rem; font-weight: 700; }
+.mf-txt small { font-size: .71rem; color: var(--muted); }
+.mf-tag {
+  flex: 0 0 auto; padding: 3px 8px; border-radius: 999px;
+  font-size: .64rem; font-weight: 700; color: var(--accent-2); background: var(--accent-2-soft);
+}
+/* 찾는 중에는 목차를 접고 결과만 보여 줍니다 */
+.more-menu.is-finding > .more-group,
+.more-menu.is-finding > .more-core,
+.more-menu.is-finding > .more-ver { display: none; }
+
+body.red .more-find { background: rgba(16, 2, 1, .98); }
+body.red .mf-item .mf-ico { background: rgba(255, 106, 61, .14); }
+body.red .mf-item:hover, body.red .mf-item.is-act { background: rgba(255, 106, 61, .12); }
+body.red .mf-tag { color: #ffb08a; background: rgba(255, 106, 61, .16); }
+
+/* ------------------------------------------------- 공지사항 카드 마감 (v3.130) */
+.nt-list { gap: 9px; }
+.nt-card { gap: 7px; }
+.nt-card.is-open { border-color: var(--border-hi); }
+.nt-ver { letter-spacing: .03em; }
+.nt-title { letter-spacing: -.01em; }
+.nt-more {
+  justify-self: start; margin-top: 3px; padding: 5px 11px;
+  border: 1px solid var(--border); border-radius: 999px; background: rgba(255, 255, 255, .04);
+  color: var(--accent-2); font: inherit; font-size: .74rem; font-weight: 700; cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+.nt-more:hover { text-decoration: none; border-color: var(--border-hi); background: rgba(255, 255, 255, .07); }
+.nt-more:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+
+/* 사용 설명서 — 기능 찾기 안내 한 줄 (v3.130) */
+.mn-find-tip {
+  display: flex; gap: 8px; align-items: flex-start; margin: 0 0 14px; padding: 11px 13px;
+  border: 1px solid var(--border); border-left: 3px solid var(--accent-2); border-radius: 12px;
+  background: rgba(255, 255, 255, .035); font-size: .8rem; line-height: 1.6; color: var(--muted);
+}
+.mn-find-tip b { color: var(--text); font-weight: 700; }
+body.red .mn-find-tip { border-left-color: #ff8a5c; background: rgba(255, 106, 61, .08); }
+.mf-note a { color: var(--accent-2); font-weight: 700; }

@@ -149,6 +149,15 @@
           <span class="tool-label">더보기</span>
         </button>
         <div class="more-menu" id="moreMenu" role="menu" aria-label="전체 목차" hidden>
+          <div class="more-find" role="search">
+            <div class="mf-box">
+              <span class="mf-ico" aria-hidden="true">🔎</span>
+              <input id="siteFind" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="기능 찾기 — 구름 · 유성우 · 퀴즈" aria-label="사이트 기능 찾기">
+              <button class="mf-x" type="button" id="siteFindClear" aria-label="검색어 지우기" hidden>✕</button>
+            </div>
+            <p class="mf-note" id="siteFindNote" role="status" hidden></p>
+            <div class="mf-list" id="siteFindList" role="list" hidden></div>
+          </div>
           <div class="more-group more-group-lead" role="group" aria-label="사용 설명서">
             <a href="#manual" class="more-item more-item-lead" role="menuitem" id="moreManualLink">
               <span class="mi-ico" aria-hidden="true">📘</span>
@@ -281,7 +290,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.129</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.130</p>
         </div>
       </div>
     </div>
@@ -1700,6 +1709,7 @@
 
     <div class="mn-block">
       <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">3</span>더보기 주요 기능 <small>4묶음 · 한 줄씩</small></h3>
+      <p class="mn-find-tip"><span aria-hidden="true">🔎</span><span>어디 있는지 모르겠으면 <b>☰ 더보기 맨 위 「기능 찾기」</b>에 낱말을 넣으세요 — 예: 구름 · 유성우 · 퀴즈.</span></p>
       <div class="mn-cats">
         <div class="mn-cat">
           <p class="mn-cat-head"><span aria-hidden="true">🔭</span> 관측 준비</p>
@@ -1852,7 +1862,7 @@
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>🔭 지금 볼 수 있는 것</kbd></span>
-              <span class="op-txt"><b>쉬운 것부터 한 번에 찾기</b><span>이 시각·이 자리에서 지평선 위에 있는 달·유성우·행성·성운·성단 중 최대 4개를 곱라 보여 줍니다. 누르면 그 방향으로 시선이 돌고 찾기 안내가 켜집니다.</span></span>
+              <span class="op-txt"><b>쉬운 것부터 한 번에 찾기</b><span>이 시각·이 자리에서 지평선 위에 있는 달·유성우·행성·성운·성단 중 최대 4개를 골라 보여 줍니다. 누르면 그 방향으로 시선이 돌고 찾기 안내가 켜집니다.</span></span>
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>🛰</kbd><kbd>🔭</kbd></span>
@@ -1894,7 +1904,7 @@
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>시각 다이얼</kbd></span>
-              <span class="op-txt"><b>밤새 시각 이동</b><span>일몰·자정·일출 눈금을 끌어 날짜와 시각을 바꿉니다.</span></span>
+              <span class="op-txt"><b>시각 다이얼 = 하루 24시간</b><span>0시~24시를 한 바퀴로 끌어 시각을 바꿉니다. 자정을 넘기면 날짜도 함께 넘어갑니다.</span></span>
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>▶</kbd><kbd>◀ 뒤로</kbd></span>
@@ -2051,6 +2061,7 @@
 <script src="news.js"></script>
 <script src="data-notices.js"></script>
 <script src="notices.js"></script>
+<script src="sitefind.js"></script>
 <script src="feedback.js"></script>
 <script src="views.js"></script>
 <script src="pwa.js"></script>
