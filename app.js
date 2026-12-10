@@ -1893,10 +1893,15 @@
     return out;
   }
 
-  /** 적경으로 계절 — 적경이 자정 무렵 남중하는 계절(quiz.js 와 같은 규칙) */
+  /** 적경으로 계절 — 적경이 자정 무렵 남중하는 계절(quiz.js 와 같은 규칙)
+      v3.123 — 예전에는 4시간 칸(16시간)으로 나눠 하늘의 3분의 1(적경 약 2~10h)이
+      어느 계절에도 걸리지 않았습니다(112,608별 중 37,600별이 계절 칩에서 사라짐).
+      6시간 칸 넷으로 나눠 24시간을 모두 덮습니다. 기준점은 계절 한가운데입니다 —
+      봄(춘분 태양 적경 0h)은 자정에 적경 12h가 남중하므로 9~15h, 여름 15~21h,
+      가을 21~3h, 겨울 3~9h. */
   function ucSeasonOfRa(raDeg) {
-    const h = (((raDeg / 15) - 10) % 24 + 24) % 24;
-    return UC_SEASONS[Math.floor(h / 4)];
+    const h = (((raDeg / 15) - 9) % 24 + 24) % 24;
+    return UC_SEASONS[Math.floor(h / 6)];
   }
 
   function ucSeasonMatch(row, want) {
@@ -2413,7 +2418,7 @@
     const mode = ucSortMode();
     const onlyVis = !!($('#onlyVisible') && $('#onlyVisible').checked);
     const key = [state.filter.q, state.filter.type, state.filter.equip, state.filter.season,
-      UC.con, mode, onlyVis ? 1 : 0, c.dateStr,
+      UC.con, mode, onlyVis ? 1 : 0, c.dateStr, ucPer(),
       Math.round(state.site.lat * 1000), Math.round(state.site.lon * 1000),
       (mode === 'alt') ? Math.round(c.jd * 1440) : 0].join('|');
     if (UC.view && UC.viewKey === key) { ucPaint(c); return; }
@@ -2477,7 +2482,9 @@
       note.textContent = '대표 천체·내장 도감·확장 성도(OpenNGC·IC·외계행성)·HYG 별·별자리 88개를 한 목록에서 함께 찾습니다.';
     }
     const pager = $('#ucPager');
-    if (pager) pager.hidden = UC.pages <= 1 && !q;
+    /* v3.123 — 한 쪽뿐이면(0건 포함) 넘길 쪽이 없으니 감춥니다. 예전에는 검색 중이면
+       결과가 0건이어도 「← 이전 · 1 / 1 · 다음 →」가 남아 있었습니다. */
+    if (pager) pager.hidden = UC.pages <= 1;
     const pg = $('#ucPage');
     if (pg) pg.textContent = (UC.page + 1) + ' / ' + UC.pages.toLocaleString('en-US');
     const prev = $('#ucPrev'), next = $('#ucNext');
@@ -2554,6 +2561,22 @@
   /** 통합 도감의 페이지 넘김·필터 변경 — app.js 초기화에서 한 번만 묶습니다. */
   function ucBindControls() {
     ucWatchCatalog();
+    /* v3.123 — 폰을 가로로 돌리거나 창 폭을 바꾸면 한 쪽 장수가 24 ↔ 60 으로 바뀝니다.
+       예전에는 다시 그리지 않아 「3 / 5,658」인데 24장만 보이는 상태가 남았습니다.
+       장수가 바뀔 때만 한 번 다시 그립니다(폭 조절 중에는 잠시 미룸). */
+    let ucPerNow = ucPer();
+    let ucPerTimer = 0;
+    window.addEventListener('resize', function () {
+      const p = ucPer();
+      if (p === ucPerNow) return;
+      const start = UC.page * ucPerNow;
+      ucPerNow = p;
+      clearTimeout(ucPerTimer);
+      ucPerTimer = setTimeout(function () {
+        UC.page = Math.floor(start / p);   /* 보던 자리의 첫 천체가 새 쪽에 남도록 */
+        renderCatalog(state.last || computeNight());
+      }, 160);
+    });
     const prev = $('#ucPrev'), next = $('#ucNext');
     if (prev) prev.addEventListener('click', function () {
       if (UC.page > 0) { UC.page--; ucPaint(state.last || computeNight()); $('#catalogGrid').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
@@ -7517,7 +7540,7 @@
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '32';
+  const APP_PATCH = '33';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;

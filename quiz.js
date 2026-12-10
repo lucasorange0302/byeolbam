@@ -586,9 +586,12 @@
     if (!best || bestN < 2 || bestN - second < 1) return null;
     return { season: best, count: bestN };
   }
+  /** 적경으로 계절 — 적경이 자정 무렵 남중하는 계절(통합 도감 app.js 와 같은 규칙)
+      v3.123 — 4시간 칸 → 6시간 칸 넷. 4시간 칸일 때는 적경 약 2~10h 별이 어느
+      계절에도 걸리지 않아 그런 천체로는 계절 문제가 나오지 않았습니다. */
   function seasonOfRa(raDeg) {
-    var h = (((raDeg / 15) - 10) % 24 + 24) % 24;
-    return SEASONS[Math.floor(h / 4)];
+    var h = (((raDeg / 15) - 9) % 24 + 24) % 24;
+    return SEASONS[Math.floor(h / 6)];
   }
   function qSeason(pool) {
     var cands = pool.filter(function (o) {
