@@ -1,7 +1,7 @@
 /* =========================================================================
    auth.js — 🔐 패럴랙스 계정 (v3.85)
    -------------------------------------------------------------------------
-   · 패럴랙스은 **읽기·관측·검색·공감은 로그인 없이** 그대로 쓸 수 있고,
+   · 패럴랙스는 **읽기·관측·검색·공감은 로그인 없이** 그대로 쓸 수 있고,
      **글·댓글·사진을 남길 때만** 이메일/비밀번호 계정이 필요합니다.
    · Supabase Auth(plwiefzmfqsriohzpd) 의 Email provider 를 그대로 씁니다.
        회원가입  POST /auth/v1/signup          { email, password, data:{ nick } }
@@ -677,10 +677,10 @@ window.SkyAuth = (function () {
       '<div class="bd-card au-card' + (admin ? ' au-admin-card' : '') + '" role="dialog" aria-modal="true" aria-labelledby="auTitle">' +
       '  <button class="bd-x" type="button" data-au-close="1" aria-label="닫기">×</button>' +
       '  <p class="au-eyebrow">' + (admin ? '🛡️ 관리자 전용' : '🔐 패럴랙스 계정') + '</p>' +
-      '  <h3 class="au-title" id="auTitle">' + (admin ? '🛡️ 개발자 로그인' : (login ? '글을 쓰려면 로그인이 필요합니다' : '이메일로 바로 가입합니다')) + '</h3>' +
+      '  <h3 class="au-title" id="auTitle">' + (admin ? '🛡️ 개발자 로그인' : (login ? '로그인' : '이메일로 바로 가입합니다')) + '</h3>' +
       '  <p class="au-sub">' + (reason ? esc(reason) + '<br>' : '') +
       (admin
-        ? '  패럴랙스을 만든 사람만 들어오는 자리입니다. 개발자 계정으로 로그인하면 <b>다른 사람의 글·댓글·사진도</b> 관리할 수 있습니다.'
+        ? '  패럴랙스를 만든 사람만 들어오는 자리입니다. 개발자 계정으로 로그인하면 <b>다른 사람의 글·댓글·사진도</b> 관리할 수 있습니다.'
         : '  읽기·관측·검색·공감은 로그인 없이 그대로 쓸 수 있어요. <b>글·댓글·사진을 남길 때만</b> 계정이 필요합니다.') + '</p>' +
       (admin ? '' :
         '  <div class="au-tabs" role="tablist" aria-label="로그인 또는 회원가입">' +
@@ -703,7 +703,7 @@ window.SkyAuth = (function () {
       '  </div>' +
       '  <p class="au-foot">' + (admin
         ? '비밀번호는 코드에 저장하지 않습니다. Supabase Auth 가 직접 확인합니다.'
-        : '비밀번호는 Supabase에 암호화해 보관하며 패럴랙스은 볼 수 없습니다. 이메일은 닉네임과 함께 게시판에 표시되지 않습니다.') + '</p>' +
+        : '비밀번호는 Supabase에 암호화해 보관하며 패럴랙스는 볼 수 없습니다. 이메일은 닉네임과 함께 게시판에 표시되지 않습니다.') + '</p>' +
       '</div>';
   }
 

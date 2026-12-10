@@ -824,7 +824,8 @@
 
       // 이유 표시
       const flags = [];
-      if (pos.hor.alt >= 0 && pos.hor.alt < 15) flags.push('지평선 근처');
+      /* v3.125 — 0~8° 는 상태 배지가 이미 '지평선' 이라 같은 뜻의 꼬리표를 또 붙이지 않습니다. */
+      if (pos.hor.alt >= 8 && pos.hor.alt < 15) flags.push('지평선 근처');
       // 해가 떠 있으면 '박명 중'이 아니라 '낮'입니다. (정오에 모든 대상이 '박명 중'으로 표시되던 문제)
       // 지평선 위(alt ≥ 8°·25°) 대상은 상태 배지가 이미 '낮 하늘'이라 '낮'을 또 붙이지 않습니다.
       if (sunAlt > 0) { if (pos.hor.alt < 8) flags.push('낮'); }
@@ -6321,6 +6322,28 @@
     // 낮에는 땅 아래를 먼저 깔고, 그 위에 격자·은하수·별·행성·태양을 그립니다.
     drawGroundBase();
 
+    /* v3.125 — 「시야 중앙」 카드 내용을 **글자를 그리기 전에** 먼저 맞춥니다.
+       카드는 캔버스 위 HTML 이라 크기가 내용에 따라 달라지는데, 지난 판(v3.124)은 글자를 다 그린 뒤에
+       카드 글자를 바꿔서, 이름이 길어지는 순간 그 전(짧은) 크기로 피해 계산한 이름표가 카드 아래로
+       깔렸습니다(실서버 test_v3124 D3 가 1건 실패로 잡아낸 자리). 이제 지난 프레임의 시야 목록으로
+       카드를 먼저 갱신해 폭을 확정하고, 프레임 끝에서 이번 목록으로 한 번 더 맞춥니다. */
+    function paintCenterCard(list) {
+      const card = $('#liveCenterCard');
+      if (!card) return;
+      const nearest = list && list.length ? list[0] : null;
+      const locked = !!(nearest && nearest.d <= LIVE_CENTER_HIT);
+      const cName = nearest ? centerShortName(nearest.name) : '';
+      const txt = locked
+        ? '시야 중앙 <button type="button" class="lc-name" data-lc-kind="' + esc(nearest.kind) +
+          '" data-lc-key="' + esc(nearest.key) + '" data-lc-name="' + esc(nearest.name) +
+          '" title="' + esc(nearest.name) + ' 정보 보기" aria-label="' + esc(nearest.name) + ' 정보 보기">' +
+          esc(cName) + '</button> <span class="lc-where">· ' + dirName(nearest.az) + ' ' + nf(nearest.alt, 0) + '°</span>'
+        : '시야 중앙 — ' + dirName(live.az) + ' ' + nf(live.alt, 0) + '° (천체를 중앙 원에 맞춰 보세요)';
+      if (txt !== live.lastCenter) { card.innerHTML = txt; live.lastCenter = txt; }
+      card.classList.toggle('is-hit', locked);
+    }
+    paintCenterCard(live.iv || []);
+
     /* v3.124 — 「시야 중앙」 카드는 캔버스 위에 떠 있는 HTML 이라, 그 뒤로 그려진 별자리 이름이
        카드 가장자리로 비쳤습니다(2026-12-10 제보). 카드 자리를 한 번 재 두고 drawLabel 이 비킵니다.
        (프레임당 rect 두 번 — 화면을 다시 그릴 때만 돌므로 부담이 없습니다) */
@@ -6332,7 +6355,7 @@
       try {
         const r = el.getBoundingClientRect(), c = cv.getBoundingClientRect();
         if (r.width > 8 && r.height > 8) {
-          cardBox = { x: r.left - c.left - 4, y: r.top - c.top - 4, w: r.width + 8, h: r.height + 8 };
+          cardBox = { x: r.left - c.left - 6, y: r.top - c.top - 6, w: r.width + 12, h: r.height + 12 };
         }
       } catch (e) { cardBox = null; }
     })();
@@ -7234,22 +7257,9 @@
       if (an !== bn) return an - bn;
       return (typeof a.mag === 'number' ? a.mag : 30) - (typeof b.mag === 'number' ? b.mag : 30);
     });
-    const nearest = inView.length ? inView[0] : null;
     live.iv = inView;                    // 검증용(LiveSky.inView)
     /* 중앙 초록 조준원(반지름 9px + 눈금 15px) 안에 실제로 들어온 천체만 '시야 중앙'으로 인정합니다. */
-    const card = $('#liveCenterCard');
-    if (card) {
-      const locked = !!(nearest && nearest.d <= LIVE_CENTER_HIT);
-      const cName = nearest ? centerShortName(nearest.name) : '';
-      const txt = locked
-        ? '시야 중앙 <button type="button" class="lc-name" data-lc-kind="' + esc(nearest.kind) +
-          '" data-lc-key="' + esc(nearest.key) + '" data-lc-name="' + esc(nearest.name) +
-          '" title="' + esc(nearest.name) + ' 정보 보기" aria-label="' + esc(nearest.name) + ' 정보 보기">' +
-          esc(cName) + '</button> <span class="lc-where">· ' + dirName(nearest.az) + ' ' + nf(nearest.alt, 0) + '°</span>'
-        : '시야 중앙 — ' + dirName(live.az) + ' ' + nf(live.alt, 0) + '° (천체를 중앙 원에 맞춰 보세요)';
-      if (txt !== live.lastCenter) { card.innerHTML = txt; live.lastCenter = txt; }
-      card.classList.toggle('is-hit', locked);
-    }
+    paintCenterCard(inView);
     const hint = $('#liveDayHint');
     if (hint) hint.hidden = !(dayF > 0.02);
     const now = Date.now();
@@ -7642,7 +7652,7 @@
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '34';
+  const APP_PATCH = '35';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;

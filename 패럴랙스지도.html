@@ -6478,6 +6478,10 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
               <span class="mi-ico" aria-hidden="true">🏕️</span>
               <span class="mi-txt"><b>전국 관측 명소</b><small>광공해 등급 · 권역별 추천</small></span>
             </a>
+            <a href="#plan" class="more-item" role="menuitem">
+              <span class="mi-ico" aria-hidden="true">✅</span>
+              <span class="mi-txt"><b>준비 · 기록</b><small>22항목 체크리스트 · 관측 로그</small></span>
+            </a>
           </div>
           <div class="more-group" role="group" aria-label="도구와 자료">
             <p class="more-title"><span aria-hidden="true">🧰</span> 도구 · 자료</p>
@@ -6572,7 +6576,7 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.124</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.125</p>
         </div>
       </div>
     </div>
@@ -7275,7 +7279,7 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
             <div class="result-card">
               <span class="result-label">500 법칙</span>
               <strong id="exRule500">—</strong>
-              <span class="result-note">고전적 경험식 · 약간 번짐</span>
+              <span class="result-note">35mm 환산 기준 · 크롭 계수 반영</span>
             </div>
             <div class="result-card">
               <span class="result-label term" data-tip="센서 한 화소의 물리적 크기(µm). 작을수록 같은 시간에 더 많이 번집니다.">픽셀 피치</span>
@@ -7948,6 +7952,11 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
           <a class="mn-row" href="#sites">
             <span class="mn-row-ico" aria-hidden="true">🏕️</span>
             <span class="mn-row-txt"><b>관측 명소 34곳</b><small>광공해 등급 · 공식 사이트 · 예약 안내</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+          <a class="mn-row" href="#plan">
+            <span class="mn-row-ico" aria-hidden="true">✅</span>
+            <span class="mn-row-txt"><b>준비 · 기록</b><small>22항목 체크리스트 · 관측 로그</small></span>
             <span class="mn-row-go" aria-hidden="true">→</span>
           </a>
           <a class="mn-row" href="#lab">
@@ -12640,7 +12649,7 @@ window.PHOTO_SETS = {
       '  <div class="sg-skel" aria-hidden="true"><span class="sg-shimmer"></span><span class="sg-skel-txt">사진 불러오는 중…</span></div>' +
       '  <img class="sg-img" alt="' + esc(d.label) + ' 사진" decoding="async" draggable="false" hidden>' +
       '  <div class="sg-fallback" hidden></div>' +
-      '  <span class="sg-count">0/0</span>' +
+      '  <span class="sg-count" hidden>0/0</span>' +
       '  <button class="sg-arrow sg-prev" type="button" aria-label="이전 사진" hidden>‹</button>' +
       '  <button class="sg-arrow sg-next" type="button" aria-label="다음 사진" hidden>›</button>' +
       '</div>' +
@@ -17009,7 +17018,8 @@ window.SkyHist = (function () {
 
       // 이유 표시
       const flags = [];
-      if (pos.hor.alt >= 0 && pos.hor.alt < 15) flags.push('지평선 근처');
+      /* v3.125 — 0~8° 는 상태 배지가 이미 '지평선' 이라 같은 뜻의 꼬리표를 또 붙이지 않습니다. */
+      if (pos.hor.alt >= 8 && pos.hor.alt < 15) flags.push('지평선 근처');
       // 해가 떠 있으면 '박명 중'이 아니라 '낮'입니다. (정오에 모든 대상이 '박명 중'으로 표시되던 문제)
       // 지평선 위(alt ≥ 8°·25°) 대상은 상태 배지가 이미 '낮 하늘'이라 '낮'을 또 붙이지 않습니다.
       if (sunAlt > 0) { if (pos.hor.alt < 8) flags.push('낮'); }
@@ -22506,6 +22516,28 @@ window.SkyHist = (function () {
     // 낮에는 땅 아래를 먼저 깔고, 그 위에 격자·은하수·별·행성·태양을 그립니다.
     drawGroundBase();
 
+    /* v3.125 — 「시야 중앙」 카드 내용을 **글자를 그리기 전에** 먼저 맞춥니다.
+       카드는 캔버스 위 HTML 이라 크기가 내용에 따라 달라지는데, 지난 판(v3.124)은 글자를 다 그린 뒤에
+       카드 글자를 바꿔서, 이름이 길어지는 순간 그 전(짧은) 크기로 피해 계산한 이름표가 카드 아래로
+       깔렸습니다(실서버 test_v3124 D3 가 1건 실패로 잡아낸 자리). 이제 지난 프레임의 시야 목록으로
+       카드를 먼저 갱신해 폭을 확정하고, 프레임 끝에서 이번 목록으로 한 번 더 맞춥니다. */
+    function paintCenterCard(list) {
+      const card = $('#liveCenterCard');
+      if (!card) return;
+      const nearest = list && list.length ? list[0] : null;
+      const locked = !!(nearest && nearest.d <= LIVE_CENTER_HIT);
+      const cName = nearest ? centerShortName(nearest.name) : '';
+      const txt = locked
+        ? '시야 중앙 <button type="button" class="lc-name" data-lc-kind="' + esc(nearest.kind) +
+          '" data-lc-key="' + esc(nearest.key) + '" data-lc-name="' + esc(nearest.name) +
+          '" title="' + esc(nearest.name) + ' 정보 보기" aria-label="' + esc(nearest.name) + ' 정보 보기">' +
+          esc(cName) + '</button> <span class="lc-where">· ' + dirName(nearest.az) + ' ' + nf(nearest.alt, 0) + '°</span>'
+        : '시야 중앙 — ' + dirName(live.az) + ' ' + nf(live.alt, 0) + '° (천체를 중앙 원에 맞춰 보세요)';
+      if (txt !== live.lastCenter) { card.innerHTML = txt; live.lastCenter = txt; }
+      card.classList.toggle('is-hit', locked);
+    }
+    paintCenterCard(live.iv || []);
+
     /* v3.124 — 「시야 중앙」 카드는 캔버스 위에 떠 있는 HTML 이라, 그 뒤로 그려진 별자리 이름이
        카드 가장자리로 비쳤습니다(2026-12-10 제보). 카드 자리를 한 번 재 두고 drawLabel 이 비킵니다.
        (프레임당 rect 두 번 — 화면을 다시 그릴 때만 돌므로 부담이 없습니다) */
@@ -22517,7 +22549,7 @@ window.SkyHist = (function () {
       try {
         const r = el.getBoundingClientRect(), c = cv.getBoundingClientRect();
         if (r.width > 8 && r.height > 8) {
-          cardBox = { x: r.left - c.left - 4, y: r.top - c.top - 4, w: r.width + 8, h: r.height + 8 };
+          cardBox = { x: r.left - c.left - 6, y: r.top - c.top - 6, w: r.width + 12, h: r.height + 12 };
         }
       } catch (e) { cardBox = null; }
     })();
@@ -23419,22 +23451,9 @@ window.SkyHist = (function () {
       if (an !== bn) return an - bn;
       return (typeof a.mag === 'number' ? a.mag : 30) - (typeof b.mag === 'number' ? b.mag : 30);
     });
-    const nearest = inView.length ? inView[0] : null;
     live.iv = inView;                    // 검증용(LiveSky.inView)
     /* 중앙 초록 조준원(반지름 9px + 눈금 15px) 안에 실제로 들어온 천체만 '시야 중앙'으로 인정합니다. */
-    const card = $('#liveCenterCard');
-    if (card) {
-      const locked = !!(nearest && nearest.d <= LIVE_CENTER_HIT);
-      const cName = nearest ? centerShortName(nearest.name) : '';
-      const txt = locked
-        ? '시야 중앙 <button type="button" class="lc-name" data-lc-kind="' + esc(nearest.kind) +
-          '" data-lc-key="' + esc(nearest.key) + '" data-lc-name="' + esc(nearest.name) +
-          '" title="' + esc(nearest.name) + ' 정보 보기" aria-label="' + esc(nearest.name) + ' 정보 보기">' +
-          esc(cName) + '</button> <span class="lc-where">· ' + dirName(nearest.az) + ' ' + nf(nearest.alt, 0) + '°</span>'
-        : '시야 중앙 — ' + dirName(live.az) + ' ' + nf(live.alt, 0) + '° (천체를 중앙 원에 맞춰 보세요)';
-      if (txt !== live.lastCenter) { card.innerHTML = txt; live.lastCenter = txt; }
-      card.classList.toggle('is-hit', locked);
-    }
+    paintCenterCard(inView);
     const hint = $('#liveDayHint');
     if (hint) hint.hidden = !(dayF > 0.02);
     const now = Date.now();
@@ -23827,7 +23846,7 @@ window.SkyHist = (function () {
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '34';
+  const APP_PATCH = '35';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -33516,7 +33535,7 @@ window.DDay = (function () {
 /* =========================================================================
    auth.js — 🔐 패럴랙스 계정 (v3.85)
    -------------------------------------------------------------------------
-   · 패럴랙스은 **읽기·관측·검색·공감은 로그인 없이** 그대로 쓸 수 있고,
+   · 패럴랙스는 **읽기·관측·검색·공감은 로그인 없이** 그대로 쓸 수 있고,
      **글·댓글·사진을 남길 때만** 이메일/비밀번호 계정이 필요합니다.
    · Supabase Auth(plwiefzmfqsriohzpd) 의 Email provider 를 그대로 씁니다.
        회원가입  POST /auth/v1/signup          { email, password, data:{ nick } }
@@ -34192,10 +34211,10 @@ window.SkyAuth = (function () {
       '<div class="bd-card au-card' + (admin ? ' au-admin-card' : '') + '" role="dialog" aria-modal="true" aria-labelledby="auTitle">' +
       '  <button class="bd-x" type="button" data-au-close="1" aria-label="닫기">×</button>' +
       '  <p class="au-eyebrow">' + (admin ? '🛡️ 관리자 전용' : '🔐 패럴랙스 계정') + '</p>' +
-      '  <h3 class="au-title" id="auTitle">' + (admin ? '🛡️ 개발자 로그인' : (login ? '글을 쓰려면 로그인이 필요합니다' : '이메일로 바로 가입합니다')) + '</h3>' +
+      '  <h3 class="au-title" id="auTitle">' + (admin ? '🛡️ 개발자 로그인' : (login ? '로그인' : '이메일로 바로 가입합니다')) + '</h3>' +
       '  <p class="au-sub">' + (reason ? esc(reason) + '<br>' : '') +
       (admin
-        ? '  패럴랙스을 만든 사람만 들어오는 자리입니다. 개발자 계정으로 로그인하면 <b>다른 사람의 글·댓글·사진도</b> 관리할 수 있습니다.'
+        ? '  패럴랙스를 만든 사람만 들어오는 자리입니다. 개발자 계정으로 로그인하면 <b>다른 사람의 글·댓글·사진도</b> 관리할 수 있습니다.'
         : '  읽기·관측·검색·공감은 로그인 없이 그대로 쓸 수 있어요. <b>글·댓글·사진을 남길 때만</b> 계정이 필요합니다.') + '</p>' +
       (admin ? '' :
         '  <div class="au-tabs" role="tablist" aria-label="로그인 또는 회원가입">' +
@@ -34218,7 +34237,7 @@ window.SkyAuth = (function () {
       '  </div>' +
       '  <p class="au-foot">' + (admin
         ? '비밀번호는 코드에 저장하지 않습니다. Supabase Auth 가 직접 확인합니다.'
-        : '비밀번호는 Supabase에 암호화해 보관하며 패럴랙스은 볼 수 없습니다. 이메일은 닉네임과 함께 게시판에 표시되지 않습니다.') + '</p>' +
+        : '비밀번호는 Supabase에 암호화해 보관하며 패럴랙스는 볼 수 없습니다. 이메일은 닉네임과 함께 게시판에 표시되지 않습니다.') + '</p>' +
       '</div>';
   }
 
@@ -48317,7 +48336,7 @@ window.LabSims = (function () {
       '<div class="pwa-sheet-card" role="dialog" aria-modal="true" aria-labelledby="pwaSheetTitle">' +
       '  <button type="button" class="pwa-sheet-x" data-pwa-close aria-label="닫기">×</button>' +
       '  <p class="pwa-sheet-kicker"><span aria-hidden="true">📲</span> 앱으로 설치</p>' +
-      '  <h2 id="pwaSheetTitle">홈 화면에 패럴랙스을 두세요</h2>' +
+      '  <h2 id="pwaSheetTitle">홈 화면에 패럴랙스를 두세요</h2>' +
       '  <p class="pwa-sheet-lead" id="pwaSheetLead"></p>' +
       '  <ol class="pwa-steps" id="pwaSteps"></ol>' +
       '  <p class="pwa-sheet-foot">설치해도 즐겨찾기와 같습니다. 저장한 관측 기록은 이 기기에 그대로 남고, 앱을 지우면 함께 지워집니다.</p>' +
@@ -48418,7 +48437,7 @@ window.LabSims = (function () {
     deferred = null;
     installed = true;
     refresh();
-    toast('패럴랙스을 설치했습니다. 홈 화면에서 바로 열 수 있습니다.');
+    toast('패럴랙스를 설치했습니다. 홈 화면에서 바로 열 수 있습니다.');
   });
 
   try {

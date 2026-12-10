@@ -131,8 +131,8 @@ def open_live(br, w=390, h=844, date_str='2026-12-10', time_str='16:33', aim=Non
 
 
 def files_and_version():
-    ok('A1 앱 v3.124 (APP_PATCH 34)', int(_PAT) >= 34 and int(_REL) >= 39, CUR)
-    ok('A2 sw VERSION 2026-12-10.4', SW_VER == '2026-12-10.4', SW_VER)
+    ok('A1 앱 v3.124 이상 (APP_PATCH 34+)', int(_PAT) >= 34 and int(_REL) >= 39, CUR)
+    ok('A2 sw VERSION 2026-12-10.4 이상', tuple(int(x) for x in SW_VER.split('-')[-1].split('.')) >= (4,), SW_VER)
     ok('A3 정적 판 표기 = 앱 판', ('PARALLAX ' + CUR) in (ROOT / 'index.html').read_text(encoding='utf-8'),
        CUR)
     ok('A4 낮 땅빛이 하늘 아래 끝 색에서 파생', 'function groundTones()' in _app

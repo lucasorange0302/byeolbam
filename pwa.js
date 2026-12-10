@@ -188,7 +188,7 @@
       '<div class="pwa-sheet-card" role="dialog" aria-modal="true" aria-labelledby="pwaSheetTitle">' +
       '  <button type="button" class="pwa-sheet-x" data-pwa-close aria-label="닫기">×</button>' +
       '  <p class="pwa-sheet-kicker"><span aria-hidden="true">📲</span> 앱으로 설치</p>' +
-      '  <h2 id="pwaSheetTitle">홈 화면에 패럴랙스을 두세요</h2>' +
+      '  <h2 id="pwaSheetTitle">홈 화면에 패럴랙스를 두세요</h2>' +
       '  <p class="pwa-sheet-lead" id="pwaSheetLead"></p>' +
       '  <ol class="pwa-steps" id="pwaSteps"></ol>' +
       '  <p class="pwa-sheet-foot">설치해도 즐겨찾기와 같습니다. 저장한 관측 기록은 이 기기에 그대로 남고, 앱을 지우면 함께 지워집니다.</p>' +
@@ -289,7 +289,7 @@
     deferred = null;
     installed = true;
     refresh();
-    toast('패럴랙스을 설치했습니다. 홈 화면에서 바로 열 수 있습니다.');
+    toast('패럴랙스를 설치했습니다. 홈 화면에서 바로 열 수 있습니다.');
   });
 
   try {

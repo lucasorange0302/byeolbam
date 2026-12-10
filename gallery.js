@@ -574,7 +574,7 @@
       '  <div class="sg-skel" aria-hidden="true"><span class="sg-shimmer"></span><span class="sg-skel-txt">사진 불러오는 중…</span></div>' +
       '  <img class="sg-img" alt="' + esc(d.label) + ' 사진" decoding="async" draggable="false" hidden>' +
       '  <div class="sg-fallback" hidden></div>' +
-      '  <span class="sg-count">0/0</span>' +
+      '  <span class="sg-count" hidden>0/0</span>' +
       '  <button class="sg-arrow sg-prev" type="button" aria-label="이전 사진" hidden>‹</button>' +
       '  <button class="sg-arrow sg-next" type="button" aria-label="다음 사진" hidden>›</button>' +
       '</div>' +
