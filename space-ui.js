@@ -2553,12 +2553,14 @@
     tx: [], txAt: 0, tOver: false };
   var CF_KEY = 'bw.cookie.hidden.v1';
   var CF_SEL = 'button, a, input, select, textarea, [role="button"]';
-  /* v3.127 — 제목 상자. v3.126까지 쿠키는 버튼·입력칸만 피했기 때문에 화면 위쪽의
-     큰 제목(히어로 「대한민국 어디서든, 오늘 밤 하늘을 10초 만에.」) 위를 지나며
-     글자를 가리는 순간이 있었습니다. 제목만 벽으로 세웁니다 —
-     문단·카드 글까지 모두 벽으로 두면 좁은 화면에서 쿠키가 버튼·입력칸이 몰린 띠에
-     갇혀 그 위에서만 떠다니게 되어(실측: 12초 동안 이동 7px·흐림 100%), 오히려 더 가립니다. */
-  var CF_TEXT_SEL = 'h1,h2';
+  /* v3.127 — 히어로 제목 상자(h1 하나). v3.126까지 쿠키는 버튼·입력칸만 피했기 때문에
+     첫 화면의 큰 제목 「대한민국 어디서든, 오늘 밤 하늘을 10초 만에.」 위를 지나며
+     글자를 40px 원으로 덮는 순간이 있었습니다. 그 자리를 지날 때만 거의 투명해집니다.
+     · 위치를 강제로 밀어내는 방식은 쓰지 않았습니다 — 제목이 화면 폭을 거의 다 써서
+       위/아래 띠로 갇히고(실측: 이동 31px/12초·계속 흐림) 오히려 「멈춘 쿠키」처럼 보였습니다.
+     · 화면의 「머리 제목」은 h1(첫 화면)과 `.section-head h2`(다른 화면의 큰 제목)뿐이라
+       이 둘만 봅니다 — 카드 제목·문단까지 보면 쿠키가 거의 늘 투명해집니다(실측). */
+  var CF_TEXT_SEL = 'h1, .section-head h2';
 
   function cfHidden() { try { return localStorage.getItem(CF_KEY) === '1'; } catch (e) { return false; } }
   function cfSetHidden(hide, quiet) {
@@ -2659,54 +2661,35 @@
     CFM.txAt = now;
     CFM.tx = cfTextBoxes();
   }
-  /* 글자 상자에 닿으면 가장 얕게 겹친 축으로 밀어내고 그 축의 속도만 뒤집습니다.
-     한 프레임에 최대 2px — 14~20px/s로 움직이는 쿠키가 벽에 닿는 순간은 0.4px 남짓이라
-     실제로는 미끄러지듯 옆으로 흐르고, 자리 이동·스크롤로 깊이 들어간 경우에만 천천히 빠져나옵니다. */
-  function cfSlideText(instant) {
+  /* 지금 제목(h1·h2) 위에 걸쳐 있나 — 걸친 동안은 거의 투명하게 두어 글자를 가리지 않습니다.
+     켜짐/꺼짐 문턱을 다르게(면적 12% 이상 켜짐 · 0이면 꺼짐) 두어 경계에서 깜빡이지 않습니다. */
+  function cfCheckText(now) {
     if (!CF) return;
-    var tx = CFM.tx || [];
-    if (!tx.length) return;
-    var sz = cfSize(), m = 6, W = window.innerWidth || 0, H = window.innerHeight || 0;
-    for (var pass = 0; pass < 2; pass++) {
-      var moved = false;
-      for (var i = 0; i < tx.length; i++) {
-        var b = tx[i];
-        if (CFM.x + sz.w + m <= b.left || CFM.x - m >= b.right ||
-            CFM.y + sz.h + m <= b.top || CFM.y - m >= b.bottom) continue;
-        /* 제목 상자는 화면 폭을 거의 다 씁니다 — 좌우로 비켜설 자리가 없으면 위아래로 빠져나갑니다.
-           (좌우로만 밀면 화면 끝에 걸려 제목 위에 그대로 붙어 있게 됩니다. 실측으로 확인) */
-        var esc = [];
-        if (b.left - m - sz.w >= 0) esc.push({ d: (CFM.x + sz.w) - (b.left - m), ax: 'L' });
-        if (b.right + m + sz.w <= W) esc.push({ d: (b.right + m) - CFM.x, ax: 'R' });
-        if (b.top - m - sz.h >= 0) esc.push({ d: (CFM.y + sz.h) - (b.top - m), ax: 'T' });
-        if (b.bottom + m + sz.h <= H) esc.push({ d: (b.bottom + m) - CFM.y, ax: 'B' });
-        if (!esc.length) continue;               /* 어느 쪽으로도 못 비켜서면(화면을 덮는 상자) 그대로 둡니다 */
-        esc.sort(function (p, q) { return p.d - q.d; });
-        var min = instant ? esc[0].d : Math.min(esc[0].d, 2), ax = esc[0].ax;
-        if (ax === 'L') { CFM.x -= min; if (CFM.vx > 0) CFM.vx = -Math.abs(CFM.vx); }
-        else if (ax === 'R') { CFM.x += min; if (CFM.vx < 0) CFM.vx = Math.abs(CFM.vx); }
-        else if (ax === 'T') { CFM.y -= min; if (CFM.vy > 0) CFM.vy = -Math.abs(CFM.vy); }
-        else { CFM.y += min; if (CFM.vy < 0) CFM.vy = Math.abs(CFM.vy); }
-        moved = true;
-      }
-      /* 밀어낸 자리가 화면 밖으로 나가지 않게 */
-      if (CFM.x < 0) { CFM.x = 0; CFM.vx = Math.abs(CFM.vx); }
-      if (CFM.x > W - sz.w) { CFM.x = Math.max(0, W - sz.w); CFM.vx = -Math.abs(CFM.vx); }
-      if (CFM.y < 0) { CFM.y = 0; CFM.vy = Math.abs(CFM.vy); }
-      if (CFM.y > H - sz.h) { CFM.y = Math.max(0, H - sz.h); CFM.vy = -Math.abs(CFM.vy); }
-      if (!moved) break;
-    }
-  }
-  /* 지금 글자 위에 걸쳐 있나 — 걸친 동안만 살짝 옅게(설계: 완전히 사라지지 않음) */
-  function cfCheckText() {
-    if (!CF) return;
-    var sz = cfSize(), over = false;
+    var sz = cfSize();
     var box = { left: CFM.x, top: CFM.y, right: CFM.x + sz.w, bottom: CFM.y + sz.h };
-    var tx = CFM.tx || [];
-    for (var i = 0; i < tx.length; i++) { if (cfHit(box, tx[i], 0)) { over = true; break; } }
+    var tx = CFM.tx || [], area = 0, hit = null, hitA = 0;
+    for (var i = 0; i < tx.length; i++) {
+      var ix = Math.min(box.right, tx[i].right) - Math.max(box.left, tx[i].left);
+      var iy = Math.min(box.bottom, tx[i].bottom) - Math.max(box.top, tx[i].top);
+      if (ix > 0 && iy > 0) { var a = ix * iy; area += a; if (a > hitA) { hitA = a; hit = tx[i]; } }
+    }
+    var full = sz.w * sz.h;
+    var over = CFM.tOver ? area > 0 : area > full * 0.12;
     if (over !== CFM.tOver) {
       CFM.tOver = over;
-      CF.classList.toggle('is-text', over);
+      CF.classList.toggle('is-title', over);
+    }
+    /* 제목 띠 안에서 가로로만 흐르면 오래 투명한 채로 머뭅니다 — 닿은 지 0.4초가 지나면
+       위/아래 가까운 쪽으로 살짝 비켜 갑니다(자리를 옮기지 않고 속도만).
+       hideT 는 「닿기 시작한 때」라서, 문턱 근처에서 켜짐/꺼짐이 흔들려도 멈추지 않습니다. */
+    if (area > 0) { if (!CFM.hideT) CFM.hideT = now || 1; } else { CFM.hideT = 0; }
+    if (area > 0 && hit && now && CFM.hideT && now - CFM.hideT > 400) {
+      var toTop = box.top - hit.top, toBottom = hit.bottom - (box.top + sz.h);
+      var sp = Math.hypot(CFM.vx, CFM.vy) || 16;
+      var dir = Math.abs(toTop) <= Math.abs(toBottom) ? -1 : 1;
+      CFM.vx = CFM.vx * 0.45;
+      CFM.vy = dir * Math.sqrt(Math.max(1, sp * sp - CFM.vx * CFM.vx));
+      CFM.hideT = now;
     }
   }
   function cfHit(a, b, m) {
@@ -2719,7 +2702,7 @@
   }
   /* 처음 자리 — 버튼·글자와 겹치지 않는 가장자리 높이를 고릅니다(움직이지 않는 설정·시작점). */
   function cfFindFree() {
-    var b = cfBounds(), blocks = cfBlocks().concat(cfTextBoxes());
+    var b = cfBounds(), blocks = cfBlocks();
     var sides = Math.random() < 0.5 ? ['left', 'right'] : ['right', 'left'];
     var ys = [];
     var prefA = Math.round(b.top + (b.bottom - b.top) * 0.25);
@@ -2804,9 +2787,9 @@
     else if (CFM.y >= b.bottom) { CFM.y = b.bottom; CFM.vy = -Math.abs(CFM.vy); cfNudge(); }
     CFM.rot += CFM.spin * dt;
     cfRefreshText(now);
-    cfSlideText();
     cfApplyPos();
-    if (now - CFM.chk > 180) { CFM.chk = now; cfCheckOver(); cfCheckText(); }
+    cfCheckText(now);                                /* 산수만 — 매 프레임 제목 위인지 확인 */
+    if (now - CFM.chk > 180) { CFM.chk = now; cfCheckOver(); }
     cfKick();
   }
   function cfKick() {
@@ -2843,14 +2826,12 @@
     CFM.over = false; CFM.overT = 0; CFM.clearT = 0;
     CF.classList.remove('is-over');
     cfRefreshText(0, true);
-    cfSlideText();
     cfApplyPos();
     cfCheckText();
     if (cfReduced()) {                            /* 움직임 최소화 — 제자리에 둡니다 */
       /* v3.127 — 제자리에 두는 설정에서도 제목과 겹치지 않아야 합니다.
          (처음 그릴 때 제목이 아직 없을 수 있어, 곧바로 한 번 + 0.9초마다 자리를 다시 맞춥니다) */
       cfRefreshText(0, true);
-      cfSlideText(true);
       cfApplyPos();
       cfCheckOver();
       cfCheckText();
@@ -2858,7 +2839,6 @@
         CFM.fixT = setInterval(function () {
           if (!CF || cfHidden()) return;
           cfRefreshText(0, true);
-          cfSlideText(true);
           cfApplyPos();
           cfCheckText();
         }, 900);

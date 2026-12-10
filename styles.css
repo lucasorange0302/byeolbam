@@ -5205,9 +5205,10 @@ body.bd-open { overflow: hidden; }
   transition: opacity .35s ease;
 }
 .cookie-float.is-over { opacity: .42; }
-/* v3.127 — 글자(제목·문단) 위에 걸친 순간은 조금 더 옅게. 움직임이 글자 상자를 미끄러져
-   지나가므로 이 상태는 잠깐만 남습니다(모션 최소화 설정에서는 제자리에 머물 수 있음). */
-.cookie-float.is-text:not(.is-over) { opacity: .55; }
+/* v3.127 — 화면 제목(h1·h2) 위를 지나는 순간은 거의 투명해져 글자를 가리지 않습니다.
+   (v3.126까지는 히어로 제목 위로 40px 원이 그대로 지나가 글자를 덮었습니다) */
+.cookie-float.is-title { opacity: .06; transition-duration: .1s; }
+.cookie-float.is-title .cookie-float-btn { pointer-events: none; cursor: default; }
 /* v3.89 — 제보 「흐려지지만 눌리긴 눌려」: 흐려진 동안에는 쿠키가 포인터를 받지 않아
    아래 버튼·입력칸이 그대로 눌립니다. */
 .cookie-float.is-over .cookie-float-btn { pointer-events: none; cursor: default; }
