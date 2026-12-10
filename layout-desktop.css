@@ -127,7 +127,15 @@ html[data-layout="desktop"] .live-panel {
   gap: 14px; padding: 16px;
 }
 html[data-layout="desktop"] .live-stage { grid-area: stage; aspect-ratio: 16 / 9; max-height: 64vh; }
-html[data-layout="desktop"] .tm-dock-live { grid-area: dock; margin: 0; }
+/* v3.129 — 넓은 화면에서 하늘 그림이 16:9 로 작게 남고 그 아래 시간 도크가 남는 높이를
+   다 먹어 **빈 검은 판**처럼 보이던 것을 고쳤습니다. 무대는 오른쪽 조작 열 높이에 맞춰
+   커지고(최대 72vh), 도크는 제 높이만 씁니다. 1150px 이하는 한 줄 배치라 16:9 그대로입니다. */
+@media (min-width: 1151px) {
+  html[data-layout="desktop"] .live-stage {
+    aspect-ratio: auto; align-self: stretch; max-height: 72vh; min-height: 320px;
+  }
+}
+html[data-layout="desktop"] .tm-dock-live { grid-area: dock; margin: 0; align-self: start; }
 html[data-layout="desktop"] .live-controls {
   grid-area: controls; margin-top: 0; align-self: start;
   grid-template-columns: 1fr; gap: 14px; padding: 14px;

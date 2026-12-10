@@ -1733,6 +1733,35 @@ body.red .live-comp-hint { border-color: rgba(255, 138, 92, .45); }
 .live-help { font-size: .72rem; color: var(--faint); margin: 0; line-height: 1.5; }
 .live-help b { color: var(--accent-2); }
 
+/* v3.129 — 「지금 볼 수 있는 것」: 지금 떠 있는 대상 중 쉬운 것부터, 누르면 그 방향으로 */
+.live-best {
+  margin-top: 10px; padding: 11px 12px 12px; border-radius: 14px;
+  border: 1px solid var(--border); background: rgba(255, 255, 255, .035);
+}
+.lb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.lb-ttl { font-size: .76rem; font-weight: 700; color: var(--text); letter-spacing: .01em; }
+.lb-note { font-size: .68rem; color: var(--faint); font-variant-numeric: tabular-nums; text-align: right; }
+.lb-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.lb-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px;
+  border-radius: 99px; border: 1px solid var(--border-hi); background: rgba(255, 255, 255, .05);
+  color: var(--text); font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+.lb-chip .lb-ico { font-size: .92rem; line-height: 1; }
+.lb-chip b { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lb-chip.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.lb-chip:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .lb-chip:hover { border-color: var(--accent-2); background: rgba(255, 255, 255, .09); }
+}
+.lb-empty { font-size: .74rem; color: var(--faint); line-height: 1.5; }
+.lb-empty b { color: var(--accent-2); }
+@media (max-width: 420px) {
+  .live-best { padding: 10px 10px 11px; }
+  .lb-chip { font-size: .74rem; padding: 5px 10px; min-height: 34px; }
+}
+
 /* ------------------------------------------------------------- 인스펙터 */
 .sky-inspector:empty { display: none; }
 .sky-inspector {
@@ -6145,3 +6174,83 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
 /* v3.122 — 통합 도감 검색창: 브라우저 기본 지우기(×) 대신 우리 버튼 하나만 보이게 */
 .search-box input[type="search"]::-webkit-search-cancel-button,
 .search-box input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+
+/* =========================================================================
+   v3.129 — 📢 공지사항 · 업데이트 기록
+   버전별 기록을 카드 한 장씩. 최신 카드에 「최신」 배지, 카드를 누르면 펼침.
+   ========================================================================= */
+.nt-hero { max-width: 720px; }
+.nt-stats {
+  margin: 10px 0 0; font-size: .82rem; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.nt-stats b { color: var(--accent-2); font-weight: 700; }
+.nt-tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; align-items: center; }
+.nt-search {
+  display: flex; align-items: center; gap: 8px; flex: 1 1 280px; min-width: 220px;
+  padding: 0 14px; min-height: 46px; border-radius: 13px;
+  background: rgba(255, 255, 255, .045); border: 1px solid var(--border);
+}
+.nt-search:focus-within { border-color: var(--border-hi); background: rgba(255, 255, 255, .07); }
+.nt-search-ico { font-size: .9rem; opacity: .8; }
+.nt-search input {
+  flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--text);
+  font: inherit; font-size: .86rem; padding: 11px 0;
+}
+.nt-search input::placeholder { color: var(--faint); }
+.nt-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.nt-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.nt-chip {
+  border: 1px solid var(--border); background: rgba(255, 255, 255, .035);
+  color: var(--muted); border-radius: 99px; padding: 8px 14px; min-height: 40px;
+  font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.nt-chip.is-on { background: var(--accent-2-soft); color: var(--accent-2); border-color: var(--border-hi); }
+@media (hover: hover) and (pointer: fine) {
+  .nt-chip:hover { color: var(--text); border-color: var(--border-hi); }
+}
+
+.nt-list { display: grid; gap: 10px; }
+.nt-card {
+  display: grid; gap: 8px; padding: 14px 16px 14px; border-radius: 16px;
+  background: var(--card-grad, rgba(255, 255, 255, .035));
+  border: 1px solid var(--border); cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nt-card:hover { border-color: var(--border-hi); }
+}
+.nt-card:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.nt-card.is-latest { border-color: rgba(255, 212, 121, .38); background: linear-gradient(160deg, rgba(255, 212, 121, .07), rgba(255, 255, 255, .02)); }
+.nt-card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nt-ver {
+  font-size: .74rem; font-weight: 800; letter-spacing: .02em; color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.nt-badge {
+  font-size: .62rem; font-weight: 800; padding: 2px 8px; border-radius: 99px;
+  background: rgba(255, 212, 121, .16); color: #ffd479; border: 1px solid rgba(255, 212, 121, .4);
+}
+.nt-date { margin-left: auto; font-size: .72rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+.nt-title { margin: 0; font-size: .92rem; line-height: 1.45; font-weight: 700; color: var(--text); }
+.nt-pts { margin: 2px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.nt-pts li { font-size: .8rem; line-height: 1.55; color: var(--muted); }
+.nt-pts li::marker { color: var(--accent-2); }
+.nt-more {
+  justify-self: start; margin-top: 2px; padding: 4px 2px; border: 0; background: none;
+  color: var(--accent-2); font: inherit; font-size: .76rem; font-weight: 700; cursor: pointer;
+}
+.nt-more:hover { text-decoration: underline; }
+.nt-empty { margin: 6px 0; font-size: .84rem; color: var(--faint); line-height: 1.6; }
+.nt-foot { margin: 16px 0 0; font-size: .74rem; color: var(--faint); line-height: 1.6; }
+
+body.red .nt-badge { background: rgba(255, 106, 61, .16); color: #ff9f7a; border-color: rgba(255, 120, 80, .45); }
+body.red .nt-card.is-latest { border-color: rgba(255, 138, 92, .45); background: linear-gradient(160deg, rgba(255, 106, 61, .08), rgba(255, 255, 255, .02)); }
+
+@media (max-width: 480px) {
+  .nt-card { padding: 12px 13px; }
+  .nt-title { font-size: .87rem; }
+  .nt-pts li { font-size: .77rem; }
+  .nt-chip { padding: 7px 12px; min-height: 38px; font-size: .74rem; }
+}

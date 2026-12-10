@@ -7,7 +7,7 @@
    ========================================================================= */
 (function () {
   var VIEWS = ['live', 'today', 'skymap', 'catalog', 'spacearchive', 'mysky', 'board', 'mypage', 'calendar',
-    'sites', 'lab', 'guide', 'science', 'learn', 'records', 'news', 'plan', 'manual'];
+    'sites', 'lab', 'guide', 'science', 'learn', 'records', 'news', 'notices', 'plan', 'manual'];
   var META = {
     live: ['🧭', '라이브 하늘', '지금 이 방향의 하늘'],
     today: ['🌙', '오늘 밤', '관측 지수 · 구름 · 행성'],
@@ -25,6 +25,7 @@
     learn: ['🎓', '학습관', '교육과정 · 실험 · 천문학사'],
     records: ['🏆', '최고 기록관', '제일 큰 것 · 제일 밝은 것'],
     news: ['📰', '뉴스', '천문학 · 우주탐사'],
+    notices: ['📢', '공지사항', '버전별 업데이트 기록'],
     plan: ['✅', '준비 · 기록', '체크리스트 · 관측 로그'],
     manual: ['📘', '사용 설명서', '기능 안내 · 버튼 조작 사전']
   };
@@ -33,6 +34,7 @@
     constellations: 'catalog', spacearchive: 'spacearchive', mysky: 'mysky', board: 'board', mypage: 'mypage', calendar: 'calendar',
     sites: 'sites', lab: 'lab', guide: 'guide', glossary: 'guide',
     science: 'science', learn: 'learn', records: 'records', news: 'news', plan: 'plan', plan_: 'plan',
+    notices: 'notices', changelog: 'notices', updates: 'notices',
     manual: 'manual'
   };
   var DEFAULT = 'live';

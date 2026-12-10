@@ -8018,7 +8018,11 @@
   /* v3.128 — 2026-12-10 22시 야간 대규모 업데이트: 관측 명소 「오늘 밤 구름」 배지·
      「오늘 밤 맑은 순」 정렬(Bortle·거리만으로 고르던 것을 그 밤 날씨와 함께 고르게),
      거리 상시 표시, Bortle 등급 이름 바로잡기(암천 → 암흑 하늘). */
-  const APP_PATCH = '38';
+  /* v3.129 — 2026-12-11 00시 야간 대규모 업데이트: 라이브 하늘 「지금 볼 수 있는 것」 —
+     지금 이 시각·이 자리에서 지평선 위에 있는 대상 중 **쉬운 것부터**(달 → 유성우 → 행성 →
+     성운·성단) 최대 4개를 골라 칩으로 보여 주고, 누르면 그 방향으로 시선이 돕니다.
+     밤에는 해가 떠 있으면 낮 안내로 바꾸고, 시각을 옮기면 같은 규칙으로 다시 고릅니다. */
+  const APP_PATCH = '39';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -10856,6 +10860,112 @@
   }
 
   /* ======================================================================
+     v3.129 — 「지금 볼 수 있는 것」 (라이브 하늘 화면)
+     밖에 나가 폰을 든 사람의 첫 질문은 “무엇을 보지?”입니다. 지금 이 시각·이 자리에서
+     지평선 위에 있는 대상만 **쉬운 것부터**(달 → 유성우 → 행성 → 성운·성단) 최대 4개 골라
+     칩으로 보여 주고, 누르면 그 방향으로 시선이 돌아갑니다. 시각을 바꾸면 같은 규칙으로 다시 고릅니다.
+     ====================================================================== */
+  function liveBestIcon(o) {
+    const t = String(o.type || '');
+    if (t === '위성') return '🌕';
+    if (t === '행성') return '🪐';
+    if (t === '유성우') return '☄️';
+    if (/성단|성운|은하|성군|잔해/.test(t)) return '✨';
+    return '⭐';
+  }
+
+  function liveBestPicks(c, jd) {
+    const lat = state.site.lat, lon = state.site.lon;
+    const moonB = [], planets = [], dso = [], stars = [], meteors = [];
+    D.catalog.forEach(function (o) {
+      if (o.dynamic === 'sun') return;
+      if (!o.dynamic && o.group !== 'meteor' && o.equip > 1) return;   // 맨눈으로 볼 수 있는 것만
+      const pos = objectPosition(o, jd, lat, lon);
+      const hor = pos && pos.hor ? pos.hor : null;
+      const alt = hor ? hor.alt : -90;
+      const one = { id: o.id, name: o.name, type: o.type, group: o.group, alt: alt, az: hor ? hor.az : 0 };
+      if (o.dynamic === 'moon') { if (alt >= 5) moonB.push(one); return; }
+      if (o.dynamic) { if (alt >= 8 && pos.mag <= 2.5) { one.mag = pos.mag; planets.push(one); } return; }
+      if (o.group === 'meteor') {
+        const mi = meteorInfo(o, state.dateStr);
+        /* 복사점이 낮으면 유성은 거의 보이지 않습니다(도감 추천과 같은 기준 20°). */
+        if (mi && mi.active && alt >= 20) { one.days = mi.daysToPeak; one.zhr = mi.zhr; meteors.push(one); }
+        return;
+      }
+      if (o.group === 'dso') {
+        if (alt >= 15 && o.mag <= 4.5) { one.mag = o.mag; dso.push(one); }
+        return;
+      }
+      /* 별 — 성운·성단을 다 채우고도 자리가 남을 때만(밝은 별 2등급까지). */
+      if (alt >= 20 && o.mag <= 2) { one.mag = o.mag; stars.push(one); }
+    });
+    const byMag = function (a, b) { return (a.mag - b.mag) || (b.alt - a.alt); };
+    planets.sort(byMag);
+    dso.sort(byMag);
+    stars.sort(byMag);
+    meteors.sort(function (a, b) { return Math.abs(a.days) - Math.abs(b.days); });
+
+    const sunAlt = A.equatorialToHorizontal(c.sun.raH, c.sun.decD, lat, lon, jd).alt;
+    const moonAlt = A.equatorialToHorizontal(c.moonPos.raH, c.moonPos.decD, lat, lon, jd).alt;
+    const moonWash = c.phase.illum >= 0.6 && moonAlt > 10;    // 달이 밝으면 성운·성단은 흐려 보입니다
+    const picks = moonB.slice(0, 1).concat(
+      meteors.slice(0, Math.abs(meteors.length ? meteors[0].days : 99) <= 5 ? 1 : 0),
+      planets.slice(0, 2), dso.slice(0, moonWash ? 1 : 2), stars.slice(0, 2)).slice(0, 4);
+    return { sunAlt: sunAlt, moonWash: moonWash, picks: picks };
+  }
+
+  function renderLiveBest(c, jdArg) {
+    const box = $('#liveBest'), row = $('#liveBestRow'), note = $('#liveBestNote');
+    if (!box || !row) return;
+    c = c || state.last || computeNight();
+    const jd = jdArg == null ? c.jd : jdArg;
+    const r = liveBestPicks(c, jd);
+    state.liveBest = r.picks;
+    box.hidden = false;
+    if (r.sunAlt > -6) {                       // 해가 떠 있으면 별은 보이지 않습니다
+      note.textContent = '낮';
+      row.innerHTML = '<span class="lb-empty">지금은 낮이라 별이 보이지 않습니다 — <b>🕒 시각</b>에서 밤으로 바꾸면 여기에 볼 것이 나옵니다.</span>';
+      return;
+    }
+    if (!r.picks.length) {
+      note.textContent = '';
+      row.innerHTML = '<span class="lb-empty">지금 지평선 위에 맨눈으로 볼 만한 대상이 없습니다 — 시각을 옮겨 보세요.</span>';
+      return;
+    }
+    note.textContent = r.moonWash ? '달이 밝아 성운·성단은 흐려요' : '쉬운 것부터';
+    const cur = state.follow ? String(state.follow.key) : '';
+    row.innerHTML = r.picks.map(function (p) {
+      const when = p.group === 'meteor'
+        ? (p.days === 0 ? '오늘 극대' : (p.days > 0 ? '극대 D-' + p.days : '극대 지남'))
+        : dirName(p.az) + ' ' + Math.round(p.alt) + '°';
+      const tip = p.group === 'meteor'
+        ? '유성우 복사점이 ' + dirName(p.az) + ' ' + Math.round(p.alt) + '°입니다 — 복사점만 보지 말고 하늘 전체를 넓게 보세요.'
+        : p.name + ' 방향으로 라이브 하늘을 돌립니다';
+      return '<button class="lb-chip' + (cur === p.id ? ' is-on' : '') + '" type="button" data-lb="' + esc(p.id) +
+        '" title="' + esc(tip) + '"><span class="lb-ico" aria-hidden="true">' + liveBestIcon(p) + '</span>' +
+        esc(p.name) + ' <b>' + esc(when) + '</b></button>';
+    }).join('');
+    $$('#liveBestRow .lb-chip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const id = b.getAttribute('data-lb');
+        const pick = (state.liveBest || []).filter(function (x) { return x.id === id; })[0];
+        aimObject(id);
+        /* 유성우는 복사점을 보는 것이 아니라 하늘 전체를 보는 관측입니다 — 누른 뒤에 한 줄 더. */
+        if (pick && pick.group === 'meteor') {
+          toast('복사점이 ' + dirName(pick.az) + ' ' + Math.round(pick.alt) + '°입니다 — 유성은 복사점만 보지 말고 하늘 전체를 넓게 보세요.');
+        }
+        $$('#liveBestRow .lb-chip').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+        /* 폰에서는 조작 시트가 하늘을 반쯤 덮고 있어, 고른 뒤에는 접어 하늘이 보이게 합니다. */
+        const panel = document.querySelector('#live .live-panel');
+        if (panel && panel.classList.contains('is-controls-open')) {
+          const cl = document.querySelector('#liveControls .lc-close');
+          if (cl) cl.click();
+        }
+      });
+    });
+  }
+
+  /* ======================================================================
      ③ 밤하늘 타임랩스 (일몰 → 일출)
      ====================================================================== */
   let playRaf = null, playLast = 0, playRenderTs = 0, playDrawJd = null;
@@ -10910,7 +11020,14 @@
         : '시간 흐르는 중 · ' + tmSpeedText(state.tmSpeed);
       if (pl.textContent !== t) pl.textContent = t;
     }
+    /* v3.129 — 재생으로 시각이 흐르면 「지금 볼 수 있는 것」도 따라 바뀝니다.
+       매 프레임 다시 고르면 무겁고(도감 2,589종), 2초에 한 번이면 충분합니다. */
+    if (Date.now() - liveBestPaintTs > 2000) {
+      liveBestPaintTs = Date.now();
+      renderLiveBest(state.last, jd);
+    }
   }
+  let liveBestPaintTs = 0;
 
   function nightWindow() {
     const c = state.last || computeNight();
@@ -12244,6 +12361,7 @@
     renderPlanets(c);
     renderSkyMap(c);
     renderLiveSync(c);
+    renderLiveBest(c);
     renderInspector();
     updateTmBar();
     syncLiveTimeCard();
@@ -13614,6 +13732,8 @@
     darkPlan: darkPlan,
     state: state,
     live: live,
+    /* v3.129 — 라이브 하늘 「지금 볼 수 있는 것」 목록(검증용). */
+    liveBest: function () { return state.liveBest || []; },
     /* 검증용 — 수동 시선 값을 바꾼 뒤 화면·HUD 를 한 번 다시 그립니다. */
     redrawLive: function () { liveDirty = true; kickLive(); },
     version: D.meta.version,

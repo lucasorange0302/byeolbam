@@ -217,6 +217,10 @@
               <span class="mi-ico" aria-hidden="true">📰</span>
               <span class="mi-txt"><b>우주·천문 뉴스</b><small>최신 관측 · 로켓 발사 소식</small></span>
             </a>
+            <a href="#notices" class="more-item" role="menuitem">
+              <span class="mi-ico" aria-hidden="true">📢</span>
+              <span class="mi-txt"><b>공지사항 · 업데이트 기록</b><small>버전별로 무엇이 달라졌나</small></span>
+            </a>
           </div>
           <div class="more-group" role="group" aria-label="입문과 학습">
             <p class="more-title"><span aria-hidden="true">📖</span> 입문 · 학습</p>
@@ -277,7 +281,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.128</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.129</p>
         </div>
       </div>
     </div>
@@ -696,6 +700,14 @@
     </div>
 
       <div class="live-controls" id="liveControls">
+        <!-- v3.129 — 지금 이 시각 하늘에서 볼 수 있는 것: 쉬운 것부터 골라 누르면 그 방향으로 시선이 돕니다 -->
+        <div class="live-best" id="liveBest" hidden>
+          <div class="lb-head">
+            <span class="lb-ttl">🔭 지금 볼 수 있는 것</span>
+            <span class="lb-note" id="liveBestNote">쉬운 것부터</span>
+          </div>
+          <div class="lb-row" id="liveBestRow"></div>
+        </div>
         <!-- v3.91 — 🧭 자이로 우선(나침반 고정) · 추적 중 좌우 드래그 방위 맞추기 · 센서 원시값 -->
         <div class="live-opt-card" id="liveOptCard">
           <div class="lo-head">
@@ -762,7 +774,7 @@
       <div class="live-foot">
         <div class="live-day-hint" id="liveDayHint" hidden>지금은 낮입니다 — 별은 밤에 보입니다. <b class="ldh-key">🕒 시각</b>에서 밤으로 바꿔 보세요.</div>
         <div class="live-inview" id="liveInView"></div>
-        <p class="live-help" id="liveHelp">드래그·터치로 둘러보고, <b>북/동/남/서/천정</b> 버튼으로 한 번에 회전할 수 있습니다. 센서 연동은 보안 연결에서만 동작하며(iOS는 권한 허용 필요) 통신이 막힌 환경에서는 드래그·버튼으로 둘러보세요.</p>
+        <p class="live-help" id="liveHelp">드래그하거나 <b>북·동·남·서·천정</b> 버튼으로 돌려 보세요. 센서는 보안 연결에서만 동작합니다(iOS는 권한 허용 필요).</p>
       </div>
     </div>
   </div>
@@ -1597,7 +1609,31 @@
   </div>
 </section>
 
-<!-- ===================== 16. 사용 설명서 ===================== -->
+<!-- ===================== 16. 공지사항 · 업데이트 기록 ===================== -->
+<section class="section" id="notices" data-view="notices">
+  <div class="wrap">
+    <div class="section-head nt-hero">
+      <p class="eyebrow">📢 공지사항</p>
+      <h2>PARALLAX는 <span class="grad">매일 밤</span> 조금씩 자랍니다</h2>
+      <p class="section-sub">2026년 11월 26일 문을 연 뒤로 무엇이 달라졌는지 <b>버전별로</b> 적었습니다. 최신이 맨 위이고, 카드를 누르면 그 판에서 바뀐 것이 펼쳐집니다.</p>
+      <p class="nt-stats" id="ntStats" aria-live="polite">불러오는 중…</p>
+    </div>
+
+    <div class="nt-tools">
+      <label class="nt-search">
+        <span class="nt-search-ico" aria-hidden="true">🔎</span>
+        <input type="search" id="ntQuery" placeholder="버전 · 날짜 · 기능으로 찾기"
+               aria-label="업데이트 기록 검색" autocomplete="off">
+      </label>
+      <div class="nt-filters" id="ntFilters" role="group" aria-label="업데이트 기록 거르기"></div>
+    </div>
+
+    <div class="nt-list" id="ntList" aria-live="polite"></div>
+    <p class="nt-foot">이 기록은 사이트의 업데이트 문서(README.md)에서 자동으로 만듭니다 — 새 판이 나올 때마다 함께 늘어납니다.</p>
+  </div>
+</section>
+
+<!-- ===================== 16-B. 사용 설명서 ===================== -->
 <section class="section section-alt" id="manual" data-view="manual">
   <div class="wrap">
     <div class="section-head mn-head">
@@ -1733,6 +1769,11 @@
             <span class="mn-row-txt"><b>우주 뉴스</b><small>관측 · 로켓 발사 소식</small></span>
             <span class="mn-row-go" aria-hidden="true">→</span>
           </a>
+          <a class="mn-row" href="#notices">
+            <span class="mn-row-ico" aria-hidden="true">📢</span>
+            <span class="mn-row-txt"><b>공지사항 · 업데이트 기록</b><small>버전별로 무엇이 달라졌나</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
         </div>
         <div class="mn-cat">
           <p class="mn-cat-head"><span aria-hidden="true">✨</span> 편의 기능</p>
@@ -1756,7 +1797,7 @@
     </div>
 
     <div class="mn-block">
-      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">4</span>버튼 &amp; 제스처 조작 사전 <small>라이브 14 · 지도 6 · 공통 9</small></h3>
+      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">4</span>버튼 &amp; 제스처 조작 사전 <small>라이브 15 · 지도 6 · 공통 9</small></h3>
 
       <div class="op-legend" role="list" aria-label="제스처 한눈에">
         <span class="op-legend-item" role="listitem"><span class="op-g" aria-hidden="true">👆</span><b>한 손가락</b> 둘러보기 · 방위 보정</span>
@@ -1767,7 +1808,7 @@
 
       <div class="op-cats">
         <div class="op-cat op-cat-live">
-          <p class="op-cat-head"><span aria-hidden="true">🔭</span>라이브 뷰 <span class="op-cat-n">14</span></p>
+          <p class="op-cat-head"><span aria-hidden="true">🔭</span>라이브 뷰 <span class="op-cat-n">15</span></p>
           <ul class="op-list">
             <li class="op-item">
               <span class="op-keys"><kbd>🧭 추적</kbd></span>
@@ -1807,7 +1848,11 @@
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>⚙ 조작</kbd></span>
-              <span class="op-txt"><b>센서 세부 설정</b><span>나침반 자동 보정 · 자북 편각 자동 보정 · 센서 원시값(α β γ) 진단까지.</span></span>
+              <span class="op-txt"><b>센서 세부 설정 · 지금 볼 것</b><span>맨 위에 「지금 볼 수 있는 것」(지금 떠 있는 대상을 쉬운 것부터) · 나침반 자동 보정 · 자북 편각 자동 보정 · 센서 원시값(α β γ) 진단까지.</span></span>
+            </li>
+            <li class="op-item">
+              <span class="op-keys"><kbd>🔭 지금 볼 수 있는 것</kbd></span>
+              <span class="op-txt"><b>쉬운 것부터 한 번에 찾기</b><span>이 시각·이 자리에서 지평선 위에 있는 달·유성우·행성·성운·성단 중 최대 4개를 곱라 보여 줍니다. 누르면 그 방향으로 시선이 돌고 찾기 안내가 켜집니다.</span></span>
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>🛰</kbd><kbd>🔭</kbd></span>
@@ -2004,6 +2049,8 @@
 <script src="quiz.js"></script>
 <script src="records.js"></script>
 <script src="news.js"></script>
+<script src="data-notices.js"></script>
+<script src="notices.js"></script>
 <script src="feedback.js"></script>
 <script src="views.js"></script>
 <script src="pwa.js"></script>

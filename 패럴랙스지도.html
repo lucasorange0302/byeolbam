@@ -1804,6 +1804,35 @@ body.red .live-comp-hint { border-color: rgba(255, 138, 92, .45); }
 .live-help { font-size: .72rem; color: var(--faint); margin: 0; line-height: 1.5; }
 .live-help b { color: var(--accent-2); }
 
+/* v3.129 — 「지금 볼 수 있는 것」: 지금 떠 있는 대상 중 쉬운 것부터, 누르면 그 방향으로 */
+.live-best {
+  margin-top: 10px; padding: 11px 12px 12px; border-radius: 14px;
+  border: 1px solid var(--border); background: rgba(255, 255, 255, .035);
+}
+.lb-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.lb-ttl { font-size: .76rem; font-weight: 700; color: var(--text); letter-spacing: .01em; }
+.lb-note { font-size: .68rem; color: var(--faint); font-variant-numeric: tabular-nums; text-align: right; }
+.lb-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.lb-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 12px;
+  border-radius: 99px; border: 1px solid var(--border-hi); background: rgba(255, 255, 255, .05);
+  color: var(--text); font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+.lb-chip .lb-ico { font-size: .92rem; line-height: 1; }
+.lb-chip b { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lb-chip.is-on { border-color: var(--accent); background: var(--accent-soft); }
+.lb-chip:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .lb-chip:hover { border-color: var(--accent-2); background: rgba(255, 255, 255, .09); }
+}
+.lb-empty { font-size: .74rem; color: var(--faint); line-height: 1.5; }
+.lb-empty b { color: var(--accent-2); }
+@media (max-width: 420px) {
+  .live-best { padding: 10px 10px 11px; }
+  .lb-chip { font-size: .74rem; padding: 5px 10px; min-height: 34px; }
+}
+
 /* ------------------------------------------------------------- 인스펙터 */
 .sky-inspector:empty { display: none; }
 .sky-inspector {
@@ -6217,6 +6246,86 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
 .search-box input[type="search"]::-webkit-search-cancel-button,
 .search-box input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
 
+/* =========================================================================
+   v3.129 — 📢 공지사항 · 업데이트 기록
+   버전별 기록을 카드 한 장씩. 최신 카드에 「최신」 배지, 카드를 누르면 펼침.
+   ========================================================================= */
+.nt-hero { max-width: 720px; }
+.nt-stats {
+  margin: 10px 0 0; font-size: .82rem; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.nt-stats b { color: var(--accent-2); font-weight: 700; }
+.nt-tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; align-items: center; }
+.nt-search {
+  display: flex; align-items: center; gap: 8px; flex: 1 1 280px; min-width: 220px;
+  padding: 0 14px; min-height: 46px; border-radius: 13px;
+  background: rgba(255, 255, 255, .045); border: 1px solid var(--border);
+}
+.nt-search:focus-within { border-color: var(--border-hi); background: rgba(255, 255, 255, .07); }
+.nt-search-ico { font-size: .9rem; opacity: .8; }
+.nt-search input {
+  flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--text);
+  font: inherit; font-size: .86rem; padding: 11px 0;
+}
+.nt-search input::placeholder { color: var(--faint); }
+.nt-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.nt-filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.nt-chip {
+  border: 1px solid var(--border); background: rgba(255, 255, 255, .035);
+  color: var(--muted); border-radius: 99px; padding: 8px 14px; min-height: 40px;
+  font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.nt-chip.is-on { background: var(--accent-2-soft); color: var(--accent-2); border-color: var(--border-hi); }
+@media (hover: hover) and (pointer: fine) {
+  .nt-chip:hover { color: var(--text); border-color: var(--border-hi); }
+}
+
+.nt-list { display: grid; gap: 10px; }
+.nt-card {
+  display: grid; gap: 8px; padding: 14px 16px 14px; border-radius: 16px;
+  background: var(--card-grad, rgba(255, 255, 255, .035));
+  border: 1px solid var(--border); cursor: pointer;
+  transition: border-color .15s ease, background .15s ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nt-card:hover { border-color: var(--border-hi); }
+}
+.nt-card:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.nt-card.is-latest { border-color: rgba(255, 212, 121, .38); background: linear-gradient(160deg, rgba(255, 212, 121, .07), rgba(255, 255, 255, .02)); }
+.nt-card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nt-ver {
+  font-size: .74rem; font-weight: 800; letter-spacing: .02em; color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.nt-badge {
+  font-size: .62rem; font-weight: 800; padding: 2px 8px; border-radius: 99px;
+  background: rgba(255, 212, 121, .16); color: #ffd479; border: 1px solid rgba(255, 212, 121, .4);
+}
+.nt-date { margin-left: auto; font-size: .72rem; color: var(--faint); font-variant-numeric: tabular-nums; }
+.nt-title { margin: 0; font-size: .92rem; line-height: 1.45; font-weight: 700; color: var(--text); }
+.nt-pts { margin: 2px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.nt-pts li { font-size: .8rem; line-height: 1.55; color: var(--muted); }
+.nt-pts li::marker { color: var(--accent-2); }
+.nt-more {
+  justify-self: start; margin-top: 2px; padding: 4px 2px; border: 0; background: none;
+  color: var(--accent-2); font: inherit; font-size: .76rem; font-weight: 700; cursor: pointer;
+}
+.nt-more:hover { text-decoration: underline; }
+.nt-empty { margin: 6px 0; font-size: .84rem; color: var(--faint); line-height: 1.6; }
+.nt-foot { margin: 16px 0 0; font-size: .74rem; color: var(--faint); line-height: 1.6; }
+
+body.red .nt-badge { background: rgba(255, 106, 61, .16); color: #ff9f7a; border-color: rgba(255, 120, 80, .45); }
+body.red .nt-card.is-latest { border-color: rgba(255, 138, 92, .45); background: linear-gradient(160deg, rgba(255, 106, 61, .08), rgba(255, 255, 255, .02)); }
+
+@media (max-width: 480px) {
+  .nt-card { padding: 12px 13px; }
+  .nt-title { font-size: .87rem; }
+  .nt-pts li { font-size: .77rem; }
+  .nt-chip { padding: 7px 12px; min-height: 38px; font-size: .74rem; }
+}
+
 </style>
 <!-- 홈 화면 설치(PWA) -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -6630,6 +6739,10 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
               <span class="mi-ico" aria-hidden="true">📰</span>
               <span class="mi-txt"><b>우주·천문 뉴스</b><small>최신 관측 · 로켓 발사 소식</small></span>
             </a>
+            <a href="#notices" class="more-item" role="menuitem">
+              <span class="mi-ico" aria-hidden="true">📢</span>
+              <span class="mi-txt"><b>공지사항 · 업데이트 기록</b><small>버전별로 무엇이 달라졌나</small></span>
+            </a>
           </div>
           <div class="more-group" role="group" aria-label="입문과 학습">
             <p class="more-title"><span aria-hidden="true">📖</span> 입문 · 학습</p>
@@ -6690,7 +6803,7 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.128</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.129</p>
         </div>
       </div>
     </div>
@@ -7109,6 +7222,14 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
     </div>
 
       <div class="live-controls" id="liveControls">
+        <!-- v3.129 — 지금 이 시각 하늘에서 볼 수 있는 것: 쉬운 것부터 골라 누르면 그 방향으로 시선이 돕니다 -->
+        <div class="live-best" id="liveBest" hidden>
+          <div class="lb-head">
+            <span class="lb-ttl">🔭 지금 볼 수 있는 것</span>
+            <span class="lb-note" id="liveBestNote">쉬운 것부터</span>
+          </div>
+          <div class="lb-row" id="liveBestRow"></div>
+        </div>
         <!-- v3.91 — 🧭 자이로 우선(나침반 고정) · 추적 중 좌우 드래그 방위 맞추기 · 센서 원시값 -->
         <div class="live-opt-card" id="liveOptCard">
           <div class="lo-head">
@@ -7175,7 +7296,7 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
       <div class="live-foot">
         <div class="live-day-hint" id="liveDayHint" hidden>지금은 낮입니다 — 별은 밤에 보입니다. <b class="ldh-key">🕒 시각</b>에서 밤으로 바꿔 보세요.</div>
         <div class="live-inview" id="liveInView"></div>
-        <p class="live-help" id="liveHelp">드래그·터치로 둘러보고, <b>북/동/남/서/천정</b> 버튼으로 한 번에 회전할 수 있습니다. 센서 연동은 보안 연결에서만 동작하며(iOS는 권한 허용 필요) 통신이 막힌 환경에서는 드래그·버튼으로 둘러보세요.</p>
+        <p class="live-help" id="liveHelp">드래그하거나 <b>북·동·남·서·천정</b> 버튼으로 돌려 보세요. 센서는 보안 연결에서만 동작합니다(iOS는 권한 허용 필요).</p>
       </div>
     </div>
   </div>
@@ -8010,7 +8131,31 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
   </div>
 </section>
 
-<!-- ===================== 16. 사용 설명서 ===================== -->
+<!-- ===================== 16. 공지사항 · 업데이트 기록 ===================== -->
+<section class="section" id="notices" data-view="notices">
+  <div class="wrap">
+    <div class="section-head nt-hero">
+      <p class="eyebrow">📢 공지사항</p>
+      <h2>PARALLAX는 <span class="grad">매일 밤</span> 조금씩 자랍니다</h2>
+      <p class="section-sub">2026년 11월 26일 문을 연 뒤로 무엇이 달라졌는지 <b>버전별로</b> 적었습니다. 최신이 맨 위이고, 카드를 누르면 그 판에서 바뀐 것이 펼쳐집니다.</p>
+      <p class="nt-stats" id="ntStats" aria-live="polite">불러오는 중…</p>
+    </div>
+
+    <div class="nt-tools">
+      <label class="nt-search">
+        <span class="nt-search-ico" aria-hidden="true">🔎</span>
+        <input type="search" id="ntQuery" placeholder="버전 · 날짜 · 기능으로 찾기"
+               aria-label="업데이트 기록 검색" autocomplete="off">
+      </label>
+      <div class="nt-filters" id="ntFilters" role="group" aria-label="업데이트 기록 거르기"></div>
+    </div>
+
+    <div class="nt-list" id="ntList" aria-live="polite"></div>
+    <p class="nt-foot">이 기록은 사이트의 업데이트 문서(README.md)에서 자동으로 만듭니다 — 새 판이 나올 때마다 함께 늘어납니다.</p>
+  </div>
+</section>
+
+<!-- ===================== 16-B. 사용 설명서 ===================== -->
 <section class="section section-alt" id="manual" data-view="manual">
   <div class="wrap">
     <div class="section-head mn-head">
@@ -8146,6 +8291,11 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
             <span class="mn-row-txt"><b>우주 뉴스</b><small>관측 · 로켓 발사 소식</small></span>
             <span class="mn-row-go" aria-hidden="true">→</span>
           </a>
+          <a class="mn-row" href="#notices">
+            <span class="mn-row-ico" aria-hidden="true">📢</span>
+            <span class="mn-row-txt"><b>공지사항 · 업데이트 기록</b><small>버전별로 무엇이 달라졌나</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
         </div>
         <div class="mn-cat">
           <p class="mn-cat-head"><span aria-hidden="true">✨</span> 편의 기능</p>
@@ -8169,7 +8319,7 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
     </div>
 
     <div class="mn-block">
-      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">4</span>버튼 &amp; 제스처 조작 사전 <small>라이브 14 · 지도 6 · 공통 9</small></h3>
+      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">4</span>버튼 &amp; 제스처 조작 사전 <small>라이브 15 · 지도 6 · 공통 9</small></h3>
 
       <div class="op-legend" role="list" aria-label="제스처 한눈에">
         <span class="op-legend-item" role="listitem"><span class="op-g" aria-hidden="true">👆</span><b>한 손가락</b> 둘러보기 · 방위 보정</span>
@@ -8180,7 +8330,7 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
 
       <div class="op-cats">
         <div class="op-cat op-cat-live">
-          <p class="op-cat-head"><span aria-hidden="true">🔭</span>라이브 뷰 <span class="op-cat-n">14</span></p>
+          <p class="op-cat-head"><span aria-hidden="true">🔭</span>라이브 뷰 <span class="op-cat-n">15</span></p>
           <ul class="op-list">
             <li class="op-item">
               <span class="op-keys"><kbd>🧭 추적</kbd></span>
@@ -8220,7 +8370,11 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>⚙ 조작</kbd></span>
-              <span class="op-txt"><b>센서 세부 설정</b><span>나침반 자동 보정 · 자북 편각 자동 보정 · 센서 원시값(α β γ) 진단까지.</span></span>
+              <span class="op-txt"><b>센서 세부 설정 · 지금 볼 것</b><span>맨 위에 「지금 볼 수 있는 것」(지금 떠 있는 대상을 쉬운 것부터) · 나침반 자동 보정 · 자북 편각 자동 보정 · 센서 원시값(α β γ) 진단까지.</span></span>
+            </li>
+            <li class="op-item">
+              <span class="op-keys"><kbd>🔭 지금 볼 수 있는 것</kbd></span>
+              <span class="op-txt"><b>쉬운 것부터 한 번에 찾기</b><span>이 시각·이 자리에서 지평선 위에 있는 달·유성우·행성·성운·성단 중 최대 4개를 곱라 보여 줍니다. 누르면 그 방향으로 시선이 돌고 찾기 안내가 켜집니다.</span></span>
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>🛰</kbd><kbd>🔭</kbd></span>
@@ -24408,7 +24562,11 @@ window.SkyHist = (function () {
   /* v3.128 — 2026-12-10 22시 야간 대규모 업데이트: 관측 명소 「오늘 밤 구름」 배지·
      「오늘 밤 맑은 순」 정렬(Bortle·거리만으로 고르던 것을 그 밤 날씨와 함께 고르게),
      거리 상시 표시, Bortle 등급 이름 바로잡기(암천 → 암흑 하늘). */
-  const APP_PATCH = '38';
+  /* v3.129 — 2026-12-11 00시 야간 대규모 업데이트: 라이브 하늘 「지금 볼 수 있는 것」 —
+     지금 이 시각·이 자리에서 지평선 위에 있는 대상 중 **쉬운 것부터**(달 → 유성우 → 행성 →
+     성운·성단) 최대 4개를 골라 칩으로 보여 주고, 누르면 그 방향으로 시선이 돕니다.
+     밤에는 해가 떠 있으면 낮 안내로 바꾸고, 시각을 옮기면 같은 규칙으로 다시 고릅니다. */
+  const APP_PATCH = '39';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -27246,6 +27404,112 @@ window.SkyHist = (function () {
   }
 
   /* ======================================================================
+     v3.129 — 「지금 볼 수 있는 것」 (라이브 하늘 화면)
+     밖에 나가 폰을 든 사람의 첫 질문은 “무엇을 보지?”입니다. 지금 이 시각·이 자리에서
+     지평선 위에 있는 대상만 **쉬운 것부터**(달 → 유성우 → 행성 → 성운·성단) 최대 4개 골라
+     칩으로 보여 주고, 누르면 그 방향으로 시선이 돌아갑니다. 시각을 바꾸면 같은 규칙으로 다시 고릅니다.
+     ====================================================================== */
+  function liveBestIcon(o) {
+    const t = String(o.type || '');
+    if (t === '위성') return '🌕';
+    if (t === '행성') return '🪐';
+    if (t === '유성우') return '☄️';
+    if (/성단|성운|은하|성군|잔해/.test(t)) return '✨';
+    return '⭐';
+  }
+
+  function liveBestPicks(c, jd) {
+    const lat = state.site.lat, lon = state.site.lon;
+    const moonB = [], planets = [], dso = [], stars = [], meteors = [];
+    D.catalog.forEach(function (o) {
+      if (o.dynamic === 'sun') return;
+      if (!o.dynamic && o.group !== 'meteor' && o.equip > 1) return;   // 맨눈으로 볼 수 있는 것만
+      const pos = objectPosition(o, jd, lat, lon);
+      const hor = pos && pos.hor ? pos.hor : null;
+      const alt = hor ? hor.alt : -90;
+      const one = { id: o.id, name: o.name, type: o.type, group: o.group, alt: alt, az: hor ? hor.az : 0 };
+      if (o.dynamic === 'moon') { if (alt >= 5) moonB.push(one); return; }
+      if (o.dynamic) { if (alt >= 8 && pos.mag <= 2.5) { one.mag = pos.mag; planets.push(one); } return; }
+      if (o.group === 'meteor') {
+        const mi = meteorInfo(o, state.dateStr);
+        /* 복사점이 낮으면 유성은 거의 보이지 않습니다(도감 추천과 같은 기준 20°). */
+        if (mi && mi.active && alt >= 20) { one.days = mi.daysToPeak; one.zhr = mi.zhr; meteors.push(one); }
+        return;
+      }
+      if (o.group === 'dso') {
+        if (alt >= 15 && o.mag <= 4.5) { one.mag = o.mag; dso.push(one); }
+        return;
+      }
+      /* 별 — 성운·성단을 다 채우고도 자리가 남을 때만(밝은 별 2등급까지). */
+      if (alt >= 20 && o.mag <= 2) { one.mag = o.mag; stars.push(one); }
+    });
+    const byMag = function (a, b) { return (a.mag - b.mag) || (b.alt - a.alt); };
+    planets.sort(byMag);
+    dso.sort(byMag);
+    stars.sort(byMag);
+    meteors.sort(function (a, b) { return Math.abs(a.days) - Math.abs(b.days); });
+
+    const sunAlt = A.equatorialToHorizontal(c.sun.raH, c.sun.decD, lat, lon, jd).alt;
+    const moonAlt = A.equatorialToHorizontal(c.moonPos.raH, c.moonPos.decD, lat, lon, jd).alt;
+    const moonWash = c.phase.illum >= 0.6 && moonAlt > 10;    // 달이 밝으면 성운·성단은 흐려 보입니다
+    const picks = moonB.slice(0, 1).concat(
+      meteors.slice(0, Math.abs(meteors.length ? meteors[0].days : 99) <= 5 ? 1 : 0),
+      planets.slice(0, 2), dso.slice(0, moonWash ? 1 : 2), stars.slice(0, 2)).slice(0, 4);
+    return { sunAlt: sunAlt, moonWash: moonWash, picks: picks };
+  }
+
+  function renderLiveBest(c, jdArg) {
+    const box = $('#liveBest'), row = $('#liveBestRow'), note = $('#liveBestNote');
+    if (!box || !row) return;
+    c = c || state.last || computeNight();
+    const jd = jdArg == null ? c.jd : jdArg;
+    const r = liveBestPicks(c, jd);
+    state.liveBest = r.picks;
+    box.hidden = false;
+    if (r.sunAlt > -6) {                       // 해가 떠 있으면 별은 보이지 않습니다
+      note.textContent = '낮';
+      row.innerHTML = '<span class="lb-empty">지금은 낮이라 별이 보이지 않습니다 — <b>🕒 시각</b>에서 밤으로 바꾸면 여기에 볼 것이 나옵니다.</span>';
+      return;
+    }
+    if (!r.picks.length) {
+      note.textContent = '';
+      row.innerHTML = '<span class="lb-empty">지금 지평선 위에 맨눈으로 볼 만한 대상이 없습니다 — 시각을 옮겨 보세요.</span>';
+      return;
+    }
+    note.textContent = r.moonWash ? '달이 밝아 성운·성단은 흐려요' : '쉬운 것부터';
+    const cur = state.follow ? String(state.follow.key) : '';
+    row.innerHTML = r.picks.map(function (p) {
+      const when = p.group === 'meteor'
+        ? (p.days === 0 ? '오늘 극대' : (p.days > 0 ? '극대 D-' + p.days : '극대 지남'))
+        : dirName(p.az) + ' ' + Math.round(p.alt) + '°';
+      const tip = p.group === 'meteor'
+        ? '유성우 복사점이 ' + dirName(p.az) + ' ' + Math.round(p.alt) + '°입니다 — 복사점만 보지 말고 하늘 전체를 넓게 보세요.'
+        : p.name + ' 방향으로 라이브 하늘을 돌립니다';
+      return '<button class="lb-chip' + (cur === p.id ? ' is-on' : '') + '" type="button" data-lb="' + esc(p.id) +
+        '" title="' + esc(tip) + '"><span class="lb-ico" aria-hidden="true">' + liveBestIcon(p) + '</span>' +
+        esc(p.name) + ' <b>' + esc(when) + '</b></button>';
+    }).join('');
+    $$('#liveBestRow .lb-chip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const id = b.getAttribute('data-lb');
+        const pick = (state.liveBest || []).filter(function (x) { return x.id === id; })[0];
+        aimObject(id);
+        /* 유성우는 복사점을 보는 것이 아니라 하늘 전체를 보는 관측입니다 — 누른 뒤에 한 줄 더. */
+        if (pick && pick.group === 'meteor') {
+          toast('복사점이 ' + dirName(pick.az) + ' ' + Math.round(pick.alt) + '°입니다 — 유성은 복사점만 보지 말고 하늘 전체를 넓게 보세요.');
+        }
+        $$('#liveBestRow .lb-chip').forEach(function (x) { x.classList.toggle('is-on', x === b); });
+        /* 폰에서는 조작 시트가 하늘을 반쯤 덮고 있어, 고른 뒤에는 접어 하늘이 보이게 합니다. */
+        const panel = document.querySelector('#live .live-panel');
+        if (panel && panel.classList.contains('is-controls-open')) {
+          const cl = document.querySelector('#liveControls .lc-close');
+          if (cl) cl.click();
+        }
+      });
+    });
+  }
+
+  /* ======================================================================
      ③ 밤하늘 타임랩스 (일몰 → 일출)
      ====================================================================== */
   let playRaf = null, playLast = 0, playRenderTs = 0, playDrawJd = null;
@@ -27300,7 +27564,14 @@ window.SkyHist = (function () {
         : '시간 흐르는 중 · ' + tmSpeedText(state.tmSpeed);
       if (pl.textContent !== t) pl.textContent = t;
     }
+    /* v3.129 — 재생으로 시각이 흐르면 「지금 볼 수 있는 것」도 따라 바뀝니다.
+       매 프레임 다시 고르면 무겁고(도감 2,589종), 2초에 한 번이면 충분합니다. */
+    if (Date.now() - liveBestPaintTs > 2000) {
+      liveBestPaintTs = Date.now();
+      renderLiveBest(state.last, jd);
+    }
   }
+  let liveBestPaintTs = 0;
 
   function nightWindow() {
     const c = state.last || computeNight();
@@ -28634,6 +28905,7 @@ window.SkyHist = (function () {
     renderPlanets(c);
     renderSkyMap(c);
     renderLiveSync(c);
+    renderLiveBest(c);
     renderInspector();
     updateTmBar();
     syncLiveTimeCard();
@@ -30004,6 +30276,8 @@ window.SkyHist = (function () {
     darkPlan: darkPlan,
     state: state,
     live: live,
+    /* v3.129 — 라이브 하늘 「지금 볼 수 있는 것」 목록(검증용). */
+    liveBest: function () { return state.liveBest || []; },
     /* 검증용 — 수동 시선 값을 바꾼 뒤 화면·HUD 를 한 번 다시 그립니다. */
     redrawLive: function () { liveDirty = true; kickLive(); },
     version: D.meta.version,
@@ -48143,6 +48417,1556 @@ window.LabSims = (function () {
 
 </script>
 <script>
+/* ===== data-notices.js ===== */
+/* data-notices.js — README.md 에서 자동 생성(tools/make_notices.py).
+   「공지사항 · 업데이트 기록」 화면이 읽습니다. 생성 2026-12-11 · 101개 */
+window.PARALLAX_NOTICES = {
+ "generated": "2026-12-11",
+ "items": [
+  {
+   "date": "2026-12-11",
+   "v": "3.129",
+   "n": "41.9",
+   "title": "📢 공지사항 · 업데이트 기록 창(100회 전부 버전별) · 라이브 하늘 「지금 볼 수 있는 것」 원터치 · 넓은 화면의 빈 검은 도크 판",
+   "points": [
+    "📢 공지사항 · 업데이트 기록",
+    "라이브 하늘 「지금 볼 수 있는 것」 · 새 기능",
+    "넓은 화면의 라이브 하늘 · 빈 검은 판"
+   ],
+   "head": "2026-12-11 00시 야간 대규모 업데이트 (41.9) — 📢 v3.129 공지사항 · 업데이트 기록 창(100회 전부 버전별) · 라이브 하늘 「지금 볼 수 있는 것」 원터치 · 넓은 화면의 빈 검은 도크 판 · 「v3.129」",
+   "i": 0
+  },
+  {
+   "date": "2026-12-10",
+   "v": "3.128",
+   "n": "41.8",
+   "title": "🔭 관측 명소 「오늘 밤 구름」·「오늘 밤 맑은 순」 · 전천 지도 시간 다이얼 24시간(한 바퀴 넘겨 계속·날짜 표시) · 재생이 일출·다음 날까지 …",
+   "points": [
+    "관측 명소 「오늘 밤 구름」 · 새 기능",
+    "전천 지도 시간 다이얼 = 24시간, 한 바퀴를 넘겨 계속 (관리자 제보 #19371)",
+    "재생이 일출·날짜를 넘어 다음 날까지 (관리자 제보 #19375)",
+    "「일몰부터」 = 실제 일몰"
+   ],
+   "head": "2026-12-10 22시 야간 대규모 업데이트 (41.8) — 🔭 v3.128 관측 명소 「오늘 밤 구름」·「오늘 밤 맑은 순」 · 전천 지도 시간 다이얼 24시간(한 바퀴 넘겨 계속·날짜 표시) · 재생이 일출·다음 날까지 · Bortle 표 접기 · 「v3.128」",
+   "i": 1
+  },
+  {
+   "date": "2026-12-10",
+   "v": "3.127",
+   "n": "41.7",
+   "title": "🌙 떠다니는 쿠키가 화면 제목을 가리던 것 · 실험실 「별 점상 노출」 노출 미리보기(별이 늘어나는 그림) · 뉴스 상세 번역·같은 곳의 다른 소식",
+   "points": [
+    "떠다니는 우주 쿠키가 화면 머리 제목을 가리던 것",
+    "실험실 「별 점상 노출」 → 노출 미리보기",
+    "우주 뉴스 상세 · 바로 번역/원문 + 「같은 곳의 다른 소식」"
+   ],
+   "head": "2026-12-10 20시 야간 대규모 업데이트 (41.7) — 🌙 v3.127 떠다니는 쿠키가 화면 제목을 가리던 것 · 실험실 「별 점상 노출」 노출 미리보기(별이 늘어나는 그림) · 뉴스 상세 번역·같은 곳의 다른 소식 · 「v3.127」",
+   "i": 2
+  },
+  {
+   "date": "2026-12-10",
+   "v": "3.126",
+   "n": "41.6",
+   "title": "🚀 지도 재생 중 시간 칩이 속도 다이얼과 겹치던 것 · 도감 「관측 쉬운 순」 장비 배지 · 데스크톱 레일 「준비 · 기록」 · HUD 칩 뒤 이름표",
+   "points": [
+    "전천 지도 재생 중 「17:58 · 시뮬레이션」이 「지금」·속도 다이얼을 밀어내던 것",
+    "도감 「쉬운 순」 → 「관측 쉬운 순」 + 카드마다 장비·난이도 배지",
+    "데스크톱 왼쪽 레일에 「준비 · 기록」 + 중복 항목 정리",
+    "라이브 상단 HUD 칩 뒤로 별자리·별 이름표가 깔리던 것"
+   ],
+   "head": "2026-12-10 19시 야간 대규모 업데이트 (41.6) — 🚀 v3.126 지도 재생 중 시간 칩이 속도 다이얼과 겹치던 것 · 도감 「관측 쉬운 순」 장비 배지 · 데스크톱 레일 「준비 · 기록」 · HUD 칩 뒤 이름표 · 「v3.126」",
+   "i": 3
+  },
+  {
+   "date": "2026-12-10",
+   "v": "3.125",
+   "n": "41.5",
+   "title": "🔧 서비스 전체를 뜯어 고침: 「시야 중앙」 카드 아래로 이름표가 깔리던 것 · 로그인 창 제목 · 조사 오류 · 「0/0」 배지 · 꼬리표 중복 · 더보기 「준비·기록」",
+   "points": [
+    "「시야 중앙」 카드가 커지는 순간 그 아래로 이름표가 깔리던 것",
+    "로그인 창 제목이 늘 「글을 쓰려면 로그인이 필요합니다」이던 것",
+    "「패럴랙스은 / 패럴랙스을」 조사 오류 5곳",
+    "사진이 없을 때 사진 갤러리 좌상단에 「0/0」 배지가 남던 것"
+   ],
+   "head": "2026-12-10 오후 5시 전체 점검 (41.5) — 🔧 v3.125 서비스 전체를 뜯어 고침: 「시야 중앙」 카드 아래로 이름표가 깔리던 것 · 로그인 창 제목 · 조사 오류 · 「0/0」 배지 · 꼬리표 중복 · 더보기 「준비·기록」 · 「v3.125」",
+   "i": 4
+  },
+  {
+   "date": "2026-12-10",
+   "v": "3.124",
+   "n": "41.4",
+   "title": "🌇 낮 라이브뷰: 지평선 아래가 밤하늘처럼 새까맣던 것 · 이름표 뒤 검은 네모 판 · 도감 서브탭 2×2",
+   "points": [
+    "지평선 아래(땅)가 낮에도 밤하늘처럼 새까맣던 것",
+    "낮 하늘 이름표 뒤의 검은 네모 판",
+    "「시야 중앙」 카드가 꺾이고 이름표가 뒤로 비치던 것",
+    "도감 서브탭이 3+1 로 놓이던 것 → 2×2 격자"
+   ],
+   "head": "2026-12-10 저녁 (41.4) — 🌇 v3.124 낮 라이브뷰: 지평선 아래가 밤하늘처럼 새까맣던 것 · 이름표 뒤 검은 네모 판 · 도감 서브탭 2×2 · 「v3.124」",
+   "i": 5
+  },
+  {
+   "date": "2026-12-10",
+   "v": "3.123",
+   "n": "41.3",
+   "title": "🌗 계절 칩이 하늘의 3분의 1을 빠뜨리던 것 · 확장 도감 2만 6백 종의 적경 · 쪽 넘김 다듬기",
+   "points": [
+    "계절 칩 · 하늘의 3분의 1이 어느 계절에도 걸리지 않던 것",
+    "확장 도감 2만 6백 종이 「지금 방위·고도」·계절·「지금 높은 순」에서 빠져 있던 것",
+    "쪽 넘김 · 결과가 한 쪽뿐이거나 0건인데도 남아 있던 「← 이전 · 1 / 1 · 다음 →」",
+    "폰을 가로로 돌리면 한 쪽 장수가 24 ↔ 60 으로 바뀌는데 목록이 그대로이던 것"
+   ],
+   "head": "2026-12-10 낮 12시 점검 (41.3) — 🌗 v3.123 계절 칩이 하늘의 3분의 1을 빠뜨리던 것 · 확장 도감 2만 6백 종의 적경 · 쪽 넘김 다듬기 · 「v3.123」",
+   "i": 6
+  },
+  {
+   "date": "2026-12-10",
+   "v": "3.122",
+   "n": "41.2",
+   "title": "🌌 「일반도감 · 전체도감」 통합: 검색창 하나로 13만 5천여 종",
+   "points": [
+    "검색창 하나 · 필터 줄 하나 · 목록 하나 · 페이지 넘김 하나",
+    "한 목록에 담긴 것 · 135,772장",
+    "확장 색인에 적경(ra) 한 칸 추가 · 「지금 높은 순」·계절·지평선 위"
+   ],
+   "head": "2026-12-10 업데이트 (41.2) — 🌌 v3.122 「일반도감 · 전체도감」 통합: 검색창 하나로 13만 5천여 종 · 「v3.122」",
+   "i": 7
+  },
+  {
+   "date": "2026-12-10",
+   "v": "3.121",
+   "n": "41.1",
+   "title": "✨ 종합 업그레이드: 별자리 그림 85종 · HYG 11만 6천 도감 · 100문항 Q&A · 실험실 3종 수정 · 탭 스와이프",
+   "points": [
+    "✨ 별자리 그림(실루엣) ON/OFF · 라이브 하늘, 85종 (#18266, #18271)",
+    "수동 드래그 천정 통과 · 「방위 · · 천정」",
+    "🌌 HYG 11만 6천 도감 · 검색·중복 제거·한/영/별칭 통일 (#18447, #18463, #18478, #18484, #18502)",
+    "별자리 자체 검색 + 88종 별칭 (#18514, IMG_2803, #18530, IMG_2805)"
+   ],
+   "head": "2026-12-10 업데이트 (41.1) — ✨ v3.121 종합 업그레이드: 별자리 그림 85종 · HYG 11만 6천 도감 · 100문항 Q&A · 실험실 3종 수정 · 탭 스와이프 · 「v3.121」",
+   "i": 8
+  },
+  {
+   "date": "2026-12-09",
+   "v": "3.120",
+   "n": "41.0",
+   "title": "📱 홈 화면 앱 상단 여백·상태바 정리 · 「중앙까지 N°」 · 구름·비를 반영한 추천 배지",
+   "points": [
+    "상단 여백 · 48px + 상태바 2배(166px)가 12px + 상태바(71px)로",
+    "상태바 · 단색 띠 → 아래로 사라지는 그늘",
+    "찾기 안내 「남은 6°」 → 「중앙까지 6°」",
+    "추천 배지 · 구름이 많으면 「고도 좋음 · 흐림」"
+   ],
+   "head": "2026-12-09 업데이트 (41.0) — 📱 v3.120 홈 화면 앱 상단 여백·상태바 정리 · 「중앙까지 N°」 · 구름·비를 반영한 추천 배지 · 「v3.120」",
+   "i": 9
+  },
+  {
+   "date": "2026-12-09",
+   "v": "3.119",
+   "n": "40.9",
+   "title": "🌙 「밤 사이 보이는 시간」 띠 · 추천 배지 줄바꿈 · 화면 전환 슬라이드",
+   "points": [
+    "「밤 사이 보이는 시간」 띠 · 오늘 밤 TOP 3 · 추천 천체 카드 · 상세 창",
+    "추천 카드의 「지금 좋음」 배지가 두 줄로 쪼개지던 것",
+    "화면 전환 · 220ms 슬라이드 + 페이드",
+    "관측 명소 34곳 URL 전수 점검 (tools/check_sites_urls_1201.py)"
+   ],
+   "head": "2026-12-09 업데이트 (40.9) — 🌙 v3.119 「밤 사이 보이는 시간」 띠 · 추천 배지 줄바꿈 · 화면 전환 슬라이드 · 「v3.119」",
+   "i": 10
+  },
+  {
+   "date": "2026-12-09",
+   "v": "3.118",
+   "n": "40.8",
+   "title": "🧹 대청소 + 업그레이드: DR4 우선 조회 한 길로 · 캐시 이름 PARALLAX · 검사 표본 걸러 보기 · 설명서·툴팁·이름표 다듬기",
+   "points": [
+    "Gaia 조회는 이제 한 길 · 서버(DR4 → DR3)가 1순위, 브라우저 직접 조회는 마지막 수단",
+    "/api/gaia 진단·오류 안내·빈 결과 캐시",
+    "옛 이름(별너울) 잔재 정리 · 서비스 워커 캐시까지 PARALLAX",
+    "검사 표본(probe-*)이 통계를 흐리지 않게 · 기록·표시·정리 3단"
+   ],
+   "head": "2026-12-09 업데이트 (40.8) — 🧹 v3.118 대청소 + 업그레이드: DR4 우선 조회 한 길로 · 캐시 이름 PARALLAX · 검사 표본 걸러 보기 · 설명서·툴팁·이름표 다듬기 · 「v3.118」",
+   "i": 11
+  },
+  {
+   "date": "2026-12-09",
+   "v": "3.117",
+   "n": "40.7",
+   "title": "🔑 로그인·회원가입·개발자 로그인 창의 비밀번호 「보기/숨기기」 눈 버튼 · 「비밀번호 찾기」 재설정 메일 → 새 비밀번호 설정",
+   "points": [
+    "비밀번호 칸 안쪽 눈 모양 버튼(보기/숨기기)",
+    "비밀번호 찾기 → 재설정 메일 → 새 비밀번호 설정"
+   ],
+   "head": "2026-12-09 업데이트 (40.7) — 🔑 로그인·회원가입·개발자 로그인 창의 비밀번호 「보기/숨기기」 눈 버튼 · 「비밀번호 찾기」 재설정 메일 → 새 비밀번호 설정 · 「v3.117」",
+   "i": 12
+  },
+  {
+   "date": "2026-12-09",
+   "v": "3.116",
+   "n": "40.6",
+   "title": "📈 개발자 창 「일별 접속」 그래프의 날짜가 하루 밀리던 것 · 요일별 집계도 하루 전 요일에 잡히던 것",
+   "points": [
+    "일별 접속 그래프의 x축이 하루 전 날짜였습니다",
+    "「요일별 접속」이 하루 전 요일에 잡히던 것 (같은 원인)",
+    "검사 도구 정합성 (사이트 결함 아님)"
+   ],
+   "head": "2026-12-09 업데이트 (40.6) — 📈 개발자 창 「일별 접속」 그래프의 날짜가 하루 밀리던 것 · 요일별 집계도 하루 전 요일에 잡히던 것 · 「v3.116」",
+   "i": 13
+  },
+  {
+   "date": "2026-12-09",
+   "v": "3.115",
+   "n": "40.5",
+   "title": "🛡️ 개발자 전용 창(승인 · 접속 통계 · 회원 명단 · 상태·디버그)",
+   "points": [
+    "들어가는 곳 · 보이지 않는 방식",
+    "승인 대기 모음 (게시판 · 사진첩 사전 검토)",
+    "접속 통계 · 판단용 도표 6종",
+    "로그인·가입 회원 명단"
+   ],
+   "head": "2026-12-09 업데이트 (40.5) — 🛡️ 개발자 전용 창(승인 · 접속 통계 · 회원 명단 · 상태·디버그) · 「v3.115」",
+   "i": 14
+  },
+  {
+   "date": "2026-12-09",
+   "v": "3.114",
+   "n": "40.4",
+   "title": "🏷 이름표가 맞닿아 한 낱말로 읽히던 라이브 하늘 · 「곧 뜸」→「뜨기 전」 · 더보기 메뉴 아이콘 중복",
+   "points": [
+    "라이브 하늘에서 별 이름과 성운 이름이 붙어 한 낱말처럼 보이던 것",
+    "아직 지평선 아래인 대상을 「곧 뜸」이라고 하던 것",
+    "☰ 더보기 메뉴에서 아이콘이 두 번 보이던 두 항목",
+    "검사 도구 정합성 (사이트 결함 아님 · 3건)"
+   ],
+   "head": "2026-12-09 업데이트 (40.4) — 🏷 이름표가 맞닿아 한 낱말로 읽히던 라이브 하늘 · 「곧 뜸」→「뜨기 전」 · 더보기 메뉴 아이콘 중복 · 「v3.114」",
+   "i": 15
+  },
+  {
+   "date": "2026-12-09",
+   "v": "3.113",
+   "n": "40.3",
+   "title": "🎯 지평선 아래 대상 찾기 안내 · 같은 화면에서 금성 등급이 -4.6과 -4.2로 갈리던 것",
+   "points": [
+    "지평선 아래 대상에 「찾았어요!」라고 알려 주던 것",
+    "같은 오늘 밤 화면에서 금성 등급이 −4.6과 −4.2로 달랐습니다"
+   ],
+   "head": "2026-12-09 업데이트 (40.3) — 🎯 지평선 아래 대상 찾기 안내 · 같은 화면에서 금성 등급이 -4.6과 -4.2로 갈리던 것 · 「v3.113」",
+   "i": 16
+  },
+  {
+   "date": "2026-12-09",
+   "v": "3.112",
+   "n": "40.2",
+   "title": "🖥️ 폰에서 「데스크톱판」을 눌러도 아무 일이 없던 것 · 도감 상세 창 「🎯 라이브뷰에서 찾기」 · 시각칸 「AM」 잘림",
+   "points": [
+    "☰ 더보기 → 화면 버전 → 「데스크톱판」이 취소되던 결함",
+    "도감 대표 천체 상세 창에 「🎯 라이브뷰에서 찾기」가 없었습니다",
+    "360~375px 폰에서 시각 입력칸의 「AM」 이 잘렸습니다"
+   ],
+   "head": "2026-12-09 업데이트 (40.2) — 🖥️ 폰에서 「데스크톱판」을 눌러도 아무 일이 없던 것 · 도감 상세 창 「🎯 라이브뷰에서 찾기」 · 시각칸 「AM」 잘림 · 「v3.112」",
+   "i": 17
+  },
+  {
+   "date": "2026-12-08",
+   "v": "3.111",
+   "n": "40.1",
+   "title": "📱 태블릿에서 반쪽만 쓰이던 화면 — 560px 한 열을 900px 두 단으로 · 「정렬」이 세로로 쪼개지던 것",
+   "points": [
+    "왜 그랬나 · 아이패드는 폰판(mobile.html)으로 갑니다"
+   ],
+   "head": "2026-12-08 업데이트 (40.1) — 📱 태블릿에서 반쪽만 쓰이던 화면 — 560px 한 열을 900px 두 단으로 · 「정렬」이 세로로 쪼개지던 것 · 「v3.111」",
+   "i": 18
+  },
+  {
+   "date": "2026-12-08",
+   "v": "3.110",
+   "n": "40.0",
+   "title": "🔭 도감 메시에 110종·유명 천체 전수 보강 · 검색 하나로 · 라이브뷰 천체 찾기",
+   "points": [
+    "메시에 110종 · 이름·거리·설명을 빠짐없이",
+    "유명 NGC/IC 천체 · 이름을 붙이고, 빠진 것은 새로 넣었습니다",
+    "밝은 별 518종 · 한국어 이름",
+    "검색 · 대표 52종과 전체 도감을 한 목록으로"
+   ],
+   "head": "2026-12-08 업데이트 (40.0) — 🔭 도감 메시에 110종·유명 천체 전수 보강 · 검색 하나로 · 라이브뷰 천체 찾기 · 「v3.110」",
+   "i": 19
+  },
+  {
+   "date": "2026-12-08",
+   "v": "3.109",
+   "n": "39.20",
+   "title": "🌙 신월 무렵 「오늘 밤」 카드의 「달 출/몰」이 다음 날 낮 시각이었습니다",
+   "points": [
+    "왜 그렇게 됐나",
+    "도구 고침"
+   ],
+   "head": "2026-12-08 업데이트 (39.20) — 🌙 신월 무렵 「오늘 밤」 카드의 「달 출/몰」이 다음 날 낮 시각이었습니다 · 「v3.109」",
+   "i": 20
+  },
+  {
+   "date": "2026-12-07",
+   "v": "",
+   "n": "39.19",
+   "title": "🔗 주소를 「https://parallax-kr.vercel.app」 로 — 공유 카드·QR·og:url",
+   "points": [
+    "무엇이 바뀌었나",
+    "도구 고침"
+   ],
+   "head": "2026-12-07 업데이트 (39.19) — 🔗 주소를 「https://parallax-kr.vercel.app」 로 — 공유 카드·QR·og:url",
+   "i": 21
+  },
+  {
+   "date": "2026-12-07",
+   "v": "3.108",
+   "n": "39.18",
+   "title": "🔭 「별너울」 → 「패럴랙스 / PARALLAX」 이름과 주소",
+   "points": [
+    "이름 · 두 가지를 나눠 씁니다",
+    "주소 · 저장소 이름은 앱 권한 때문에 대기, 지금은 살아 있는 주소 그대로",
+    "바꾼 파일 (표시 문구)"
+   ],
+   "head": "2026-12-07 업데이트 (39.18) — 🔭 「별너울」 → 「패럴랙스 / PARALLAX」 이름과 주소 · 「v3.108」",
+   "i": 22
+  },
+  {
+   "date": "2026-12-07",
+   "v": "3.107",
+   "n": "39.17",
+   "title": "🌌 「Gaia ID」 조회가 14등보다 밝은 별을 모두 \"없다\"고 답하던 것",
+   "points": [
+    "원인·고침",
+    "같은 판에 고친 문구 · 라이브 타임랩스 눈금 양 끝"
+   ],
+   "head": "2026-12-07 업데이트 (39.17) — 🌌 「Gaia ID」 조회가 14등보다 밝은 별을 모두 \"없다\"고 답하던 것 · 「v3.107」",
+   "i": 23
+  },
+  {
+   "date": "2026-12-06",
+   "v": "3.106",
+   "n": "39.16",
+   "title": "☁️ AI 문맥에 「구름·비」 줄 추가",
+   "points": [
+    "원인·고침"
+   ],
+   "head": "2026-12-06 업데이트 (39.16) — ☁️ AI 문맥에 「구름·비」 줄 추가 · 「v3.106」",
+   "i": 24
+  },
+  {
+   "date": "2026-12-06",
+   "v": "3.105",
+   "n": "39.15",
+   "title": "🧭 AI 서랍 「지금 상태」 관측지수가 멈춰 있던 것",
+   "points": [
+    "증상과 원인"
+   ],
+   "head": "2026-12-06 업데이트 (39.15) — 🧭 AI 서랍 「지금 상태」 관측지수가 멈춰 있던 것 · 「v3.105」",
+   "i": 25
+  },
+  {
+   "date": "2026-12-06",
+   "v": "3.104",
+   "n": "39.14",
+   "title": "🗄️ DR3 폴백 응답이 하루 굳던 것 · 🤖 AI 수치 인용 규칙",
+   "points": [
+    "/api/gaia 가 DR3 로 폴백한 응답을 24시간 캐시하고 있었습니다",
+    "AI 도우미가 문맥의 수치를 다른 숫자로 옮겨 적던 것"
+   ],
+   "head": "2026-12-06 업데이트 (39.14) — 🗄️ DR3 폴백 응답이 하루 굳던 것 · 🤖 AI 수치 인용 규칙 · 「v3.104」",
+   "i": 26
+  },
+  {
+   "date": "2026-12-05",
+   "v": "3.103",
+   "n": "39.13",
+   "title": "📘 설명서 「📍 내 위치」 · 🤖 AI 도우미가 지평선 아래 행성도 알게",
+   "points": [
+    "#manual 「공통 · 편의」에 위치 버튼 항목 (6 → 7)",
+    "AI 도우미 · 낮에 「토성 지금 어디」라고 물으면 “사이트 데이터에 토성 위치가 없다”고 답했습니다",
+    "검사 도구 · 흐름 감사(도감 검색)가 정상 동작을 실패로 찍던 것"
+   ],
+   "head": "2026-12-05 업데이트 (39.13) — 📘 설명서 「📍 내 위치」 · 🤖 AI 도우미가 지평선 아래 행성도 알게 · 「v3.103」",
+   "i": 27
+  },
+  {
+   "date": "2026-12-04",
+   "v": "3.101",
+   "n": "39.11",
+   "title": "🔤 딥스카이 패널 문구를 실제 동작(DR4)에 맞춤 ·표기 자동 동기화",
+   "points": [
+    "딥스카이 확장 패널이 아직 DR3 로 적혀 있었습니다 (문구)",
+    "정적 수정판 표기가 로 남아 있던 것 (index.html 295행)",
+    "검사 도구",
+    "함께 확인한 것 · 클라이언트 직접 TAP 경로는 지금도 죽어 있습니다 (고치지 않음)"
+   ],
+   "head": "2026-12-04 업데이트 (39.11) — 🔤 딥스카이 패널 문구를 실제 동작(DR4)에 맞춤 · 수정판 표기 자동 동기화 · 「v3.101」",
+   "i": 28
+  },
+  {
+   "date": "2026-12-03",
+   "v": "3.100",
+   "n": "39.10",
+   "title": "📍 위치 한 번 허용하면 계속 · 「내 위치 · 자동」",
+   "points": [
+    "어떻게 동작하나 (사실)",
+    "아이폰(iOS Safari·WebKit) 예외 · 왜 필요한가",
+    "화면·버전",
+    "실서버 검증 (2026-12-03 23:5x KST · 커밋 6577627)"
+   ],
+   "head": "2026-12-03 업데이트 (39.10) — 📍 위치 한 번 허용하면 계속 · 「내 위치 · 자동」 · 「v3.100」",
+   "i": 29
+  },
+  {
+   "date": "2026-12-03",
+   "v": "3.99",
+   "n": "39.9",
+   "title": "🌌 12~15등 전천 타일을 Gaia DR4 로 다시 추출",
+   "points": [
+    "어떤 데이터가 들어갔나 (사실)",
+    "같이 드러난 것 · 기존 12~14등 층은 실제보다 5.5배 적었습니다",
+    "추출 방법 (재현 가능)",
+    "화면·버전"
+   ],
+   "head": "2026-12-03 업데이트 (39.9) — 🌌 12~15등 전천 타일을 Gaia DR4 로 다시 추출 · 「v3.99」",
+   "i": 30
+  },
+  {
+   "date": "2026-12-03",
+   "v": "3.98",
+   "n": "39.8",
+   "title": "🌌 Gaia DR4 실시간 조회 · DR3 자동 폴백",
+   "points": [
+    "지금 실제로 무슨 일이 있었나 (사실)",
+    "서버 · api/gaia.js",
+    "화면 · deep.js · app.js",
+    "⚠️ 남은 것 / 확인이 필요한 것"
+   ],
+   "head": "2026-12-03 업데이트 (39.8) — 🌌 Gaia DR4 실시간 조회 · DR3 자동 폴백 · 「v3.98」",
+   "i": 31
+  },
+  {
+   "date": "2026-12-03",
+   "v": "3.97",
+   "n": "39.7",
+   "title": "🎮 버튼 & 제스처 조작 사전 · 라이브 12 · 지도 6 · 공통 6",
+   "points": [
+    "라이브 뷰 12가지",
+    "전천 지도 6가지",
+    "공통·편의 6가지",
+    "요청서와 다르게 적은 값 · 코드에 맞춤"
+   ],
+   "head": "2026-12-03 업데이트 (39.7) — 🎮 버튼 & 제스처 조작 사전 · 라이브 12 · 지도 6 · 공통 6 · 「v3.97」",
+   "i": 32
+  },
+  {
+   "date": "2026-12-02",
+   "v": "3.96",
+   "n": "39.6",
+   "title": "📘 별너울 사용 설명서 「30초면 시작」 · ☰ 더보기 맨 위 첫 항목",
+   "points": [
+    "☰ 더보기 맨 위 · 📘 별너울 사용 설명서",
+    "#manual · 30초 시작 · 5탭 · 4묶음 · 팁 4줄",
+    "바로가기 · 설명서에서 그 화면으로",
+    "회귀 · 두 검사 도구의 시각 의존을 걷어냄"
+   ],
+   "head": "2026-12-02 업데이트 (39.6) — 📘 별너울 사용 설명서 「30초면 시작」 · ☰ 더보기 맨 위 첫 항목 · 「v3.96」",
+   "i": 33
+  },
+  {
+   "date": "2026-12-02",
+   "v": "3.95",
+   "n": "39.5",
+   "title": "✨ 라이브 하늘에 주요 별·성운·성단 이름 · 시야 최대 180°",
+   "points": [
+    "주요 별 이름 · 고정 20개 → 화면에 있는 밝은 별까지",
+    "성운·성단·은하 이름 · 69° 에서도, 지평선 아래에서도",
+    "시야 최대 180° · 하늘 반구를 한 화면에",
+    "바뀐 파일"
+   ],
+   "head": "2026-12-02 업데이트 (39.5) — ✨ 라이브 하늘에 주요 별·성운·성단 이름 · 시야 최대 180° · 「v3.95」",
+   "i": 34
+  },
+  {
+   "date": "2026-12-02",
+   "v": "3.94",
+   "n": "39.4",
+   "title": "🔍 320px 검색 돋보기 아이콘이 사라지던 문제 · 검사 도구 정리",
+   "points": [
+    "좁은 화면(320px)에서 도감·용어사전 검색칸의 돋보기 아이콘이 사라짐",
+    "검사 도구 · 코드는 그대로인데 빨간 줄이 뜨던 두 곳",
+    "바뀐 파일"
+   ],
+   "head": "2026-12-02 업데이트 (39.4) — 🔍 320px 검색 돋보기 아이콘이 사라지던 문제 · 검사 도구 정리 · 「v3.94」",
+   "i": 35
+  },
+  {
+   "date": "2026-12-02",
+   "v": "3.93",
+   "n": "39.3",
+   "title": "🌌 별자리 선을 스텔라리움 기본 서양식으로 · 라이브 하늘 별자리 이름 표시",
+   "points": [
+    "별자리 연결선 · Stellarium 기본 서양식(modern) 으로 다시 생성",
+    "라이브 하늘 별자리 이름 · 왜 안 보였나",
+    "전천 지도 이름 상한",
+    "바뀐 파일"
+   ],
+   "head": "2026-12-02 업데이트 (39.3) — 🌌 별자리 선을 스텔라리움 기본 서양식으로 · 라이브 하늘 별자리 이름 표시 · 「v3.93」",
+   "i": 36
+  },
+  {
+   "date": "2026-12-02",
+   "v": "3.92",
+   "n": "39.2",
+   "title": "🌐 지역별 자북 편각 자동 보정 · 🧭 나침반 정확도 낮음 자동 안내(8자)",
+   "points": [
+    "🌐 자북 편각(Magnetic Declination) 자동 보정 · magDeclination(lat, lon)",
+    "🧭 나침반 정확도가 낮을 때 · 「8자로 흔들어 주세요」 자동 안내 (#liveCompHint)",
+    "바뀐 파일"
+   ],
+   "head": "2026-12-02 업데이트 (39.2) — 🌐 지역별 자북 편각 자동 보정 · 🧭 나침반 정확도 낮음 자동 안내(8자) · 「v3.92」",
+   "i": 37
+  },
+  {
+   "date": "2026-12-02",
+   "v": "3.91",
+   "n": "39.1",
+   "title": "🧭 스텔라리움식 자이로 추적 · 추적 중 좌우 드래그로 방위 맞추기 · 센서 원시값",
+   "points": [
+    "🖐 추적 중 좌우 드래그 · 방위 맞추기 (trackCalDrag)",
+    "🧭 「나침반 자동 보정」 스위치 · 자이로 우선 (#liveOptCard)",
+    "📊 센서 원시값 진단 줄 (#liveRawRow)",
+    "바뀐 파일"
+   ],
+   "head": "2026-12-02 업데이트 (39.1) — 🧭 스텔라리움식 자이로 추적 · 추적 중 좌우 드래그로 방위 맞추기 · 센서 원시값 · 「v3.91」",
+   "i": 38
+  },
+  {
+   "date": "2026-12-02",
+   "v": "3.89",
+   "n": "39.0",
+   "title": "🧭 나침반 180° 반전 긴급 복구(보정 되돌림) · iOS 미보정 나침반 값 차단",
+   "points": [
+    "🧭 방위가 180° 반대 · 원인과 복구",
+    "🧭 iOS 나침반 미보정 값이 화면을 돌리지 않게",
+    "⏪ 의 나침반 관련 테스트 입력도 복원",
+    "바뀐 파일"
+   ],
+   "head": "2026-12-02 업데이트 (39.0) — 🧭 나침반 180° 반전 긴급 복구(v3.89 보정 되돌림) · iOS 미보정 나침반 값 차단 · 「v3.90」",
+   "i": 39
+  },
+  {
+   "date": "2026-12-01",
+   "v": "3.89",
+   "n": "38.9",
+   "title": "⏪ 시간 역재생(라이브·전천 지도) · 🧭 iOS 나침반 180° 반전 보정 · 🍪 떠다니는 쿠키 클릭 통과·떨림 제거",
+   "points": [
+    "⏪ 라이브 하늘 & 전천 지도 · 시간 역재생 (◀ 뒤로)",
+    "🧭 iOS 실시간 추적 나침반 180° 반전 · 원인과 수정",
+    "🍪 떠다니는 우주 쿠키 · 클릭 통과 & 경계 떨림 제거",
+    "바뀐 파일"
+   ],
+   "head": "2026-12-01 업데이트 (38.9) — ⏪ 시간 역재생(라이브·전천 지도) · 🧭 iOS 나침반 180° 반전 보정 · 🍪 떠다니는 쿠키 클릭 통과·떨림 제거 · 「v3.89」",
+   "i": 40
+  },
+  {
+   "date": "2026-12-01",
+   "v": "3.88",
+   "n": "38.8",
+   "title": "⭐ 라이브 하늘 즐겨찾기 목록·원터치 조준 · ⬅️ 브라우저 「이전(뒤로 가기)」이 사이트 전체에서 창을 먼저 닫음",
+   "points": [
+    "⭐ 라이브 하늘 안의 즐겨찾기 (#liveFavBtn · #liveFavCard · live-fav.js 신설)",
+    "🎯 조준 · 움직이는 천체는 지금 위치로",
+    "⬅️ 브라우저 「이전(뒤로 가기)」 · 사이트 전체 통합 (hist.js 신설)",
+    "🤖 함께 다듬은 것"
+   ],
+   "head": "2026-12-01 업데이트 (38.8) — ⭐ 라이브 하늘 즐겨찾기 목록·원터치 조준 · ⬅️ 브라우저 「이전(뒤로 가기)」이 사이트 전체에서 창을 먼저 닫음 · 「v3.88」",
+   "i": 41
+  },
+  {
+   "date": "2026-12-01",
+   "v": "3.87",
+   "n": "38.7",
+   "title": "🛡️ 개발자 입구를 ☰ 더보기 버전 글자로 · 👤 마이페이지 & 내 계정 · ⭐ 천체 즐겨찾기 · 🍪 떠다니는 쿠키 새 단장 · 확장 성도 밝기 위계",
+   "points": [
+    "🛡️ 개발자 입구 · 푸터 → ☰ 더보기 맨 아래 「별너울",
+    "👤 ☰ 더보기 「내 계정」",
+    "👤 마이페이지 (#mypage 화면 신설)",
+    "⭐ 천체 즐겨찾기 (favorites.js 신설)"
+   ],
+   "head": "2026-12-01 업데이트 (38.7) — 🛡️ 개발자 입구를 ☰ 더보기 버전 글자로 · 👤 마이페이지 & 내 계정 · ⭐ 천체 즐겨찾기 · 🍪 떠다니는 쿠키 새 단장 · 확장 성도 밝기 위계 · 「v3.87」",
+   "i": 42
+  },
+  {
+   "date": "2026-12-01",
+   "v": "3.86",
+   "n": "38.6",
+   "title": "🛡️ 개발자 입구 「2초 안에 15번」이 빠른 연타에서 안 열리던 문제 · 🍪 떠다니는 쿠키가 버튼을 가리던 문제",
+   "points": [
+    "원인 (auth.js mountSecret)",
+    "함께 고친 것 · 🍪 떠다니는 쿠키가 스크롤 뒤 버튼을 가리던 문제 (space-ui.js)",
+    "실서버 확인 (tools/live_v386.py)",
+    "바뀐 파일"
+   ],
+   "head": "2026-12-01 업데이트 (38.6) — 🛡️ 개발자 입구 「2초 안에 15번」이 빠른 연타에서 안 열리던 문제 · 🍪 떠다니는 쿠키가 버튼을 가리던 문제 · 「v3.86」",
+   "i": 43
+  },
+  {
+   "date": "2026-12-01",
+   "v": "3.85",
+   "n": "38.5",
+   "title": "🔐 로그인(글쓰기만) · 본인 글·댓글·사진 수정/삭제 · 개발자(관리자) 모드 · 사전 검토",
+   "points": [
+    "읽기는 그대로, 쓰기만 로그인 (auth.js 신설)",
+    "본인 글·댓글·사진 수정/삭제",
+    "🛡️ 개발자(관리자) 모드 · 관리자",
+    "사전 검토(status) · 올리면 바로 공개되지 않습니다"
+   ],
+   "head": "2026-12-01 업데이트 (38.5) — 🔐 로그인(글쓰기만) · 본인 글·댓글·사진 수정/삭제 · 개발자(관리자) 모드 · 사전 검토 · 「v3.85」",
+   "i": 44
+  },
+  {
+   "date": "2026-12-01",
+   "v": "3.84",
+   "n": "38.4",
+   "title": "🍪 우주 쿠키 서랍을 다시 열면 새 쿠키",
+   "points": [
+    "원인 (space-ui.js)",
+    "(space-ui.js)"
+   ],
+   "head": "2026-12-01 업데이트 (38.4) — 🍪 우주 쿠키 서랍을 다시 열면 새 쿠키 · 「v3.84」",
+   "i": 45
+  },
+  {
+   "date": "2026-12-01",
+   "v": "3.83",
+   "n": "38.3",
+   "title": "🛰️ 자료관 1만 장 · 🏆 기록관 28종 · 💬 공유 게시판 · 📸 사진 공유 · 🔭 난이도 기준표",
+   "points": [
+    "🛰️ 자료관 · 실제 우주기관 사진 10,000장 (assets/data/archive/, space-ui.js, tools/collect_archive.py)",
+    "🏆 우주 최고 기록관 · 15종 → 28종 (records.js)",
+    "📸 「내가 찍은 하늘」 · Supabase 실시간 공유 (mysky.js)",
+    "💬 이용자 공유 게시판 신설 (board.js, #board, views.js)"
+   ],
+   "head": "2026-12-01 업데이트 (38.3) — 🛰️ 자료관 1만 장 · 🏆 기록관 28종 · 💬 공유 게시판 · 📸 사진 공유 · 🔭 난이도 기준표 · 「v3.83」",
+   "i": 46
+  },
+  {
+   "date": "2026-12-01",
+   "v": "3.82",
+   "n": "38.2",
+   "title": "🌐 수동 드래그 천정·천저 통과 · 화면 전환 스크롤 · 기본 지역 서울",
+   "points": [
+    "🧭 수동 드래그·관성이 천정·천저를 지나갑니다 (app.js)",
+    "📜 화면을 넘길 때 맨 아래로 내려가던 문제 (views.js)",
+    "🏙️ 기본 지역 서울 · 그리고 지역을 바꾸면 사이트 전체가 따라 바뀝니다",
+    "🕒 「지금」 버튼 정렬 · 🌌 전천 지도 은하수"
+   ],
+   "head": "2026-12-01 업데이트 (38.2) — 🌐 수동 드래그 천정·천저 통과 · 화면 전환 스크롤 · 기본 지역 서울 · 「v3.82」",
+   "i": 47
+  },
+  {
+   "date": "2026-11-30",
+   "v": "3.81",
+   "n": "38.1",
+   "title": "📱 iOS 화면 고정 · 손끝 터치·조작감 전면 다듬기",
+   "points": [
+    "📱 화면 크기가 왔다갔다 하던 원인 · 네 가지를 모두 막았습니다",
+    "👆 손끝 감각 · 누르면 즉시, 떼면 흐르듯",
+    "🎯 히트 타겟 · 폰에서 40~44px 급으로",
+    "🌊 스크롤·관성"
+   ],
+   "head": "2026-11-30 업데이트 (38.1) — 📱 iOS 화면 고정 · 손끝 터치·조작감 전면 다듬기 · 「v3.81」",
+   "i": 48
+  },
+  {
+   "date": "2026-11-30",
+   "v": "3.8",
+   "n": "38",
+   "title": "🛰️ 실시간 인공위성 · 🔭 장비 화각 · 🌗 D-Day 타임머신 · 🧪 인터랙티브 실험실 · 📸 「내가 찍은 하늘」",
+   "points": [
+    "🛰️ 실시간 ISS·주요 인공위성 궤적 추적 (sat.js)",
+    "🔭 라이브 뷰 장비 화각(FOV) 시뮬레이터 (fov.js)",
+    "🌗 주요 천문 이벤트 D-Day & 타임머신 점프 (events.js)",
+    "🧪 학습관 인터랙티브 시뮬레이션 실험실 (lab-sims.js)"
+   ],
+   "head": "2026-11-30 업데이트 (38) — 🛰️ 실시간 인공위성 · 🔭 장비 화각 · 🌗 D-Day 타임머신 · 🧪 인터랙티브 실험실 · 📸 「내가 찍은 하늘」 · 「v3.8」",
+   "i": 49
+  },
+  {
+   "date": "2026-11-30",
+   "v": "3.74",
+   "n": "37.4",
+   "title": "🏕️ 관측 명소 34곳 공식 사이트 전수 점검 · 합천 황매산 링크 복구",
+   "points": [
+    "🐞 발견 · 합천 황매산 공식 사이트 링크가 '오류 페이지'로 넘어가고 있었음",
+    "🔧 고침"
+   ],
+   "head": "2026-11-30 업데이트 (37.4) — 🏕️ 관측 명소 34곳 공식 사이트 전수 점검 · 합천 황매산 링크 복구 · 수정판 「v3.74」",
+   "i": 50
+  },
+  {
+   "date": "2026-11-30",
+   "v": "3.73",
+   "n": "37.3",
+   "title": "🧹 전 사이트 전수 점검 · 구조 조정",
+   "points": [
+    "🐞 실제 버그 · 관측지를 바꾸면 콘솔 오류 (app.js)",
+    "🔢 도감 숫자 표기 통일 · 「내장 2,571종」과 「확장까지 2만 3천여 종」 (splash.js · views.js · index.html · space-ui.js)",
+    "📐 사실 오류·모호한 표현 정리",
+    "🧭 센서 권한 · 크롬 계열 'prompt' 대응 (enableSensor)"
+   ],
+   "head": "2026-11-30 업데이트 (37.3) — 🧹 전 사이트 전수 점검 · 구조 조정 · 수정판 「v3.73」",
+   "i": 51
+  },
+  {
+   "date": "2026-11-29",
+   "v": "3.72",
+   "n": "37.2",
+   "title": "🤖 AI 천문 도우미 실제 무료 AI 연결 · 라이브 자전이 며칠이고 이어짐 · 자료관·시각·학습관 다듬기",
+   "points": [
+    "🤖 AI 천문 도우미 · 실제 무료 AI (/api/ask)",
+    "1-1) 🤖 AI 도우미 화면 다듬기 (같은 날 추가 요청)",
+    "라이브 뷰 시간 연속 재생 · 일출·날짜에서 끊기던 자전 (app.js)",
+    "하늘 시각 카드 · 지금 을 고르면 일몰 도 같이 켜지던 것"
+   ],
+   "head": "2026-11-29 업데이트 (37.2) — 🤖 AI 천문 도우미 실제 무료 AI 연결 · 라이브 자전이 며칠이고 이어짐 · 자료관·시각·학습관 다듬기 · 수정판 「v3.72」",
+   "i": 52
+  },
+  {
+   "date": "2026-11-29",
+   "v": "3.71",
+   "n": "37.1",
+   "title": "🧭 스텔라리움식 3D 쿼터니언 직접 투영 · 천정·천저에서 빙빙 돌던 화면 해결",
+   "points": [
+    "원인 · 두 가지가 겹쳐 있었습니다",
+    "고침 · quatBasis() · liveBasis() (app.js)",
+    "🔖 버전·파일"
+   ],
+   "head": "2026-11-29 업데이트 (37.1) — 🧭 스텔라리움식 3D 쿼터니언 직접 투영 · 천정·천저에서 빙빙 돌던 화면 해결 · 수정판 「v3.71」",
+   "i": 53
+  },
+  {
+   "date": "2026-11-29",
+   "v": "3.7",
+   "n": "37",
+   "title": "🌐 관측 명소 34곳 공식 사이트 연결 · 카드마다 🌐 공식 사이트 / 📅 예약·안내 · 🗺️ 지도 버튼",
+   "points": [
+    "data.js · 명소마다 siteUrl · siteKind",
+    "app.js · styles.css · 카드 하단 링크 영역",
+    "🔖 버전·파일"
+   ],
+   "head": "2026-11-29 업데이트 (37) — 🌐 관측 명소 34곳 공식 사이트 연결 · 카드마다 🌐 공식 사이트 / 📅 예약·안내 · 🗺️ 지도 버튼 · 수정판 「v3.7」",
+   "i": 54
+  },
+  {
+   "date": "2026-11-29",
+   "v": "3.63",
+   "n": "36.3",
+   "title": "🌐 라이브 뷰 고도 ±90° 완전 해제 · 걸림 없는 전환 · 프레임 균일성 · 시간 연속 흐름",
+   "points": [
+    "고도 한계를 ±90°로 (app.js · index.html)",
+    "극점에서 생기던 문제를 막음",
+    "매끄러움 · 데드존 계단·걸림 제거",
+    "프레임이 끊기던 원인 제거 (프로파일 실측)"
+   ],
+   "head": "2026-11-29 업데이트 (36.3) — 🌐 라이브 뷰 고도 ±90° 완전 해제 · 걸림 없는 전환 · 프레임 균일성 · 시간 연속 흐름 · 수정판 「v3.63」",
+   "i": 55
+  },
+  {
+   "date": "2026-11-29",
+   "v": "3.62",
+   "n": "36.2",
+   "title": "🎯 시야 중앙 별자리 별 인식",
+   "points": [
+    "원인 · 기본 성도 별만 중앙 후보에서 빠져 있었습니다 (app.js)",
+    "고친 것",
+    "🔖 버전·파일"
+   ],
+   "head": "2026-11-29 업데이트 (36.2) — 🎯 시야 중앙 별자리 별 인식 · 수정판 「v3.62」",
+   "i": 56
+  },
+  {
+   "date": "2026-11-29",
+   "v": "3.61",
+   "n": "36.1",
+   "title": "✨ 확장 성도 6.6등급 부드러운 페이드인",
+   "points": [
+    "원인 · 두 가지가 겹쳐 있었습니다",
+    "고친 것 · 층 전체의 진입 페이드를 새로 넣었습니다 (app.js)",
+    "시야각별 측정 (로컬 타일 · 모바일 390×844 · 2026-11-29 22:40 밤하늘 · 1° 간격)",
+    "🔖 버전·파일"
+   ],
+   "head": "2026-11-29 업데이트 (36.1) — ✨ 확장 성도 6.6등급 부드러운 페이드인 · 수정판 「v3.61」",
+   "i": 57
+  },
+  {
+   "date": "2026-11-29",
+   "v": "3.6",
+   "n": "36",
+   "title": "🤔 학습관 「왜 그럴까? 천문 Q&A」 30문항 · 올베르스의 역설",
+   "points": [
+    "🧩 학습관 세 번째 코너 · learn-qna.js (신규 파일)",
+    "📚 질문 30개 · 분류별",
+    "🔖 버전·파일"
+   ],
+   "head": "2026-11-29 업데이트 (36) — 🤔 학습관 「왜 그럴까? 천문 Q&A」 30문항 · 올베르스의 역설 · 수정판 「v3.6」",
+   "i": 58
+  },
+  {
+   "date": "2026-11-29",
+   "v": "3.5",
+   "n": "35",
+   "title": "🌌 14~15등 Gaia DR3 타일 2,006만 별(Hugging Face) 연결 · 12~14등→14~15등→15등 이상 3단 사다리",
+   "points": [
+    "🗂️ 14~15등 전천 타일 · g15/ 3,405칸 · 428MB",
+    "🪜 3단 사다리 · 12~14등 → 14~15등 → 15등 이상(실시간)",
+    "🔒 확장 OFF · 요청 0건"
+   ],
+   "head": "2026-11-29 업데이트 (35) — 🌌 14~15등 Gaia DR3 타일 2,006만 별(Hugging Face) 연결 · 12~14등→14~15등→15등 이상 3단 사다리 · 수정판 「v3.5」",
+   "i": 59
+  },
+  {
+   "date": "2026-11-29",
+   "v": "3.4",
+   "n": "34",
+   "title": "⚡ Gaia 초고배율 체감 0초 · /api/gaia Edge 캐시 · 시선 중앙 선로딩 · 영구 캐시",
+   "points": [
+    "⚡ /api/gaia · Vercel Serverless + Edge 캐시 프록시 (api/gaia.js · vercel.json 신규)",
+    "🔭 시선 중앙 선로딩 · 1.2° 아래로 들어서는 순간 0초 (deep.js preloadGaia · app.js)",
+    "💾 영구 캐시 · 앱을 새로고침해도 0ms (deep.js)",
+    "🧩 서비스 워커 · /api/* 는 가로채지 않음 (sw.js)"
+   ],
+   "head": "2026-11-29 새벽 업데이트 (34) — ⚡ Gaia 초고배율 체감 0초 · /api/gaia Edge 캐시 · 시선 중앙 선로딩 · 영구 캐시 · 수정판 「v3.4」",
+   "i": 60
+  },
+  {
+   "date": "2026-11-29",
+   "v": "3.3",
+   "n": "33",
+   "title": "🎓 학습관 심화 11단원 · 직접 그린 도해 18종",
+   "points": [
+    "새 단원 11개 (learn.js · learn-figs.js)",
+    "도해 18종 · 직접 그린 인라인 SVG",
+    "🔢 수정판 표기",
+    "✅ 실서버 검증 · 배포"
+   ],
+   "head": "2026-11-29 새벽 업데이트 (33) — 🎓 학습관 심화 11단원 · 직접 그린 도해 18종 · 수정판 「v3.3」",
+   "i": 61
+  },
+  {
+   "date": "2026-11-29",
+   "v": "3.2",
+   "n": "32",
+   "title": "🌌 12~14등 Gaia 전천 타일(150만) · 2°~12° 대기 0초 · 가로모드 각도 · 중앙 천체 인식",
+   "points": [
+    "🌌 12~14등 Gaia DR3 전천 타일 · assets/data/gaia14/ 288칸 · 별 1,500,008개 (deep.js · app.js)",
+    "⏱ 실시간 Gaia 는 1.2° 이하 초고배율 전용으로 (deep.js · app.js)",
+    "🌌 전천 지도 은하수 · 해상도 2배·알파 곡선 완화 (app.js mapTexPx · mapTexture)",
+    "🧭 가로↔세로 전환·트래킹 중 롤 (app.js screenAngleDeg · syncScreenAngle · trackApply)"
+   ],
+   "head": "2026-11-29 새벽 업데이트 (32) — 🌌 12~14등 Gaia 전천 타일(150만) · 2°~12° 대기 0초 · 가로모드 각도 · 중앙 천체 인식 · 수정판 「v3.2」",
+   "i": 62
+  },
+  {
+   "date": "2026-11-29",
+   "v": "3.1",
+   "n": "31",
+   "title": "🏆 퀴즈 온라인 랭킹(Supabase) · 폰을 기울여도 지평선 고정 · 전천 지도 은하수 텍스처",
+   "points": [
+    "🏆 퀴즈 · 종목별 온라인 전체 랭킹 + 내 기기 최고 기록 (quiz.js · styles.css · Supabase)",
+    "🧭 폰을 옆으로 돌려도 지구의 지평선이 같이 돌아가던 문제 (app.js camBasis · rollFromQuat)",
+    "🌌 전천 지도의 은하수를 라이브 뷰와 같은 텍스처로 (app.js MW.paintMap · mapTexture)",
+    "🔢 수정판 표기"
+   ],
+   "head": "2026-11-29 새벽 업데이트 (31) — 🏆 퀴즈 온라인 랭킹(Supabase) · 폰을 기울여도 지평선 고정 · 전천 지도 은하수 텍스처 · 수정판 「v3.1」",
+   "i": 63
+  },
+  {
+   "date": "2026-11-29",
+   "v": "3.0",
+   "n": "30",
+   "title": "🌌 Gaia 축소 빈 공간·가운데 섬 · 조회 속도(포괄 캐시·미러 경쟁·예열) · 별빛 순차 표시 ·표기",
+   "points": [
+    "🌌 1° 에서 3.7° 로 갑자기 축소하면 가운데 작은 원 안에만 Gaia 별이 뭉치고 주변이 비던 문제 (deep.js, app.js)",
+    "⚡ Gaia DR3 조회를 더 빠르게 · 0ms 포괄 캐시 · 1.2초 미러 경쟁 · 예열 (deep.js)",
+    "🌟 확대할수록 별이 등급 순서대로 서서히 · 경계 10° = 11.5등 (app.js)",
+    "🏷️ 지금 보고 있는 수정판 표기 · 별너울"
+   ],
+   "head": "2026-11-29 새벽 업데이트 (30) — 🌌 Gaia 축소 빈 공간·가운데 섬 · 조회 속도(포괄 캐시·미러 경쟁·예열) · 별빛 순차 표시 · 수정판 표기 「v3.0」",
+   "i": 64
+  },
+  {
+   "date": "2026-11-29",
+   "v": "",
+   "n": "29",
+   "title": "🗺️ 전천 지도 초록 딥스카이 제거 · Gaia 별 크기 위계 · 추적 OFF 2건 · 시야 중앙 반경",
+   "points": [
+    "🗺️ 전천 지도에서 초록 딥스카이(성운·은하·성단) 표시를 뺐습니다 (app.js renderSkyMap)",
+    "🌌 Gaia DR3 별이 너무 크고 기존 별과 비슷하게 보이던 문제 (app.js drawDeepLive)",
+    "🧭 실시간 추적 OFF · 버튼 불빛 잔류 · 시야 점프 (app.js, styles.css)",
+    "🎯 '시야 중앙' 판정 반경이 중앙 초록 원보다 훨씬 넓던 문제 (app.js)"
+   ],
+   "head": "2026-11-29 새벽 업데이트 (29) — 🗺️ 전천 지도 초록 딥스카이 제거 · Gaia 별 크기 위계 · 추적 OFF 2건 · 시야 중앙 반경",
+   "i": 65
+  },
+  {
+   "date": "2026-11-29",
+   "v": "",
+   "n": "28",
+   "title": "🌌 은하수 파노라마 텍스처(줄무늬 제거) · 별 실제 색·원근감 · 달/행성 비율 · QR 공유 · 날씨 400",
+   "points": [
+    "🌌 은하수 · '얼룩말 줄무늬'를 없애고 스텔라리움처럼 은은한 구름결로 (app.js)",
+    "✨ 확장 성도·Gaia 별 · 실제 색(B−V·BP−RP) + 원근감 (app.js)",
+    "🌙 달·해 vs 행성·별 크기 비율 · \"목성·폴라리스가 달보다 크다\" (app.js)",
+    "🌦 00:00~09:00 KST 마다 뜨던 날씨 HTTP 400 (sky-weather.js)"
+   ],
+   "head": "2026-11-29 새벽 업데이트 (28) — 🌌 은하수 파노라마 텍스처(줄무늬 제거) · 별 실제 색·원근감 · 달/행성 비율 · QR 공유 · 날씨 400",
+   "i": 66
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "27",
+   "title": "🔭 Gaia DR3 원뿔 조회 반경 단위 버그(-c.rs→-c.rd) · 확장 타일 판 번호 · 실기기 제보 3건 수정",
+   "points": [
+    "🐞 Gaia DR3 · 이 구역 응답 없음 의 진짜 원인 · 반경 단위(deep.js)",
+    "🌌 확대할수록 가장자리 별이 사라지던 문제 (app.js)",
+    "🏷 아직 확장 성도 별 이라는 이름이 뜨던 문제 · 타일 판 번호 (deep.js, sw.js)",
+    "⏱ Gaia 조회 제한 9초 → 15초 (deep.js)"
+   ],
+   "head": "2026-11-28 밤 업데이트 (27) — 🔭 Gaia DR3 원뿔 조회 반경 단위 버그(-c.rs→-c.rd) · 확장 타일 판 번호 · 실기기 제보 3건 수정",
+   "i": 67
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "26",
+   "title": "🌌 은하수 실사화 · 미세 별 구름 4,600개 · 먼지 띠(암흑대) · 전천 지도 은하수",
+   "points": [
+    "🌌 은하수 모델을 새로 만들었습니다 · 은하좌표(l, b) 구조 모델 MW (app.js)",
+    "띠의 세로 밝기 곡선 · 위도 띠 40겹 (app.js)",
+    "🕳 암흑대(먼지 띠) · 은하수를 두 갈래로 가릅니다 (app.js)",
+    "✨ 팽대부·별구름·미세 알갱이 (app.js)"
+   ],
+   "head": "2026-11-28 밤 업데이트 (26) — 🌌 은하수 실사화 · 미세 별 구름 4,600개 · 먼지 띠(암흑대) · 전천 지도 은하수",
+   "i": 68
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "25",
+   "title": "📐 라이브 상단 안전영역 · 시야 중앙 천체 버튼 · 1′ 확대 · 확장 성도의 실제 카탈로그 번호 · 전천 지도 확장 제거",
+   "points": [
+    "📐 라이브 뷰 상단 · 배경은 그대로, 글자·칩만 상태바 아래로 (layout-mobile.css, styles.css, app.js)",
+    "🔘 시야 중앙 카드 · 강조된 천체 이름을 누르면 그 천체 정보가 바로 (app.js, styles.css)",
+    "🌌 전천 지도에서 딥스카이 확장을 뺐습니다 (index.html, app.js, styles.css)",
+    "🔭 확장 성도의 별 이름 · 확장 성도 별 대신 실제 카탈로그 번호 (tools/gen_deep.py, deep.js, assets/data/deep/)"
+   ],
+   "head": "2026-11-28 밤 업데이트 (25) — 📐 라이브 상단 안전영역 · 시야 중앙 천체 버튼 · 1′ 확대 · 확장 성도의 실제 카탈로그 번호 · 전천 지도 확장 제거",
+   "i": 69
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "24",
+   "title": "🌌 딥스카이 확장 ON/OFF · 하이브리드 카탈로그(로컬 11.6만 + Gaia DR3) · 시야에 따라 단계적으로 깊어지는 성도",
+   "points": [
+    "「🌌 딥스카이 확장 ON/OFF」 · 한 스위치로 두 단계를 함께 (index.html, deep.js, styles.css, app.js)",
+    "1단계 · 로컬 확장 성도 11만 6,006개 · 72칸 지연 로딩 (assets/data/deep/, tools/gen_deep.py)",
+    "시야에 따라 단계적으로 깊어지는 성도 · 넓게 볼 땐 밝은 별만, 좁힐수록 어두운 별이 서서히 (app.js)",
+    "2단계 · Gaia DR3(약 18억 개) 실시간 조회 (deep.js)"
+   ],
+   "head": "2026-11-28 밤 업데이트 (24) — 🌌 딥스카이 확장 ON/OFF · 하이브리드 카탈로그(로컬 11.6만 + Gaia DR3) · 시야에 따라 단계적으로 깊어지는 성도",
+   "i": 70
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "23",
+   "title": "🌟 퀴즈 문제 수 · 라이브 확장(별자리·마커·클리핑·확대 딥스카이)",
+   "points": [
+    "🌟 퀴즈 문제 수 선택 · 5 · 10 · 20 · 50 · 100 (quiz.js, styles.css, index.html)",
+    "🔭 라이브 하늘 · 전천 지도 · 별·별자리·딥스카이 (app.js)"
+   ],
+   "head": "2026-11-28 밤 업데이트 (23) — 🌟 퀴즈 문제 수 · 라이브 확장(별자리·마커·클리핑·확대 딥스카이)",
+   "i": 71
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "22",
+   "title": "🎯 도감 검색 순위(달 → 달) · 태양·달·북극성 도감 추가 · 퀴즈 탭 이름",
+   "points": [
+    "🎯 도감 검색 · 이름이 설명문보다 항상 먼저 (app.js)",
+    "🎯 「하늘 탐험」 → 「퀴즈」 (index.html, quiz.js, styles.css)"
+   ],
+   "head": "2026-11-28 밤 업데이트 (22) — 🎯 도감 검색 순위(달 → 달) · 태양·달·북극성 도감 추가 · 퀴즈 탭 이름",
+   "i": 72
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "21",
+   "title": "📅 이번 주말 금·토·일 자동 선택 · 🌟 별 보기 좋은 날 · 관성 손 떼는 순간 0프레임",
+   "points": [
+    "📅 「이번 주말」 · 금·토·일 밤을 비교해 더 좋은 밤으로 (app.js, index.html, styles.css, layout-mobile.css)",
+    "🌟 「별 보기 좋은 날」 · 달빛만 보던 것을 실제 관측 지수로 (app.js, index.html, sky-weather.js)",
+    "🌀 라이브 뷰 관성 · 손을 떼는 순간의 1프레임 걸림 제거 (app.js)"
+   ],
+   "head": "2026-11-28 밤 업데이트 (21) — 📅 이번 주말 금·토·일 자동 선택 · 🌟 별 보기 좋은 날 · 관성 손 떼는 순간 0프레임",
+   "i": 73
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "20",
+   "title": "🌀 라이브 뷰 관성 — 「더 굴러가게」 길고 부드럽게",
+   "points": [
+    "관성 감쇠를 크게 늘렸습니다 (app.js · INERT)"
+   ],
+   "head": "2026-11-28 저녁 업데이트 (20) — 🌀 라이브 뷰 관성 — 「더 굴러가게」 길고 부드럽게",
+   "i": 74
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "19",
+   "title": "🌀 라이브 뷰 관성 드래그 회전 · 「🌙 밤 22시」 빠른 버튼 정리",
+   "points": [
+    "스텔라리움식 관성 드래그 회전 (app.js)",
+    "라이브 뷰에서 「🌙 밤 22시」 빠른 버튼을 뺐습니다 (index.html, app.js, styles.css, layout-mobile.css)"
+   ],
+   "head": "2026-11-28 오후 업데이트 (19) — 🌀 라이브 뷰 관성 드래그 회전 · 「🌙 밤 22시」 빠른 버튼 정리",
+   "i": 75
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "18",
+   "title": "🎯 라이브 뷰 조준 유도: 방향 화살표·유도등 · 조준 링 · 도착 강조",
+   "points": [
+    "「조준」이 라이브 뷰에 목표를 남깁니다 (app.js)",
+    "시야 밖 · 화면 가장자리 방향 화살표(유도등) · 목표 이름 · 남은 각도",
+    "시야 안 · 조준 유도 링 · 중앙 진입 시 도착 강조",
+    "⚙ 조작 밖 · 「🧭 추적」 버튼으로 실시간 트래킹 바로 켜기/끄기 (index.html, app.js, styles.css, layout-mobile.css)"
+   ],
+   "head": "2026-11-28 오후 업데이트 (18) — 🎯 라이브 뷰 조준 유도: 방향 화살표·유도등 · 조준 링 · 도착 강조",
+   "i": 76
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "17",
+   "title": "🧭 라이브 하늘: 창 복귀 시 각도 재정렬 · 천정(+88°) 각도 급변 수정",
+   "points": [
+    "창을 내렸다 돌아오면, 이전 각도가 아니라 지금 폰이 향한 방향으로 (app.js)",
+    "천정(+88°) 최고 각도에서 각도가 급변 (app.js)",
+    "남은 것"
+   ],
+   "head": "2026-11-28 오후 업데이트 (17) — 🧭 라이브 하늘: 창 복귀 시 각도 재정렬 · 천정(+88°) 각도 급변 수정",
+   "i": 77
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "16",
+   "title": "🎯 퀴즈 「문제 범위 × 문제 난이도」 분리 · 색다른 유형 8종",
+   "points": [
+    "문제 범위와 문제 난이도를 따로 고릅니다 (quiz.js)",
+    "2,571종 전체가 실제로 문제 재료가 됩니다",
+    "난이도가 올라갈수록 색다른 유형 (문제는 전부 데이터에서 자동 생성 · 해설 포함)",
+    "정확성 안전장치 (기존 것 유지 + 보강)"
+   ],
+   "head": "2026-11-28 오후 업데이트 (16) — 🎯 퀴즈 「문제 범위 × 문제 난이도」 분리 · 색다른 유형 8종",
+   "i": 78
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "15",
+   "title": "🏆 우주 최고 기록관 신설 (어린이용 카드 15장 · 직접 그린 축척 도해 4종)",
+   "points": [
+    "🏆 「우주 최고 기록관」 새 화면 (records.js, #records)",
+    "📐 직접 그린 SVG 도해 4종 · 외부 이미지 없이 '같은 축척' 비교",
+    "🔭 하늘로 이어지는 기록 · 🎯 조준 · 📖 도감",
+    "🔢 수치의 출처와 '논쟁 중' 표기"
+   ],
+   "head": "2026-11-28 오후 업데이트 (15) — 🏆 우주 최고 기록관 신설 (어린이용 카드 15장 · 직접 그린 축척 도해 4종)",
+   "i": 79
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "14",
+   "title": "도전 난이도 '전체 도감' 문제도 카드·조준 연결 · 첫 방문 안내 CTA 수리",
+   "points": [
+    "🎯 도감 퀴즈 '도전' 난이도 · 하늘 전체 도감 천체도 결과에서 도감 카드·조준이 열립니다 (quiz.js, space-ui.js)",
+    "🧭 첫 방문 환영 안내의 '하늘 보러 가기'가 아무 일도 하지 않던 문제 (splash.js)"
+   ],
+   "head": "2026-11-28 낮 업데이트 (14) — 도전 난이도 '전체 도감' 문제도 카드·조준 연결 · 첫 방문 안내 CTA 수리",
+   "i": 80
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "13",
+   "title": "도감 퀴즈 '하늘 탐험' 신설 · 모바일 레드라이트 진입 · 5인 가상 사용자 전수 점검",
+   "points": [
+    "🎯 도감 퀴즈 「하늘 탐험」 신설 (quiz.js, 도감 섹션 세 번째 탭)",
+    "🔴 모바일 레드라이트 진입 · 점검 결과와 접근성 보강",
+    "🧭 도감 탭이 3개가 되며 모바일 2열 그리드가 어색하던 문제",
+    "👥 가상 사용자 5인(A~E) 점검에서 나온 것과 반영"
+   ],
+   "head": "2026-11-28 오전 업데이트 (13) — 도감 퀴즈 '하늘 탐험' 신설 · 모바일 레드라이트 진입 · 5인 가상 사용자 전수 점검",
+   "i": 81
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "12",
+   "title": "학습관 3단원 마저 · 라이브 태양 · 지평선 아래 −85° · 낮 땅 투명도",
+   "points": [
+    "📚 학습관 미수록 단원 3개 추가 (도해 3종 포함)",
+    "☀️ 라이브 하늘에 해(태양)",
+    "🔭 지평선 아래 −85°까지 (짐벌락 여유)",
+    "🌤 낮에도 지평선 아래가 뚜렷하게 · 땅을 두 겹으로"
+   ],
+   "head": "2026-11-28 아침 업데이트 (12) — 학습관 3단원 마저 · 라이브 태양 · 지평선 아래 −85° · 낮 땅 투명도",
+   "i": 82
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "11",
+   "title": "움직이는 중 재조정 방지 · 나침반 정렬 방향 수정",
+   "points": [
+    "🧭 폰을 돌리는 동안 화면이 되돌아가고 출렁이던 문제"
+   ],
+   "head": "2026-11-28 새벽 업데이트 (11) — 움직이는 중 재조정 방지 · 나침반 정렬 방향 수정",
+   "i": 83
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "10",
+   "title": "학습관 실험실 전수 점검 · 개념 도해 · 우주배경복사",
+   "points": [
+    "🔬 실험 11종 수치를 독립 계산과 590건 대조 (불일치 0)",
+    "🌗 중학 심화 실험 moonMid 신설 (초등 moon 은 그대로)",
+    "🖼 개념 도해 14종 · 직접 그린 SVG (외부 이미지 없음)",
+    "📚 새 단원 4개 + 모든 단원에 한 줄 정의·관측 연결·난이도"
+   ],
+   "head": "2026-11-28 새벽 업데이트 (10) — 학습관 실험실 전수 점검 · 개념 도해 · 우주배경복사",
+   "i": 84
+  },
+  {
+   "date": "2026-11-28",
+   "v": "",
+   "n": "9",
+   "title": "라이브 센서 고도·상단 파란 선·낮 반투명 땅",
+   "points": [
+    "🧭 지평선 아래로 내렸다 올리면 고도가 틀어지던 문제",
+    "➖ 상단 칩 아래 파란 가로선 제거",
+    "🌤 낮에도 지평선 아래가 은은하게 비침",
+    "🧭 북쪽 지평선 끊김"
+   ],
+   "head": "2026-11-28 새벽 업데이트 (9) — 라이브 센서 고도·상단 파란 선·낮 반투명 땅",
+   "i": 85
+  },
+  {
+   "date": "2026-11-27",
+   "v": "",
+   "n": "8",
+   "title": "라이브 투명도·원근·핀치확대·뉴스번역·격자",
+   "points": [
+    "🌍 라이브 하늘 · 지평선 아래 반투명 땅",
+    "🥽 라이브 하늘 · 구면(입체) 투영이 기본",
+    "🤏 두 손가락 핀치 확대·축소",
+    "🌐 격자 보이기/숨기기 + 진하기 슬라이더"
+   ],
+   "head": "2026-11-27 밤 업데이트 (8) — 라이브 투명도·원근·핀치확대·뉴스번역·격자",
+   "i": 86
+  },
+  {
+   "date": "2026-11-27",
+   "v": "",
+   "n": "7",
+   "title": "오늘 밤 화면 「지금」 시각이 칸에 보이게",
+   "points": [
+    "🕒 「지금」을 눌러도 시각 칸이 비어 보이던 문제"
+   ],
+   "head": "2026-11-27 밤 업데이트 (7) — 오늘 밤 화면 「지금」 시각이 칸에 보이게",
+   "i": 87
+  },
+  {
+   "date": "2026-11-27",
+   "v": "",
+   "n": "6",
+   "title": "전천 지도 모든 별 터치 정보",
+   "points": [
+    "🌌 전천 지도 · 지도에 그려진 모든 별을 눌러 정보 보기"
+   ],
+   "head": "2026-11-27 밤 업데이트 (6) — 전천 지도 모든 별 터치 정보",
+   "i": 88
+  },
+  {
+   "date": "2026-11-27",
+   "v": "",
+   "n": "5",
+   "title": "라이브 하늘 모든 별 터치 정보 · 더보기 앱 공유",
+   "points": [
+    "🌌 라이브 하늘 · 화면에 그려진 모든 별을 눌러 정보 보기",
+    "🔗 더보기 메뉴 · 별너울 공유하기"
+   ],
+   "head": "2026-11-27 밤 업데이트 (5) — 라이브 하늘 모든 별 터치 정보 · 더보기 앱 공유",
+   "i": 89
+  },
+  {
+   "date": "2026-11-27",
+   "v": "",
+   "n": "4",
+   "title": "2시간 보안 점검 · 15대 발전 (전 버튼 실클릭 · 교과 심화 · 자료관 자동 로드)",
+   "points": [
+    "🖱️ 전 버튼·전 탭·전 모달 실클릭 감사 (4환경)",
+    "🛡️ 보안·입력 검증 (공격 페이로드 실제 주입)",
+    "🎓 교과 개념 대폭 보강 (단원 28 → 43)",
+    "🔧 점검 중 찾아 고친 오류"
+   ],
+   "head": "2026-11-27 밤 업데이트 (4) — 2시간 보안 점검 · 15대 발전 (전 버튼 실클릭 · 교과 심화 · 자료관 자동 로드)",
+   "i": 90
+  },
+  {
+   "date": "2026-11-27",
+   "v": "",
+   "n": "3",
+   "title": "라이브 하늘 상단 여백 제거 (화면 맨 위부터 꽉 차게)",
+   "points": [
+    "🔭 라이브 하늘 · 상단 여백 없이 화면 맨 위(y=0)부터"
+   ],
+   "head": "2026-11-27 밤 업데이트 (3) — 라이브 하늘 상단 여백 제거 (화면 맨 위부터 꽉 차게)",
+   "i": 91
+  },
+  {
+   "date": "2026-11-27",
+   "v": "",
+   "n": "2",
+   "title": "도입화면 별똥별 꼬리 방향 · 라이브 하늘 하단 조작 버튼",
+   "points": [
+    "☄️ 도입화면 별똥별 · 꼬리가 진행 방향의 반대로",
+    "📱 라이브 하늘 · 하단 조작 버튼이 탭 바 위로 나오게"
+   ],
+   "head": "2026-11-27 밤 업데이트 (2) — 도입화면 별똥별 꼬리 방향 · 라이브 하늘 하단 조작 버튼",
+   "i": 92
+  },
+  {
+   "date": "2026-11-27",
+   "v": "",
+   "n": "",
+   "title": "도입화면 · 순환 다이얼 · 자료관 확장 · 고등 공통과학 · 화면 문구 정리",
+   "points": [
+    "🎬 도입화면(스플래시)과 첫 방문 환영 안내",
+    "🎛 끝없이 도는 원형 다이얼 (dial.js)",
+    "🛰️ 자료관 · 세계 우주기관 사진 167장, 24장씩 더 보기",
+    "🎓 고등 공통과학(통합과학) 천문 4단원"
+   ],
+   "head": "2026-11-27 밤 업데이트 — 도입화면 · 순환 다이얼 · 자료관 확장 · 고등 공통과학 · 화면 문구 정리",
+   "i": 93
+  },
+  {
+   "date": "2026-11-27",
+   "v": "",
+   "n": "",
+   "title": "라이브 하늘 시간 조정 카드 · 명소 광공해 필터 · 별자리 사진 · 이전 버튼 · 아이폰 상단 여백",
+   "points": [
+    "라이브 하늘 · 원하는 날짜·시각으로 바로 가는 '🕒 하늘 시각' 카드",
+    "전국 관측 명소 · 광공해(Bortle) 등급 필터",
+    "아이폰 앱 모드(standalone) 상단 상태바 여백",
+    "도감 → 별자리 88 · 카드를 누르면 실제 사진 5~8장"
+   ],
+   "head": "2026-11-27 오후 업데이트 — 라이브 하늘 시간 조정 카드 · 명소 광공해 필터 · 별자리 사진 · 이전 버튼 · 아이폰 상단 여백",
+   "i": 94
+  },
+  {
+   "date": "2026-11-27",
+   "v": "",
+   "n": "",
+   "title": "🎓 학습관 · 📰 뉴스 · 🌌 도감 2.3만 종 · 🍪 쿠키 2,000개 · 💬 피드백",
+   "points": [
+    "🎓 천문 학습관 (☰ 더보기 → 천문 학습관)",
+    "📰 우주·천문 뉴스 (☰ 더보기 → 우주·천문 뉴스)",
+    "🌌 하늘 전체 도감 23,129종 (지연 로딩)",
+    "🍪 오늘의 우주 쿠키 2,000개 (지연 로딩)"
+   ],
+   "head": "2026-11-27 저녁 업데이트 — 🎓 학습관 · 📰 뉴스 · 🌌 도감 2.3만 종 · 🍪 쿠키 2,000개 · 💬 피드백",
+   "i": 95
+  },
+  {
+   "date": "2026-11-27",
+   "v": "",
+   "n": "",
+   "title": "낮에 열었을 때의 혼동 정리 · 문구·접근성 다듬기",
+   "points": [
+    "낮에 열면 '낮'이라고 말합니다 (정오에 모든 천체가 '박명 중'이던 문제)",
+    "사실과 맞지 않던 문구"
+   ],
+   "head": "2026-11-27 업데이트 — 낮에 열었을 때의 혼동 정리 · 문구·접근성 다듬기",
+   "i": 96
+  },
+  {
+   "date": "2026-11-27",
+   "v": "",
+   "n": "",
+   "title": "홈 화면 설치(PWA) · 오프라인",
+   "points": [
+    "홈 화면에 앱처럼 설치",
+    "서비스 워커 · 오프라인 캐시",
+    "설치 안내 · ☰ 더보기 › 📲 앱"
+   ],
+   "head": "2026-11-27 업데이트 — 홈 화면 설치(PWA) · 오프라인",
+   "i": 97
+  },
+  {
+   "date": "2026-11-27",
+   "v": "",
+   "n": "",
+   "title": "2단계 지역 선택 · 사진 5~8장 갤러리 · 모바일 상단 바 제거 · 강수량",
+   "points": [
+    "오늘 밤 · 시·도 → 시·군·구 2단계 지역 선택",
+    "사진 갤러리 · 천체마다 5~8장",
+    "모바일 상단 바 제거",
+    "강수량 · 시간별 구름양 차트와 관측 지수"
+   ],
+   "head": "2026-11-27 업데이트 — 2단계 지역 선택 · 사진 5~8장 갤러리 · 모바일 상단 바 제거 · 강수량",
+   "i": 98
+  },
+  {
+   "date": "2026-11-26",
+   "v": "",
+   "n": "",
+   "title": "검증본 반영 · 라이브 하늘 뷰 · 단일 파일",
+   "points": [
+    "스텔라리움 라이브 하늘 뷰 (#live)",
+    "천체 인스펙터 & 조준",
+    "IAU 별자리 88종",
+    "밤하늘 타임랩스 (하늘 뷰 밀착형)"
+   ],
+   "head": "2026-11-26 업데이트 — 검증본 반영 · 라이브 하늘 뷰 · 단일 파일",
+   "i": 99
+  },
+  {
+   "date": "2026-11-26",
+   "v": "",
+   "n": "",
+   "title": "🍪 우주 쿠키 · 🛰️ 관측 자료관 · 🌌 전체 도감 · 🤖 AI 도우미",
+   "points": [
+    "🍪 오늘의 우주 쿠키",
+    "🛰️ NASA·SpaceX 관측 자료관 (#spacearchive)",
+    "🌌 하늘 전체 도감 2,571종 (#cat2)",
+    "🤖 AI 천문 도우미"
+   ],
+   "head": "2026-11-26 추가 — 🍪 우주 쿠키 · 🛰️ 관측 자료관 · 🌌 전체 도감 · 🤖 AI 도우미",
+   "i": 100
+  }
+ ]
+};
+
+</script>
+<script>
+/* ===== notices.js ===== */
+/* =========================================================================
+   notices.js — 📢 공지사항 · 업데이트 기록 (v3.129)
+   -------------------------------------------------------------------------
+   사이트가 처음 열린 2026-11-26부터 지금까지의 업데이트를 **버전별로** 보여 줍니다.
+   자료는 `data-notices.js` (README.md 의 업데이트 절에서 tools/make_notices.py 가 만듭니다).
+
+   · 최신이 맨 위, 최신 카드에 「최신」 배지
+   · 카드를 누르면 그 판에서 무엇이 달라졌는지 불릿으로 펼쳐집니다(한 번에 하나만).
+   · 검색(버전 · 날짜 · 낱말)과 거르개(전체 / 최근 7일 / v3.100 이후 / 초기)로 좁힙니다.
+   · 레드라이트 모드는 사이트 공통 색변수를 그대로 씁니다.
+   ========================================================================= */
+window.SkyNotices = (function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  var ST = { filter: 'all', q: '', open: null, built: false };
+
+  function data() {
+    var d = window.PARALLAX_NOTICES || { items: [] };
+    return d.items || [];
+  }
+
+  function verNum(v) {
+    var p = String(v || '').split('.');
+    return (parseInt(p[0], 10) || 0) * 1000 + (parseInt(p[1], 10) || 0);
+  }
+
+  function label(it) {
+    if (it.v) return 'v' + it.v;
+    if (it.n) return '업데이트 ' + it.n;
+    return '초기';
+  }
+
+  function dateText(d) {
+    if (!d) return '';
+    return d.slice(0, 4) + '.' + d.slice(5, 7) + '.' + d.slice(8, 10);
+  }
+
+  function todayStr() {
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function shiftDays(str, n) {
+    var t = Date.parse(str + 'T00:00:00Z');
+    return new Date(t + n * 86400000).toISOString().slice(0, 10);
+  }
+
+  var FILTERS = [
+    { id: 'all', name: '전체' },
+    { id: 'recent', name: '최근 7일' },
+    { id: 'v100', name: 'v3.100 이후' },
+    { id: 'early', name: '초기 (11월)' }
+  ];
+
+  function pass(it, newest) {
+    var q = ST.q.trim().toLowerCase();
+    if (ST.filter === 'recent') {
+      var from = shiftDays(todayStr(), -6);
+      if (it.date < from) return false;
+    } else if (ST.filter === 'v100') {
+      if (!it.v || verNum(it.v) < verNum('3.100')) return false;
+    } else if (ST.filter === 'early') {
+      if (it.date > '2026-11-29') return false;
+    }
+    if (!q) return true;
+    var hay = [label(it), it.v, it.n, it.date, dateText(it.date), it.title]
+      .concat(it.points || []).join(' ').toLowerCase();
+    return hay.indexOf(q) >= 0;
+  }
+
+  function cardHtml(it, isNewest, i) {
+    var open = ST.open === i;
+    var pts = it.points || [];
+    /* 검색 중에는 왜 걸렸는지 보이도록 요점을 접지 않고 다 보여 줍니다. */
+    var shown = (open || ST.q.trim()) ? pts : pts.slice(0, 2);
+    var more = pts.length > 2;
+    return '<article class="nt-card' + (isNewest ? ' is-latest' : '') + (open ? ' is-open' : '') +
+      '" data-i="' + i + '">' +
+      '<div class="nt-card-head">' +
+      '<span class="nt-ver">' + esc(label(it)) + '</span>' +
+      (isNewest ? '<span class="nt-badge">최신</span>' : '') +
+      '<time class="nt-date" datetime="' + esc(it.date) + '">' + esc(dateText(it.date)) + '</time>' +
+      '</div>' +
+      '<h3 class="nt-title">' + esc(it.title) + '</h3>' +
+      (shown.length ? '<ul class="nt-pts">' + shown.map(function (p) {
+        return '<li>' + esc(p) + '</li>';
+      }).join('') + '</ul>' : '') +
+      (more || pts.length > 2 ? '<button class="nt-more" type="button" aria-expanded="' + open + '">' +
+        (open ? '접기' : '자세히 (' + pts.length + ')') + '</button>' : '') +
+      '</article>';
+  }
+
+  function render() {
+    var box = $('#ntList');
+    if (!box) return;
+    var items = data();
+    var newest = 0;
+    var rows = [];
+    items.forEach(function (it, i) {
+      if (pass(it, i === 0)) rows.push({ it: it, i: i });
+    });
+    $('#ntStats').innerHTML = rows.length === items.length
+      ? '<b>' + items.length + '</b>번의 업데이트 · ' + esc(dateText(items[items.length - 1].date)) +
+        ' ~ ' + esc(dateText(items[0].date)) + ' · 지금 <b>' + esc(label(items[0])) + '</b>'
+      : '<b>' + rows.length + '</b>건 / 전체 ' + items.length + '건';
+    if (!rows.length) {
+      box.innerHTML = '<p class="nt-empty">찾는 기록이 없습니다 — 다른 낱말이나 거르개로 찾아보세요.</p>';
+      return;
+    }
+    box.innerHTML = rows.map(function (r) { return cardHtml(r.it, r.i === newest, r.i); }).join('');
+    $$('#ntList .nt-card').forEach(function (card) {
+      var i = Number(card.getAttribute('data-i'));
+      var openBtn = card.querySelector('.nt-more');
+      function toggle() {
+        ST.open = ST.open === i ? null : i;
+        render();
+        var again = $('#ntList .nt-card[data-i="' + i + '"]');
+        if (again) again.scrollIntoView({ block: 'nearest' });
+      }
+      card.addEventListener('click', function (ev) {
+        if (ev.target.closest && ev.target.closest('a')) return;
+        toggle();
+      });
+      card.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); toggle(); }
+      });
+      card.setAttribute('tabindex', '0');
+      card.setAttribute('role', 'button');
+      if (openBtn) openBtn.addEventListener('click', function (ev) { ev.stopPropagation(); toggle(); });
+    });
+  }
+
+  function wire() {
+    if (ST.built) return;
+    ST.built = true;
+    var bar = $('#ntFilters');
+    if (bar) {
+      bar.innerHTML = FILTERS.map(function (f) {
+        return '<button class="nt-chip' + (f.id === ST.filter ? ' is-on' : '') + '" type="button" data-nt="' +
+          f.id + '" aria-pressed="' + (f.id === ST.filter) + '">' + f.name + '</button>';
+      }).join('');
+      bar.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-nt]');
+        if (!b) return;
+        ST.filter = b.getAttribute('data-nt');
+        $$('#ntFilters .nt-chip').forEach(function (x) {
+          var on = x === b;
+          x.classList.toggle('is-on', on);
+          x.setAttribute('aria-pressed', String(on));
+        });
+        render();
+      });
+    }
+    var q = $('#ntQuery');
+    if (q) {
+      var t = 0;
+      q.addEventListener('input', function () {
+        clearTimeout(t);
+        t = setTimeout(function () { ST.q = q.value || ''; render(); }, 140);
+      });
+    }
+  }
+
+  function open() {
+    wire();
+    render();
+  }
+
+  document.addEventListener('parallax:view', function (e) {
+    if (e && e.detail && e.detail.name === 'notices') open();
+  });
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      wire();
+      if (location.hash.replace(/^#/, '') === 'notices' || location.hash === '#changelog') open();
+    });
+  } else {
+    wire();
+    if (location.hash.replace(/^#/, '') === 'notices' || location.hash === '#changelog') open();
+  }
+
+  return { open: open, render: render, state: ST };
+})();
+
+</script>
+<script>
 /* ===== feedback.js ===== */
 /* =========================================================================
    feedback.js — 💬 사용자 피드백 (2026-11-27)
@@ -48507,7 +50331,7 @@ window.LabSims = (function () {
    ========================================================================= */
 (function () {
   var VIEWS = ['live', 'today', 'skymap', 'catalog', 'spacearchive', 'mysky', 'board', 'mypage', 'calendar',
-    'sites', 'lab', 'guide', 'science', 'learn', 'records', 'news', 'plan', 'manual'];
+    'sites', 'lab', 'guide', 'science', 'learn', 'records', 'news', 'notices', 'plan', 'manual'];
   var META = {
     live: ['🧭', '라이브 하늘', '지금 이 방향의 하늘'],
     today: ['🌙', '오늘 밤', '관측 지수 · 구름 · 행성'],
@@ -48525,6 +50349,7 @@ window.LabSims = (function () {
     learn: ['🎓', '학습관', '교육과정 · 실험 · 천문학사'],
     records: ['🏆', '최고 기록관', '제일 큰 것 · 제일 밝은 것'],
     news: ['📰', '뉴스', '천문학 · 우주탐사'],
+    notices: ['📢', '공지사항', '버전별 업데이트 기록'],
     plan: ['✅', '준비 · 기록', '체크리스트 · 관측 로그'],
     manual: ['📘', '사용 설명서', '기능 안내 · 버튼 조작 사전']
   };
@@ -48533,6 +50358,7 @@ window.LabSims = (function () {
     constellations: 'catalog', spacearchive: 'spacearchive', mysky: 'mysky', board: 'board', mypage: 'mypage', calendar: 'calendar',
     sites: 'sites', lab: 'lab', guide: 'guide', glossary: 'guide',
     science: 'science', learn: 'learn', records: 'records', news: 'news', plan: 'plan', plan_: 'plan',
+    notices: 'notices', changelog: 'notices', updates: 'notices',
     manual: 'manual'
   };
   var DEFAULT = 'live';
