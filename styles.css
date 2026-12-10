@@ -1343,14 +1343,20 @@ body.red .tm-dock .tm-slider { background: linear-gradient(90deg, #ff8a5c 0%, #f
 .live-chip-sensor.is-error { color: var(--danger); border-color: rgba(255, 122, 110, .5); }
 .live-center-card {
   /* 하단 ⚙ 조작 · 🎯 방향 맞추기 버튼 줄과 확대/축소 열 위에 따로 앉힙니다.
-     (버튼과 같은 높이에 두면 폰·작은 노트북에서 카드 글자가 버튼에 가립니다) */
+     (버튼과 같은 높이에 두면 폰·작은 노트북에서 카드 글자가 버튼에 가립니다)
+     v3.124 — left:50% 만 두면 사용할 수 있는 폭이 「화면 절반(195px)」으로 계산되어
+     이름이 길 때 「· 남사」/「23°」처럼 줄이 꺽였습니다. width: max-content 로 폭을
+     내용에 맞게 잡고 max-width 로만 제한합니다. */
   position: absolute; left: 50%; bottom: 58px; transform: translateX(-50%);
-  max-width: calc(100% - 120px); text-align: center;
+  width: max-content; max-width: calc(100% - 120px); text-align: center;
   font-size: .78rem; padding: 6px 12px; border-radius: 10px;
   background: rgba(4, 8, 16, .7); border: 1px solid var(--border); color: var(--text);
   backdrop-filter: blur(6px); pointer-events: none;
 }
 .live-center-card b { color: var(--accent); }
+/* v3.124 — 이름표 뒤 방위·고도는 한 덩이로 — 「· 남서」/「23°」처럼 줄 중간에서 끊기지 않게
+   (아이폰 390px 에서 카드가 두 줄로 꺾이며 「23°」만 둘째 줄에 남던 것) */
+.live-center-card .lc-where { white-space: nowrap; }
 /* 시야 중앙에 잡힌 천체 이름 — 누르면 그 천체의 정보 창(#liveInfo)이 열리는 버튼.
    카드 자체는 pointer-events:none 이라, 천체가 잡혔을 때만 이름 버튼이 클릭을 받습니다. */
 .live-center-card .lc-name {
@@ -5899,13 +5905,16 @@ body.red .c2-card[data-tone] .c2-type { color: #ffc9b6; }
 body.red .sm-alias { background: rgba(255, 150, 110, .05); border-color: rgba(255, 150, 110, .16); }
 body.red .sm-alias .sma-chip { color: #ffd6c6; background: rgba(255, 150, 110, .10); border-color: rgba(255, 150, 110, .22); }
 
-/* 도감 상단 4개 서브탭 — 좁은 화면에서는 2×2 격자 (IMG_2806) */
+/* 도감 상단 4개 서브탭 — 좁은 화면에서는 2×2 격자 (IMG_2806 · v3.124 IMG_2827) */
 @media (max-width: 620px) {
   .cat-tabs {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-    width: 100%; overflow: visible;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr;
+    gap: 6px; width: 100%; overflow: visible;
   }
-  .cat-tab { justify-content: center; padding: 9px 8px; font-size: .8rem; min-width: 0; }
+  .cat-tab {
+    justify-content: center; padding: 9px 6px; font-size: .8rem; min-width: 0;
+    white-space: normal; line-height: 1.18; text-align: center; overflow-wrap: anywhere;
+  }
   .cat-tab .cat-tab-num { font-size: .62rem; padding: 1px 6px; }
 }
 

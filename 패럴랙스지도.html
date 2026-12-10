@@ -1414,14 +1414,20 @@ body.red .tm-dock .tm-slider { background: linear-gradient(90deg, #ff8a5c 0%, #f
 .live-chip-sensor.is-error { color: var(--danger); border-color: rgba(255, 122, 110, .5); }
 .live-center-card {
   /* 하단 ⚙ 조작 · 🎯 방향 맞추기 버튼 줄과 확대/축소 열 위에 따로 앉힙니다.
-     (버튼과 같은 높이에 두면 폰·작은 노트북에서 카드 글자가 버튼에 가립니다) */
+     (버튼과 같은 높이에 두면 폰·작은 노트북에서 카드 글자가 버튼에 가립니다)
+     v3.124 — left:50% 만 두면 사용할 수 있는 폭이 「화면 절반(195px)」으로 계산되어
+     이름이 길 때 「· 남사」/「23°」처럼 줄이 꺽였습니다. width: max-content 로 폭을
+     내용에 맞게 잡고 max-width 로만 제한합니다. */
   position: absolute; left: 50%; bottom: 58px; transform: translateX(-50%);
-  max-width: calc(100% - 120px); text-align: center;
+  width: max-content; max-width: calc(100% - 120px); text-align: center;
   font-size: .78rem; padding: 6px 12px; border-radius: 10px;
   background: rgba(4, 8, 16, .7); border: 1px solid var(--border); color: var(--text);
   backdrop-filter: blur(6px); pointer-events: none;
 }
 .live-center-card b { color: var(--accent); }
+/* v3.124 — 이름표 뒤 방위·고도는 한 덩이로 — 「· 남서」/「23°」처럼 줄 중간에서 끊기지 않게
+   (아이폰 390px 에서 카드가 두 줄로 꺾이며 「23°」만 둘째 줄에 남던 것) */
+.live-center-card .lc-where { white-space: nowrap; }
 /* 시야 중앙에 잡힌 천체 이름 — 누르면 그 천체의 정보 창(#liveInfo)이 열리는 버튼.
    카드 자체는 pointer-events:none 이라, 천체가 잡혔을 때만 이름 버튼이 클릭을 받습니다. */
 .live-center-card .lc-name {
@@ -5970,13 +5976,16 @@ body.red .c2-card[data-tone] .c2-type { color: #ffc9b6; }
 body.red .sm-alias { background: rgba(255, 150, 110, .05); border-color: rgba(255, 150, 110, .16); }
 body.red .sm-alias .sma-chip { color: #ffd6c6; background: rgba(255, 150, 110, .10); border-color: rgba(255, 150, 110, .22); }
 
-/* 도감 상단 4개 서브탭 — 좁은 화면에서는 2×2 격자 (IMG_2806) */
+/* 도감 상단 4개 서브탭 — 좁은 화면에서는 2×2 격자 (IMG_2806 · v3.124 IMG_2827) */
 @media (max-width: 620px) {
   .cat-tabs {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
-    width: 100%; overflow: visible;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr;
+    gap: 6px; width: 100%; overflow: visible;
   }
-  .cat-tab { justify-content: center; padding: 9px 8px; font-size: .8rem; min-width: 0; }
+  .cat-tab {
+    justify-content: center; padding: 9px 6px; font-size: .8rem; min-width: 0;
+    white-space: normal; line-height: 1.18; text-align: center; overflow-wrap: anywhere;
+  }
   .cat-tab .cat-tab-num { font-size: .62rem; padding: 1px 6px; }
 }
 
@@ -6563,7 +6572,7 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.123</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.124</p>
         </div>
       </div>
     </div>
@@ -20757,6 +20766,32 @@ window.SkyHist = (function () {
     return 'rgb(' + r.join(',') + ')';
   }
 
+  /* mixHex 가 돌려준 'rgb(r,g,b)' 에 알파를 붙입니다 — 낮 땅 그라디언트에 투명도를 줄 때. */
+  function rgbA(rgb, alpha) {
+    return 'rgba(' + String(rgb).slice(4, -1) + ',' + clamp(alpha, 0, 1).toFixed(2) + ')';
+  }
+
+  /* 색 문자열('#rrggbb' 또는 'rgb(r,g,b)') → [r,g,b] · 섞기 · 배수 · 문자열.
+     v3.124 — 땅빛을 「지평선 바로 위의 하늘색」에서 그대로 파생하려고 수치로 다룹니다. */
+  function rgbParts(c) {
+    if (Array.isArray(c)) return c;
+    const s = String(c);
+    if (s.charAt(0) === '#') {
+      return [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+    }
+    return s.slice(4, -1).split(',').map(Number);
+  }
+  function mixRGB(a, b, t) {
+    const pa = rgbParts(a), pb = rgbParts(b), k = clamp(t, 0, 1);
+    return [Math.round(pa[0] + (pb[0] - pa[0]) * k), Math.round(pa[1] + (pb[1] - pa[1]) * k),
+      Math.round(pa[2] + (pb[2] - pa[2]) * k)];
+  }
+  /* 배열 [r,g,b] 또는 'rgb()' 문자열을 k 배 밝기로 → 'rgb(r,g,b)' */
+  function scaleRgb(c, k) {
+    const p = typeof c === 'string' ? rgbParts(c) : c;
+    return 'rgb(' + Math.round(p[0] * k) + ',' + Math.round(p[1] * k) + ',' + Math.round(p[2] * k) + ')';
+  }
+
   /* mixHex 와 같지만 알파를 붙입니다 — 낮 하늘 아래 땅을 반투명하게 깔 때 사용. */
   function mixRGBA(a, b, t, alpha) {
     const pa = [parseInt(a.slice(1, 3), 16), parseInt(a.slice(3, 5), 16), parseInt(a.slice(5, 7), 16)];
@@ -22423,42 +22458,81 @@ window.SkyHist = (function () {
       ctx.fill();
       ctx.restore();
     }
-    /* 낮에는 땅 아래를 *먼저* 어둡게 깔아 둡니다(천체를 그리기 전).
-       그래야 지평선 아래 별·행성·격자가 어두운 바탕 위에서 또렷하게 보입니다.
-       (밝은 하늘 그라디언트 위에 반투명 땅을 나중에 덮으면, 아래쪽이 회색 안개처럼
-        밝아져 별이 묻혔습니다) */
+    /* 지평선 아래(땅) 두 빛 — 위(지평선 쪽)와 아래(발밑).
+       v3.124 — 2026-12-10 16:33 제보: 낮 하늘 바로 아래가 밤하늘처럼 새까매 위아래가
+       어색하게 갈라졌습니다. 이제 땅빛을 **지평선 바로 위 하늘색**(배경 그라디언트와 같은
+       세 정지점·같은 식)에서 조금 어두운 색으로 파생해, 낮·박명 어느 때나 지평선
+       위아래가 같은 빛깔에서 이어집니다. (고정한 낮 색을 쓰면 박명에 땅만 밝아
+       안개처럼 떠 보입니다) */
+    function groundTones() {
+      const dm = clamp(dayF, 0, 1);
+      const c0 = mixRGB(isRed() ? '#1d0805' : '#0d1c3e', isRed() ? '#2a0b05' : '#123a72', dm);
+      const c1 = mixRGB(isRed() ? '#080101' : '#010206', isRed() ? '#3a1209' : '#3f6f9c', dm);
+      const c2 = mixRGB('#000000', isRed() ? '#5a2010' : '#7d95a8', dm * 0.85);
+      const t = clamp((groundTop === Infinity ? H : groundTop) / H, 0, 1);
+      const sky = t <= 0.55 ? mixRGB(c0, c1, t / 0.55) : mixRGB(c1, c2, (t - 0.55) / 0.45);
+      return { top: scaleRgb(sky, 0.86), bot: scaleRgb(sky, 0.52) };
+    }
+    /* 낮에는 땅 아래를 *먼저* 깔아 둡니다(천체를 그리기 전).
+       예전에는 이 바탕을 밤하늘색으로 깔아 지평선 아래 천체(별·행성·격자)를 또렷하게
+       보여 주려 했지만, 그 검은 판이 낮 하늘과 갈라져 보였습니다. 이제 낮에는 하늘에서
+       이어지는 옅은 지표빛으로 깔고, 지평선 아래 천체는 아래 fade(underFade)로 은은하게
+       줄여 '땅'으로 읽히게 합니다. */
     function drawGroundBase() {
       if (!(dayF > 0.02)) return;
       const rows = buildGroundRows();
       if (!rows.length) return;
-      const dayMix = clamp(dayF * 0.7, 0, 1);
-      fillRows(rows, groundTop,
-        mixRGBA(isRed() ? '#120302' : '#04070c', isRed() ? '#2a0b05' : '#131c26', dayMix, 0.80),
-        mixRGBA(isRed() ? '#0b0201' : '#02040a', isRed() ? '#2a0b05' : '#161f2a', dayMix, 0.88));
+      const t = groundTones();
+      const a = clamp(dayF * 1.15, 0, 0.94);
+      fillRows(rows, groundTop, rgbA(t.top, a), rgbA(t.bot, Math.min(0.96, a + 0.05)));
     }
     /* 땅 표면(반투명 베일) — 천체를 다 그린 뒤 덮어 '땅'임을 알립니다.
-       낮에는 아주 옅게(0.10 → 0.20)만 깔아 지평선 아래 천체를 가리지 않고,
-       밤에는 기존대로 은은하게(0.55 → 0.88) 깔아 별이 땅 너머로 비칩니다. */
+       낮에는 지표빛으로 한 번 더 덮어 지평선 아래 천체·격자를 은은하게 가립니다
+       (밤에는 기존대로 0.55 → 0.88 어두운 땅, 별이 그 너머로 비칩니다). */
     function drawGround() {
       const rows = groundRows || buildGroundRows();
       if (!rows.length) return;
-      const dayMix = clamp(dayF * 0.7, 0, 1);
-      const gTop = dayF > 0.02
-        ? mixRGBA(isRed() ? '#1a0402' : '#03060e', isRed() ? '#43140b' : '#4a5a68', dayMix, 0.10)
-        : pal.ground;
-      const gBot = dayF > 0.02
-        ? mixRGBA(isRed() ? '#1a0402' : '#02040a', isRed() ? '#43140b' : '#4a5a68', dayMix, 0.20)
-        : pal.groundDeep;
+      let gTop = pal.ground, gBot = pal.groundDeep;
+      if (dayF > 0.02) {
+        const t = groundTones();
+        const dm = clamp(dayF, 0, 1);
+        gTop = rgbA(t.top, 0.16 + 0.34 * dm);
+        gBot = rgbA(t.bot, 0.22 + 0.42 * dm);
+      }
       fillRows(rows, groundTop, gTop, gBot);
       // 지평선 경계는 또렷하게 — 위(하늘)·아래(땅) 구분이 한눈에 남습니다.
       strokePts(hzPts, pal.horizon, 2);
     }
-    // 낮에는 땅 아래를 먼저 어둡게 깔고, 그 위에 격자·은하수·별·행성·태양을 그립니다.
+    // 낮에는 땅 아래를 먼저 깔고, 그 위에 격자·은하수·별·행성·태양을 그립니다.
     drawGroundBase();
+
+    /* v3.124 — 「시야 중앙」 카드는 캔버스 위에 떠 있는 HTML 이라, 그 뒤로 그려진 별자리 이름이
+       카드 가장자리로 비쳤습니다(2026-12-10 제보). 카드 자리를 한 번 재 두고 drawLabel 이 비킵니다.
+       (프레임당 rect 두 번 — 화면을 다시 그릴 때만 돌므로 부담이 없습니다) */
+    let cardBox = null;
+    (function () {
+      const el = document.getElementById('liveCenterCard');
+      const cv = live.canvas;
+      if (!el || !cv || el.hidden) return;
+      try {
+        const r = el.getBoundingClientRect(), c = cv.getBoundingClientRect();
+        if (r.width > 8 && r.height > 8) {
+          cardBox = { x: r.left - c.left - 4, y: r.top - c.top - 4, w: r.width + 8, h: r.height + 8 };
+        }
+      } catch (e) { cardBox = null; }
+    })();
 
     // 라벨 충돌 방지용
     const labelBoxes = [];
-    function drawLabel(text, x, y, color, font, align) {
+    /* v3.124 — 이 점이 지평선 아래(땅)에 있는지. 낮에 땅 위에 떠 있는 이름표를 걸러냅니다. */
+    function underGround(x, y, w) {
+      const sp = groundSpans(y);
+      for (let i = 0; i < sp.length; i++) {
+        if (sp[i][1] > x - 2 && sp[i][0] < x + w + 2) return true;
+      }
+      return false;
+    }
+    function drawLabel(text, x, y, color, font, align, allowUnder) {
       const f = font || '600 11px system-ui, sans-serif';
       ctx.font = f;
       /* measureText 는 같은 글자·글꼴에도 매번 수십 µs — 프레임마다 40여 번 불립니다.
@@ -22473,7 +22547,14 @@ window.SkyHist = (function () {
          그 자리는 비웁니다. (버튼에 가린 이름은 읽을 수 없고, 겹쳐 보이면 지저분합니다) */
       if (tx + w > W - 62 && ty > H * 0.26 && ty < H * 0.94) return false;
       if (ty > H - 58) return false;
+      /* v3.124 — 낮에는 지평선 아래(땅) 이름표를 그리지 않습니다. 땅 위에 뜬 이름은 낮 하늘에서
+         읽히지도 않고, 땅을 다시 '하늘'처럼 보이게 만들었습니다(2026-12-10 16:33 제보).
+         밤에는 그대로 땅 너머로 은은하게 비치고, 해·달처럼 "지평선 아래"를 일부러 적는
+         이름표는 allowUnder 로 그대로 그립니다. */
+      if (dayF > 0.02 && !allowUnder && underGround(tx, ty, w)) return false;
       const bx = align === 'center' ? { x: tx - w / 2, y: ty - 9, w: w, h: 13 } : { x: tx, y: ty - 9, w: w, h: 13 };
+      if (cardBox && bx.x < cardBox.x + cardBox.w && bx.x + bx.w > cardBox.x &&
+        bx.y < cardBox.y + cardBox.h && bx.y + bx.h > cardBox.y) return false;
       for (let i = 0; i < labelBoxes.length; i++) {
         const b = labelBoxes[i];
         /* v3.114 — 같은 줄에 나란히 놓인 이름표가 **맞닿아 한 낱말처럼** 읽히던 것
@@ -22488,17 +22569,36 @@ window.SkyHist = (function () {
       }
       labelBoxes.push(bx);
       /* v3.118 — 은하수·별이 빽빽한 곳에서도 이름이 묻히지 않게 이름표 뒤에 옅은 판을 깝니다.
-         (검은 하늘에서는 거의 보이지 않고, 밝은 띠 위에서만 대비를 올립니다 — 스텔라리움식) */
+         (검은 하늘에서는 거의 보이지 않고, 밝은 띠 위에서만 대비를 올립니다 — 스텔라리움식)
+         v3.124 — 낮에는 그 어두운 판이 밝은 하늘 위에 네모로 떠 보였습니다(2026-12-10 제보).
+         그래서 밤에만 판을 깔고(낮에는 dayF 만큼 빠짐), 낮에는 대신 글자에 얇은 어두운
+         테두리를 둘러 네모 없이도 하늘에서 읽히게 합니다. 레드라이트는 창백한 판을 그대로. */
       const ga0 = ctx.globalAlpha;
+      ctx.textAlign = align === 'center' ? 'center' : 'left';
       if (ga0 > 0.08) {
         const fs = parseInt((String(f).match(/(\d+(?:\.\d+)?)px/) || [])[1], 10) || 11;
-        ctx.globalAlpha = ga0 * 0.9;
-        ctx.fillStyle = pal.plate || 'rgba(3,6,14,.5)';
-        ctx.fillRect(bx.x - 2, ty - Math.round(fs * 0.92) - 1, bx.w + 4, Math.round(fs * 1.25) + 2);
+        const plateA = clamp(1 - dayF * 1.35, 0, 1);
+        if (plateA > 0.02) {
+          ctx.globalAlpha = ga0 * 0.9 * plateA;
+          ctx.fillStyle = pal.plate || 'rgba(3,6,14,.5)';
+          ctx.fillRect(bx.x - 2, ty - Math.round(fs * 0.92) - 1, bx.w + 4, Math.round(fs * 1.25) + 2);
+        }
+        const haloA = clamp(dayF * 1.35, 0, 1);
+        if (haloA > 0.02) {
+          /* 낮 하늘용 — 판 대신 얇은 어두운 테두리(halo). 이름표가 빛나 보이지 않게 0.65 이하. */
+          ctx.globalAlpha = ga0 * 0.62 * haloA;
+          ctx.strokeStyle = isRed() ? 'rgba(44,8,3,.92)' : 'rgba(7,17,34,.92)';
+          ctx.lineWidth = Math.max(2.2, Math.round(fs * 0.24));
+          ctx.lineJoin = 'round';
+          ctx.miterLimit = 2;
+          ctx.strokeText(text, tx, ty);
+        }
         ctx.globalAlpha = ga0;
       }
-      ctx.textAlign = align === 'center' ? 'center' : 'left';
-      ctx.fillStyle = color;
+      /* 낮에는 글자도 조금 밝게(#rrggbb 만) — 파란 낮 하늘에 #c3d4f5 는 묻힐 수 있습니다. */
+      const d0 = clamp(dayF, 0, 1);
+      ctx.fillStyle = (d0 > 0.02 && String(color).charAt(0) === '#')
+        ? scaleRgb(mixRGB(color, '#ffffff', 0.55 * d0), 1) : color;
       ctx.fillText(text, tx, ty);
       ctx.textAlign = 'left';
       return true;
@@ -22525,8 +22625,11 @@ window.SkyHist = (function () {
         });
       }
       /* 지평선 아래로 내려다볼 때의 고도 고리 — −30° · −60° · −80°.
-         땅 너머로도 격자가 끊기지 않아, 발밑이 하늘의 연장임을 눈으로 확인할 수 있습니다. */
-      if (live.alt < 5) {
+         땅 너머로도 격자가 이어져, 발밑이 하늘의 연장임을 눈으로 확인할 수 있습니다.
+         v3.124 — 낮에는 땅이 지표빛으로 덮이므로 땅 아래 고리·세로선은 그리지 않습니다
+         (낮 땅을 가로지르던 회색 세로줄이 사라집니다). */
+      const seeUnder = dayF <= 0.02;
+      if (seeUnder && live.alt < 5) {
         [-30, -60, -80].forEach(function (alt) {
           const pts = [];
           for (let a = 0; a <= 360; a += 2) pts.push(project(alt, a % 360));
@@ -22536,7 +22639,7 @@ window.SkyHist = (function () {
       // 방위 30° 간격 세로선 (북·동·남·서는 더 밝게) — 천저(-90°)부터 천정(+90°)까지 이어 그립니다
       for (let a = 0; a < 360; a += 30) {
         const pts = [];
-        for (let alt = -90; alt <= 90; alt += 2) pts.push(project(alt, a));
+        for (let alt = seeUnder ? -90 : 0; alt <= 90; alt += 2) pts.push(project(alt, a));
         strokePts(pts, a % 90 === 0 ? pal.gridMain : pal.gridSub, a % 90 === 0 ? 1.3 + ga * 0.7 : 1 + ga * 0.4);
       }
       ctx.restore();
@@ -22544,7 +22647,7 @@ window.SkyHist = (function () {
       if (ga >= 0.15) {
         ctx.save();
         ctx.globalAlpha = Math.min(1, ga + 0.15);
-        const rings = live.alt < 5 ? [-60, -30, 30, 60] : [30, 60];
+        const rings = seeUnder && live.alt < 5 ? [-60, -30, 30, 60] : [30, 60];
         rings.forEach(function (alt) {
           const p = project(alt, live.az);
           if (!inBox(p, 8)) return;
@@ -22609,7 +22712,7 @@ window.SkyHist = (function () {
 
     /* 별 — 배경에 묻히지 않게 크기·밝기를 올렸습니다.
        · 낮에도 별이 0.28 수준으로 남아, 밝은 하늘에서도 별자리 모양이 읽힙니다.
-       · 지평선 아래(반투명 땅 너머)의 별은 더 밝게(underFade) 그려 발밑 하늘을 또렷하게. */
+       · 지평선 아래(반투명 땅 너머)의 별은 밤에 더 밝게(underFade) 그려 발밑 하늘을 또렷하게. */
     const starPts = new Array(D.stars.length);
     const starByName = {};
     const labelStars = ['시리우스', '베텔게우스', '리겔', '베가', '데네브', '알타이르', '카펠라', '폴룩스', '아르크투루스',
@@ -22621,7 +22724,10 @@ window.SkyHist = (function () {
        행성·달·도감 천체만 인식했습니다. 중앙 근처(60px)의 별만 후보로 모아 둡니다. */
     const starCand = [];
     const starFade = 1 - dayF * 0.72;
-    const underFade = clamp(starFade + 0.35, 0.55, 1);
+    /* v3.124 — 지평선 아래 별이 밤에는 땅 너머로 은은히 비치지만, 낮에는 그 반짝임이
+       땅을 '밤하늘'처럼 보이게 했습니다(2026-12-10 16:33 제보). 낮에는 낮 하늘 비율만큼만
+       남겨, 땅 아래는 땅으로 읽히고 별은 흔젹만 남습니다. */
+    const underFade = clamp((starFade + 0.35) * (1 - clamp(dayF, 0, 1) * 0.9), 0.06, 1);
     /* ---- 천체 겉보기 크기의 기준자 — 달(시지름 0.52°).
        행성(수십 각초)·별(점광원)은 **언제나 달 원반보다 작게** 그립니다.
        확대하면 달·해는 실제 각지름 비례로 커지고, 행성은 실제 시지름까지 자라되
@@ -22821,6 +22927,10 @@ window.SkyHist = (function () {
       con.lines.forEach(function (pair) {
         total++;
         const a = starPts[pair[0]], b = starPts[pair[1]];
+        /* v3.124 — 낮에는 지평선 아래로 내려간 선분을 그리지 않습니다. 땅 위에 남은 별자리
+           선은 밝은 낮 하늘에서는 읽히지 않고, 땅을 다시 "하늘"처럼 보이게 했습니다.
+           (지평선을 가로지르는 선분은 그대로 — 경계에서 자연스럽게 끊깁니다) */
+        if (dayF > 0.02 && a && b && a.under && b.under) return;
         if (a && b) {
           if (Math.hypot(a.x - b.x, a.y - b.y) > Math.max(W, H) * 1.4) return;
           shown++;
@@ -23243,8 +23353,9 @@ window.SkyHist = (function () {
         ctx.stroke();
         ctx.restore();
         if (live.labels) {
+          /* 「태양 (지평선 아래)」는 지평선 아래라도 일부러 적는 이름표라 낮에도 남깁니다. */
           drawLabel(sunH.alt < 0 ? '태양 (지평선 아래)' : '태양', p.x + sr + 6, p.y - 3,
-            '#ffe9a8', '700 12px system-ui, sans-serif');
+            '#ffe9a8', '700 12px system-ui, sans-serif', null, true);
         }
         live.hits.push({ x: p.x, y: p.y, kind: 'sun', key: '', name: '태양', mag: -26.7 });
         inView.push({ kind: 'sun', key: '', name: '태양', alt: sunH.alt, az: sunH.az, d: Math.hypot(p.x - cx, p.y - cy) });
@@ -23319,7 +23430,7 @@ window.SkyHist = (function () {
         ? '시야 중앙 <button type="button" class="lc-name" data-lc-kind="' + esc(nearest.kind) +
           '" data-lc-key="' + esc(nearest.key) + '" data-lc-name="' + esc(nearest.name) +
           '" title="' + esc(nearest.name) + ' 정보 보기" aria-label="' + esc(nearest.name) + ' 정보 보기">' +
-          esc(cName) + '</button> · ' + dirName(nearest.az) + ' ' + nf(nearest.alt, 0) + '°'
+          esc(cName) + '</button> <span class="lc-where">· ' + dirName(nearest.az) + ' ' + nf(nearest.alt, 0) + '°</span>'
         : '시야 중앙 — ' + dirName(live.az) + ' ' + nf(live.alt, 0) + '° (천체를 중앙 원에 맞춰 보세요)';
       if (txt !== live.lastCenter) { card.innerHTML = txt; live.lastCenter = txt; }
       card.classList.toggle('is-hit', locked);
@@ -23716,7 +23827,7 @@ window.SkyHist = (function () {
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '33';
+  const APP_PATCH = '34';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;

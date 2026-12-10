@@ -37,14 +37,22 @@ JS_PAGE = "(() => (document.querySelector('#ucPage')||{}).textContent)()"
 JS_NAMES = "(() => [...document.querySelectorAll('#catalogGrid .obj-name')].map(e=>e.textContent.trim()))()"
 JS_VER = "(() => {const v=document.querySelector('[data-app-version]'); return v?v.textContent:''})()"
 
+# v3.124 — 판 번호를 박아 두면 다음 판에서 이 검사가 통째로 무너집니다.
+# 「이번 판 이상」으로 확인합니다(app.js·sw.js 가 유일한 출처).
+_REL = re.search(r"const APP_RELEASE = '(\d+)'", _app).group(1)
+_PAT = re.search(r"const APP_PATCH = '(\d+)'", _app).group(1)
+CUR = 'v%d.%d' % (int(_REL) // 10, (int(_REL) % 10) * 10 + int(_PAT))
+SW_VER = re.search(r"var VERSION = '([^']+)'", _sw).group(1)
+
 
 def files_and_version():
-    ok('A1 앱 v3.123 (APP_PATCH 33)', "const APP_PATCH = '33'" in _app)
-    ok('A2 sw VERSION 2026-12-10.3', "var VERSION = '2026-12-10.3'" in _sw)
-    ok('A3 정적 판 표기 v3.123 (index·mobile·desktop)',
-       'PARALLAX v3.123' in _html
-       and 'PARALLAX v3.123' in (ROOT / 'mobile.html').read_text(encoding='utf-8')
-       and 'PARALLAX v3.123' in (ROOT / 'desktop.html').read_text(encoding='utf-8'))
+    ok('A1 앱 v3.123 이상 (APP_PATCH >= 33)', int(_PAT) >= 33 and int(_REL) >= 39, CUR)
+    ok('A2 sw VERSION 2026-12-10.3 이상', SW_VER >= '2026-12-10.3', SW_VER)
+    _lab = 'PARALLAX ' + CUR
+    ok('A3 정적 판 표기 = 앱 판 (index·mobile·desktop)',
+       _lab in _html
+       and _lab in (ROOT / 'mobile.html').read_text(encoding='utf-8')
+       and _lab in (ROOT / 'desktop.html').read_text(encoding='utf-8'), CUR)
     ok('A4 적경 계절 — 6시간 칸(app.js · quiz.js)', 'Math.floor(h / 6)' in _app
        and 'Math.floor(h / 6)' in _quiz and 'Math.floor(h / 4)' not in _app
        and 'Math.floor(h / 4)' not in _quiz)
@@ -164,8 +172,8 @@ def screens(br, base):
         pg.wait_for_timeout(2800)
         st = pg.evaluate('OneulBam.ucStats()')
         per = 24 if vp[0] < 700 else 60
-        ok('[%s] 통합 도감 그대로 — 135,772 · %d장 · 판 v3.123' % (tag, per),
-           st['total'] == 135772 and len(pg.evaluate(JS_NAMES)) == per and 'v3.123' in pg.evaluate(JS_VER),
+        ok('[%s] 통합 도감 그대로 — 135,772 · %d장 · 판 %s' % (tag, per, CUR),
+           st['total'] == 135772 and len(pg.evaluate(JS_NAMES)) == per and CUR in pg.evaluate(JS_VER),
            {'total': st['total'], 'cards': len(pg.evaluate(JS_NAMES)), 'ver': pg.evaluate(JS_VER)})
         pg.click('#seasonFilters .chip[data-v="여름"]')
         pg.wait_for_timeout(1400)
@@ -215,8 +223,11 @@ def server_checks():
             code = 200
         except Exception as e:  # noqa: BLE001
             html, sw, code = '', '', str(e)
-        ok('F 주소 %s 200 · v3.123 · sw 2026-12-10.3' % url,
-           code == 200 and 'PARALLAX v3.123' in html and '2026-12-10.3' in sw, code)
+        _m = re.search(r"var VERSION = '([\d.]+)'", sw or '')
+        sw_v = _m.group(1) if _m else ''
+        ok('F 주소 %s 200 · v3.123 이상 · sw 2026-12-10.3 이상' % url,
+           code == 200 and ('PARALLAX v3.' in html) and sw_v >= '2026-12-10.3',
+           {'code': code, 'sw': sw_v})
 
 
 def main():
