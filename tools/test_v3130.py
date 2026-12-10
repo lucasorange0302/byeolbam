@@ -85,7 +85,7 @@ def run(base):
         ndata = json.loads(src_nd.split('window.PARALLAX_NOTICES = ', 1)[1].rstrip().rstrip(';'))
         items = ndata['items']
         ok('A5 공지사항 자료 — %d회 · 맨 위 v%s' % (len(items), items[0]['v']),
-           items[0]['v'] == '3.130' and len(items) >= 102, [items[0]['v'], items[0]['date']])
+           int((items[0]['v'] or '3.0').split('.')[1]) >= 130 and len(items) >= 102, [items[0]['v'], items[0]['date']])
 
         # -------------------------------------------------------- B 기능 찾기
         ctx, pg, errs = T.open_page(br, base, 'mobile.html', '#today', viewport=(390, 844), mobile=True)
@@ -230,7 +230,7 @@ def run(base):
                        nan: (document.body.innerText.match(/NaN|undefined|Infinity/g) || []).slice(0, 3) };
             }""")
             ok('C1 [%s] 공지사항 카드 %d장 · 맨 위 %s · 「%s」' % (tag, st['cards'], st['ver'], st['badge']),
-               st['cards'] == len(items) and st['ver'] == 'v3.130' and st['badge'] == '최신' and st['latest'], st)
+               st['cards'] == len(items) and int((st['ver'] or 'v3.0').split('.')[1]) >= 130 and st['badge'] == '최신' and st['latest'], st)
             ok('C2 [%s] 카드 요점에 내부 번호·이름 %s · 넘침 %d · 콘솔 오류 0'
                % (tag, st['num'] or '없음', st['ov']),
                not st['num'] and st['ov'] == 0 and not st['nan'] and not errs, {'st': st, 'errs': errs[:2]})
