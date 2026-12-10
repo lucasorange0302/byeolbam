@@ -223,7 +223,7 @@ def server_checks():
             code = 200
         except Exception as e:  # noqa: BLE001
             html, sw, code = '', '', str(e)
-        _m = re.search(r"var VERSION = '([\d.]+)'", sw or '')
+        _m = re.search(r"var VERSION = '([^']+)'", sw or '')
         sw_v = _m.group(1) if _m else ''
         ok('F 주소 %s 200 · v3.123 이상 · sw 2026-12-10.3 이상' % url,
            code == 200 and ('PARALLAX v3.' in html) and sw_v >= '2026-12-10.3',
