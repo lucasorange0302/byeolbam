@@ -315,7 +315,7 @@
     var url = 'https://api.open-meteo.com/v1/forecast' +
       '?latitude=' + need.map(function (k) { return Number(points[k].lat).toFixed(4); }).join(',') +
       '&longitude=' + need.map(function (k) { return Number(points[k].lon).toFixed(4); }).join(',') +
-      '&hourly=cloud_cover,precipitation,precipitation_probability' +
+      '&hourly=cloud_cover' +
       '&timezone=Asia%2FSeoul&start_date=' + date + '&end_date=' + clampEnd(date, addDay(date));
 
     var done = false;

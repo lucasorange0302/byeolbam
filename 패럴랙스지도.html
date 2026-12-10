@@ -13380,7 +13380,7 @@ window.PHOTO_SETS = {
     var url = 'https://api.open-meteo.com/v1/forecast' +
       '?latitude=' + need.map(function (k) { return Number(points[k].lat).toFixed(4); }).join(',') +
       '&longitude=' + need.map(function (k) { return Number(points[k].lon).toFixed(4); }).join(',') +
-      '&hourly=cloud_cover,precipitation,precipitation_probability' +
+      '&hourly=cloud_cover' +
       '&timezone=Asia%2FSeoul&start_date=' + date + '&end_date=' + clampEnd(date, addDay(date));
 
     var done = false;
@@ -19757,6 +19757,10 @@ window.SkyHist = (function () {
 
   function ensureSiteWx() {
     if (!window.SkyWeather || !D.sites.length || !SkyWeather.fetchMany) return;
+    /* v3.128 — 예보는 **관측 명소 화면을 열었을 때만** 받습니다.
+       첫 화면에서 미리 34곳을 받으면 방문자마다 쓸데없는 호출이 나가고,
+       같은 IP를 쓰는 사람이 많으면 Open-Meteo 의 시간당 한도(5,000)를 금방 씁니다. */
+    if (!sitesVisible()) return;
     if (siteWx.date === state.dateStr) return;                 // 이미 받았거나 받는 중
     const stale = !!(siteWx.snaps || siteWx.failed);
     siteWx = { date: state.dateStr, snaps: null, loading: true, failed: false };
@@ -19769,6 +19773,15 @@ window.SkyHist = (function () {
         else siteWx.failed = true;
         renderSites();
       });
+  }
+
+  function sitesVisible() {
+    const sec = document.getElementById('sites');
+    if (!sec || sec.hidden === true) return false;
+    /* 화면 전환 모드에서는 지금 보이는 화면일 때만 — 처음 여는 사람의 첫 화면(오늘 밤)에서
+       명소 34곳 예보를 미리 받지 않도록 합니다. */
+    if (window.__VIEWS_MODE__ && !sec.classList.contains('is-active')) return false;
+    return true;
   }
 
   function renderSites() {
@@ -27236,7 +27249,6 @@ window.SkyHist = (function () {
      ③ 밤하늘 타임랩스 (일몰 → 일출)
      ====================================================================== */
   let playRaf = null, playLast = 0, playRenderTs = 0, playDrawJd = null;
-  let playFree = false;   // v3.72 — 라이브 뷰에서 시작한 재생인가(일출·날짜에 멈추지 않음)
   state.playing = false;
 
   /* 라이브 뷰가 지금 화면에 떠 있는가 — 재생 중에는 이 화면에서 무거운 탭 렌더를 건너뜁니다. */
@@ -27672,7 +27684,6 @@ window.SkyHist = (function () {
       const w0 = nightWindow();
       state.tmFrac = clamp((state.simJd - w0.start) / (w0.end - w0.start), 0, 1);
     }
-    playFree = true;
     state.playing = true;
     paintPlayBtns();
     playLast = performance.now();
@@ -27685,7 +27696,6 @@ window.SkyHist = (function () {
   function stopPlay() {
     const was = state.playing;
     state.playing = false;
-    playFree = false;
     if (playRaf) { cancelAnimationFrame(playRaf); playRaf = null; }
     playDrawJd = null;
     paintPlayBtns();
@@ -29856,6 +29866,11 @@ window.SkyHist = (function () {
     initBortlePanel();
     calcDeclination();
     renderSites();
+    /* v3.128 — 관측 명소 화면을 열 때 그 밤의 구름 예보를 받아옵니다(첫 화면에서는
+       명소가 보이지 않으므로 미리 받지 않습니다 — 호출 한도를 아깨기). */
+    document.addEventListener('parallax:view', function (e) {
+      if (e && e.detail && e.detail.name === 'sites') { ensureSiteWx(); renderSites(); }
+    });
     renderEvents();
     initConGrid();
     initSkyMapZoom();
