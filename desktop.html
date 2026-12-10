@@ -290,7 +290,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.130</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.131</p>
         </div>
       </div>
     </div>
@@ -1497,7 +1497,7 @@
     <div class="section-head">
       <p class="eyebrow">2026 ~ 2027</p>
       <h2>놓치면 아쉬운 <span class="grad">하늘의 일정</span></h2>
-      <p class="section-sub">한국천문연구원(KASI) 월별 천문현상, IMO 유성우 달력, NASA 일식·월식 자료로 확인한 일정입니다. 시각은 한국 표준시(KST).</p>
+      <p class="section-sub">한국천문연구원(KASI) 월별 천문현상, IMO 유성우 달력, NASA 일식·월식 자료로 확인한 일정입니다. 시각은 한국 표준시(KST). 아래 <b>밤하늘 달력</b>에서 한 달의 달 밝기와 일정을 한눈에 보고, 날짜를 눌러 그날 밤으로 갈 수 있습니다.</p>
       <p class="fresh-note">일정 최종 확인일 <b>2026-11-26</b> · 지난 일정은 숨기고, 아래 <b>다음 천문 이벤트</b>는 오늘 날짜를 기준으로 자동으로 바뀝니다.</p>
     </div>
 
@@ -1505,6 +1505,23 @@
       <div class="panel-head"><h2>⚠ 2027년에는 한국에서 볼 만한 월식이 없습니다</h2><span class="panel-note">NASA GSFC 월식 목록 확인</span></div>
       <p>2027년 월식은 <b>3회 모두 반영식</b>입니다. 2/21 08:13(한국 일출 이후·달 진 뒤), 7/19 01:03(식분 0.002로 사실상 없음), 8/17 16:14(한낮). 부분식·개기식은 한 번도 없습니다.</p>
       <p><b>다음 기회:</b> 2028-07-06 부분식(한국 2028-07-07 03:20 최대) → <b>2028-12-31 개기월식</b>(최대 16:53 UT = <b>2029-01-01 01:53 KST</b>, 개기 1시간 11분).</p>
+    </div>
+
+    <div class="panel skycal-panel" id="skyCalPanel">
+      <div class="panel-head">
+        <h2>🌙 밤하늘 달력</h2>
+        <div class="skc-nav">
+          <button type="button" class="mini-btn skc-step" id="skcPrev" aria-label="이전 달">‹</button>
+          <b class="skc-month" id="skcLabel" aria-live="polite">—</b>
+          <button type="button" class="mini-btn skc-step" id="skcNext" aria-label="다음 달">›</button>
+          <button type="button" class="mini-btn" id="skcToday">이번 달</button>
+        </div>
+      </div>
+      <p class="panel-note skc-note" id="skcNote">이 달의 어두운 밤과 천문 일정을 한눈에 봅니다.</p>
+      <div class="skc-dow" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+      <div class="skc-grid" id="skcGrid" aria-label="달 밝기와 천문 일정 달력"></div>
+      <p class="skc-legend"><span><i class="skc-lg lg-dark" aria-hidden="true"></i>달 20% 이하 — 어두운 밤</span><span><i class="skc-lg lg-ev" aria-hidden="true"></i>천문 일정</span><span><i class="skc-lg lg-today" aria-hidden="true"></i>오늘</span></p>
+      <p class="skc-hint">달 밝기는 그날 밤 10시(22:00) 기준입니다. 날짜를 누르면 「오늘 밤」이 그 밤으로 열립니다.</p>
     </div>
 
     <div class="panel dday-panel">
@@ -1807,7 +1824,7 @@
     </div>
 
     <div class="mn-block">
-      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">4</span>버튼 &amp; 제스처 조작 사전 <small>라이브 15 · 지도 6 · 공통 9</small></h3>
+      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">4</span>버튼 &amp; 제스처 조작 사전 <small>라이브 15 · 지도 6 · 달력 2 · 공통 9</small></h3>
 
       <div class="op-legend" role="list" aria-label="제스처 한눈에">
         <span class="op-legend-item" role="listitem"><span class="op-g" aria-hidden="true">👆</span><b>한 손가락</b> 둘러보기 · 방위 보정</span>
@@ -1909,6 +1926,20 @@
             <li class="op-item">
               <span class="op-keys"><kbd>▶</kbd><kbd>◀ 뒤로</kbd></span>
               <span class="op-txt"><b>밤하늘 타임랩스</b><span>아래 도크에서 재생·방향·속도를 골라 밤새 하늘의 움직임을 봅니다.</span></span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="op-cat">
+          <p class="op-cat-head"><span aria-hidden="true">📅</span>천문 캘린더 <span class="op-cat-n">2</span></p>
+          <ul class="op-list">
+            <li class="op-item">
+              <span class="op-keys"><kbd>날짜 누르기</kbd></span>
+              <span class="op-txt"><b>그날 밤 22시로</b><span>「밤하늘 달력」에서 날마다 달 밝기 %와 달 그림, 천문 일정 점을 봅니다. 날짜를 누르면 「오늘 밤」 화면이 그날 밤 22시 기준으로 열립니다.</span></span>
+            </li>
+            <li class="op-item">
+              <span class="op-keys"><kbd>‹</kbd><kbd>›</kbd><kbd>이번 달</kbd></span>
+              <span class="op-txt"><b>달 넘기기</b><span>앞뒤 달로 옮겨 어두운 밤(달 20% 이하)을 미리 골라 두세요. 「이번 달」로 한 번에 돌아옵니다.</span></span>
             </li>
           </ul>
         </div>

@@ -32,10 +32,10 @@ window.SkyFind = (function () {
       k: '지도 전천 전체 한장 재생 타임랩스 다이얼 시각 시간 넘기기' },
     { i: '🌌', t: '천체 도감', s: '천체 13만 5천 종 · 별자리 88', h: '#catalog',
       k: '도감 별 성운 성단 은하 메시에 검색 천체 사전' },
-    { i: '🏅', t: '퀴즈', s: '도감 안 「퀴즈」 탭 — 하늘 퀴즈 8문제', h: '#catalog', a: 'quiztab',
+    { i: '🏅', t: '퀴즈', s: '도감 안 「퀴즈」 탭 — 5~100문제 · 온라인 랭킹', h: '#catalog', a: 'quiztab',
       k: '퀴즈 문제 시험 공부 테스트 랭킹 점수' },
-    { i: '📅', t: '관측 일정', s: '2026~2027 천문 달력 · 유성우 · 식', h: '#calendar',
-      k: '일정 달력 캘린더 유성우 일식 월식 삭 dday 디데이 행사' },
+    { i: '📅', t: '관측 일정 · 밤하늘 달력', s: '2026~2027 천문 일정 · 한 달 달 밝기', h: '#calendar',
+      k: '일정 달력 캘린더 달 밝기 어두운 밤 보름달 삭 망 유성우 일식 월식 dday 디데이 행사 월별' },
     { i: '🏕', t: '관측 명소 34곳', s: '광공해 등급 · 오늘 밤 구름 · 예약 안내', h: '#sites',
       k: '명소 관측지 어디서 볼까 광공해 보틀 bortle 캠핑 예약 떠나기 근처' },
     { i: '✅', t: '준비 · 기록', s: '22항목 체크리스트 · 관측 로그', h: '#plan',
@@ -127,6 +127,8 @@ window.SkyFind = (function () {
     var m = menu(), b = $('#btnMore');
     if (!m) return;
     m.hidden = true;
+    m.classList.remove('is-kb', 'is-typing');
+    m.style.removeProperty('--kb');
     if (b) b.setAttribute('aria-expanded', 'false');
     var tab = $('#tabMore');
     if (tab) tab.setAttribute('aria-expanded', 'false');
@@ -251,6 +253,42 @@ window.SkyFind = (function () {
         run(r.f);
       });
     }
+    /* v3.131 — 폰에서 검색 칸을 누르면 올라온 키보드가 결과를 가리던 문제.
+       visualViewport 로 지금 보이는 높이를 재서, 키보드가 올라오면 메뉴를 화면 위쪽에
+       붙이고 결과를 키보드 위까지만(max-height) 보여 줍니다. */
+    function visibleH() {
+      var vv = window.visualViewport;
+      return vv ? vv.height + (vv.offsetTop || 0) : window.innerHeight;
+    }
+    function adapt() {
+      var m = menu();
+      if (!m || m.hidden) return;
+      var kb = Math.max(0, window.innerHeight - visibleH());
+      m.classList.toggle('is-kb', kb > 90);
+      m.style.setProperty('--kb', Math.round(kb) + 'px');
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', adapt);
+      window.visualViewport.addEventListener('scroll', adapt);
+    }
+    window.addEventListener('orientationchange', function () { setTimeout(adapt, 260); });
+    inp.addEventListener('focus', function () {
+      var m = menu(); if (m) m.classList.add('is-typing');
+      /* 키보드가 다 올라온 뒤에 재고, 검색 칸이 화면 안에 있게 한 번 더 맞춥니다. */
+      setTimeout(function () {
+        adapt();
+        try { inp.scrollIntoView({ block: 'nearest' }); } catch (e) { }
+      }, 220);
+    });
+    inp.addEventListener('blur', function () {
+      var m = menu(); if (m) m.classList.remove('is-typing');
+      setTimeout(adapt, 140);
+    });
+    /* 결과를 누르면 키보드를 내리고 이동합니다(키보드가 화면 전환을 가리지 않게). */
+    if (box) {
+      box.addEventListener('click', function () { try { inp.blur(); } catch (e) { } }, true);
+    }
+
     /* 메뉴가 닫히면 검색어를 지워, 다음에 열 때 목차가 그대로 보이게 합니다. */
     var m = menu();
     if (m && window.MutationObserver) {

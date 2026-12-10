@@ -3277,6 +3277,154 @@
     }).join('');
   }
 
+  /* ======================================================================
+     🌙 밤하늘 달력 (v3.131)
+     · 「천문 캘린더」는 그동안 목록과 D-Day 카드뿐이라, 한 달을 통째로 보려면
+       날짜를 하나씩 짚어야 했습니다. 이 달력은 날마다 그 밤 23시의 달 밝기를
+       달 그림과 %로 보여 주고, 천문 일정이 있는 날에 점을 찍습니다.
+     · 달 20% 이하인 날은 '어두운 밤'으로 옅게 칠해, 은하수·성운을 보기 좋은
+       날이 한눈에 들어옵니다.
+     · 날짜를 누르면 setViewDate(그날 22:00) → 「오늘 밤」 화면. 화면 이동은
+       D-Day 카드와 같은 공용 함수(setViewDate)를 씁니다.
+     ====================================================================== */
+  const SKC = { month: null };          // 'YYYY-MM' — 지금 보고 있는 달
+  const SKC_DOW = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function skcPad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function skcEventsByDate() {
+    const map = {};
+    (D.events || []).forEach(function (e) {
+      if (!e || !e.date) return;
+      (map[e.date] = map[e.date] || []).push(e);
+    });
+    return map;
+  }
+
+  function skcShortTitle(t) {
+    return String(t || '').replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+  }
+
+  /** 그 달의 달력 칸·요약을 그립니다. month 를 넘기지 않으면 지금 보고 있는 달. */
+  function renderSkyCal(month) {
+    const grid = $('#skcGrid');
+    if (!grid) return;
+    const today = todayKST();
+    if (month) SKC.month = month;
+    if (!SKC.month) SKC.month = today.slice(0, 7);
+
+    const evDates = (D.events || []).map(function (e) { return e.date; }).sort();
+    const minMonth = evDates.length ? evDates[0].slice(0, 7) : today.slice(0, 7);
+    const maxMonth = evDates.length ? evDates[evDates.length - 1].slice(0, 7) : today.slice(0, 7);
+    if (SKC.month < minMonth) SKC.month = minMonth;
+    if (SKC.month > maxMonth) SKC.month = maxMonth;
+
+    const y = Number(SKC.month.slice(0, 4)), m = Number(SKC.month.slice(5, 7));
+    const startDow = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+    const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const evMap = skcEventsByDate();
+
+    const cells = [];
+    for (let i = 0; i < startDow; i++) cells.push('<span class="skc-day is-out" aria-hidden="true"></span>');
+
+    let darkCount = 0, evCount = 0, topEvent = null;
+    const monthDays = [];                 // [{date, pct}] — 가장 어두운 밤을 정확히 고르기 위해
+    const EV_RANK = { '일식': 5, '월식': 5, '유성우': 4, '행성': 3, '계절': 2, '달': 1 };
+    for (let d = 1; d <= daysInMonth; d++) {
+      const dstr = SKC.month + '-' + skcPad2(d);
+      const ph = A.moonPhase(A.jdFromDate(A.localToDate(dstr, '22:00')));
+      const pct = Math.round(ph.illum * 100);
+      const evs = evMap[dstr] || [];
+      const isDark = ph.illum <= 0.2;
+      if (isDark) darkCount++;
+      monthDays.push({ date: dstr, pct: pct });
+      if (evs.length) {
+        evCount += evs.length;
+        evs.forEach(function (e) {
+          if (!topEvent || (EV_RANK[e.type] || 0) > (EV_RANK[topEvent.type] || 0)) topEvent = e;
+        });
+      }
+
+      const cls = ['skc-day'];
+      if (isDark) cls.push('is-dark');
+      if (dstr === today) cls.push('is-today');
+      if (evs.length) cls.push('is-event');
+      const wd = SKC_DOW[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+      const label = m + '월 ' + d + '일 ' + wd + '요일 · 달 ' + pct + '%' +
+        (evs.length ? ' · 일정: ' + evs.map(function (e) { return skcShortTitle(e.title); }).join(', ').slice(0, 70) : '');
+      const tip = dstr + ' (' + wd + ') · 달 ' + pct + '%' + (evs.length ? ' · ' + evs.map(function (e) { return e.title; }).join(' / ') : '');
+      cells.push('<button type="button" class="' + cls.join(' ') + '" data-skc="' + dstr + '"' +
+        ' aria-label="' + esc(label) + '" title="' + esc(tip) + '">' +
+        '<span class="skc-d">' + d + '</span>' +
+        '<span class="skc-moon" aria-hidden="true">' + moonSvg(ph.illum, ph.waxing) + '</span>' +
+        '<span class="skc-pct">' + pct + '%</span>' +
+        (evs.length ? '<i class="skc-ev" aria-hidden="true"></i>' : '') +
+        '</button>');
+    }
+    grid.innerHTML = cells.join('');
+
+    const lbl = $('#skcLabel');
+    if (lbl) lbl.textContent = y + '년 ' + m + '월';
+
+    /* 가장 어두운 밤 — 같은 밝기(0%)인 날이 이어지면 「12/8~9 0%」처럼 범위로 적습니다.
+       (12/8 23시와 12/9 23시가 둘 다 0%인데 하루만 적으면 일정의 「12/9 삭」과 어긋나 보입니다) */
+    const minPct = monthDays.reduce(function (a, x) { return Math.min(a, x.pct); }, 100);
+    const minDays = monthDays.filter(function (x) { return x.pct === minPct; }).map(function (x) { return x.date; });
+    const dayNo = function (s) { return Number(s.slice(8, 10)); };
+    let darkestTxt = '—';
+    if (minDays.length) {
+      const first = minDays[0], last = minDays[minDays.length - 1];
+      const span = minDays.length > 1 &&
+        (Date.UTC(Number(last.slice(0, 4)), Number(last.slice(5, 7)) - 1, dayNo(last)) -
+         Date.UTC(Number(first.slice(0, 4)), Number(first.slice(5, 7)) - 1, dayNo(first))) / 86400000 === minDays.length - 1;
+      const mm = Number(SKC.month.slice(5, 7));
+      darkestTxt = (span ? mm + '/' + dayNo(first) + '~' + dayNo(last) : minDays.map(function (x) { return mm + '/' + dayNo(x); }).join('·')) + ' ' + minPct + '%';
+    }
+
+    const note = $('#skcNote');
+    if (note) {
+      const tail = !evDates.length
+        ? ' · 2026~2027 일정만 정리했습니다.'
+        : evCount
+          ? ' · 천문 일정 <b>' + evCount + '개</b>' + (topEvent ? ' — ' + esc(skcShortTitle(topEvent.title)) : '')
+          : ' · 이 달에는 등록된 천문 일정이 없습니다.';
+      note.innerHTML = '어두운 밤 <b>' + darkCount + '일</b> · 가장 어두운 밤 <b>' + darkestTxt + '</b>' + tail;
+    }
+
+    const prev = $('#skcPrev'), next = $('#skcNext');
+    if (prev) prev.disabled = SKC.month <= minMonth;
+    if (next) next.disabled = SKC.month >= maxMonth;
+  }
+
+  function skcStep(delta) {
+    const y = Number(SKC.month.slice(0, 4)), m = Number(SKC.month.slice(5, 7));
+    const t = new Date(Date.UTC(y, m - 1 + delta, 1));
+    renderSkyCal(t.getUTCFullYear() + '-' + skcPad2(t.getUTCMonth() + 1));
+  }
+
+  function skcGo(dstr) {
+    setViewDate(dstr, '22:00');
+    if (window.__views) window.__views.go('today');
+    toast(Number(dstr.slice(5, 7)) + '월 ' + Number(dstr.slice(8, 10)) + '일 밤 22시 기준으로 계산했습니다.');
+  }
+
+  function initSkyCal() {
+    const grid = $('#skcGrid');
+    if (!grid || grid.getAttribute('data-wired') === '1') return;
+    grid.setAttribute('data-wired', '1');
+    grid.addEventListener('click', function (e) {
+      const b = e.target.closest('[data-skc]');
+      if (!b) return;
+      skcGo(b.getAttribute('data-skc'));
+    });
+    $('#skcPrev').addEventListener('click', function () { skcStep(-1); });
+    $('#skcNext').addEventListener('click', function () { skcStep(1); });
+    $('#skcToday').addEventListener('click', function () {
+      renderSkyCal(todayKST().slice(0, 7));
+      toast('이번 달로 돌아왔습니다.');
+    });
+  }
+
   /* -------------------------------------------------- 적위 한계 계산기 */
   function calcDeclination() {
     const el = $('#decResult');
@@ -8026,7 +8174,11 @@
      화면 19개와 화면 안의 자주 찾는 기능·바로 실행(쿠키·AI·레드라이트·설치·공유)을
      이름·설명·동의어로 찾아 그 화면으로 데려갑니다. 공지사항 요점에서 내부 제보 번호
      (#19371 · IMG_…)를 걷어 내고, 조작 사전의 오래된 설명 2건을 지금 동작에 맞췄습니다. */
-  const APP_PATCH = '40';
+  /* v3.131 — 2026-12-11 03시 야간 대규모 업데이트: 「천문 캘린더」에 🌙 밤하늘 달력 —
+     한 달의 달 밝기(그날 밤 22시)를 달 그림·%로, 천문 일정이 있는 날은 점으로 보여 주고
+     날짜를 누르면 그 밤으로 「오늘 밤」이 열립니다. 폰에서 ☰ 더보기 기능 찾기 칸을 누르면
+     올라오는 키보드가 결과를 가리던 문제를 visualViewport 로 재서 고쳤습니다. */
+  const APP_PATCH = '41';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -13605,6 +13757,8 @@
       if (e && e.detail && e.detail.name === 'sites') { ensureSiteWx(); renderSites(); }
     });
     renderEvents();
+    initSkyCal();
+    renderSkyCal();
     initConGrid();
     initSkyMapZoom();
     renderChecklist();
@@ -13738,6 +13892,19 @@
     live: live,
     /* v3.129 — 라이브 하늘 「지금 볼 수 있는 것」 목록(검증용). */
     liveBest: function () { return state.liveBest || []; },
+    /* v3.131 — 밤하늘 달력(검증용). 달을 넘기면 그 달로 그리고 칸·요약을 돌려줍니다. */
+    skyCal: function (month) {
+      renderSkyCal(month);
+      const days = Array.prototype.map.call(document.querySelectorAll('#skcGrid button.skc-day'), function (b) {
+        return { date: b.getAttribute('data-skc'),
+          pct: Number((b.querySelector('.skc-pct') || {}).textContent.replace('%', '')),
+          dark: b.classList.contains('is-dark'), ev: b.classList.contains('is-event'),
+          today: b.classList.contains('is-today') };
+      });
+      return { month: SKC.month, label: ($('#skcLabel') || {}).textContent,
+        note: ($('#skcNote') || {}).textContent, days: days,
+        prevDisabled: $('#skcPrev').disabled, nextDisabled: $('#skcNext').disabled, today: todayKST() };
+    },
     /* 검증용 — 수동 시선 값을 바꾼 뒤 화면·HUD 를 한 번 다시 그립니다. */
     redrawLive: function () { liveDirty = true; kickLive(); },
     version: D.meta.version,

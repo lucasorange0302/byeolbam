@@ -6339,3 +6339,91 @@ body.red .mf-tag { color: #ffb08a; background: rgba(255, 106, 61, .16); }
 .mn-find-tip b { color: var(--text); font-weight: 700; }
 body.red .mn-find-tip { border-left-color: #ff8a5c; background: rgba(255, 106, 61, .08); }
 .mf-note a { color: var(--accent-2); font-weight: 700; }
+
+/* =========================================================================
+   v3.131 — 🌙 밤하늘 달력 (#calendar)
+   · 한 달을 통째로: 날마다 그 밤 23시의 달 밝기를 달 그림과 %로,
+     천문 일정이 있는 날은 금색 점으로.
+   · 달 20% 이하 = '어두운 밤' — 은하수·성운을 보기 좋은 날을 옅게 칠합니다.
+   ========================================================================= */
+.skc-nav { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.skc-month {
+  min-width: 5.4em; text-align: center; font-size: .84rem; letter-spacing: -.01em;
+  color: var(--text); font-variant-numeric: tabular-nums;
+}
+.skc-step { min-width: 34px; padding: 5px 0; font-size: 1rem; line-height: 1; }
+.skc-note { margin: -2px 0 10px; line-height: 1.5; }
+.skc-note b { color: var(--text); font-weight: 700; }
+.skc-dow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.skc-dow span {
+  text-align: center; padding-bottom: 5px;
+  font-size: .62rem; font-weight: 700; letter-spacing: .05em; color: var(--faint);
+}
+.skc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.skc-day {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px;
+  min-height: 58px; padding: 5px 0 4px; border: 1px solid transparent; border-radius: 10px;
+  background: rgba(255, 255, 255, .035); color: var(--text); font: inherit; cursor: pointer;
+  transition: background .14s ease, border-color .14s ease;
+}
+.skc-day.is-out { background: none; cursor: default; }
+@media (hover: hover) and (pointer: fine) {
+  .skc-day:not(.is-out):hover { background: rgba(255, 255, 255, .075); border-color: var(--border-hi); }
+}
+.skc-day:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+.skc-d { font-size: .72rem; font-weight: 700; line-height: 1.1; color: var(--muted); font-variant-numeric: tabular-nums; }
+.skc-moon { display: block; width: 20px; height: 20px; }
+.skc-moon svg { display: block; width: 100%; height: 100%; }
+.skc-pct { font-size: .56rem; line-height: 1; color: var(--faint); font-variant-numeric: tabular-nums; }
+.skc-day.is-dark { background: var(--accent-2-soft); }
+.skc-day.is-dark .skc-pct { color: var(--accent-2); font-weight: 700; }
+.skc-day.is-today { border-color: rgba(255, 212, 121, .55); box-shadow: inset 0 0 0 1px rgba(255, 212, 121, .16); }
+.skc-day.is-today .skc-d { color: var(--accent); }
+.skc-ev {
+  position: absolute; top: 5px; right: 5px; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 6px rgba(255, 212, 121, .55);
+}
+.skc-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 0; font-size: .68rem; color: var(--faint); }
+.skc-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.skc-lg { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.skc-lg.lg-dark { background: var(--accent-2-soft); border: 1px solid rgba(126, 224, 192, .38); }
+.skc-lg.lg-ev { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 5px rgba(255, 212, 121, .5); }
+.skc-lg.lg-today { background: none; border: 1.5px solid rgba(255, 212, 121, .6); }
+.skc-hint { margin: 6px 0 0; font-size: .68rem; color: var(--faint); }
+body.red .skc-day.is-today { border-color: rgba(255, 138, 92, .6); box-shadow: inset 0 0 0 1px rgba(255, 138, 92, .2); }
+body.red .skc-lg.lg-dark { border-color: rgba(255, 138, 92, .42); }
+body.red .skc-lg.lg-today { border-color: rgba(255, 138, 92, .6); }
+body.red .skc-ev { background: var(--accent-2); box-shadow: 0 0 6px rgba(255, 138, 92, .55); }
+
+/* 폰 — 칸을 조금 낮추고, 아주 좁은 화면(360px 이하)에서는 달 그림·%를 줄입니다 */
+html[data-layout="mobile"] .skc-day { min-height: 54px; }
+html[data-layout="mobile"] .skc-note { margin-bottom: 8px; }
+@media (max-width: 380px) {
+  .skc-day { min-height: 50px; }
+  .skc-moon { width: 17px; height: 17px; }
+  .skc-pct { font-size: .54rem; }
+  .skc-legend { font-size: .64rem; gap: 3px 10px; }
+}
+
+/* -------------------------------------------------------------------------
+   v3.131 — ☰ 더보기 · 기능 찾기: 폰 키보드가 올라오면 메뉴를 화면 위쪽에 붙이고
+   결과를 키보드 위까지만 보여 줍니다(sitefind.js 가 --kb 를 재서 넣습니다).
+   · layout-mobile.css 의 .more-menu 규칙보다 우선해야 해서 선택자를 겹쳐 씁니다.
+   ------------------------------------------------------------------------- */
+html[data-layout="mobile"] .more-menu.is-kb,
+html[data-layout="mobile"][data-standalone="1"] .more-menu.is-kb {
+  top: calc(8px + var(--sat-top, 0px));
+  bottom: auto;
+  max-height: calc(100dvh - 16px - var(--sat-top, 0px) - var(--kb, 0px));
+}
+html[data-layout="mobile"] .more-menu.is-kb { animation: none; }
+html[data-layout="mobile"] .more-menu.is-typing .more-find { padding-bottom: 8px; }
+
+/* 넓은 화면 — 칸을 660px 로 묶고 달 그림을 조금 키워 보기 좋게 */
+@media (min-width: 700px) {
+  .skc-dow, .skc-grid { max-width: 660px; }
+  .skc-day { min-height: 68px; }
+  .skc-moon { width: 24px; height: 24px; }
+  .skc-pct { font-size: .6rem; }
+  .skc-legend { margin-top: 12px; }
+}
