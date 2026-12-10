@@ -13,6 +13,7 @@
   실서버: python3 tools/test_v3126.py https://parallax-kr.vercel.app
 """
 import json
+import re
 import pathlib
 import sys
 
@@ -93,14 +94,18 @@ def main():
         ctx, pg, errs = T.open_page(br, BASE, 'mobile.html', '#today', viewport=(390, 844))
         pg.wait_for_timeout(2600)
         ver = pg.evaluate("() => document.querySelector('#appVer') ? document.querySelector('#appVer').textContent.trim() : ''")
-        ok('A1 앱 판 v3.126', ver == 'PARALLAX v3.126', ver)
+        # v3.127 — 판 번호를 박아 두면 배포마다 깨집니다. 「v3.126 이상」+ 형식 검사로 바꿨습니다.
+        def _vn(t):
+            mm = re.search(r'v3\.(\d+)', t or '')
+            return int(mm.group(1)) if mm else -1
+        ok('A1 앱 판 v3.126 이상', _vn(ver) >= 126, ver)
         js = pg.evaluate("() => fetch('sw.js').then(r => r.text())")
         sw = (js or '').split("var VERSION = '")[-1].split("'")[0] if js else ''
-        ok('A2 서비스 워커 캐시 2026-12-10.6', sw == '2026-12-10.6', sw)
+        ok('A2 서비스 워커 캐시 2026-12-10 이상', bool(re.match(r'^2026-12-10\.\d+$', sw)) and sw >= '2026-12-10.6', sw)
         idx = pg.evaluate("() => fetch('index.html').then(r => r.text())")
-        m = idx.count('>PARALLAX v3.126<')
-        ok('A3 index.html 정적 판 표기 = v3.126', m >= 1, {'n': m})
-        ok('A4 판 4곳 동기화(A1·A3)', ver.endswith('v3.126') and m >= 1, {'ver': ver, 'n': m})
+        m = len(re.findall(r'>PARALLAX v3\.\d+<', idx))
+        ok('A3 index.html 정적 판 표기 있음', m >= 1, {'n': m})
+        ok('A4 판 4곳 동기화(A1·A3)', _vn(ver) >= 126 and ('>PARALLAX v' + ver.split('v')[-1] + '<') in idx, {'ver': ver, 'n': m})
         single = pg.evaluate("() => fetch('패럴랙스지도.html').then(r => r.status)")
         ok('A5 단일 파일판 응답', single == 200, single)
         ok('A6 콘솔 오류 0', not errs, errs[:2])

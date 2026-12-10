@@ -96,6 +96,7 @@
     conSeason: '전체',
     conQuery: '',
     siteSortNear: false,
+    siteSortWx: false,   // v3.128 — 「오늘 밤 맑은 순」(구름 예보 기준)
     eventType: '전체',
     glossQ: '',
     glossGroup: '전체',
@@ -1453,6 +1454,28 @@
     // 천정
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="1.6" fill="' + (red ? RC.zenith : 'rgba(255,255,255,.5)') + '"/>';
 
+    /* v3.128 — 재생·다이얼이 낮으로 넘어가면 성도가 밤하늘 그대로였습니다(13시인데 별이 총총).
+       해가 지평선 위(−6° 이상)일 때는 성도 위에 **낮 하늘 막**을 덮고 태양을 그립니다.
+       밤하늘 성도라는 성격은 유지하되, “지금 별을 볼 수 없다”는 사실이 한눈에 보이게 합니다. */
+    const sunAlt = c.sunHor ? c.sunHor.alt : -90;
+    if (sunAlt > -6) {
+      const dayF = clamp((sunAlt + 6) / 12, 0, 1);            // −6°에서 0, +6° 이상은 1
+      const veil = red ? ['rgba(126,46,30,', 'rgba(48,14,9,'] : ['rgba(120,163,214,', 'rgba(58,92,138,'];
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="' + veil[0] +
+        (0.42 + 0.42 * dayF).toFixed(2) + ')"/>';
+      s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="' + veil[1] +
+        (0.08 * dayF).toFixed(2) + ')"/>';
+      if (sunAlt > -1) {
+        const sp = proj(sunAlt, c.sunHor.az);
+        s += '<circle cx="' + sp.x.toFixed(1) + '" cy="' + sp.y.toFixed(1) + '" r="12" fill="' +
+          (red ? 'rgba(255,150,110,.32)' : 'rgba(255,236,160,.38)') + '"/>';
+        s += '<circle cx="' + sp.x.toFixed(1) + '" cy="' + sp.y.toFixed(1) + '" r="6.5" fill="' +
+          (red ? '#ffb08a' : '#ffe9a8') + '"/>';
+        s += '<text x="' + (sp.x + 10).toFixed(1) + '" y="' + (sp.y + 4).toFixed(1) + '" class="sky-planet-label" fill="' +
+          (red ? '#ffc0a4' : '#fff3cd') + '">태양 ' + Math.round(sunAlt) + '°</text>';
+      }
+    }
+
     // --- 클릭·탭 히트 영역(투명) ---
     ['시리우스', '베텔게우스', '리겔', '베가', '데네브', '알타이르', '카펠라', '폴룩스', '아르크투루스',
       '안타레스', '스피카', '레굴루스', '폴라리스', '알데바란', '프로키온', '포말하우트', '카스토르', '미라크'].forEach(function (nm) {
@@ -1478,10 +1501,11 @@
       svg._skyTapBound = true;
       svg.addEventListener('click', skyMapTap);
     }
-    $('#skyMapNote').textContent = state.simJd != null
+    const noteBase = state.simJd != null
       ? A.fmtClock(state.simJd) + ' KST (타임랩스)'
       : (state.timeStr ? state.timeStr + ' KST'
         : (state.dateStr === todayKST() ? nowClockStr() + ' KST (지금)' : '22:00 KST'));
+    $('#skyMapNote').textContent = noteBase + (sunAlt > -6 ? ' · 낮' : '');
   }
 
   /* ------------------------------------------------------ 오늘 밤 추천 목록 */
@@ -3294,7 +3318,71 @@
     return SITE_BORTLE.filter(function (g) { return g.key === key; })[0] || SITE_BORTLE[0];
   }
 
+  /* ------------------------------------------- 관측 명소 「오늘 밤 구름」 (v3.128)
+     명소를 고를 때 실제로 발목을 잡는 것은 광공해보다 구름입니다. 그런데 지금까지
+     카드에는 Bortle·해발·거리만 있어, 떠나기 전에 날씨를 다른 앱에서 따로 봐야
+     했습니다. 34곳의 같은 밤 구름양을 **한 번의 예보 요청**(`SkyWeather.fetchMany`)로
+     받아 카드에 붙이고, 「오늘 밤 맑은 순」으로 견줄 수 있게 합니다.
+     · 밤 구간은 「오늘 밤」 화면이 쓰는 어두운 시간(darkWindowHours)과 같습니다.
+     · 예보를 받지 못하면 배지·정렬을 만들지 않고 광공해·거리만으로 보여 줍니다. */
+  let siteWx = { date: '', snaps: null, loading: false, failed: false };
+
+  function siteNightWin() {
+    const c = state.last;
+    if (c && c.darkStart != null && c.darkEnd != null) return darkWindowHours(c.darkStart, c.darkEnd);
+    return { start: 18, end: 30 };
+  }
+
+  /** 그 명소의 밤 평균 구름양(%) — 모르면 null */
+  function siteCloud(s) {
+    if (!siteWx.snaps || !window.SkyWeather) return null;
+    const i = D.sites.indexOf(s);
+    const snap = i >= 0 ? siteWx.snaps[i] : null;
+    if (!snap || snap.status !== 'ok') return null;
+    const win = siteNightWin();
+    return SkyWeather.cloudFor(snap, { startH: win.start, endH: win.end });
+  }
+
+  function siteNightLabel() {
+    const p = String(state.dateStr).split('-').map(Number);
+    return state.dateStr === todayKST() ? '오늘 밤' : p[1] + '월 ' + p[2] + '일 밤';
+  }
+
+  function siteWinText() {
+    const win = siteNightWin();
+    const end = win.end % 24;
+    return win.start + '–' + (end < 10 ? '0' : '') + end + '시';
+  }
+
+  /** 구름양 → 배지 등급(색·이름). 화면에 적는 **반올림한 %** 로 등급을 정해,
+      「50% · 구름 많음」처럼 숫자와 색이 어긋나지 않게 합니다. */
+  function siteCloudLevel(v) {
+    if (v == null) return null;
+    const n = Math.round(v);
+    if (n <= 25) return { key: 'clear', name: '맑음' };
+    if (n <= 50) return { key: 'few', name: '조금 구름' };
+    if (n <= 85) return { key: 'many', name: '구름 많음' };
+    return { key: 'overcast', name: '흐림' };
+  }
+
+  function ensureSiteWx() {
+    if (!window.SkyWeather || !D.sites.length || !SkyWeather.fetchMany) return;
+    if (siteWx.date === state.dateStr) return;                 // 이미 받았거나 받는 중
+    const stale = !!(siteWx.snaps || siteWx.failed);
+    siteWx = { date: state.dateStr, snaps: null, loading: true, failed: false };
+    if (stale) renderSites();                                  // 다른 날짜의 배지를 먼저 지웁니다
+    SkyWeather.fetchMany(D.sites.map(function (s) { return { lat: s.lat, lon: s.lon }; }), state.dateStr,
+      function (out) {
+        siteWx.loading = false;
+        const got = (out || []).filter(function (x) { return x && x.status === 'ok'; }).length;
+        if (got) siteWx.snaps = out;
+        else siteWx.failed = true;
+        renderSites();
+      });
+  }
+
   function renderSites() {
+    ensureSiteWx();
     const regions = ['전체'].concat(Array.from(new Set(D.sites.map(function (s) { return s.region; }))));
     $('#siteRegions').innerHTML = regions.map(function (r) {
       return '<button class="chip' + (state.siteRegion === r ? ' is-active' : '') + '" data-v="' + r + '">' + r + '</button>';
@@ -3332,9 +3420,18 @@
     }
 
     let list = pool.filter(function (s) { return rule.test(Number(s.bortle) || 9); });
-    if (state.siteSortNear) {
+    if (state.siteSortWx) {
+      /* 구름 적은 곳 먼저. 예보가 없는 곳은 뒤로 보내고, 같으면 가까운 곳 순. */
+      list = list.slice().sort(function (a, b) {
+        const ca = siteCloud(a), cb = siteCloud(b);
+        const va = ca == null ? 999 : ca, vb = cb == null ? 999 : cb;
+        return (va - vb) || (distanceKm(a) - distanceKm(b));
+      });
+    } else if (state.siteSortNear) {
       list = list.slice().sort(function (a, b) { return distanceKm(a) - distanceKm(b); });
     }
+    syncSiteSortBtns();
+    renderSiteWxNote(list);
     const cnt = $('#siteCount');
     if (cnt) {
       cnt.textContent = (rule.key === 'all' ? '전체 ' : 'Bortle ' + rule.label + ' · ') + list.length + '곳' +
@@ -3351,9 +3448,10 @@
       return '<article class="site-card">' +
         '<div class="site-top"><div><h3>' + esc(s.name) + '</h3><div class="site-region-tag">' + esc(s.region) + '</div></div>' +
         '<span class="site-bortle">Bortle ' + nf(s.bortle, 1) + ' 추정</span></div>' +
-        '<div class="site-stats">' + (s.elev ? '<span>해발 ' + s.elev + 'm</span>' : '') +
-        '<span>' + nf(s.lat, 2) + '°N ' + nf(s.lon, 2) + '°E</span>' +
-        (state.siteSortNear ? '<span class="site-dist">' + nf(dk, 0) + 'km</span>' : '') + '</div>' +
+        '<div class="site-stats">' + siteCloudBadge(s) +
+        '<span class="site-dist" title="지금 고른 관측지에서 직선거리">' + nf(dk, 0) + 'km</span>' +
+        (s.elev ? '<span>해발 ' + s.elev + 'm</span>' : '') +
+        '<span class="site-coord">' + nf(s.lat, 2) + '°N ' + nf(s.lon, 2) + '°E</span></div>' +
         '<div class="site-facts">' + facts.map(function (f) { return '<div><b>' + f[0] + '</b><span>' + f[1] + '</span></div>'; }).join('') + '</div>' +
         (s.warn ? '<div class="site-warn">' + esc(s.warn) + '</div>' : '') +
         '<div class="site-tip">' + esc(s.tip) + '</div>' +
@@ -3365,6 +3463,65 @@
         '</div>' +
         '</article>';
     }).join('') : '<p class="muted small">조건에 맞는 관측지가 없습니다. 필터를 바꿔 보세요.</p>';
+  }
+
+  /** 카드의 구름 배지 — 예보가 없으면 아무것도 그리지 않습니다(광공해만 보입니다). */
+  function siteCloudBadge(s) {
+    const v = siteCloud(s);
+    const lv = siteCloudLevel(v);
+    if (v == null || !lv) return '';
+    const title = siteNightLabel() + ' ' + siteWinText() + ' 평균 구름 ' + Math.round(v) + '% · ' + lv.name +
+      ' (Open-Meteo 예보) — 명소를 고를 때 구름과 광공해를 함께 보세요.';
+    return '<span class="site-cloud is-' + lv.key + '" title="' + esc(title) + '">☁️ ' +
+      Math.round(v) + '% · ' + lv.name + '</span>';
+  }
+
+  /** 목록 위 한 줄 — 오늘 밤 전국의 구름 형편을 한 문장으로 */
+  function renderSiteWxNote(list) {
+    const el = $('#siteWxNote');
+    if (!el) return;
+    if (!window.SkyWeather || !SkyWeather.fetchMany) { el.hidden = true; return; }
+    if (siteWx.loading) {
+      el.hidden = false;
+      el.className = 'site-wx-note is-loading';
+      el.textContent = '☁️ ' + siteNightLabel() + ' 구름 예보를 받고 있어요…';
+      return;
+    }
+    if (!siteWx.snaps) {
+      el.hidden = false;
+      el.className = 'site-wx-note is-fail';
+      el.textContent = '☁️ 구름 예보를 받지 못했습니다 — 광공해와 거리만으로 보여 줍니다.';
+      return;
+    }
+    const rows = (list || []).map(function (s) { return { s: s, v: siteCloud(s) }; })
+      .filter(function (r) { return r.v != null; });
+    if (!rows.length) { el.hidden = true; return; }
+    const clear = rows.filter(function (r) { return Math.round(r.v) <= 25; }).length;
+    const best = rows.slice().sort(function (a, b) { return a.v - b.v; })[0];
+    el.hidden = false;
+    el.className = 'site-wx-note';
+    el.innerHTML = '<b>☁️ ' + esc(siteNightLabel()) + ' ' + esc(siteWinText()) + ' 구름</b> — 보이는 ' + rows.length +
+      '곳 중 <b>' + clear + '곳이 맑음</b>(25% 이하) · 가장 맑은 곳 <b>' + esc(best.s.name) + ' ' +
+      Math.round(best.v) + '%</b>';
+  }
+
+  function syncSiteSortBtns() {
+    const bN = $('#btnSortSites'), bW = $('#btnSortWx');
+    if (bN) {
+      bN.textContent = state.siteSortNear ? '기본 순' : '가까운 순';
+      bN.classList.toggle('is-on', state.siteSortNear);
+      bN.setAttribute('aria-pressed', state.siteSortNear ? 'true' : 'false');
+      bN.title = state.siteSortNear ? '누르면 원래 순서로 돌아갑니다'
+        : '지금 고른 관측지에서 가까운 곳부터 보여 줍니다';
+    }
+    if (bW) {
+      bW.textContent = state.siteSortWx ? '기본 순' : '오늘 밤 맑은 순';
+      bW.classList.toggle('is-on', state.siteSortWx);
+      bW.setAttribute('aria-pressed', state.siteSortWx ? 'true' : 'false');
+      bW.disabled = !siteWx.snaps;
+      bW.title = siteWx.snaps ? '이 밤 구름이 적은 곳부터 보여 줍니다'
+        : (siteWx.loading ? '구름 예보를 받는 중입니다' : '구름 예보가 없어 정렬할 수 없습니다');
+    }
   }
 
   /* v3.7 — 명소 카드의 「지도」 버튼. 카카오맵 좌표 링크(이름,위도,경도)로 바로 엽니다. */
@@ -3380,6 +3537,21 @@
       Math.cos(state.site.lat * Math.PI / 180) * Math.cos(s.lat * Math.PI / 180) *
       Math.sin(dLon / 2) * Math.sin(dLon / 2);
     return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  /* v3.128 — Bortle 등급 표는 접었다 펼 수 있습니다. 모바일에서는 접힌 채로 시작해
+     명소 34곳이 화면에 먼저 보입니다(예전에는 등급 표가 800px 를 차지해 목록이
+     두세 화면 아래에 있었습니다). 데스크톱은 자리를 넓게 쓰므로 펼친 채로 시작합니다. */
+  function initBortlePanel() {
+    const panel = $('#bortlePanel'), btn = $('#bortleToggle');
+    if (!panel || !btn) return;
+    const set = function (open) {
+      panel.classList.toggle('is-collapsed', !open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.textContent = open ? '등급 표 접기' : '등급 표 보기';
+    };
+    set(document.documentElement.getAttribute('data-layout') !== 'mobile');
+    btn.addEventListener('click', function () { set(panel.classList.contains('is-collapsed')); });
   }
 
   function renderBortle() {
@@ -7830,7 +8002,10 @@
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '37';
+  /* v3.128 — 2026-12-10 22시 야간 대규모 업데이트: 관측 명소 「오늘 밤 구름」 배지·
+     「오늘 밤 맑은 순」 정렬(Bortle·거리만으로 고르던 것을 그 밤 날씨와 함께 고르게),
+     거리 상시 표시, Bortle 등급 이름 바로잡기(암천 → 암흑 하늘). */
+  const APP_PATCH = '38';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -10743,20 +10918,28 @@
     const sim = state.simJd != null;
     const clockTxt = (state.tmDir < 0 ? '◀ ' : '') + (baseJd != null ? A.fmtClock(baseJd) : '--:--');
     const frac = sim ? clamp((state.simJd - w.start) / (w.end - w.start), 0, 1) : 0;
+    /* v3.128 — 시계 옆에 **보고 있는 하늘의 날짜**를 적습니다(재생·다이얼이 다음 날로 넘어가도
+       어느 날 밤인지 알 수 있게). 0~11시는 앞선 저녁에서 시작한 밤이라 그 밤 날짜로 보여 줍니다. */
+    const simDate = baseJd != null ? nightDateOf(baseJd) : state.dateStr;
+    const dateTxt = Number(simDate.slice(5, 7)) + '월 ' + Number(simDate.slice(8, 10)) + '일 (' +
+      weekdayKR(simDate) + ')';
+    const mins = baseJd != null ? clockMinutes(baseJd) : 0;
     tmDocks().forEach(function (dock) {
       const clock = dock.querySelector('[data-tm-clock]');
       if (clock) clock.textContent = clockTxt;
       setTmSim(dock, sim ? (state.tmDir < 0 ? '역재생' : '시뮬레이션') : '', state.tmDir < 0);
       const sLbl = dock.querySelector('[data-tm-start]'), eLbl = dock.querySelector('[data-tm-end]');
-      if (sLbl) sLbl.textContent = '일몰 전 ' + A.fmtClock(w.start);
-      if (eLbl) eLbl.textContent = '일출 후 ' + A.fmtClock(w.end);
+      if (sLbl) sLbl.textContent = '0시';
+      if (eLbl) eLbl.textContent = '24시';
+      const dLbl = dock.querySelector('[data-tm-date]');
+      if (dLbl && dLbl.textContent !== dateTxt) dLbl.textContent = dateTxt;
       const slider = dock.querySelector('[data-tm-slider]');
       if (slider && document.activeElement !== slider) {
         slider.value = String(Math.round(frac * 1000));
         paintSlider(slider);
       }
       if (dock._timeDial && document.activeElement !== dock._timeDial.el) {
-        dock._timeDial.set(Math.round(frac * 1000));
+        dock._timeDial.set(mins);
       }
       paintDial(dock);
     });
@@ -10908,22 +11091,31 @@
       }
       const tHost = dock.querySelector('[data-tm-time]');
       if (tHost && window.Dial) {
+        /* v3.128 — 전천 지도·라이브의 시간 다이얼을 **24시간 다이얼**로 바꿔습니다.
+           예전에는 「한 바퀴 = 한 밤」(일몰~일출)이라 끝까지 돌리면 멈췄고, 시뮬레이션이
+           아닐 때는 다이얼이 일몰에 가 있어 지금 시각과 어깃났습니다. 이제 한 바퀴 = 24시간이고,
+           자정을 넘겨 계속 돌리면 날짜가 함께 넘어가며 다음 날·그다음 날로 이어집니다. */
         dock._timeDial = window.Dial.create(tHost, {
-          min: 0, max: 1000, step: 1, size: 96,
-          value: Math.round((state.tmFrac || 0) * 1000),
-          label: '밤 시간 이동 (일몰~일출)',
-          fmt: function (v) {
-            try {
-              const w = nightWindow();
-              return A.fmtClock(w.start + (w.end - w.start) * (v / 1000));
-            } catch (e) { return '—'; }
-          },
-          sub: '한 바퀴 = 한 밤',
-          onChange: function (v) { stopPlay(); setSimFrac(v / 1000); }
+          min: 0, max: 1435, step: 1, size: 96,
+          value: clockMinutes((state.last || computeNight()).jd),
+          label: '시각 (0시~24시 · 한 바퀴 = 24시간)',
+          fmt: ltcClockLabel,
+          sub: '한 바퀴 = 하루',
+          onChange: function (v, meta) { stopPlay(); applySimClock(v, meta); }
         });
       }
       const sunset = dock.querySelector('[data-tm-sunset]');
-      if (sunset) sunset.addEventListener('click', function () { stopPlay(); setSimFrac(0); });
+      if (sunset) sunset.addEventListener('click', function () {
+        stopPlay();
+        const w = nightWindow();
+        /* v3.128 — 「일몰부터」는 말 그대로 **일몰 시각**에서 시작합니다.
+           (밤 창은 타임랩스가 해 지는 장면부터 보이도록 일몰 15분 전부터 잡혀 있어,
+            예전에는 이 칩을 눌렀을 때 일몰 15분 전으로 갔습니다.) */
+        state.simJd = w.start + 0.25 / 24;
+        state.tmFrac = 0;
+        followSimDate(state.simJd);
+        renderAll({ fast: true });
+      });
       const now = dock.querySelector('[data-tm-now]');
       if (now) now.addEventListener('click', function () { clearSim(); setViewDate(todayKST(), ''); });
       const dial = dock.querySelector('[data-tm-dial]');
@@ -10951,6 +11143,43 @@
     const w = nightWindow();
     state.tmFrac = clamp(frac, 0, 1);
     state.simJd = w.start + (w.end - w.start) * state.tmFrac;
+    followSimDate(state.simJd);
+    renderAll({ fast: true });
+  }
+
+  /* ------------------------------------------------------------------ v3.128
+     시뮬레이션 시각을 **절대 시각(simJd)** 으로 다룹니다. 다이얼·재생이 다음 날로
+     넘어가도 끊기지 않습니다.
+     · nightDateOf(jd) — 그 시각이 속한 「밤」의 날짜. 밤을 정오(12:00)에서 끊어 세므로
+       0~11시는 앞선 저녁에서 시작한 밤입니다(기존 화면·입력 규칙과 같음).
+     · followSimDate(jd) — 시뮬레이션이 날짜를 넘기면 dateInput 등 화면의 날짜도 함께
+       옮깁니다(「날짜+시각이 함께 넘어가며」). */
+  function nightDateOf(jd) {
+    const ds = jdToKstDateStr(jd);
+    return clockMinutes(jd) < 720 ? addDays(ds, -1) : ds;
+  }
+  function followSimDate(jd) {
+    if (jd == null) return;
+    const nd = nightDateOf(jd);
+    if (nd === state.dateStr) return;
+    state.dateStr = nd;
+    const di = $('#dateInput');
+    if (di) di.value = nd;
+  }
+
+  /* 다이얼을 돌린 시간만큼 simJd 를 옮깁니다(한 바퀴 넘김 = 날짜 ±1).
+     meta.cross 는 Dial 이 0시/24시 경계를 넘었다고 알려 주는 값입니다. */
+  function applySimClock(mm, meta) {
+    const cur = state.simJd != null ? state.simJd : selectedJD();
+    let delta = mm - clockMinutes(cur);
+    if (meta && meta.cross === 'up') delta += 1440;
+    else if (meta && meta.cross === 'down') delta -= 1440;
+    if (delta > 720) delta -= 1440;
+    if (delta < -720) delta += 1440;
+    state.simJd = cur + delta / 1440;
+    followSimDate(state.simJd);
+    const w = nightWindow();
+    state.tmFrac = clamp((state.simJd - w.start) / (w.end - w.start), 0, 1);
     renderAll({ fast: true });
   }
 
@@ -10977,22 +11206,14 @@
     playLast = ts;
     /* v3.89 — 재생 방향(▶/◀). 속도 크기는 그대로 두고 부호만 바꿉니다. */
     const speedMin = tmSignedSpeed();
-    /* v3.72 — 라이브 뷰에서는 밤 창(일몰~일출)에 가두지 않고 실제 시각을 그대로 흘려보냅니다.
-       날짜를 넘겨도 멈추지 않고 지구가 계속 자전합니다(며칠이고 이어짐).
-       재생을 시작한 화면이 라이브 뷰였으면, 스크롤로 잠간 벗어나도 같은 방식으로 이어 갑니다. */
-    const free = playFree || liveViewActive();
-    if (free) {
-      const base = state.simJd != null ? state.simJd : selectedJD();
-      state.simJd = base + (speedMin * dt) / 1440;
-      // 슬라이더·다이얼 표시용 (그 밤 창 안에서의 위치) — 값이 넘어가도 화면은 계속 돕니다.
-      const w0 = nightWindow();
-      state.tmFrac = clamp((state.simJd - w0.start) / (w0.end - w0.start), 0, 1);
-    } else {
-      const w = nightWindow();
-      const totalMin = Math.max(1, (w.end - w.start) * 1440);
-      state.tmFrac = clamp(state.tmFrac + (speedMin * dt) / totalMin, 0, 1);
-      state.simJd = w.start + (w.end - w.start) * state.tmFrac;
-    }
+    /* v3.72 · v3.128 — 밤 창(일몰~일출)에 가두지 않고 실제 시각을 그대로 흘려보냅니다.
+       v3.128부터는 **어느 화면에서 재생을 시작해도**(전천 지도 포함) 일출에서 멈추지 않고
+       낮·다음 날 밤·그다음 날까지 이어집니다. 날짜가 넘어가면 화면의 날짜도 함께 갭니다. */
+    const base = state.simJd != null ? state.simJd : selectedJD();
+    state.simJd = base + (speedMin * dt) / 1440;
+    followSimDate(state.simJd);
+    const w0 = nightWindow();
+    state.tmFrac = clamp((state.simJd - w0.start) / (w0.end - w0.start), 0, 1);
     const now = performance.now();
     if (liveViewActive()) {
       /* v3.63 — 라이브 뷰 재생: 다른 탭(히어로·타임라인·전천 지도·행성표…)을 다시 그리지 않고
@@ -11014,11 +11235,6 @@
     } else if (now - playRenderTs > 140) {
       playRenderTs = now;
       renderAll({ fast: true });
-    }
-    if (!free && ((speedMin >= 0 && state.tmFrac >= 0.999) || (speedMin < 0 && state.tmFrac <= 0.001))) {
-      stopPlay(); renderAll({ fast: true });
-      if (speedMin < 0) toast('그 밤의 일몰까지 되감았습니다.');
-      return;
     }
     playRaf = requestAnimationFrame(playStep);
   }
@@ -11057,22 +11273,16 @@
   }
 
   function startPlay() {
-    /* v3.72 — 라이브 뷰에서 '하던 시각'이 없으면 지금(선택 시각)부터 바로 이어 흐릅니다.
-       타임랩스 도크(히어로·전천 지도)는 보던 밤의 일몰에서 시작하던 방식을 그대로 둡니다. */
-    const free = liveViewActive();
+    /* v3.72 · v3.128 — '하던 시각'이 없으면 **지금 보고 있는 시각**에서 이어 흐릅니다.
+       예전에는 전천 지도·히어로에서 늘 밤의 시작(일몰 직후)에서 시작해, 낮에 눌렀을 때도
+       해가 진 뒤부터 돌았습니다. 이제 어디서든 보던 시각에서 출발하고, 일출·날짜를 넘겨
+       계속 흐릅니다. 뒤로 감기(◀)도 같습니다. */
     if (state.simJd == null) {
-      if (free) {
-        state.simJd = selectedJD();
-        const w0 = nightWindow();
-        state.tmFrac = clamp((state.simJd - w0.start) / (w0.end - w0.start), 0, 1);
-      } else {
-        const w = nightWindow();
-        /* v3.89 — 뒤로 감기로 시작하면 그 밤의 끝(일출 직전)에서 거슬러 올라갑니다. */
-        state.tmFrac = state.tmDir < 0 ? 0.98 : 0.02;
-        state.simJd = w.start + (w.end - w.start) * state.tmFrac;
-      }
+      state.simJd = selectedJD();
+      const w0 = nightWindow();
+      state.tmFrac = clamp((state.simJd - w0.start) / (w0.end - w0.start), 0, 1);
     }
-    playFree = free;
+    playFree = true;
     state.playing = true;
     paintPlayBtns();
     playLast = performance.now();
@@ -12032,7 +12242,8 @@
     renderBestNights(c);
     refreshBestNightsWeather();
     renderCatalog(c);
-    if (state.siteSortNear) renderSites();
+    if (state.siteSortNear || state.siteSortWx) renderSites();
+    ensureSiteWx();
     calcDeclination();
     $('#coordNote').textContent = nf(state.site.lat, 4) + '°N · ' + nf(state.site.lon, 4) + '°E · Bortle ' + (state.site.bortle || '?');
     $('#latInput').value = state.site.lat;
@@ -12536,9 +12747,17 @@
     // 명소 거리 정렬
     if ($('#btnSortSites')) $('#btnSortSites').addEventListener('click', function () {
       state.siteSortNear = !state.siteSortNear;
-      const btn = $('#btnSortSites');
-      btn.textContent = state.siteSortNear ? '권역 순으로 보기' : '현재 관측지에서 가까운 순';
-      btn.classList.toggle('is-on', state.siteSortNear);
+      if (state.siteSortNear) state.siteSortWx = false;      // 두 정렬은 하나만
+      renderSites();
+    });
+    if ($('#btnSortWx')) $('#btnSortWx').addEventListener('click', function () {
+      if (!siteWx.snaps) {
+        toast(state.siteWx.loading ? '구름 예보를 받는 중이에요 — 잠시 뒤에 다시 눌러 주세요.'
+                                   : '구름 예보가 없어 정렬할 수 없습니다.');
+        return;
+      }
+      state.siteSortWx = !state.siteSortWx;
+      if (state.siteSortWx) state.siteSortNear = false;
       renderSites();
     });
     // 캘린더 지난 일정
@@ -13244,6 +13463,7 @@
     buildChips();
     renderGuide();
     renderBortle();
+    initBortlePanel();
     calcDeclination();
     renderSites();
     renderEvents();

@@ -120,7 +120,11 @@ def run(base):
         dock = pg.evaluate("""() => { const d = document.querySelector('.tm-dock-live')
           || document.querySelector('.tm-dock'); if (!d) return null;
           const s = d.querySelector('[data-tm-start]'), e = d.querySelector('[data-tm-end]');
-          return { s: s ? s.textContent : '', e: e ? e.textContent : '' }; }""")
+          const dt = d.querySelector('[data-tm-date]');
+          const dial = d.querySelector('.dial');
+          return { s: s ? s.textContent : '', e: e ? e.textContent : '', date: dt ? dt.textContent : '',
+                   min: dial ? dial.getAttribute('aria-valuemin') : '', max: dial ? dial.getAttribute('aria-valuemax') : '',
+                   sub: (d.querySelector('.dial-sub') || {}).textContent || '' }; }""")
         pg.evaluate("() => { location.hash = '#today'; }")
         pg.wait_for_timeout(1600)
         today = pg.evaluate("() => document.getElementById('today').innerText.replace(/\\s+/g, ' ')")
@@ -131,15 +135,22 @@ def run(base):
             h, mi = t.strip().split(':')
             return int(h) * 60 + int(mi)
 
-        good_lbl = bool(dock and dock['s'].startswith('일몰 전 ') and dock['e'].startswith('일출 후 '))
-        ok('E2 눈금 표기 — 「%s」·「%s」' % (dock['s'] if dock else '-', dock['e'] if dock else '-'),
+        # v3.128 — 눈금은 일몰/일출이 아니라 **24시간 축**(0시~24시)과 그날 날짜입니다.
+        good_lbl = bool(dock and dock['s'] == '0시' and dock['e'] == '24시')
+        ok('E2 눈금 표기 — 「%s」·「%s」·「%s」' % (dock['s'] if dock else '-', dock['date'] if dock else '-',
+                                          dock['e'] if dock else '-'),
            good_lbl, dock)
-        if m and good_lbl:
-            sn = hm(dock['s'].replace('일몰 전 ', ''))
-            aa = hm(dock['e'].replace('일출 후 ', ''))
-            os_, oe = hm(m.group(1)), hm(m.group(2))
-            ok('E3 눈금 +15분 = 카드 일몰 (%s + 15 = %s)' % (dock['s'], m.group(2)), sn + 15 == oe, [sn + 15, oe])
-            ok('E4 눈금 −15분 = 카드 일출 (%s − 15 = %s)' % (dock['e'], m.group(1)), aa - 15 == os_, [aa - 15, os_])
+        ok('E2b 다이얼 = 0~1435분(한 바퀴 하루) — %s~%s · 「%s」' % (dock['min'], dock['max'], dock['sub']),
+           dock and dock['min'] == '0' and dock['max'] == '1435' and ('하루' in dock['sub'] or '24시간' in dock['sub']), dock)
+        # 「일몰부터」를 누르면 그 밤의 실제 일몰 시각으로 갑니다(창은 일몰 15분 전부터).
+        pg.evaluate("""() => { const d = document.querySelector('.tm-dock-live') || document.querySelector('.tm-dock');
+          const b = d && d.querySelector('[data-tm-sunset]'); if (b) b.click(); }""")
+        pg.wait_for_timeout(1200)
+        sunClock = pg.evaluate("""() => { const d = document.querySelector('.tm-dock-live') || document.querySelector('.tm-dock');
+          return d ? d.querySelector('[data-tm-clock]').textContent.replace('◀ ', '') : ''; }""")
+        if m:
+            ok('E3 「일몰부터」 = 카드 일몰 %s (눌렀을 때 %s)' % (m.group(2), sunClock),
+               abs(hm(sunClock) - hm(m.group(2))) <= 1, [sunClock, m.group(2)])
 
         ok('G1 콘솔 오류 0 (Gaia ID 조회 포함)', len(errs) == 0, errs[:6])
 
@@ -155,8 +166,8 @@ def run(base):
         ok('F3 deep.js — ID 조회가 0~30등 범위로 파싱', 'BY_ID_LO = 0, BY_ID_HI = 30' in deep
            and deep.count('BY_ID_LO, BY_ID_HI') == 3, deep.count('BY_ID_LO, BY_ID_HI'))
         app = (ROOT / 'app.js').read_text(encoding='utf-8')
-        ok('F4 app.js — 「일몰 전」·「일출 후」 표기', "sLbl.textContent = '일몰 전 '" in app
-           and "eLbl.textContent = '일출 후 '" in app, '')
+        ok('F4 app.js — 24시간 다이얼(applySimClock)·눈금 0시/24시', 'function applySimClock' in app
+           and "sLbl.textContent = '0시'" in app and "eLbl.textContent = '24시'" in app, '')
         readme = (ROOT / 'README.md').read_text(encoding='utf-8')
         ok('F5 README — v3.107 항목', 'v3.107' in readme, readme[:60])
 

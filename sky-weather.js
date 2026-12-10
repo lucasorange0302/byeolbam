@@ -286,6 +286,65 @@
     }).catch(function () { finish(null); });
   }
 
+  /* ------------------------------------------------------------ 여러 지점 한 번에
+     v3.128 — 관측 명소 34곳의 같은 밤 구름을 한 화면에서 견주려면 지점마다 예보가
+     필요한데, 34번 따로 부르면 같은 순간에 34개 요청이 나가 상류에 부담이 되고
+     막힐 수 있습니다. Open-Meteo 는 위·경도를 쉼표로 이어 보내면 **같은 순서의
+     배열**로 돌려주므로 한 번의 요청으로 받습니다.
+     · 이미 받아 둔 지점(캐시)은 요청에서 빼고 그대로 씁니다.
+     · points 와 같은 순서의 배열을 돌려주고, 받지 못한 지점은 status='unavailable'.
+     · 받은 지점의 스냅은 보통 경로와 같은 캐시에 넣어, 오늘 밤 화면과 나눠 씁니다. */
+  function fetchMany(points, date, cb) {
+    if (!points || !points.length) { cb([]); return; }
+    var out = new Array(points.length);
+    var need = [];
+    for (var i = 0; i < points.length; i++) {
+      var hit = rawCached(points[i].lat, points[i].lon, date);
+      if (hit && hit.status === 'ok') out[i] = hit;
+      else if (hit && hit.status === 'unavailable' && hit.reason === 'range') out[i] = hit;
+      else need.push(i);                                       // 범위 밖은 다시 묻지 않습니다
+    }
+    if (!need.length) { cb(out); return; }
+    var today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+    if (date < today || date > maxEndDate() || typeof window.fetch !== 'function') {
+      need.forEach(function (k) { out[k] = unavailable(date, points[k].lat, points[k].lon, 'range'); });
+      cb(out);
+      return;
+    }
+
+    var url = 'https://api.open-meteo.com/v1/forecast' +
+      '?latitude=' + need.map(function (k) { return Number(points[k].lat).toFixed(4); }).join(',') +
+      '&longitude=' + need.map(function (k) { return Number(points[k].lon).toFixed(4); }).join(',') +
+      '&hourly=cloud_cover,precipitation,precipitation_probability' +
+      '&timezone=Asia%2FSeoul&start_date=' + date + '&end_date=' + clampEnd(date, addDay(date));
+
+    var done = false;
+    function finish(json) {
+      if (done) return;
+      done = true; clearTimeout(guard);
+      var rows = Array.isArray(json) ? json : (json ? [json] : []);
+      need.forEach(function (k, n) {
+        var row = rows[n];
+        if (!row || row.error) { out[k] = unavailable(date, points[k].lat, points[k].lon, 'network'); return; }
+        var snap = buildSnap(row, date, points[k].lat, points[k].lon);
+        if (snap.status !== 'ok') { out[k] = unavailable(date, points[k].lat, points[k].lon, 'empty'); return; }
+        mem[key(points[k].lat, points[k].lon, date)] = { ts: Date.now(), snap: snap };
+        writeLS(key(points[k].lat, points[k].lon, date), snap);
+        out[k] = snap;
+      });
+      stampN++;
+      cb(out);
+    }
+    var guard = setTimeout(function () { finish(null); }, 15000);
+    window.fetch(url, { credentials: 'omit' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (json) {
+      if (!json || json.error) { finish(null); return; }
+      finish(json);
+    }).catch(function () { finish(null); });
+  }
+
   function labelOf(cloud) {
     if (cloud == null) return '정보 없음';
     if (cloud <= 25) return '맑음';
@@ -297,6 +356,7 @@
   window.SkyWeather = {
     cached: cached,
     fetch: fetchForecast,
+    fetchMany: fetchMany,
     fetchRange: fetchRangeForecast,
     stamp: function () { return stampN; },
     cloudFor: cloudFor,

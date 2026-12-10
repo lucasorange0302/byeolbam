@@ -280,8 +280,19 @@ def desktop_check(br):
     pg.evaluate("([d, t]) => { OneulBam.setViewDate(d, t); }", ['2026-12-10', '16:33'])
     pg.wait_for_timeout(1500)
     p = json.loads(pg.evaluate('JSON.stringify((' + PROFILE + ')([60, 0.15, 0.98, 2]))'))
-    d = max(abs(p['above'][i] - p['below'][i]) for i in range(3)) if p['hz'] > 0 else 999
-    ok('E1 데스크톱 낮 지평선 위아래 이어짐', p['hz'] > 0 and d <= 30, {'diff': d, 'above': p['above'], 'below': p['below']})
+    # v3.128 — 한 열만 재면 별·별자리 선이 걸린 열에서 값이 10~50으로 흔들립니다(캔버스 픽셀).
+    #   5개 열의 중앙값으로 봅니다 — 의도(지평선 위아래 색이 이어지는가)는 그대로입니다.
+    diffs, samples = [], []
+    for x in (40, 90, 140, 190, 240):
+        q = json.loads(pg.evaluate('JSON.stringify((' + PROFILE + ')([%d, 0.15, 0.98, 2]))' % x))
+        if q['hz'] <= 0 or not q['above'] or not q['below']:
+            continue
+        diffs.append(max(abs(q['above'][i] - q['below'][i]) for i in range(3)))
+        samples.append({'x': x, 'diff': diffs[-1]})
+    diffs.sort()
+    d = diffs[len(diffs) // 2] if diffs else 999
+    ok('E1 데스크톱 낮 지평선 위아래 이어짐 (열 5개 중앙값)', p['hz'] > 0 and len(diffs) >= 3 and d <= 30,
+       {'median': d, 'cols': samples, 'above': p['above'], 'below': p['below']})
     over = pg.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
     ok('E2 데스크톱 가로 넘침 0 · 오류 0', over == 0 and errs == [], {'ov': over, 'errs': errs[:2]})
     ctx.close()
