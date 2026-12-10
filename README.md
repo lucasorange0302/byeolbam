@@ -23,10 +23,16 @@
 - 사용 설명서 「더보기 주요 기능」 위에 **기능 찾기 안내 한 줄**을 넣었습니다(왼쪽 강조선).
 
 ### ✅ 검증
-- 신규 `tools/test_v3130.py` — 로컬·Vercel·Pages에서 **45검사**.
-- 회귀(실서버): `test_v3129` · `test_v3128` · `test_v3126` · `audit_v3112_devices` · `sweep_v399_live` · `audit_v3125_full`.
-- 두 주소 HTTP 200 · `v3.130` · sw `2026-12-11.2`.
-- 관측 명소 34곳 URL · Supabase `pending_moderation_count()`.
+- 신규 `tools/test_v3130.py` **45검사** — **로컬 45/45 · Vercel 45/45 · GitHub Pages 45/45**.
+  - 기능 찾기: 「구름」→오늘 밤·관측 명소 / 「명소」→`#sites` / 「퀴즈」+Enter→도감 퀴즈 탭 / 없는 말→설명서 길 / 「날씨」·「ISS」·「사진」·「레드」 동의어 / 360·390·768·1024·1280에서 결과가 화면 안·넘침 0·목차 접힘.
+  - 공지사항: 카드 **102장**(자료와 동일) · 맨 위 v3.130·「최신」 · 요점에 `#19xxx`·`IMG_`·사용자 이름 **0건** · 펼침·검색 회귀.
+- 회귀(실서버 Vercel): `test_v3129` **49/49** · `test_v3128` **44/44** · `test_v3126` **82/82** · `audit_v3112_devices` **59/59** · `sweep_v399_live` 모바일 **41/41** · 데스크톱 **39/39**.
+  - 도구 수정(사이트 결함 아님): 판·캐시 번호를 박아 두던 `test_v3128` A3 · `test_v3129` A1/A2/A3/F2/F8b를 「이번 판 이상」 검사로 완화했습니다.
+- 전 화면 감사(`audit_v3125_full`): 360·390·768·1024·1280 × **18화면 = 90검사** — 새 결함 0. 남은 9건은 게시판 시드 글 2줄 말줄임 2 · 뉴스 2줄 말줄임 5 · 라이브 「시야 배율」 range 높이 6px 2로 **이전 회차와 같은 정상 항목**입니다.
+- 두 주소 **HTTP 200 · PARALLAX v3.130 · sw 2026-12-11.2**(Vercel · GitHub Pages 둘 다 45/45).
+- **관측 명소 34곳 URL**: 정상 **29** · 이 실행 환경에서 막힌 **3**(영양·영천 404 · 제주별빛누리) · 확인 불가 **2**(강화 마니산·김해천문대) — `data.js` 수정 없음.
+- **Supabase `pending_moderation_count()` 0/0/0** — 승인 대기 글·댓글·사진 없음.
+- 스크린샷 `/workspace/screenshots/v3130/` — `p390-more-find.png` · `d1280-more-find.png` · `p360-more-find.png` · `p390-more-find-red.png` · `p390-find-empty.png` · `p390-notices.png` · `d1280-notices.png` · `p390-notices-search.png` · `p390-manual-tip.png`.
 
 ### 남긴 판단 / 참고
 - 기능 찾기는 목록(`sitefind.js`의 `F`)이 원본입니다. 화면이나 기능이 늘면 **한 줄만 추가**하면 검색에 잡힙니다.

@@ -86,11 +86,14 @@ def run(base):
         ok('A1 app.js 판 — v%d.%d (v3.128 이상)' % (rel // 10, (rel % 10) * 10 + pat),
            rel == 39 and pat >= 38, [rel, pat])
         sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-        ok('A2 sw.js 캐시 2026-12-10.8',
-           "VERSION = '2026-12-10.8'" in sw, re.findall(r"VERSION = '[^']+'", sw))
+        ok('A2 sw.js 캐시 — 2026-12-10.8 이후(이번 판 이상)',
+           (lambda m: m is not None and (int(m.group(2)) > 10 or (int(m.group(2)) == 10 and int(m.group(3)) >= 8)))(
+               re.search(r"VERSION = '(?:\d{4})-(\d{2})-(\d{2})\.\d+'", sw)),
+           re.findall(r"VERSION = '[^']+'", sw))
         for page in ('index.html', 'mobile.html', 'desktop.html', '패럴랙스지도.html'):
             src = (ROOT / page).read_text(encoding='utf-8', errors='ignore')
-            ok('A3 %s — v3.128 표기' % page, 'PARALLAX v3.128' in src,
+            ok('A3 %s — v3.128 이상 표기' % page,
+               max([int(x) for x in re.findall(r'PARALLAX v3\.(\d+)', src)] or [0]) >= 128,
                re.findall(r'PARALLAX v3\.\d+', src)[:2])
 
         # -------------------------------------------------- B 오늘 밤 구름 (배지)

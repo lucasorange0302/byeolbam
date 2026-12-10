@@ -87,11 +87,13 @@ def run(base):
         ok('A1 app.js 판 — v%d.%d (v3.129 이상)' % (rel // 10, (rel % 10) * 10 + pat),
            (rel // 10, (rel % 10) * 10 + pat) >= (3, 129), [rel, pat])
         sw = (ROOT / 'sw.js').read_text(encoding='utf-8')
-        ok('A2 sw.js 캐시 — 2026-12-11.1 이후(이번 판 이상)', sw >= "2026-12-11.1",
+        _swv = (re.search(r"VERSION = '([^']+)'", sw) or [None, ''])[1]
+        ok('A2 sw.js 캐시 — %s (2026-12-11.1 이상)' % _swv, _swv >= '2026-12-11.1',
            re.findall(r"VERSION = '[^']+'", sw))
         for page in ('index.html', 'mobile.html', 'desktop.html', '패럴랙스지도.html'):
             src = (ROOT / page).read_text(encoding='utf-8', errors='ignore')
-            ok('A3 %s — v3.129 이상 표기' % page, re.search(r'PARALLAX v3\.(12[9]|[3-9]\d+)\b', src) is not None,
+            ok('A3 %s — v3.129 이상 표기' % page,
+               max([int(x) for x in re.findall(r'PARALLAX v3\.(\d+)', src)] or [0]) >= 129,
                re.findall(r'PARALLAX v3\.\d+', src)[:2])
         single = (ROOT / '패럴랙스지도.html').read_text(encoding='utf-8', errors='ignore')
         ok('A4 단일 파일판에 「지금 볼 수 있는 것」 포함',
