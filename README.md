@@ -26,11 +26,12 @@
 - 카드 아래 줄(배지 + 「지금 동 32°」)이 좁은 화면에서 겹치지 않게 줄바꿈을 허용하고 간격을 맞췄습니다.
 
 ### ✅ 검증
-- 신규 `tools/test_v3126.py` — **로컬 82/82**(A 판·캐시 6 · B 도크 5폭 × 2방향 30 · C 도감 2폭 18 · D 레일 4 · E HUD 2폭 24).
+- 신규 `tools/test_v3126.py` — **로컬 82/82**(A 판·캐시 6 · B 도크 5폭 × 2방향 30 · C 도감 2폭 18 · D 레일 4 · E HUD 2폭 24), 실서버 **Vercel 82/82** · **GitHub Pages 82/82**.
 - 회귀(로컬): `test_v3125` **20/20** · `test_v3124` **41/41** · `test_v3123` **38/38** · `test_v3122` **67/67** · `audit_v3112_devices` **59/59**.
+- 회귀(실서버 Vercel): `test_v3125` **20/20** · `test_v3124` **41/41** · `audit_v3112_devices` **59/59** · `sweep_v399_live` 모바일 **41/41** · 데스크톱 **39/39**.
 - **두 주소 갱신**: `https://parallax-kr.vercel.app` · `https://lucasorange0302.github.io/parallax/` — `sw.js` **2026-12-10.6** · 앱 **PARALLAX v3.126**.
 - 데이터: 관측 명소 **34곳 URL 재점검**(200 정상 26 · 이 실행 환경에서 막힌 8곳 — 방화벽/오류 안내 4(강화 마니산·영양·영천·제주별빛누리) · 시간 초과 4(강릉 안반데기·신안 증도·정남진·김해), 12-10 낮 점검과 같은 결과) · Supabase `pending_moderation_count()` **0/0/0**.
-- 스크린샷 `/workspace/screenshots/v3126/` — `dock-fwd-390.png` · `dock-rev-402.png` · `dock-fwd-1280.png` · `catalog-ease-390.png` · `rail-plan-1280.png` · `live-hud-390.png` · `live-hud-1280.png`.
+- 스크린샷 `/workspace/screenshots/v3126/` — 로컬: `dock-fwd-390.png` · `dock-rev-402.png` · `dock-fwd-1280.png` · `catalog-ease-390.png` · `rail-plan-1280.png` · `live-hud-390.png` · `live-hud-1280.png`. 실서버(Vercel): `deploy-dock-play-390.png` · `deploy-dock-play-402.png`(꼬리표 오른쪽 184px < 칩 229px < 다이얼 313px) · `deploy-catalog-ease-390.png`(카드 24장 모두 배지 · 첫 배지 「맨눈 · 아주 쉬움」).
 
 ### 남긴 판단 / 참고
 - **재생을 멈춰도 꼬리표는 남습니다** — 화면이 아직 시뮬레이션 시각이기 때문입니다. 「지금」을 누르면 사라집니다(설계).
