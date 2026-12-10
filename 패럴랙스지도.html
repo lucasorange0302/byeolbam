@@ -705,10 +705,30 @@ body.red #btnNow[aria-pressed="true"] { background: rgba(255, 106, 61, .18); col
 .obj-brief { font-size: .82rem; color: var(--muted); margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .obj-meta { display: flex; gap: 10px; flex-wrap: wrap; font-size: .72rem; color: var(--faint); }
 .obj-meta b { color: var(--muted); font-weight: 700; }
-.obj-card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 4px; }
+.obj-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; row-gap: 4px; margin-top: auto; padding-top: 4px; }
 .diff { display: inline-flex; gap: 2px; }
 .diff i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, .16); display: inline-block; }
 .diff i.on { background: var(--accent); }
+/* v3.126 — 도감 카드의 「필요한 장비 · 난이도」 배지 (관측 쉬운 순의 근거)
+   색은 난이도: 1 맨눈(청록) → 2 쌍안경(하늘) → 3 소형 망원경(노랑) → 4 중·대구경(주황) → 5 관측 불가(회색) */
+.ease {
+  display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 99px;
+  font-size: .63rem; font-weight: 800; letter-spacing: .01em; white-space: nowrap;
+  color: var(--muted); background: rgba(255, 255, 255, .06); border: 1px solid var(--border);
+}
+.ease-1 { color: #9fe9d0; background: rgba(126, 224, 192, .13); border-color: rgba(126, 224, 192, .32); }
+.ease-2 { color: #a9d8ff; background: rgba(138, 182, 255, .13); border-color: rgba(138, 182, 255, .3); }
+.ease-3 { color: #ffdf9a; background: rgba(255, 212, 121, .13); border-color: rgba(255, 212, 121, .32); }
+.ease-4 { color: #ffc39b; background: rgba(255, 178, 122, .13); border-color: rgba(255, 178, 122, .3); }
+.ease-5 { color: var(--faint); background: rgba(255, 255, 255, .05); border-color: var(--border); }
+body.red .ease { color: #ffc9b6; background: rgba(255, 150, 110, .12); border-color: rgba(255, 150, 110, .28); }
+/* 안내줄(정렬이 관측 쉬운 순일 때만) */
+.uc-ease {
+  margin: 2px 0 0; font-size: 12px; line-height: 1.75; color: var(--muted); max-width: 880px; word-break: keep-all;
+}
+.uc-ease[hidden] { display: none; }
+.uc-ease b { color: var(--text); }
+.ease-key { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 2px; vertical-align: middle; }
 .geo-now { font-size: .72rem; color: var(--accent-2); font-variant-numeric: tabular-nums; }
 .type-tag {
   font-size: .66rem; font-weight: 800; padding: 2px 8px; border-radius: 99px;
@@ -1318,9 +1338,23 @@ body.red .ws-chip.is-active .ws-badge { background: #ff6a3d; color: #180502; bor
 }
 
 .tm-play.is-playing { background: radial-gradient(circle at 35% 30%, #b6ffe6, var(--accent-2)); border-color: rgba(126, 224, 192, .6); box-shadow: 0 0 16px rgba(126, 224, 192, .35); }
-.tm-readout { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tm-readout { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+/* v3.126 — 시각과 「시뮬레이션」 꼬리표를 한 줄에 묶되, 좁으면 꼬리표가 아래로 접히게 합니다.
+   예전에는 「17:58 · 시뮬레이션」을 시계 글자 하나에 이어 붙여(white-space: nowrap) 폭이 112px 늘었고,
+   그만큼 오른쪽 「지금」 칩이 밀려 속도 다이얼 밑으로 들어갔습니다(2026-12-10 제보). */
+.tm-clock-line { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; row-gap: 2px; }
+.tm-sim {
+  flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: .56rem; font-weight: 800; letter-spacing: .02em; line-height: 1.5;
+  padding: 0 6px; border-radius: 99px;
+  color: var(--accent-2); background: rgba(126, 224, 192, .14); border: 1px solid rgba(126, 224, 192, .34);
+}
+.tm-sim[hidden] { display: none; }
+.tm-sim.is-rev { color: var(--accent); background: rgba(255, 212, 121, .14); border-color: rgba(255, 212, 121, .38); }
+body.red .tm-sim { color: #ffc7ad; background: rgba(255, 150, 110, .16); border-color: rgba(255, 150, 110, .4); }
+body.red .tm-sim.is-rev { color: #ffd0b8; }
 .tm-readout .tm-clock { font-size: .95rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .01em; white-space: nowrap; }
-.tm-quick { display: flex; gap: 4px; flex: 0 0 auto; }
+.tm-quick { display: flex; gap: 4px; flex-wrap: wrap; row-gap: 3px; flex: 0 1 auto; min-width: 0; }
 .tm-chip {
   min-height: 24px; padding: 1px 7px; border-radius: 99px; cursor: pointer;
   font: inherit; font-size: .62rem; font-weight: 700; color: var(--muted);
@@ -1374,8 +1408,11 @@ body.red .tm-dock .tm-slider { background: linear-gradient(90deg, #ff8a5c 0%, #f
   }
   .tm-play { grid-area: play; }
   /* v3.89 — 390px 에서 방향 칩은 아이콘만(◀/▶) — 시계·일몰부터·지금과 한 줄에 들어갑니다. */
-  .tm-readout { grid-area: read; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; }
-  .tm-quick { flex-wrap: nowrap; gap: 4px; }
+  /* v3.126 — 시계와 빠른 칩은 폭 402·430px(아이폰 16 Pro·Pro Max)에서도 한 줄에 다 못 들어
+     갔습니다(「지금」 칩이 속도 다이얼 밑으로). 이제 좁은 화면은 모두 시계 → 칩 아래 두 줄로
+     두고, 칩이 모자라면 한 줄 더 접힙니다. */
+  .tm-readout { grid-area: read; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-width: 0; }
+  .tm-quick { flex-wrap: wrap; row-gap: 3px; max-width: 100%; }
   .tm-chip.tm-dir .tm-dir-txt { display: none; }
   .tm-chip.tm-dir { padding: 1px 6px; }
   .tm-dial { grid-area: dial; }
@@ -6023,20 +6060,14 @@ body.red .obj-card[data-tone]::before { background: rgba(255, 150, 110, .8); }
 
 /* v3.121 — 전천 지도 시간 도크: 360~390px 에서 「지금」 칩과 시간 다이얼이 겹치던 문제.
    좁은 화면에서는 시계 아래로 빠른 칩(◀/▶·일몰부터·지금)을 한 줄 더 두고,
-   오른쪽 다이얼과 사이를 8px 띄웁니다. 칩이 넘치면 다음 줄로 접힙니다. */
-@media (max-width: 400px) {
+   오른쪽 다이얼과 사이를 8px 띄웁니다. 칩이 넘치면 다음 줄로 접힙니다.
+   v3.126 — 400px 경계를 없앴습니다(402px 아이폰 16 Pro 에서 다시 겹쳤습니다).
+   좁은 화면 규칙은 위 @media (max-width: 640px) 가 모두 맡고, 여기서는 다이얼만 줄입니다. */
+@media (max-width: 430px) {
   .tm-dock {
     grid-template-columns: 42px minmax(0, 1fr) 50px;
     column-gap: 8px;
   }
-  .tm-readout {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 3px;
-    min-width: 0;
-  }
-  .tm-quick { flex-wrap: wrap; row-gap: 3px; max-width: 100%; }
   .tm-readout .tm-clock { font-size: .86rem; }
   .tm-dial { width: 50px; }
   .tm-dial svg { width: 48px; height: 38px; }
@@ -6576,7 +6607,7 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.125</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.126</p>
         </div>
       </div>
     </div>
@@ -6970,7 +7001,7 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
       <div class="tm-dock tm-dock-live" data-tm>
       <button class="tm-play" data-tm-play type="button" aria-pressed="false" aria-label="밤하늘 타임랩스 재생">▶</button>
       <div class="tm-readout">
-        <b class="tm-clock" data-tm-clock>—</b>
+        <div class="tm-clock-line"><b class="tm-clock" data-tm-clock>—</b><span class="tm-sim" data-tm-sim hidden>시뮬레이션</span></div>
         <div class="tm-quick">
           <!-- v3.89 — 시간 역재생(뒤로 감기) 토글 -->
           <button class="tm-chip tm-dir" data-tm-dir type="button" aria-pressed="false" aria-label="시간 역재생(뒤로 감기) 켜기" title="시간을 뒤로 감습니다(과거 방향)"><span class="tm-dir-ico">▶</span><span class="tm-dir-txt"> 앞으로</span></button>
@@ -7091,7 +7122,7 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
         <div class="tm-dock" data-tm>
           <button class="tm-play" data-tm-play type="button" aria-pressed="false" aria-label="밤하늘 타임랩스 재생">▶</button>
           <div class="tm-readout">
-            <b class="tm-clock" data-tm-clock>—</b>
+            <div class="tm-clock-line"><b class="tm-clock" data-tm-clock>—</b><span class="tm-sim" data-tm-sim hidden>시뮬레이션</span></div>
             <div class="tm-quick">
               <!-- v3.89 — 시간 역재생(뒤로 감기) 토글 -->
               <button class="tm-chip tm-dir" data-tm-dir type="button" aria-pressed="false" aria-label="시간 역재생(뒤로 감기) 켜기" title="시간을 뒤로 감습니다(과거 방향)"><span class="tm-dir-ico">▶</span><span class="tm-dir-txt"> 앞으로</span></button>
@@ -7129,7 +7160,7 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
     <div class="section-head">
       <p class="eyebrow">천체 · 별자리 도감</p>
       <h2>오늘 밤 볼 수 있는 것들, <span class="grad">전부</span> 여기 있습니다</h2>
-      <p class="section-sub">대표 천체 52종 · 내장 도감 2,589종 · 확장 성도(OpenNGC·IC·외계행성) · HYG 별 11만 6천 · IAU 별자리 88종을 <b>위 검색창 하나</b>로 전부 찾습니다. 카드를 누르면 사진과 상세 정보·라이브뷰에서 찾기가 함께 열립니다.</p>
+      <p class="section-sub"><b>검색창 하나</b>로 13만 5천 종(대표 52 · 내장 2,589 · 확장 성도 · HYG 별 11만 6천 · 별자리 88)을 찾습니다. 카드를 누르면 사진 · 상세 정보 · 라이브뷰에서 찾기가 함께 열립니다.</p>
     </div>
 
     <div class="cat-tabs" role="tablist" aria-label="도감 보기 전환">
@@ -7160,7 +7191,7 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
               <option value="mess">메시에 우선</option>
               <option value="mag">밝은 순</option>
               <option value="alt">지금 높은 순</option>
-              <option value="diff">쉬운 순</option>
+              <option value="diff">관측 쉬운 순</option>
               <option value="name">이름 순</option>
               <option value="size">큰 순</option>
             </select>
@@ -7173,6 +7204,9 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
       <div class="uc-head">
         <h3 class="uc-title">🌌 천체 도감 <span class="cat2-badge" id="c2total">—</span></h3>
         <p class="uc-note" id="ucNote">대표 천체·내장 도감·확장 성도·HYG 별·별자리 88개를 한 목록에서 함께 찾습니다.</p>
+        <!-- v3.126 — 「쉬운 순」이 무엇인지 바로 읽히게: 필요 장비 배지 설명 (정렬이 관측 쉬운 순일 때만) -->
+        <p class="uc-ease" id="ucEase" hidden aria-label="관측 쉬운 순 — 맨눈으로 보이는 것부터 망원경이 필요한 것까지 차례로 정렬합니다. 카드 오른쪽 아래 배지가 필요한 장비와 난이도입니다. 장비 단계: 맨눈, 쌍안경, 소형 망원경, 중·대구경, 사진·관측 불가."><b>관측 쉬운 순</b> — 맨눈 → 쌍안경 → 망원경 차례. 카드 배지가 <b>필요한 장비 · 난이도</b>입니다.
+          <span class="ease-key"><span class="ease ease-1">맨눈</span><span class="ease ease-2">쌍안경</span><span class="ease ease-3">소형 망원경</span><span class="ease ease-4">중·대구경</span><span class="ease ease-5">사진 · 관측 불가</span></span></p>
       </div>
       <p class="result-count" id="catalogCount">—</p>
       <div class="catalog-grid" id="catalogGrid"></div>
@@ -18488,6 +18522,21 @@ window.SkyHist = (function () {
   }
 
   /* ---------------------------------------------------------- 카드 */
+  /* v3.126 — 「관측 쉬운 순」이 왜 쉬운지 카드에서 바로 읽히게 하는 배지.
+     남현님 「도감의 쉬운순 정렬은 뭐가 쉬운지 모르겠어」 → 별점 다섯 개(●●○○○)만으로는
+     무엇을 들고 나가야 하는지 알 수 없었습니다. 필요 장비와 난이도를 글자로 적습니다. */
+  const EASE_EQ = ['', '맨눈', '쌍안경', '소형 망원경', '중·대구경', '사진 · 관측 불가'];
+  function easeBadge(g) {
+    const d = clamp(Number(g && g.diff) || 3, 1, 5);
+    const eq = clamp(Number(g && g.equip) || (d === 5 ? 5 : d), 1, 5);
+    const eqTxt = EASE_EQ[eq] || '';
+    const lbTxt = (ObsGrade.label || [])[d] || '';
+    const txt = (d === 5 || eq === 5) ? eqTxt : eqTxt + ' · ' + lbTxt;
+    const why = (g && g.why) ? ' — ' + g.why : '';
+    const stars = '★'.repeat(d) + '☆'.repeat(5 - d);
+    return '<span class="ease ease-' + d + '" title="관측 난이도 ' + stars + ' · 필요한 장비: ' + esc(eqTxt) + esc(why) + '">' + esc(txt) + '</span>';
+  }
+
   /* 대표 도감의 한글 종류 → 카드 포인트 색 (v3.121 규칙 그대로) */
   function toneOfKo(t) {
     t = String(t || '');
@@ -18531,9 +18580,8 @@ window.SkyHist = (function () {
         ? '<span>ZHR <b>' + o.meteor.zhr + '</b></span><span>모천체 <b>' + esc(o.meteor.parent) + '</b></span>'
         : '<span>등급 <b>' + (pos.mag > 0 ? '+' : '') + nf(pos.mag, 1) + '</b></span><span>거리 <b>' + esc(o.dist) + '</b></span>') +
       '<span><b>' + esc(o.con) + '</b></span></div>' +
-      '<div class="obj-card-foot"><span class="diff">' +
-      [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= o.diff ? 'on' : '') + '"></i>'; }).join('') +
-      '</span><span class="geo-now">' + esc(geo) + '</span></div>' +
+      '<div class="obj-card-foot">' + easeBadge(ucGrade({ src: 'rep', o: o })) +
+      '<span class="geo-now">' + esc(geo) + '</span></div>' +
       '<div class="aim-row"><button class="aim-btn" data-aim="' + esc(o.id) + '" type="button" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button></div>' +
       '</div>';
   }
@@ -18557,9 +18605,8 @@ window.SkyHist = (function () {
       '<div class="obj-meta"><span>등급 <b>' + esc(magTxt) + '</b></span>' +
       (sizeTxt ? '<span>크기 <b>' + esc(sizeTxt) + '</b></span>' : '<span>거리 <b>' + esc(ucDistTxt(it.d)) + '</b></span>') +
       '<span><b>' + esc(it.c ? conNameOf(it.c) : '—') + '</b></span></div>' +
-      '<div class="obj-card-foot"><span class="diff">' +
-      [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= g.diff ? 'on' : '') + '"></i>'; }).join('') +
-      '</span><span class="geo-now">' + esc(ucGeo(ra, dec, c)) + '</span></div>' +
+      '<div class="obj-card-foot">' + easeBadge(g) +
+      '<span class="geo-now">' + esc(ucGeo(ra, dec, c)) + '</span></div>' +
       (it.t === 'sun' ? '' : '<div class="aim-row"><button class="aim-btn" data-wide-aim="' + esc(it.i) + '" type="button" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button></div>') +
       '</div>';
   }
@@ -18592,7 +18639,7 @@ window.SkyHist = (function () {
 
   /* ---------------------------------------------------------- 그리기 */
   function ucSortLabel(mode) {
-    const map = { mess: '메시에 우선', mag: '밝은 순', alt: '지금 높은 순', diff: '쉬운 순', name: '이름 순', size: '큰 순' };
+    const map = { mess: '메시에 우선', mag: '밝은 순', alt: '지금 높은 순', diff: '관측 쉬운 순', name: '이름 순', size: '큰 순' };
     return map[mode] || '메시에 우선';
   }
 
@@ -18676,6 +18723,9 @@ window.SkyHist = (function () {
     if (note) {
       note.textContent = '대표 천체·내장 도감·확장 성도(OpenNGC·IC·외계행성)·HYG 별·별자리 88개를 한 목록에서 함께 찾습니다.';
     }
+    /* v3.126 — 정렬이 「관측 쉬운 순」일 때만 장비 배지 설명을 펼칩니다 */
+    const easeNote = $('#ucEase');
+    if (easeNote) easeNote.hidden = ucSortMode() !== 'diff';
     const pager = $('#ucPager');
     /* v3.123 — 한 쪽뿐이면(0건 포함) 넘길 쪽이 없으니 감춥니다. 예전에는 검색 중이면
        결과가 0건이어도 「← 이전 · 1 / 1 · 다음 →」가 남아 있었습니다. */
@@ -22556,6 +22606,37 @@ window.SkyHist = (function () {
 
     // 라벨 충돌 방지용
     const labelBoxes = [];
+    live.__chipBoxes = null;   /* 검증용 — 이번 프레임에 피한 HUD 칩 사각형 */
+    /* v3.126 — 상단 HUD 칩 줄(방위·고도·센서·확장)의 실제 사각형을 재 둡니다.
+       v3.125 에 남긴 후보: 데스크톱 167°/53° 에서 「미라크…」가 「고도」 칩 아래에 깔렸습니다.
+       칩은 글자 폭에 따라 늘어나고 좁은 화면에서는 줄바꿈되므로, HTML 쪽에서 잰 값을 씁니다. */
+    const chipBoxes = [];
+    (function () {
+      const cv = live.canvas;
+      /* v3.126 — 칩 글자를 **먼저** 지금 시선으로 맞춰 둡니다. 예전에는 캔버스를 그린 뒤에
+         칩 글자를 바꿔서, 첫 프레임은 「고도 —」(짧음) 상자로 피해를 계산하고 화면에는
+         「고도 45°」(김) 칩이 떠 이름표가 그 아래 깔렸습니다(setView 처럼 한 번만 그리는 때). */
+      try { syncLiveInputs(); } catch (e) { }
+      const hud = document.querySelector('#liveStage .live-hud-top');
+      if (!cv || !hud) return;
+      const c = cv.getBoundingClientRect();
+      const list = hud.querySelectorAll('.live-chip');
+      for (let i = 0; i < list.length; i++) {
+        const r = list[i].getBoundingClientRect();
+        if (r.width > 4 && r.height > 4) {
+          chipBoxes.push({ x: r.left - c.left - 6, y: r.top - c.top - 9, w: r.width + 12, h: r.height + 13 });
+        }
+      }
+      /* v3.126 — 칩 줄 아래 오른쪽의 「딥스카이 · 별자리 그림」 버튼도 같은 이유로 비킵니다. */
+      const chips2 = document.querySelectorAll('#liveStage .live-deep-chip');
+      for (let i = 0; i < chips2.length; i++) {
+        const r = chips2[i].getBoundingClientRect();
+        if (r.width > 4 && r.height > 4 && r.bottom > 0) {
+          chipBoxes.push({ x: r.left - c.left - 8, y: r.top - c.top - 14, w: r.width + 16, h: r.height + 16 });
+        }
+      }
+      live.__chipBoxes = chipBoxes;
+    })();
     /* v3.124 — 이 점이 지평선 아래(땅)에 있는지. 낮에 땅 위에 떠 있는 이름표를 걸러냅니다. */
     function underGround(x, y, w) {
       const sp = groundSpans(y);
@@ -22587,6 +22668,14 @@ window.SkyHist = (function () {
       const bx = align === 'center' ? { x: tx - w / 2, y: ty - 9, w: w, h: 13 } : { x: tx, y: ty - 9, w: w, h: 13 };
       if (cardBox && bx.x < cardBox.x + cardBox.w && bx.x + bx.w > cardBox.x &&
         bx.y < cardBox.y + cardBox.h && bx.y + bx.h > cardBox.y) return false;
+      /* v3.126 — 상단 HUD 칩 뒤에 깔리는 이름표는 그리지 않습니다(읽을 수 없고 지저분합니다) */
+      for (let i = 0; i < chipBoxes.length; i++) {
+        const cb = chipBoxes[i];
+        if (bx.x < cb.x + cb.w && bx.x + bx.w > cb.x && bx.y < cb.y + cb.h && bx.y + bx.h > cb.y) {
+          live.chipSkip = (live.chipSkip || 0) + 1;   // 검증용 — 칩과 겹쳐 접은 이름표 수
+          return false;
+        }
+      }
       for (let i = 0; i < labelBoxes.length; i++) {
         const b = labelBoxes[i];
         /* v3.114 — 같은 줄에 나란히 놓인 이름표가 **맞닿아 한 낱말처럼** 읽히던 것
@@ -23846,7 +23935,7 @@ window.SkyHist = (function () {
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '35';
+  const APP_PATCH = '36';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -25878,6 +25967,9 @@ window.SkyHist = (function () {
     conLabels: function () { return (live.conLabels || []).map(function (o) { return { abbr: o.abbr, name: o.name, x: o.x, y: o.y, rank: o.rank }; }); },
     /* -- 검증용 — v3.95: 이번 프레임에 캔버스에 실제로 쓴 별 이름(고정 20개 + 추가 후보). */
     starLabels: function () { return (live.starLabels || []).map(function (o) { return { name: o.name, mag: o.mag, x: o.x, y: o.y, fixed: !!o.fixed }; }); },
+    /* v3.126 — HUD 칩과 겹쳐 이번 프레임까지 접힌 이름표 수(검증용) */
+    chipSkips: function () { return live.chipSkip || 0; },
+    chipBoxes: function () { return (live.__chipBoxes || []).map(function (b) { return { x: b.x, y: b.y, w: b.w, h: b.h }; }); },
     /* -- 검증용 — v3.95: 이번 프레임에 캔버스에 실제로 쓴 성운·성단·은하 이름(layer: rep/zoom/wide). */
     dsoLabels: function () { return (live.dsoLabels || []).map(function (o) { return { name: o.name, id: o.id, mag: o.mag, x: o.x, y: o.y, layer: o.layer }; }); },
     /* -- 검증용 — v3.95: 시야 범위(1′~180°)와 시야에 따른 별 이름 후보 규칙. */
@@ -26695,7 +26787,9 @@ window.SkyHist = (function () {
   /* 재생 중 라이브 뷰의 가벼운 시계 갱신 — 도크 시계·🕒 버튼·카드 머리글만 글자를 바꿉니다. */
   function paintPlayClocks(jd) {
     const txt = A.fmtClock(jd);
-    const sim = (state.tmDir < 0 ? '◀ ' : '') + txt + (state.tmDir < 0 ? ' · 역재생' : ' · 시뮬레이션');
+    /* v3.126 — 「· 시뮬레이션」은 시계 글자가 아니라 옆 꼬리표로 나눕니다(폭 증가 → 칩 밀림). */
+    const rev = state.tmDir < 0;
+    const sim = (rev ? '◀ ' : '') + txt;
     /* v3.72 — 상단 요약 날짜도 재생 시각(며칠 지나도 그 날짜)을 따라갑니다. */
     const sd = $('#summaryDate');
     if (sd) {
@@ -26706,6 +26800,7 @@ window.SkyHist = (function () {
     tmDocks().forEach(function (dock) {
       const el = dock.querySelector('[data-tm-clock]');
       if (el && el.textContent !== sim) el.textContent = sim;
+      setTmSim(dock, rev ? '역재생' : '시뮬레이션', rev);
     });
     const btn = $('#liveTimeBtn');
     const lbl = '⏸ ' + txt;
@@ -26751,12 +26846,12 @@ window.SkyHist = (function () {
        이제 표기에 「일몰 전」·「일출 후」를 붙여, 그 시각이 무엇인지 사실대로 적습니다. */
     const baseJd = state.simJd != null ? state.simJd : (state.last ? state.last.jd : null);
     const sim = state.simJd != null;
-    const clockTxt = (state.tmDir < 0 ? '◀ ' : '') + (baseJd != null ? A.fmtClock(baseJd) : '--:--')
-      + (sim ? (state.tmDir < 0 ? ' · 역재생' : ' · 시뮬레이션') : '');
+    const clockTxt = (state.tmDir < 0 ? '◀ ' : '') + (baseJd != null ? A.fmtClock(baseJd) : '--:--');
     const frac = sim ? clamp((state.simJd - w.start) / (w.end - w.start), 0, 1) : 0;
     tmDocks().forEach(function (dock) {
       const clock = dock.querySelector('[data-tm-clock]');
       if (clock) clock.textContent = clockTxt;
+      setTmSim(dock, sim ? (state.tmDir < 0 ? '역재생' : '시뮬레이션') : '', state.tmDir < 0);
       const sLbl = dock.querySelector('[data-tm-start]'), eLbl = dock.querySelector('[data-tm-end]');
       if (sLbl) sLbl.textContent = '일몰 전 ' + A.fmtClock(w.start);
       if (eLbl) eLbl.textContent = '일출 후 ' + A.fmtClock(w.end);
@@ -26779,6 +26874,16 @@ window.SkyHist = (function () {
   const TM_MIN = 0.5, TM_MAX = 30;
 
   function tmDocks() { return $$('[data-tm]'); }
+  /* v3.126 — 시계 옆 「시뮬레이션 / 역재생」 꼬리표를 켜고 끕니다.
+     시계 글자 안에 「· 시뮬레이션」을 이어 붙이면 시계가 112px 길어져 「지금」 칩을 밀어냈습니다. */
+  function setTmSim(dock, tag, rev) {
+    const el = dock.querySelector('[data-tm-sim]');
+    if (!el) return;
+    const t = tag || '';
+    if (el.textContent !== t) el.textContent = t;
+    if (el.hidden !== !t) el.hidden = !t;
+    el.classList.toggle('is-rev', !!t && !!rev);
+  }
   function tmSpeedText(v) { return (v < 1 ? '0.5' : String(Math.round(v))) + '분/초'; }
   /* v3.89 — 다이얼 아래 속도 라벨. 54px 칸에 들어가도록 크기만 쓰고,
      방향(◀)은 옆의 방향 토글·시계·aria-valuetext 가 알립니다. */
@@ -47737,7 +47842,7 @@ window.LabSims = (function () {
     learn: ['🎓', '학습관', '교육과정 · 실험 · 천문학사'],
     records: ['🏆', '최고 기록관', '제일 큰 것 · 제일 밝은 것'],
     news: ['📰', '뉴스', '천문학 · 우주탐사'],
-    plan: ['✅', '체크리스트', '관측 준비 · 로그'],
+    plan: ['✅', '준비 · 기록', '체크리스트 · 관측 로그'],
     manual: ['📘', '사용 설명서', '기능 안내 · 버튼 조작 사전']
   };
   var MAP = {
@@ -47985,11 +48090,10 @@ window.LabSims = (function () {
         '<span class="as-ico" aria-hidden="true">' + META[v][0] + '</span>' +
         '<span class="as-txt"><b>' + META[v][1] + '</b><small>' + META[v][2] + '</small></span></button>';
     });
+    /* v3.126 — 「화면」 목록에 이미 있는 자료관·내가 찍은 하늘·공유 게시판을 「바로 열기」에
+       또 두어 「🛰🛰️ 자료관」처럼 이름표가 두 번 붙어 보였습니다. 겹치지 않는 도구만 남깁니다. */
     html += '<p class="as-title">바로 열기</p>' +
       '<button type="button" class="as-item as-quick" data-open="cookie"><span class="as-ico" aria-hidden="true">🍪</span><span class="as-txt"><b>우주 쿠키</b><small>오늘의 우주 사실</small></span></button>' +
-      '<button type="button" class="as-item as-quick" data-view="spacearchive"><span class="as-ico" aria-hidden="true">🛰</span><span class="as-txt"><b>🛰️ 자료관</b><small>세계 우주기관 사진</small></span></button>' +
-      '<button type="button" class="as-item as-quick" data-view="mysky"><span class="as-ico" aria-hidden="true">📸</span><span class="as-txt"><b>📸 내가 찍은 하늘</b><small>사진 올리고 구경하기</small></span></button>' +
-      '<button type="button" class="as-item as-quick" data-view="board"><span class="as-ico" aria-hidden="true">💬</span><span class="as-txt"><b>💬 공유 게시판</b><small>관측 후기 · 질문 나누기</small></span></button>' +
       '<button type="button" class="as-item as-quick" data-open="ai"><span class="as-ico" aria-hidden="true">🤖</span><span class="as-txt"><b>AI 도우미</b><small>이 사이트의 하늘 정보로 답변</small></span></button>';
     side.innerHTML = html;
     var main = document.querySelector('main');

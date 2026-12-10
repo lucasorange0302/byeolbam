@@ -25,7 +25,7 @@
     learn: ['🎓', '학습관', '교육과정 · 실험 · 천문학사'],
     records: ['🏆', '최고 기록관', '제일 큰 것 · 제일 밝은 것'],
     news: ['📰', '뉴스', '천문학 · 우주탐사'],
-    plan: ['✅', '체크리스트', '관측 준비 · 로그'],
+    plan: ['✅', '준비 · 기록', '체크리스트 · 관측 로그'],
     manual: ['📘', '사용 설명서', '기능 안내 · 버튼 조작 사전']
   };
   var MAP = {
@@ -273,11 +273,10 @@
         '<span class="as-ico" aria-hidden="true">' + META[v][0] + '</span>' +
         '<span class="as-txt"><b>' + META[v][1] + '</b><small>' + META[v][2] + '</small></span></button>';
     });
+    /* v3.126 — 「화면」 목록에 이미 있는 자료관·내가 찍은 하늘·공유 게시판을 「바로 열기」에
+       또 두어 「🛰🛰️ 자료관」처럼 이름표가 두 번 붙어 보였습니다. 겹치지 않는 도구만 남깁니다. */
     html += '<p class="as-title">바로 열기</p>' +
       '<button type="button" class="as-item as-quick" data-open="cookie"><span class="as-ico" aria-hidden="true">🍪</span><span class="as-txt"><b>우주 쿠키</b><small>오늘의 우주 사실</small></span></button>' +
-      '<button type="button" class="as-item as-quick" data-view="spacearchive"><span class="as-ico" aria-hidden="true">🛰</span><span class="as-txt"><b>🛰️ 자료관</b><small>세계 우주기관 사진</small></span></button>' +
-      '<button type="button" class="as-item as-quick" data-view="mysky"><span class="as-ico" aria-hidden="true">📸</span><span class="as-txt"><b>📸 내가 찍은 하늘</b><small>사진 올리고 구경하기</small></span></button>' +
-      '<button type="button" class="as-item as-quick" data-view="board"><span class="as-ico" aria-hidden="true">💬</span><span class="as-txt"><b>💬 공유 게시판</b><small>관측 후기 · 질문 나누기</small></span></button>' +
       '<button type="button" class="as-item as-quick" data-open="ai"><span class="as-ico" aria-hidden="true">🤖</span><span class="as-txt"><b>AI 도우미</b><small>이 사이트의 하늘 정보로 답변</small></span></button>';
     side.innerHTML = html;
     var main = document.querySelector('main');

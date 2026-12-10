@@ -634,10 +634,30 @@ body.red #btnNow[aria-pressed="true"] { background: rgba(255, 106, 61, .18); col
 .obj-brief { font-size: .82rem; color: var(--muted); margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .obj-meta { display: flex; gap: 10px; flex-wrap: wrap; font-size: .72rem; color: var(--faint); }
 .obj-meta b { color: var(--muted); font-weight: 700; }
-.obj-card-foot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 4px; }
+.obj-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; row-gap: 4px; margin-top: auto; padding-top: 4px; }
 .diff { display: inline-flex; gap: 2px; }
 .diff i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255, 255, 255, .16); display: inline-block; }
 .diff i.on { background: var(--accent); }
+/* v3.126 — 도감 카드의 「필요한 장비 · 난이도」 배지 (관측 쉬운 순의 근거)
+   색은 난이도: 1 맨눈(청록) → 2 쌍안경(하늘) → 3 소형 망원경(노랑) → 4 중·대구경(주황) → 5 관측 불가(회색) */
+.ease {
+  display: inline-flex; align-items: center; gap: 3px; padding: 1px 7px; border-radius: 99px;
+  font-size: .63rem; font-weight: 800; letter-spacing: .01em; white-space: nowrap;
+  color: var(--muted); background: rgba(255, 255, 255, .06); border: 1px solid var(--border);
+}
+.ease-1 { color: #9fe9d0; background: rgba(126, 224, 192, .13); border-color: rgba(126, 224, 192, .32); }
+.ease-2 { color: #a9d8ff; background: rgba(138, 182, 255, .13); border-color: rgba(138, 182, 255, .3); }
+.ease-3 { color: #ffdf9a; background: rgba(255, 212, 121, .13); border-color: rgba(255, 212, 121, .32); }
+.ease-4 { color: #ffc39b; background: rgba(255, 178, 122, .13); border-color: rgba(255, 178, 122, .3); }
+.ease-5 { color: var(--faint); background: rgba(255, 255, 255, .05); border-color: var(--border); }
+body.red .ease { color: #ffc9b6; background: rgba(255, 150, 110, .12); border-color: rgba(255, 150, 110, .28); }
+/* 안내줄(정렬이 관측 쉬운 순일 때만) */
+.uc-ease {
+  margin: 2px 0 0; font-size: 12px; line-height: 1.75; color: var(--muted); max-width: 880px; word-break: keep-all;
+}
+.uc-ease[hidden] { display: none; }
+.uc-ease b { color: var(--text); }
+.ease-key { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-left: 2px; vertical-align: middle; }
 .geo-now { font-size: .72rem; color: var(--accent-2); font-variant-numeric: tabular-nums; }
 .type-tag {
   font-size: .66rem; font-weight: 800; padding: 2px 8px; border-radius: 99px;
@@ -1247,9 +1267,23 @@ body.red .ws-chip.is-active .ws-badge { background: #ff6a3d; color: #180502; bor
 }
 
 .tm-play.is-playing { background: radial-gradient(circle at 35% 30%, #b6ffe6, var(--accent-2)); border-color: rgba(126, 224, 192, .6); box-shadow: 0 0 16px rgba(126, 224, 192, .35); }
-.tm-readout { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tm-readout { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+/* v3.126 — 시각과 「시뮬레이션」 꼬리표를 한 줄에 묶되, 좁으면 꼬리표가 아래로 접히게 합니다.
+   예전에는 「17:58 · 시뮬레이션」을 시계 글자 하나에 이어 붙여(white-space: nowrap) 폭이 112px 늘었고,
+   그만큼 오른쪽 「지금」 칩이 밀려 속도 다이얼 밑으로 들어갔습니다(2026-12-10 제보). */
+.tm-clock-line { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; row-gap: 2px; }
+.tm-sim {
+  flex: 0 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: .56rem; font-weight: 800; letter-spacing: .02em; line-height: 1.5;
+  padding: 0 6px; border-radius: 99px;
+  color: var(--accent-2); background: rgba(126, 224, 192, .14); border: 1px solid rgba(126, 224, 192, .34);
+}
+.tm-sim[hidden] { display: none; }
+.tm-sim.is-rev { color: var(--accent); background: rgba(255, 212, 121, .14); border-color: rgba(255, 212, 121, .38); }
+body.red .tm-sim { color: #ffc7ad; background: rgba(255, 150, 110, .16); border-color: rgba(255, 150, 110, .4); }
+body.red .tm-sim.is-rev { color: #ffd0b8; }
 .tm-readout .tm-clock { font-size: .95rem; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .01em; white-space: nowrap; }
-.tm-quick { display: flex; gap: 4px; flex: 0 0 auto; }
+.tm-quick { display: flex; gap: 4px; flex-wrap: wrap; row-gap: 3px; flex: 0 1 auto; min-width: 0; }
 .tm-chip {
   min-height: 24px; padding: 1px 7px; border-radius: 99px; cursor: pointer;
   font: inherit; font-size: .62rem; font-weight: 700; color: var(--muted);
@@ -1303,8 +1337,11 @@ body.red .tm-dock .tm-slider { background: linear-gradient(90deg, #ff8a5c 0%, #f
   }
   .tm-play { grid-area: play; }
   /* v3.89 — 390px 에서 방향 칩은 아이콘만(◀/▶) — 시계·일몰부터·지금과 한 줄에 들어갑니다. */
-  .tm-readout { grid-area: read; flex-direction: row; align-items: center; justify-content: space-between; gap: 6px; }
-  .tm-quick { flex-wrap: nowrap; gap: 4px; }
+  /* v3.126 — 시계와 빠른 칩은 폭 402·430px(아이폰 16 Pro·Pro Max)에서도 한 줄에 다 못 들어
+     갔습니다(「지금」 칩이 속도 다이얼 밑으로). 이제 좁은 화면은 모두 시계 → 칩 아래 두 줄로
+     두고, 칩이 모자라면 한 줄 더 접힙니다. */
+  .tm-readout { grid-area: read; flex-direction: column; align-items: flex-start; justify-content: center; gap: 4px; min-width: 0; }
+  .tm-quick { flex-wrap: wrap; row-gap: 3px; max-width: 100%; }
   .tm-chip.tm-dir .tm-dir-txt { display: none; }
   .tm-chip.tm-dir { padding: 1px 6px; }
   .tm-dial { grid-area: dial; }
@@ -5952,20 +5989,14 @@ body.red .obj-card[data-tone]::before { background: rgba(255, 150, 110, .8); }
 
 /* v3.121 — 전천 지도 시간 도크: 360~390px 에서 「지금」 칩과 시간 다이얼이 겹치던 문제.
    좁은 화면에서는 시계 아래로 빠른 칩(◀/▶·일몰부터·지금)을 한 줄 더 두고,
-   오른쪽 다이얼과 사이를 8px 띄웁니다. 칩이 넘치면 다음 줄로 접힙니다. */
-@media (max-width: 400px) {
+   오른쪽 다이얼과 사이를 8px 띄웁니다. 칩이 넘치면 다음 줄로 접힙니다.
+   v3.126 — 400px 경계를 없앴습니다(402px 아이폰 16 Pro 에서 다시 겹쳤습니다).
+   좁은 화면 규칙은 위 @media (max-width: 640px) 가 모두 맡고, 여기서는 다이얼만 줄입니다. */
+@media (max-width: 430px) {
   .tm-dock {
     grid-template-columns: 42px minmax(0, 1fr) 50px;
     column-gap: 8px;
   }
-  .tm-readout {
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 3px;
-    min-width: 0;
-  }
-  .tm-quick { flex-wrap: wrap; row-gap: 3px; max-width: 100%; }
   .tm-readout .tm-clock { font-size: .86rem; }
   .tm-dial { width: 50px; }
   .tm-dial svg { width: 48px; height: 38px; }

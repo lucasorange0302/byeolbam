@@ -277,7 +277,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.125</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.126</p>
         </div>
       </div>
     </div>
@@ -671,7 +671,7 @@
       <div class="tm-dock tm-dock-live" data-tm>
       <button class="tm-play" data-tm-play type="button" aria-pressed="false" aria-label="밤하늘 타임랩스 재생">▶</button>
       <div class="tm-readout">
-        <b class="tm-clock" data-tm-clock>—</b>
+        <div class="tm-clock-line"><b class="tm-clock" data-tm-clock>—</b><span class="tm-sim" data-tm-sim hidden>시뮬레이션</span></div>
         <div class="tm-quick">
           <!-- v3.89 — 시간 역재생(뒤로 감기) 토글 -->
           <button class="tm-chip tm-dir" data-tm-dir type="button" aria-pressed="false" aria-label="시간 역재생(뒤로 감기) 켜기" title="시간을 뒤로 감습니다(과거 방향)"><span class="tm-dir-ico">▶</span><span class="tm-dir-txt"> 앞으로</span></button>
@@ -792,7 +792,7 @@
         <div class="tm-dock" data-tm>
           <button class="tm-play" data-tm-play type="button" aria-pressed="false" aria-label="밤하늘 타임랩스 재생">▶</button>
           <div class="tm-readout">
-            <b class="tm-clock" data-tm-clock>—</b>
+            <div class="tm-clock-line"><b class="tm-clock" data-tm-clock>—</b><span class="tm-sim" data-tm-sim hidden>시뮬레이션</span></div>
             <div class="tm-quick">
               <!-- v3.89 — 시간 역재생(뒤로 감기) 토글 -->
               <button class="tm-chip tm-dir" data-tm-dir type="button" aria-pressed="false" aria-label="시간 역재생(뒤로 감기) 켜기" title="시간을 뒤로 감습니다(과거 방향)"><span class="tm-dir-ico">▶</span><span class="tm-dir-txt"> 앞으로</span></button>
@@ -830,7 +830,7 @@
     <div class="section-head">
       <p class="eyebrow">천체 · 별자리 도감</p>
       <h2>오늘 밤 볼 수 있는 것들, <span class="grad">전부</span> 여기 있습니다</h2>
-      <p class="section-sub">대표 천체 52종 · 내장 도감 2,589종 · 확장 성도(OpenNGC·IC·외계행성) · HYG 별 11만 6천 · IAU 별자리 88종을 <b>위 검색창 하나</b>로 전부 찾습니다. 카드를 누르면 사진과 상세 정보·라이브뷰에서 찾기가 함께 열립니다.</p>
+      <p class="section-sub"><b>검색창 하나</b>로 13만 5천 종(대표 52 · 내장 2,589 · 확장 성도 · HYG 별 11만 6천 · 별자리 88)을 찾습니다. 카드를 누르면 사진 · 상세 정보 · 라이브뷰에서 찾기가 함께 열립니다.</p>
     </div>
 
     <div class="cat-tabs" role="tablist" aria-label="도감 보기 전환">
@@ -861,7 +861,7 @@
               <option value="mess">메시에 우선</option>
               <option value="mag">밝은 순</option>
               <option value="alt">지금 높은 순</option>
-              <option value="diff">쉬운 순</option>
+              <option value="diff">관측 쉬운 순</option>
               <option value="name">이름 순</option>
               <option value="size">큰 순</option>
             </select>
@@ -874,6 +874,9 @@
       <div class="uc-head">
         <h3 class="uc-title">🌌 천체 도감 <span class="cat2-badge" id="c2total">—</span></h3>
         <p class="uc-note" id="ucNote">대표 천체·내장 도감·확장 성도·HYG 별·별자리 88개를 한 목록에서 함께 찾습니다.</p>
+        <!-- v3.126 — 「쉬운 순」이 무엇인지 바로 읽히게: 필요 장비 배지 설명 (정렬이 관측 쉬운 순일 때만) -->
+        <p class="uc-ease" id="ucEase" hidden aria-label="관측 쉬운 순 — 맨눈으로 보이는 것부터 망원경이 필요한 것까지 차례로 정렬합니다. 카드 오른쪽 아래 배지가 필요한 장비와 난이도입니다. 장비 단계: 맨눈, 쌍안경, 소형 망원경, 중·대구경, 사진·관측 불가."><b>관측 쉬운 순</b> — 맨눈 → 쌍안경 → 망원경 차례. 카드 배지가 <b>필요한 장비 · 난이도</b>입니다.
+          <span class="ease-key"><span class="ease ease-1">맨눈</span><span class="ease ease-2">쌍안경</span><span class="ease ease-3">소형 망원경</span><span class="ease ease-4">중·대구경</span><span class="ease ease-5">사진 · 관측 불가</span></span></p>
       </div>
       <p class="result-count" id="catalogCount">—</p>
       <div class="catalog-grid" id="catalogGrid"></div>

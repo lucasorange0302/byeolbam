@@ -2294,6 +2294,21 @@
   }
 
   /* ---------------------------------------------------------- 카드 */
+  /* v3.126 — 「관측 쉬운 순」이 왜 쉬운지 카드에서 바로 읽히게 하는 배지.
+     남현님 「도감의 쉬운순 정렬은 뭐가 쉬운지 모르겠어」 → 별점 다섯 개(●●○○○)만으로는
+     무엇을 들고 나가야 하는지 알 수 없었습니다. 필요 장비와 난이도를 글자로 적습니다. */
+  const EASE_EQ = ['', '맨눈', '쌍안경', '소형 망원경', '중·대구경', '사진 · 관측 불가'];
+  function easeBadge(g) {
+    const d = clamp(Number(g && g.diff) || 3, 1, 5);
+    const eq = clamp(Number(g && g.equip) || (d === 5 ? 5 : d), 1, 5);
+    const eqTxt = EASE_EQ[eq] || '';
+    const lbTxt = (ObsGrade.label || [])[d] || '';
+    const txt = (d === 5 || eq === 5) ? eqTxt : eqTxt + ' · ' + lbTxt;
+    const why = (g && g.why) ? ' — ' + g.why : '';
+    const stars = '★'.repeat(d) + '☆'.repeat(5 - d);
+    return '<span class="ease ease-' + d + '" title="관측 난이도 ' + stars + ' · 필요한 장비: ' + esc(eqTxt) + esc(why) + '">' + esc(txt) + '</span>';
+  }
+
   /* 대표 도감의 한글 종류 → 카드 포인트 색 (v3.121 규칙 그대로) */
   function toneOfKo(t) {
     t = String(t || '');
@@ -2337,9 +2352,8 @@
         ? '<span>ZHR <b>' + o.meteor.zhr + '</b></span><span>모천체 <b>' + esc(o.meteor.parent) + '</b></span>'
         : '<span>등급 <b>' + (pos.mag > 0 ? '+' : '') + nf(pos.mag, 1) + '</b></span><span>거리 <b>' + esc(o.dist) + '</b></span>') +
       '<span><b>' + esc(o.con) + '</b></span></div>' +
-      '<div class="obj-card-foot"><span class="diff">' +
-      [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= o.diff ? 'on' : '') + '"></i>'; }).join('') +
-      '</span><span class="geo-now">' + esc(geo) + '</span></div>' +
+      '<div class="obj-card-foot">' + easeBadge(ucGrade({ src: 'rep', o: o })) +
+      '<span class="geo-now">' + esc(geo) + '</span></div>' +
       '<div class="aim-row"><button class="aim-btn" data-aim="' + esc(o.id) + '" type="button" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button></div>' +
       '</div>';
   }
@@ -2363,9 +2377,8 @@
       '<div class="obj-meta"><span>등급 <b>' + esc(magTxt) + '</b></span>' +
       (sizeTxt ? '<span>크기 <b>' + esc(sizeTxt) + '</b></span>' : '<span>거리 <b>' + esc(ucDistTxt(it.d)) + '</b></span>') +
       '<span><b>' + esc(it.c ? conNameOf(it.c) : '—') + '</b></span></div>' +
-      '<div class="obj-card-foot"><span class="diff">' +
-      [1, 2, 3, 4, 5].map(function (i) { return '<i class="' + (i <= g.diff ? 'on' : '') + '"></i>'; }).join('') +
-      '</span><span class="geo-now">' + esc(ucGeo(ra, dec, c)) + '</span></div>' +
+      '<div class="obj-card-foot">' + easeBadge(g) +
+      '<span class="geo-now">' + esc(ucGeo(ra, dec, c)) + '</span></div>' +
       (it.t === 'sun' ? '' : '<div class="aim-row"><button class="aim-btn" data-wide-aim="' + esc(it.i) + '" type="button" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button></div>') +
       '</div>';
   }
@@ -2398,7 +2411,7 @@
 
   /* ---------------------------------------------------------- 그리기 */
   function ucSortLabel(mode) {
-    const map = { mess: '메시에 우선', mag: '밝은 순', alt: '지금 높은 순', diff: '쉬운 순', name: '이름 순', size: '큰 순' };
+    const map = { mess: '메시에 우선', mag: '밝은 순', alt: '지금 높은 순', diff: '관측 쉬운 순', name: '이름 순', size: '큰 순' };
     return map[mode] || '메시에 우선';
   }
 
@@ -2482,6 +2495,9 @@
     if (note) {
       note.textContent = '대표 천체·내장 도감·확장 성도(OpenNGC·IC·외계행성)·HYG 별·별자리 88개를 한 목록에서 함께 찾습니다.';
     }
+    /* v3.126 — 정렬이 「관측 쉬운 순」일 때만 장비 배지 설명을 펼칩니다 */
+    const easeNote = $('#ucEase');
+    if (easeNote) easeNote.hidden = ucSortMode() !== 'diff';
     const pager = $('#ucPager');
     /* v3.123 — 한 쪽뿐이면(0건 포함) 넘길 쪽이 없으니 감춥니다. 예전에는 검색 중이면
        결과가 0건이어도 「← 이전 · 1 / 1 · 다음 →」가 남아 있었습니다. */
@@ -6362,6 +6378,37 @@
 
     // 라벨 충돌 방지용
     const labelBoxes = [];
+    live.__chipBoxes = null;   /* 검증용 — 이번 프레임에 피한 HUD 칩 사각형 */
+    /* v3.126 — 상단 HUD 칩 줄(방위·고도·센서·확장)의 실제 사각형을 재 둡니다.
+       v3.125 에 남긴 후보: 데스크톱 167°/53° 에서 「미라크…」가 「고도」 칩 아래에 깔렸습니다.
+       칩은 글자 폭에 따라 늘어나고 좁은 화면에서는 줄바꿈되므로, HTML 쪽에서 잰 값을 씁니다. */
+    const chipBoxes = [];
+    (function () {
+      const cv = live.canvas;
+      /* v3.126 — 칩 글자를 **먼저** 지금 시선으로 맞춰 둡니다. 예전에는 캔버스를 그린 뒤에
+         칩 글자를 바꿔서, 첫 프레임은 「고도 —」(짧음) 상자로 피해를 계산하고 화면에는
+         「고도 45°」(김) 칩이 떠 이름표가 그 아래 깔렸습니다(setView 처럼 한 번만 그리는 때). */
+      try { syncLiveInputs(); } catch (e) { }
+      const hud = document.querySelector('#liveStage .live-hud-top');
+      if (!cv || !hud) return;
+      const c = cv.getBoundingClientRect();
+      const list = hud.querySelectorAll('.live-chip');
+      for (let i = 0; i < list.length; i++) {
+        const r = list[i].getBoundingClientRect();
+        if (r.width > 4 && r.height > 4) {
+          chipBoxes.push({ x: r.left - c.left - 6, y: r.top - c.top - 9, w: r.width + 12, h: r.height + 13 });
+        }
+      }
+      /* v3.126 — 칩 줄 아래 오른쪽의 「딥스카이 · 별자리 그림」 버튼도 같은 이유로 비킵니다. */
+      const chips2 = document.querySelectorAll('#liveStage .live-deep-chip');
+      for (let i = 0; i < chips2.length; i++) {
+        const r = chips2[i].getBoundingClientRect();
+        if (r.width > 4 && r.height > 4 && r.bottom > 0) {
+          chipBoxes.push({ x: r.left - c.left - 8, y: r.top - c.top - 14, w: r.width + 16, h: r.height + 16 });
+        }
+      }
+      live.__chipBoxes = chipBoxes;
+    })();
     /* v3.124 — 이 점이 지평선 아래(땅)에 있는지. 낮에 땅 위에 떠 있는 이름표를 걸러냅니다. */
     function underGround(x, y, w) {
       const sp = groundSpans(y);
@@ -6393,6 +6440,14 @@
       const bx = align === 'center' ? { x: tx - w / 2, y: ty - 9, w: w, h: 13 } : { x: tx, y: ty - 9, w: w, h: 13 };
       if (cardBox && bx.x < cardBox.x + cardBox.w && bx.x + bx.w > cardBox.x &&
         bx.y < cardBox.y + cardBox.h && bx.y + bx.h > cardBox.y) return false;
+      /* v3.126 — 상단 HUD 칩 뒤에 깔리는 이름표는 그리지 않습니다(읽을 수 없고 지저분합니다) */
+      for (let i = 0; i < chipBoxes.length; i++) {
+        const cb = chipBoxes[i];
+        if (bx.x < cb.x + cb.w && bx.x + bx.w > cb.x && bx.y < cb.y + cb.h && bx.y + bx.h > cb.y) {
+          live.chipSkip = (live.chipSkip || 0) + 1;   // 검증용 — 칩과 겹쳐 접은 이름표 수
+          return false;
+        }
+      }
       for (let i = 0; i < labelBoxes.length; i++) {
         const b = labelBoxes[i];
         /* v3.114 — 같은 줄에 나란히 놓인 이름표가 **맞닿아 한 낱말처럼** 읽히던 것
@@ -7652,7 +7707,7 @@
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '35';
+  const APP_PATCH = '36';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -9684,6 +9739,9 @@
     conLabels: function () { return (live.conLabels || []).map(function (o) { return { abbr: o.abbr, name: o.name, x: o.x, y: o.y, rank: o.rank }; }); },
     /* -- 검증용 — v3.95: 이번 프레임에 캔버스에 실제로 쓴 별 이름(고정 20개 + 추가 후보). */
     starLabels: function () { return (live.starLabels || []).map(function (o) { return { name: o.name, mag: o.mag, x: o.x, y: o.y, fixed: !!o.fixed }; }); },
+    /* v3.126 — HUD 칩과 겹쳐 이번 프레임까지 접힌 이름표 수(검증용) */
+    chipSkips: function () { return live.chipSkip || 0; },
+    chipBoxes: function () { return (live.__chipBoxes || []).map(function (b) { return { x: b.x, y: b.y, w: b.w, h: b.h }; }); },
     /* -- 검증용 — v3.95: 이번 프레임에 캔버스에 실제로 쓴 성운·성단·은하 이름(layer: rep/zoom/wide). */
     dsoLabels: function () { return (live.dsoLabels || []).map(function (o) { return { name: o.name, id: o.id, mag: o.mag, x: o.x, y: o.y, layer: o.layer }; }); },
     /* -- 검증용 — v3.95: 시야 범위(1′~180°)와 시야에 따른 별 이름 후보 규칙. */
@@ -10501,7 +10559,9 @@
   /* 재생 중 라이브 뷰의 가벼운 시계 갱신 — 도크 시계·🕒 버튼·카드 머리글만 글자를 바꿉니다. */
   function paintPlayClocks(jd) {
     const txt = A.fmtClock(jd);
-    const sim = (state.tmDir < 0 ? '◀ ' : '') + txt + (state.tmDir < 0 ? ' · 역재생' : ' · 시뮬레이션');
+    /* v3.126 — 「· 시뮬레이션」은 시계 글자가 아니라 옆 꼬리표로 나눕니다(폭 증가 → 칩 밀림). */
+    const rev = state.tmDir < 0;
+    const sim = (rev ? '◀ ' : '') + txt;
     /* v3.72 — 상단 요약 날짜도 재생 시각(며칠 지나도 그 날짜)을 따라갑니다. */
     const sd = $('#summaryDate');
     if (sd) {
@@ -10512,6 +10572,7 @@
     tmDocks().forEach(function (dock) {
       const el = dock.querySelector('[data-tm-clock]');
       if (el && el.textContent !== sim) el.textContent = sim;
+      setTmSim(dock, rev ? '역재생' : '시뮬레이션', rev);
     });
     const btn = $('#liveTimeBtn');
     const lbl = '⏸ ' + txt;
@@ -10557,12 +10618,12 @@
        이제 표기에 「일몰 전」·「일출 후」를 붙여, 그 시각이 무엇인지 사실대로 적습니다. */
     const baseJd = state.simJd != null ? state.simJd : (state.last ? state.last.jd : null);
     const sim = state.simJd != null;
-    const clockTxt = (state.tmDir < 0 ? '◀ ' : '') + (baseJd != null ? A.fmtClock(baseJd) : '--:--')
-      + (sim ? (state.tmDir < 0 ? ' · 역재생' : ' · 시뮬레이션') : '');
+    const clockTxt = (state.tmDir < 0 ? '◀ ' : '') + (baseJd != null ? A.fmtClock(baseJd) : '--:--');
     const frac = sim ? clamp((state.simJd - w.start) / (w.end - w.start), 0, 1) : 0;
     tmDocks().forEach(function (dock) {
       const clock = dock.querySelector('[data-tm-clock]');
       if (clock) clock.textContent = clockTxt;
+      setTmSim(dock, sim ? (state.tmDir < 0 ? '역재생' : '시뮬레이션') : '', state.tmDir < 0);
       const sLbl = dock.querySelector('[data-tm-start]'), eLbl = dock.querySelector('[data-tm-end]');
       if (sLbl) sLbl.textContent = '일몰 전 ' + A.fmtClock(w.start);
       if (eLbl) eLbl.textContent = '일출 후 ' + A.fmtClock(w.end);
@@ -10585,6 +10646,16 @@
   const TM_MIN = 0.5, TM_MAX = 30;
 
   function tmDocks() { return $$('[data-tm]'); }
+  /* v3.126 — 시계 옆 「시뮬레이션 / 역재생」 꼬리표를 켜고 끕니다.
+     시계 글자 안에 「· 시뮬레이션」을 이어 붙이면 시계가 112px 길어져 「지금」 칩을 밀어냈습니다. */
+  function setTmSim(dock, tag, rev) {
+    const el = dock.querySelector('[data-tm-sim]');
+    if (!el) return;
+    const t = tag || '';
+    if (el.textContent !== t) el.textContent = t;
+    if (el.hidden !== !t) el.hidden = !t;
+    el.classList.toggle('is-rev', !!t && !!rev);
+  }
   function tmSpeedText(v) { return (v < 1 ? '0.5' : String(Math.round(v))) + '분/초'; }
   /* v3.89 — 다이얼 아래 속도 라벨. 54px 칸에 들어가도록 크기만 쓰고,
      방향(◀)은 옆의 방향 토글·시계·aria-valuetext 가 알립니다. */
