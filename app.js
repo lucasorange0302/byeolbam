@@ -101,6 +101,8 @@
     glossGroup: '전체',
     fovMode: 'scope',
     fovTarget: 'moon',
+    exSecs: 6,        // v3.127 — 노출 미리보기의 노출 시간(초)
+    exAuto: true,     // 카메라 값을 바꾸면 NPF 권장값으로 따라갑니다(사용자가 고르면 false)
     simJd: null,
     tmFrac: 0,
     tmSpeed: 5,
@@ -2797,6 +2799,121 @@
     return v;
   }
 
+  /* ------------------------------------------------- 노출 미리보기 (v3.127)
+     같은 식(15″×cosδ /초 ÷ 화소당 화소각)으로 구한 이동량을 그대로 그립니다.
+     화면은 1화소 = 3px로 그린 확대 크롭입니다(별 하나가 화면에서 몇 px로 늘어나는지 보이도록).
+     별자리는 적경 방향(모두 같은 방향)으로 흐릅니다 — 한 장 노출에서 실제로 그렇습니다. */
+  const EX_K = 3;                 // 1 화소 = 3 canvas px
+  const EX_STARS = (function () {
+    /* 씨앗 고정 — 새로 그려도 별자리가 바뀌지 않게(같은 하늘을 보는 느낌) */
+    let seed = 20261210;
+    const rnd = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const out = [];
+    for (let i = 0; i < 84; i++) {
+      const mag = Math.pow(rnd(), 1.7);           // 작은 별이 많게
+      out.push({ x: rnd(), y: rnd(), b: 0.25 + mag * 0.75, r: 0.9 + mag * 1.9, hue: rnd() });
+    }
+    return out;
+  })();
+
+  function paintExPreview(secs, pxPerSec, npf, rule500) {
+    const cv = $('#exPreview');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    const S = W / 480;                            /* 화면에 그려지는 크기에 맞춰 글자·별 크기 보정 */
+    const red = isRed();
+    const trailCanvas = Math.max(0, secs * pxPerSec * EX_K);
+    const dir = -22 * Math.PI / 180;              // 별이 흐르는 방향(오른쪽 위)
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    if (red) { g.addColorStop(0, '#140302'); g.addColorStop(1, '#0a0100'); }
+    else { g.addColorStop(0, '#081227'); g.addColorStop(1, '#03060f'); }
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    /* 옅은 은하수 띠 — 별이 어디에 있는지 배경만 살짝 */
+    ctx.save();
+    ctx.globalAlpha = red ? 0.1 : 0.16;
+    const mw = ctx.createLinearGradient(0, H * 0.75, W, H * 0.1);
+    mw.addColorStop(0, 'rgba(120,150,255,0)');
+    mw.addColorStop(0.5, red ? 'rgba(255,140,110,.5)' : 'rgba(150,175,255,.5)');
+    mw.addColorStop(1, 'rgba(120,150,255,0)');
+    ctx.strokeStyle = mw;
+    ctx.lineWidth = H * 0.28;
+    ctx.beginPath();
+    ctx.moveTo(-20, H * 0.86);
+    ctx.lineTo(W + 20, H * 0.12);
+    ctx.stroke();
+    ctx.restore();
+
+    const cos = Math.cos(dir), sin = Math.sin(dir);
+    for (let i = 0; i < EX_STARS.length; i++) {
+      const st = EX_STARS[i];
+      const x = 14 + st.x * (W - 28), y = 14 + st.y * (H - 28);
+      const col = red ? '255,150,120' : (st.hue > 0.72 ? '190,205,255' : (st.hue < 0.22 ? '255,225,190' : '235,240,255'));
+      const len = trailCanvas * st.b;             // 밝은 별일수록 꼬리가 또렷합니다
+      ctx.save();
+      if (trailCanvas < 2.2) {
+        const rr = st.r * S;
+        const gr = ctx.createRadialGradient(x, y, 0, x, y, rr * 2.6);
+        gr.addColorStop(0, 'rgba(' + col + ',' + (0.55 + st.b * 0.45) + ')');
+        gr.addColorStop(1, 'rgba(' + col + ',0)');
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.arc(x, y, rr * 2.6, 0, Math.PI * 2); ctx.fill();
+      } else {
+        const lg = ctx.createLinearGradient(x, y, x + cos * len, y + sin * len);
+        lg.addColorStop(0, 'rgba(' + col + ',0.05)');
+        lg.addColorStop(0.55, 'rgba(' + col + ',' + (0.35 + st.b * 0.5) + ')');
+        lg.addColorStop(1, 'rgba(' + col + ',' + (0.6 + st.b * 0.4) + ')');
+        ctx.strokeStyle = lg;
+        ctx.lineWidth = st.r * 1.5 * S;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + cos * len, y + sin * len);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(' + col + ',0.95)';
+        ctx.beginPath(); ctx.arc(x + cos * len, y + sin * len, st.r * 0.9 * S, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    /* 눈금 — 화소 자(1화소 = 3px). 어두운 판 위에 그려 별빛과 섞이지 않게 합니다. */
+    ctx.save();
+    const barX = 14, barY = H - 13, barW = EX_K * 20;
+    ctx.fillStyle = red ? 'rgba(30,4,2,.78)' : 'rgba(4,8,18,.78)';
+    ctx.beginPath();
+    ctx.rect(barX - 8, barY - 26, barW + 108, 32);
+    ctx.fill();
+    ctx.strokeStyle = red ? 'rgba(255,150,120,.8)' : 'rgba(205,218,248,.85)';
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(barX, barY); ctx.lineTo(barX + barW, barY); ctx.stroke();
+    for (let i = 0; i <= 20; i += 5) {
+      ctx.beginPath(); ctx.moveTo(barX + EX_K * i, barY); ctx.lineTo(barX + EX_K * i, barY - (i % 10 === 0 ? 8 : 5)); ctx.stroke();
+    }
+    ctx.font = '700 ' + Math.round(16 * S) + 'px system-ui,sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('20화소', barX + barW + 10, barY - 4);
+    ctx.restore();
+
+    /* 읽기 문구 */
+    const px = secs * pxPerSec;                   // 센서 화소 단위로 늘어난 길이
+    const verdict = px <= 2 ? '점으로 찍혀요 — 별이 동그랗게 남습니다'
+      : px <= 6 ? '조금 늘어나요 — 확대하면 타원입니다'
+        : '줄기가 보여요 — 별이 짧은 선으로 번집니다';
+    const out = $('#exSecsOut');
+    if (out) out.textContent = (Math.round(secs * 10) / 10).toFixed(1) + '초';
+    const note = $('#exPreviewNote');
+    if (note) {
+      note.innerHTML = '<b>' + nf(px, 1) + '화소</b>(' + nf(trailCanvas, 0) + 'px) 늘어남 — ' + verdict +
+        '<br>NPF 권장 <b>' + nf(npf, 1) + '초</b> · 500 법칙 <b>' + nf(rule500, 1) + '초</b>' +
+        (rule500 < npf - 0.05 ? ' — 더 짧은 쪽을 쓰세요' : '');
+    }
+  }
+
   function calcExposure() {
     const f = inputNum($('#exFocal'), 24);
     const N = inputNum($('#exAperture'), 2.8);
@@ -2828,6 +2945,12 @@
     const pxPerSec = drift / scale;
     const npfPx = npf * pxPerSec;
     const safe = Math.min(npf, rule500);
+
+    /* v3.127 — 미리보기: 아직 노출 시간을 직접 고르지 않았으면 NPF 권장값을 따라갑니다. */
+    if (state.exAuto) state.exSecs = Math.round(clamp(npf, 0.5, 60) * 2) / 2;
+    const secEl = $('#exSecs');
+    if (secEl && Math.abs(Number(secEl.value) - state.exSecs) > 0.01) secEl.value = String(state.exSecs);
+    paintExPreview(state.exSecs, pxPerSec, npf, rule500);
     $('#exExplain').innerHTML =
       '<strong>왜 이 값인가</strong> — 초점거리 ' + nf(f, 0) + 'mm·픽셀 ' + nf(pitch, 2) + 'µm이면 한 픽셀이 하늘의 ' +
       nf(scale, 1) + '″를 덮습니다. 적위 ' + nf(dec, 0) + '°의 별은 지구 자전으로 초당 ' + nf(drift, 1) +
@@ -7707,7 +7830,7 @@
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '36';
+  const APP_PATCH = '37';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -12384,6 +12507,8 @@
       $('#btnRed').setAttribute('aria-pressed', String(on));
       store.set('red', on);
       toast(on ? '레드라이트 모드 — 암순응을 보호합니다.' : '일반 모드로 돌아왔습니다.');
+      /* v3.127 — 노출 미리보기 캔버스도 붉은 빛으로 다시 그립니다 */
+      if (typeof calcExposure === 'function') setTimeout(calcExposure, 0);
     });
 
     // 글자 크기 (접근성)
@@ -12459,6 +12584,34 @@
     ['exFocal', 'exAperture', 'exSensor', 'exMp', 'exDec'].forEach(function (id) {
       $('#' + id).addEventListener('input', calcExposure);
       $('#' + id).addEventListener('change', calcExposure);
+    });
+    /* v3.127 — 노출 미리보기: 슬라이더와 빠른 선택(NPF · 500 법칙 · 2배 · 30초) */
+    const secEl = $('#exSecs');
+    if (secEl) {
+      secEl.addEventListener('input', function () {
+        state.exAuto = false;
+        state.exSecs = Math.max(0.5, Math.min(60, Number(secEl.value) || 1));
+        calcExposure();
+      });
+    }
+    $$('[data-exsec]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const f = inputNum($('#exFocal'), 24), N = inputNum($('#exAperture'), 2.8);
+        const sensor = ($('#exSensor').value || '9.6,7.2').split(',').map(Number);
+        const w = sensor[0], h = sensor[1] || 7.2;
+        const mp = inputNum($('#exMp'), 12);
+        const dec = clamp(Number($('#exDec').value) || 0, -90, 90);
+        const cosD = Math.max(0.08, Math.cos(dec * Math.PI / 180));
+        const pitch = (w / Math.sqrt(mp * 1e6 * (w / h))) * 1000;
+        const npf = (35 * N + 30 * pitch) / (f * cosD);
+        const rule500 = Math.min(60, 500 / (f * (43.27 / Math.sqrt(w * w + h * h))));
+        const kind = b.getAttribute('data-exsec');
+        const v = kind === 'npf' ? npf : kind === 'r500' ? rule500 : kind === 'x2' ? npf * 2 : 30;
+        state.exAuto = false;
+        state.exSecs = Math.round(clamp(v, 0.5, 60) * 2) / 2;
+        if (secEl) secEl.value = String(state.exSecs);
+        calcExposure();
+      });
     });
     ['opAperture', 'opFocal', 'opEyepiece', 'opAfov'].forEach(function (id) {
       $('#' + id).addEventListener('input', calcOptics);

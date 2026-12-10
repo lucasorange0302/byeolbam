@@ -774,6 +774,22 @@ body.red .ease { color: #ffc9b6; background: rgba(255, 150, 110, .12); border-co
 .explain summary { cursor: pointer; font-size: .8rem; font-weight: 700; color: var(--accent-2); }
 .explain p { font-size: .82rem; color: var(--muted); margin: 8px 0 0; }
 
+/* ---------------------------------------------------- 노출 미리보기 (v3.127)
+   실험실 「별 점상 노출」의 계산값을 그림으로 보여 주는 카드. */
+.ex-preview {
+  background: rgba(255, 255, 255, .04); border: 1px solid var(--border);
+  border-radius: 14px; padding: 12px 14px 10px; display: flex; flex-direction: column; gap: 8px;
+}
+.ex-preview-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ex-preview-secs { font-size: .95rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.ex-preview-canvas { border-radius: 10px; overflow: hidden; line-height: 0; border: 1px solid rgba(255, 255, 255, .07); }
+.ex-preview-canvas canvas { width: 100%; height: auto; display: block; }
+.ex-preview-range { width: 100%; margin: 2px 0 0; accent-color: var(--accent); }
+.ex-preview-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ex-preview-chips .mini-btn { font-size: .72rem; padding: 4px 9px; }
+.ex-preview .result-note { line-height: 1.55; }
+.ex-preview .result-note b { color: var(--text); }
+
 /* --------------------------------------------------------- 초보자 단계 */
 .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .step {
@@ -3704,6 +3720,18 @@ body.red .nc-tr-link, body.red .nc-ko-mt { border-color: rgba(255, 130, 95, .45)
 .nd-sum { color: var(--text); line-height: 1.8; font-size: .92rem; white-space: pre-wrap; }
 .nd-note { color: var(--faint); font-size: .8rem; margin-top: 14px; }
 .nd-links { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+/* v3.127 — 상세 창 「같은 곳의 다른 소식」 */
+.nd-rel { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.nd-rel-head { font-size: .74rem; font-weight: 800; color: var(--faint); letter-spacing: .02em; margin: 0 0 2px; }
+.nd-rel-item {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px; width: 100%;
+  text-align: left; background: rgba(255, 255, 255, .04); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 11px; color: var(--text); font: inherit; font-size: .84rem;
+  line-height: 1.45; cursor: pointer;
+}
+.nd-rel-item span { flex: 1 1 auto; }
+.nd-rel-item small { flex: 0 0 auto; color: var(--faint); font-size: .72rem; }
+.nd-rel-item:hover, .nd-rel-item:focus-visible { border-color: rgba(255, 212, 121, .45); background: rgba(255, 212, 121, .08); outline: none; }
 
 /* ------------------------------------------- 지연 로딩 도감 · 쿠키 상태 */
 .lazy-note {
@@ -5248,6 +5276,9 @@ body.bd-open { overflow: hidden; }
   transition: opacity .35s ease;
 }
 .cookie-float.is-over { opacity: .42; }
+/* v3.127 — 글자(제목·문단) 위에 걸친 순간은 조금 더 옅게. 움직임이 글자 상자를 미끄러져
+   지나가므로 이 상태는 잠깐만 남습니다(모션 최소화 설정에서는 제자리에 머물 수 있음). */
+.cookie-float.is-text:not(.is-over) { opacity: .55; }
 /* v3.89 — 제보 「흐려지지만 눌리긴 눌려」: 흐려진 동안에는 쿠키가 포인터를 받지 않아
    아래 버튼·입력칸이 그대로 눌립니다. */
 .cookie-float.is-over .cookie-float-btn { pointer-events: none; cursor: default; }
@@ -6607,7 +6638,7 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.126</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.127</p>
         </div>
       </div>
     </div>
@@ -7272,7 +7303,7 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
     <div class="section-head">
       <p class="eyebrow">촬영 · 계산 랩</p>
       <h2>감이 아니라 <span class="grad">계산</span>으로 찍습니다</h2>
-      <p class="section-sub">별이 점으로 찍히는 최대 노출, 망원경 배율·시야·사출동공, 등급과 거리 변환을 실제 공식으로 계산합니다.</p>
+      <p class="section-sub">별이 점으로 찍히는 최대 노출, 망원경 배율·시야·사출동공, 등급과 거리 변환을 실제 공식으로 계산합니다. 「별 점상 노출」에서는 노출을 바꿔 가며 <b>별이 얼마나 늘어나는지 그림</b>으로 볼 수 있습니다.</p>
     </div>
 
     <div class="lab-tabs" role="tablist" id="labTabs">
@@ -7331,6 +7362,22 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
             <strong id="exTrail">—</strong>
             <div class="bar-track"><div class="bar-fill" id="exTrailBar"></div></div>
             <span class="result-note">2픽셀 이하면 점, 그 이상이면 타원으로 보입니다.</span>
+          </div>
+          <!-- v3.127 — 노출 미리보기: 같은 식으로 계산한 별 번짐을 그림으로 보여 줍니다 -->
+          <div class="ex-preview">
+            <div class="ex-preview-head">
+              <span class="result-label">이 노출로 별이 어떻게 찍히나</span>
+              <output class="ex-preview-secs" id="exSecsOut" for="exSecs">—</output>
+            </div>
+            <div class="ex-preview-canvas"><canvas id="exPreview" width="480" height="210" aria-label="노출 시간에 따른 별 번짐 미리보기"></canvas></div>
+            <input class="ex-preview-range" type="range" id="exSecs" min="0.5" max="60" step="0.5" value="6" aria-label="노출 시간(초)">
+            <div class="ex-preview-chips" role="group" aria-label="노출 시간 빠른 선택">
+              <button class="mini-btn" type="button" data-exsec="npf">NPF</button>
+              <button class="mini-btn" type="button" data-exsec="r500">500 법칙</button>
+              <button class="mini-btn" type="button" data-exsec="x2">2배</button>
+              <button class="mini-btn" type="button" data-exsec="30">30초</button>
+            </div>
+            <p class="result-note" id="exPreviewNote">—</p>
           </div>
           <p class="calc-explain" id="exExplain"></p>
           <details class="explain">
@@ -7995,7 +8042,7 @@ body.red .obj-card[data-tone] .type-tag { color: #ffc9b6; }
           </a>
           <a class="mn-row" href="#lab">
             <span class="mn-row-ico" aria-hidden="true">🧮</span>
-            <span class="mn-row-txt"><b>촬영 · 광학 계산기</b><small>노출 · 화각 · 배율 · 한계등급</small></span>
+            <span class="mn-row-txt"><b>촬영 · 광학 계산기</b><small>노출 미리보기 · 화각 · 배율 · 한계등급</small></span>
             <span class="mn-row-go" aria-hidden="true">→</span>
           </a>
           <a class="mn-row" href="#live">
@@ -16329,6 +16376,8 @@ window.SkyHist = (function () {
     glossGroup: '전체',
     fovMode: 'scope',
     fovTarget: 'moon',
+    exSecs: 6,        // v3.127 — 노출 미리보기의 노출 시간(초)
+    exAuto: true,     // 카메라 값을 바꾸면 NPF 권장값으로 따라갑니다(사용자가 고르면 false)
     simJd: null,
     tmFrac: 0,
     tmSpeed: 5,
@@ -19025,6 +19074,121 @@ window.SkyHist = (function () {
     return v;
   }
 
+  /* ------------------------------------------------- 노출 미리보기 (v3.127)
+     같은 식(15″×cosδ /초 ÷ 화소당 화소각)으로 구한 이동량을 그대로 그립니다.
+     화면은 1화소 = 3px로 그린 확대 크롭입니다(별 하나가 화면에서 몇 px로 늘어나는지 보이도록).
+     별자리는 적경 방향(모두 같은 방향)으로 흐릅니다 — 한 장 노출에서 실제로 그렇습니다. */
+  const EX_K = 3;                 // 1 화소 = 3 canvas px
+  const EX_STARS = (function () {
+    /* 씨앗 고정 — 새로 그려도 별자리가 바뀌지 않게(같은 하늘을 보는 느낌) */
+    let seed = 20261210;
+    const rnd = function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const out = [];
+    for (let i = 0; i < 84; i++) {
+      const mag = Math.pow(rnd(), 1.7);           // 작은 별이 많게
+      out.push({ x: rnd(), y: rnd(), b: 0.25 + mag * 0.75, r: 0.9 + mag * 1.9, hue: rnd() });
+    }
+    return out;
+  })();
+
+  function paintExPreview(secs, pxPerSec, npf, rule500) {
+    const cv = $('#exPreview');
+    if (!cv) return;
+    const ctx = cv.getContext('2d');
+    const W = cv.width, H = cv.height;
+    const S = W / 480;                            /* 화면에 그려지는 크기에 맞춰 글자·별 크기 보정 */
+    const red = isRed();
+    const trailCanvas = Math.max(0, secs * pxPerSec * EX_K);
+    const dir = -22 * Math.PI / 180;              // 별이 흐르는 방향(오른쪽 위)
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    if (red) { g.addColorStop(0, '#140302'); g.addColorStop(1, '#0a0100'); }
+    else { g.addColorStop(0, '#081227'); g.addColorStop(1, '#03060f'); }
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    /* 옅은 은하수 띠 — 별이 어디에 있는지 배경만 살짝 */
+    ctx.save();
+    ctx.globalAlpha = red ? 0.1 : 0.16;
+    const mw = ctx.createLinearGradient(0, H * 0.75, W, H * 0.1);
+    mw.addColorStop(0, 'rgba(120,150,255,0)');
+    mw.addColorStop(0.5, red ? 'rgba(255,140,110,.5)' : 'rgba(150,175,255,.5)');
+    mw.addColorStop(1, 'rgba(120,150,255,0)');
+    ctx.strokeStyle = mw;
+    ctx.lineWidth = H * 0.28;
+    ctx.beginPath();
+    ctx.moveTo(-20, H * 0.86);
+    ctx.lineTo(W + 20, H * 0.12);
+    ctx.stroke();
+    ctx.restore();
+
+    const cos = Math.cos(dir), sin = Math.sin(dir);
+    for (let i = 0; i < EX_STARS.length; i++) {
+      const st = EX_STARS[i];
+      const x = 14 + st.x * (W - 28), y = 14 + st.y * (H - 28);
+      const col = red ? '255,150,120' : (st.hue > 0.72 ? '190,205,255' : (st.hue < 0.22 ? '255,225,190' : '235,240,255'));
+      const len = trailCanvas * st.b;             // 밝은 별일수록 꼬리가 또렷합니다
+      ctx.save();
+      if (trailCanvas < 2.2) {
+        const rr = st.r * S;
+        const gr = ctx.createRadialGradient(x, y, 0, x, y, rr * 2.6);
+        gr.addColorStop(0, 'rgba(' + col + ',' + (0.55 + st.b * 0.45) + ')');
+        gr.addColorStop(1, 'rgba(' + col + ',0)');
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.arc(x, y, rr * 2.6, 0, Math.PI * 2); ctx.fill();
+      } else {
+        const lg = ctx.createLinearGradient(x, y, x + cos * len, y + sin * len);
+        lg.addColorStop(0, 'rgba(' + col + ',0.05)');
+        lg.addColorStop(0.55, 'rgba(' + col + ',' + (0.35 + st.b * 0.5) + ')');
+        lg.addColorStop(1, 'rgba(' + col + ',' + (0.6 + st.b * 0.4) + ')');
+        ctx.strokeStyle = lg;
+        ctx.lineWidth = st.r * 1.5 * S;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + cos * len, y + sin * len);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(' + col + ',0.95)';
+        ctx.beginPath(); ctx.arc(x + cos * len, y + sin * len, st.r * 0.9 * S, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    /* 눈금 — 화소 자(1화소 = 3px). 어두운 판 위에 그려 별빛과 섞이지 않게 합니다. */
+    ctx.save();
+    const barX = 14, barY = H - 13, barW = EX_K * 20;
+    ctx.fillStyle = red ? 'rgba(30,4,2,.78)' : 'rgba(4,8,18,.78)';
+    ctx.beginPath();
+    ctx.rect(barX - 8, barY - 26, barW + 108, 32);
+    ctx.fill();
+    ctx.strokeStyle = red ? 'rgba(255,150,120,.8)' : 'rgba(205,218,248,.85)';
+    ctx.fillStyle = ctx.strokeStyle;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(barX, barY); ctx.lineTo(barX + barW, barY); ctx.stroke();
+    for (let i = 0; i <= 20; i += 5) {
+      ctx.beginPath(); ctx.moveTo(barX + EX_K * i, barY); ctx.lineTo(barX + EX_K * i, barY - (i % 10 === 0 ? 8 : 5)); ctx.stroke();
+    }
+    ctx.font = '700 ' + Math.round(16 * S) + 'px system-ui,sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('20화소', barX + barW + 10, barY - 4);
+    ctx.restore();
+
+    /* 읽기 문구 */
+    const px = secs * pxPerSec;                   // 센서 화소 단위로 늘어난 길이
+    const verdict = px <= 2 ? '점으로 찍혀요 — 별이 동그랗게 남습니다'
+      : px <= 6 ? '조금 늘어나요 — 확대하면 타원입니다'
+        : '줄기가 보여요 — 별이 짧은 선으로 번집니다';
+    const out = $('#exSecsOut');
+    if (out) out.textContent = (Math.round(secs * 10) / 10).toFixed(1) + '초';
+    const note = $('#exPreviewNote');
+    if (note) {
+      note.innerHTML = '<b>' + nf(px, 1) + '화소</b>(' + nf(trailCanvas, 0) + 'px) 늘어남 — ' + verdict +
+        '<br>NPF 권장 <b>' + nf(npf, 1) + '초</b> · 500 법칙 <b>' + nf(rule500, 1) + '초</b>' +
+        (rule500 < npf - 0.05 ? ' — 더 짧은 쪽을 쓰세요' : '');
+    }
+  }
+
   function calcExposure() {
     const f = inputNum($('#exFocal'), 24);
     const N = inputNum($('#exAperture'), 2.8);
@@ -19056,6 +19220,12 @@ window.SkyHist = (function () {
     const pxPerSec = drift / scale;
     const npfPx = npf * pxPerSec;
     const safe = Math.min(npf, rule500);
+
+    /* v3.127 — 미리보기: 아직 노출 시간을 직접 고르지 않았으면 NPF 권장값을 따라갑니다. */
+    if (state.exAuto) state.exSecs = Math.round(clamp(npf, 0.5, 60) * 2) / 2;
+    const secEl = $('#exSecs');
+    if (secEl && Math.abs(Number(secEl.value) - state.exSecs) > 0.01) secEl.value = String(state.exSecs);
+    paintExPreview(state.exSecs, pxPerSec, npf, rule500);
     $('#exExplain').innerHTML =
       '<strong>왜 이 값인가</strong> — 초점거리 ' + nf(f, 0) + 'mm·픽셀 ' + nf(pitch, 2) + 'µm이면 한 픽셀이 하늘의 ' +
       nf(scale, 1) + '″를 덮습니다. 적위 ' + nf(dec, 0) + '°의 별은 지구 자전으로 초당 ' + nf(drift, 1) +
@@ -23935,7 +24105,7 @@ window.SkyHist = (function () {
      찾는데, 신월 무렵에는 그 월출이 다음 날 일출 뒤라서(오늘 밤 = 12/9 07:54 월출 · 17:04 월몰)
      밤새 달이 없는데도 "07:54 / 17:04" 만 보였습니다. 밤새 달이 없는 밤은
      "이 밤 없음 · 다음 12/9 07:54" 로, 상세·공유 문구에도 "이 밤 달 없음" 을 적습니다. */
-  const APP_PATCH = '36';
+  const APP_PATCH = '37';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -28612,6 +28782,8 @@ window.SkyHist = (function () {
       $('#btnRed').setAttribute('aria-pressed', String(on));
       store.set('red', on);
       toast(on ? '레드라이트 모드 — 암순응을 보호합니다.' : '일반 모드로 돌아왔습니다.');
+      /* v3.127 — 노출 미리보기 캔버스도 붉은 빛으로 다시 그립니다 */
+      if (typeof calcExposure === 'function') setTimeout(calcExposure, 0);
     });
 
     // 글자 크기 (접근성)
@@ -28687,6 +28859,34 @@ window.SkyHist = (function () {
     ['exFocal', 'exAperture', 'exSensor', 'exMp', 'exDec'].forEach(function (id) {
       $('#' + id).addEventListener('input', calcExposure);
       $('#' + id).addEventListener('change', calcExposure);
+    });
+    /* v3.127 — 노출 미리보기: 슬라이더와 빠른 선택(NPF · 500 법칙 · 2배 · 30초) */
+    const secEl = $('#exSecs');
+    if (secEl) {
+      secEl.addEventListener('input', function () {
+        state.exAuto = false;
+        state.exSecs = Math.max(0.5, Math.min(60, Number(secEl.value) || 1));
+        calcExposure();
+      });
+    }
+    $$('[data-exsec]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const f = inputNum($('#exFocal'), 24), N = inputNum($('#exAperture'), 2.8);
+        const sensor = ($('#exSensor').value || '9.6,7.2').split(',').map(Number);
+        const w = sensor[0], h = sensor[1] || 7.2;
+        const mp = inputNum($('#exMp'), 12);
+        const dec = clamp(Number($('#exDec').value) || 0, -90, 90);
+        const cosD = Math.max(0.08, Math.cos(dec * Math.PI / 180));
+        const pitch = (w / Math.sqrt(mp * 1e6 * (w / h))) * 1000;
+        const npf = (35 * N + 30 * pitch) / (f * cosD);
+        const rule500 = Math.min(60, 500 / (f * (43.27 / Math.sqrt(w * w + h * h))));
+        const kind = b.getAttribute('data-exsec');
+        const v = kind === 'npf' ? npf : kind === 'r500' ? rule500 : kind === 'x2' ? npf * 2 : 30;
+        state.exAuto = false;
+        state.exSecs = Math.round(clamp(v, 0.5, 60) * 2) / 2;
+        if (secEl) secEl.value = String(state.exSecs);
+        calcExposure();
+      });
     });
     ['opAperture', 'opFocal', 'opEyepiece', 'opAfov'].forEach(function (id) {
       $('#' + id).addEventListener('input', calcOptics);
@@ -33236,9 +33436,16 @@ window.DDay = (function () {
      · prefers-reduced-motion 이면 움직이지 않고, 버튼과 겹치지 않는 자리에 서 있습니다.
      ====================================================================== */
   var CF = null;
-  var CFM = { x: 0, y: 0, vx: 16, vy: -9, rot: 0, spin: 7, raf: 0, last: 0, chk: 0, inited: false, over: false, overT: 0, clearT: 0 };
+  var CFM = { x: 0, y: 0, vx: 16, vy: -9, rot: 0, spin: 7, raf: 0, last: 0, chk: 0, inited: false, over: false, overT: 0, clearT: 0,
+    tx: [], txAt: 0, tOver: false };
   var CF_KEY = 'bw.cookie.hidden.v1';
   var CF_SEL = 'button, a, input, select, textarea, [role="button"]';
+  /* v3.127 — 제목 상자. v3.126까지 쿠키는 버튼·입력칸만 피했기 때문에 화면 위쪽의
+     큰 제목(히어로 「대한민국 어디서든, 오늘 밤 하늘을 10초 만에.」) 위를 지나며
+     글자를 가리는 순간이 있었습니다. 제목만 벽으로 세웁니다 —
+     문단·카드 글까지 모두 벽으로 두면 좁은 화면에서 쿠키가 버튼·입력칸이 몰린 띠에
+     갇혀 그 위에서만 떠다니게 되어(실측: 12초 동안 이동 7px·흐림 100%), 오히려 더 가립니다. */
+  var CF_TEXT_SEL = 'h1,h2';
 
   function cfHidden() { try { return localStorage.getItem(CF_KEY) === '1'; } catch (e) { return false; } }
   function cfSetHidden(hide, quiet) {
@@ -33315,6 +33522,80 @@ window.DDay = (function () {
     }
     return out;
   }
+  /* 지금 화면에서 읽어야 하는 글자 상자(제목·문단·목록) — 쿠키가 비켜 지나갈 자리입니다. */
+  function cfTextBoxes() {
+    var out = [], els = document.querySelectorAll(CF_TEXT_SEL), W = window.innerWidth || 0, H = window.innerHeight || 0;
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (!e || (CF && CF.contains(e))) continue;
+      var cs;
+      try { cs = getComputedStyle(e); } catch (err) { continue; }
+      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
+      if (e.closest && e.closest('[hidden]')) continue;
+      var t = (e.textContent || '').trim();
+      if (!t) continue;
+      var r = e.getBoundingClientRect();
+      if (r.width < 20 || r.height < 8) continue;
+      if (r.right <= 0 || r.left >= W || r.bottom <= 0 || r.top >= H) continue;
+      out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+    }
+    return out;
+  }
+  function cfRefreshText(now, force) {
+    if (!force && now - CFM.txAt < 240) return;
+    CFM.txAt = now;
+    CFM.tx = cfTextBoxes();
+  }
+  /* 글자 상자에 닿으면 가장 얕게 겹친 축으로 밀어내고 그 축의 속도만 뒤집습니다.
+     한 프레임에 최대 2px — 14~20px/s로 움직이는 쿠키가 벽에 닿는 순간은 0.4px 남짓이라
+     실제로는 미끄러지듯 옆으로 흐르고, 자리 이동·스크롤로 깊이 들어간 경우에만 천천히 빠져나옵니다. */
+  function cfSlideText(instant) {
+    if (!CF) return;
+    var tx = CFM.tx || [];
+    if (!tx.length) return;
+    var sz = cfSize(), m = 6, W = window.innerWidth || 0, H = window.innerHeight || 0;
+    for (var pass = 0; pass < 2; pass++) {
+      var moved = false;
+      for (var i = 0; i < tx.length; i++) {
+        var b = tx[i];
+        if (CFM.x + sz.w + m <= b.left || CFM.x - m >= b.right ||
+            CFM.y + sz.h + m <= b.top || CFM.y - m >= b.bottom) continue;
+        /* 제목 상자는 화면 폭을 거의 다 씁니다 — 좌우로 비켜설 자리가 없으면 위아래로 빠져나갑니다.
+           (좌우로만 밀면 화면 끝에 걸려 제목 위에 그대로 붙어 있게 됩니다. 실측으로 확인) */
+        var esc = [];
+        if (b.left - m - sz.w >= 0) esc.push({ d: (CFM.x + sz.w) - (b.left - m), ax: 'L' });
+        if (b.right + m + sz.w <= W) esc.push({ d: (b.right + m) - CFM.x, ax: 'R' });
+        if (b.top - m - sz.h >= 0) esc.push({ d: (CFM.y + sz.h) - (b.top - m), ax: 'T' });
+        if (b.bottom + m + sz.h <= H) esc.push({ d: (b.bottom + m) - CFM.y, ax: 'B' });
+        if (!esc.length) continue;               /* 어느 쪽으로도 못 비켜서면(화면을 덮는 상자) 그대로 둡니다 */
+        esc.sort(function (p, q) { return p.d - q.d; });
+        var min = instant ? esc[0].d : Math.min(esc[0].d, 2), ax = esc[0].ax;
+        if (ax === 'L') { CFM.x -= min; if (CFM.vx > 0) CFM.vx = -Math.abs(CFM.vx); }
+        else if (ax === 'R') { CFM.x += min; if (CFM.vx < 0) CFM.vx = Math.abs(CFM.vx); }
+        else if (ax === 'T') { CFM.y -= min; if (CFM.vy > 0) CFM.vy = -Math.abs(CFM.vy); }
+        else { CFM.y += min; if (CFM.vy < 0) CFM.vy = Math.abs(CFM.vy); }
+        moved = true;
+      }
+      /* 밀어낸 자리가 화면 밖으로 나가지 않게 */
+      if (CFM.x < 0) { CFM.x = 0; CFM.vx = Math.abs(CFM.vx); }
+      if (CFM.x > W - sz.w) { CFM.x = Math.max(0, W - sz.w); CFM.vx = -Math.abs(CFM.vx); }
+      if (CFM.y < 0) { CFM.y = 0; CFM.vy = Math.abs(CFM.vy); }
+      if (CFM.y > H - sz.h) { CFM.y = Math.max(0, H - sz.h); CFM.vy = -Math.abs(CFM.vy); }
+      if (!moved) break;
+    }
+  }
+  /* 지금 글자 위에 걸쳐 있나 — 걸친 동안만 살짝 옅게(설계: 완전히 사라지지 않음) */
+  function cfCheckText() {
+    if (!CF) return;
+    var sz = cfSize(), over = false;
+    var box = { left: CFM.x, top: CFM.y, right: CFM.x + sz.w, bottom: CFM.y + sz.h };
+    var tx = CFM.tx || [];
+    for (var i = 0; i < tx.length; i++) { if (cfHit(box, tx[i], 0)) { over = true; break; } }
+    if (over !== CFM.tOver) {
+      CFM.tOver = over;
+      CF.classList.toggle('is-text', over);
+    }
+  }
   function cfHit(a, b, m) {
     return !(a.right + m <= b.left || a.left - m >= b.right || a.bottom + m <= b.top || a.top - m >= b.bottom);
   }
@@ -33323,9 +33604,9 @@ window.DDay = (function () {
     for (var i = 0; i < blocks.length; i++) if (cfHit(box, blocks[i], m == null ? 8 : m)) return false;
     return true;
   }
-  /* 처음 자리 — 버튼과 겹치지 않는 가장자리 높이를 고릅니다(움직이지 않는 설정·시작점). */
+  /* 처음 자리 — 버튼·글자와 겹치지 않는 가장자리 높이를 고릅니다(움직이지 않는 설정·시작점). */
   function cfFindFree() {
-    var b = cfBounds(), blocks = cfBlocks();
+    var b = cfBounds(), blocks = cfBlocks().concat(cfTextBoxes());
     var sides = Math.random() < 0.5 ? ['left', 'right'] : ['right', 'left'];
     var ys = [];
     var prefA = Math.round(b.top + (b.bottom - b.top) * 0.25);
@@ -33409,8 +33690,10 @@ window.DDay = (function () {
     if (CFM.y <= b.top) { CFM.y = b.top; CFM.vy = Math.abs(CFM.vy); cfNudge(); }
     else if (CFM.y >= b.bottom) { CFM.y = b.bottom; CFM.vy = -Math.abs(CFM.vy); cfNudge(); }
     CFM.rot += CFM.spin * dt;
+    cfRefreshText(now);
+    cfSlideText();
     cfApplyPos();
-    if (now - CFM.chk > 180) { CFM.chk = now; cfCheckOver(); }
+    if (now - CFM.chk > 180) { CFM.chk = now; cfCheckOver(); cfCheckText(); }
     cfKick();
   }
   function cfKick() {
@@ -33425,6 +33708,7 @@ window.DDay = (function () {
   }
   function cfStart(rebirth) {
     if (!CF) return;
+    if (CFM.fixT) { clearInterval(CFM.fixT); CFM.fixT = 0; }
     CFM.inited = true;
     CFM.x = 0; CFM.y = 0;
     CF.style.left = '0px';
@@ -33445,9 +33729,27 @@ window.DDay = (function () {
     CFM.spin = (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 6);
     CFM.over = false; CFM.overT = 0; CFM.clearT = 0;
     CF.classList.remove('is-over');
+    cfRefreshText(0, true);
+    cfSlideText();
     cfApplyPos();
+    cfCheckText();
     if (cfReduced()) {                            /* 움직임 최소화 — 제자리에 둡니다 */
+      /* v3.127 — 제자리에 두는 설정에서도 제목과 겹치지 않아야 합니다.
+         (처음 그릴 때 제목이 아직 없을 수 있어, 곧바로 한 번 + 0.9초마다 자리를 다시 맞춥니다) */
+      cfRefreshText(0, true);
+      cfSlideText(true);
+      cfApplyPos();
       cfCheckOver();
+      cfCheckText();
+      if (!CFM.fixT) {
+        CFM.fixT = setInterval(function () {
+          if (!CF || cfHidden()) return;
+          cfRefreshText(0, true);
+          cfSlideText(true);
+          cfApplyPos();
+          cfCheckText();
+        }, 900);
+      }
       return;
     }
     cfKick();
@@ -33529,12 +33831,15 @@ window.DDay = (function () {
         over: !!(CF && CF.classList.contains('is-over')),
         x: Math.round(CFM.x), y: Math.round(CFM.y),
         vx: +CFM.vx.toFixed(2), vy: +CFM.vy.toFixed(2), rot: +CFM.rot.toFixed(1),
+        textOver: !!CFM.tOver, texts: (CFM.tx || []).length,
         w: b ? Math.round(b.width) : 0, h: b ? Math.round(b.height) : 0,
         rect: b ? { left: Math.round(b.left), top: Math.round(b.top), right: Math.round(b.right), bottom: Math.round(b.bottom) } : null,
         bounds: cfBounds()
       };
     },
     setCookieFloatHidden: function (h) { cfSetHidden(!!h); },
+    /* v3.127 — 검증용: 지금 화면의 글자 상자(쿠키가 비켜 지나갈 자리) */
+    cookieTextBoxes: function () { return cfTextBoxes(); },
     moveCookieFloat: function (x, y) { CFM.x = Number(x) || 0; CFM.y = Number(y) || 0; cfApplyPos(); cfCheckOver(); },
     /* v3.122 — 통합 도감 쪽에 넘기는 문 — 목록 데이터·상세 카드·사진 미리 받기. */
     catalogAllRows: function () { return C2.rows; },
@@ -47161,7 +47466,7 @@ window.LabSims = (function () {
   ];
 
   /* ------------------------------------------------------------- 상태 */
-  var N = { items: [], cat: '', fallback: false, loaded: false, error: '', offset: 0 };
+  var N = { items: [], cat: '', fallback: false, loaded: false, error: '', offset: 0, detail: null };
 
   function getCache() {
     try {
@@ -47265,17 +47570,18 @@ window.LabSims = (function () {
     return 'https://translate.google.com/translate?sl=en&tl=ko&u=' + encodeURIComponent(a.url || '');
   }
 
-  function translateCard(a) {
+  function translateCard(a, after) {
     if (!a) return;
+    var done = function () { render(); if (after) after(); };
     if (a.koTitle) {            // 이미 번역됨 → 원문/번역 토글
       a.showKo = a.showKo === false;
-      render();
+      done();
       return;
     }
     if (a.trBusy) return;
     a.trBusy = true;
     a.trFail = false;
-    render();
+    done();
     Promise.all([
       gtranslate(a.title),
       a.summary ? gtranslate(a.summary) : Promise.resolve('')
@@ -47284,11 +47590,11 @@ window.LabSims = (function () {
       a.koTitle = res[0] || a.title;
       a.koSum = res[1] || '';
       a.showKo = true;
-      render();
+      done();
     }).catch(function () {
       a.trBusy = false;
       a.trFail = true;
-      render();
+      done();
       var w = null;
       try { w = window.open(translateUrl(a), '_blank', 'noopener'); } catch (e) { w = null; }
       // 팝업이 막혔으면 카드에 '새 창에서 번역' 링크가 남습니다(render 가 그려 줍니다).
@@ -47383,12 +47689,44 @@ window.LabSims = (function () {
     });
   }
 
+  /* v3.127 — 상세 창에서도 바로 번역/원문을 오갈 수 있게(전에는 목록 카드에서만 됐습니다). */
+  function detailTransBtn(a) {
+    if (!needsTranslation(a)) return '';
+    if (a.koTitle) {
+      return '<button class="btn btn-ghost btn-sm" type="button" data-news-dtr="1">' +
+        (a.showKo !== false ? '🌐 원문 보기' : '🌐 한국어로 보기') + '</button>';
+    }
+    if (a.trFail) {
+      return '<a class="btn btn-ghost btn-sm" href="' + esc(translateUrl(a)) + '" target="_blank" rel="noopener noreferrer">🌐 새 창에서 번역 ↗</a>';
+    }
+    return '<button class="btn btn-ghost btn-sm" type="button" data-news-dtr="1"' + (a.trBusy ? ' disabled' : '') + '>' +
+      (a.trBusy ? '번역 중…' : '🌐 번역') + '</button>';
+  }
+  /* 같은 곳(Spaceflight News · NASA · ESA …)의 다른 소식 3건 — 창을 닫고 목록을 다시 뒤지지 않게 */
+  function relatedHtml(a) {
+    var rel = [], i;
+    for (i = 0; i < N.items.length && rel.length < 3; i++) {
+      var x = N.items[i];
+      if (x === a || x.site !== a.site || !x.title) continue;
+      rel.push(x);
+    }
+    if (!rel.length) return '';
+    return '<div class="nd-rel"><p class="nd-rel-head">' + esc(a.site) + '의 다른 소식</p>' +
+      rel.map(function (x) {
+        var idx = N.items.indexOf(x);
+        return '<button class="nd-rel-item" type="button" data-news-rel="' + idx + '">' +
+          '<span>' + esc(x.koTitle && x.showKo !== false ? x.koTitle : x.title) + '</span>' +
+          '<small>' + esc(fmtDate(x.date)) + '</small></button>';
+      }).join('') + '</div>';
+  }
+
   function openDetail(a) {
     if (!a) return;
     var m = $('#newsModal');
     if (!m) return;
     m.hidden = false;
     document.body.classList.add('space-lock');
+    N.detail = a;
     var ko = !!a.koTitle && a.showKo !== false;
     $('#newsModalBody').innerHTML =
       '<p class="nd-meta"><span class="nc-cat">' + (CAT_LABEL[a.cat] || '') + '</span>' +
@@ -47399,7 +47737,9 @@ window.LabSims = (function () {
         : ko ? '<p class="nd-note">제목·요약의 한국어는 Google 번역의 기계 번역입니다. 정확한 내용은 원문에서 확인하세요.</p>'
           : '<p class="nd-note">요약은 Spaceflight News가 제공한 원문 요약(영어)입니다. 자세한 내용은 원문에서 확인하세요.</p>') +
       '<div class="nd-links"><a class="btn btn-primary btn-sm" href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">원문 열기 ↗</a>' +
-      '<button class="btn btn-ghost btn-sm" type="button" data-news-close="1">닫기</button></div>';
+      detailTransBtn(a) +
+      '<button class="btn btn-ghost btn-sm" type="button" data-news-close="1">닫기</button></div>' +
+      relatedHtml(a);
     if (window.SkyHist) SkyHist.open('newsModal', closeDetail);   /* v3.88 — 뒤로 가기로 닫힘 */
     var c = $('.modal-close', m);
     if (c) c.focus();
@@ -47442,6 +47782,18 @@ window.LabSims = (function () {
     var m = $('#newsModal');
     if (m) {
       m.addEventListener('click', function (e) {
+        var dtr = e.target.closest('[data-news-dtr]');
+        if (dtr) {
+          var cur = N.detail;
+          if (cur) translateCard(cur, function () { openDetail(cur); });
+          return;
+        }
+        var rel = e.target.closest('[data-news-rel]');
+        if (rel) {
+          var item = N.items[+rel.getAttribute('data-news-rel')];
+          if (item) openDetail(item);
+          return;
+        }
         if (e.target.closest('[data-news-close]') || e.target.classList.contains('modal-backdrop')) closeDetail();
       });
       document.addEventListener('keydown', function (e) {

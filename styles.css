@@ -703,6 +703,22 @@ body.red .ease { color: #ffc9b6; background: rgba(255, 150, 110, .12); border-co
 .explain summary { cursor: pointer; font-size: .8rem; font-weight: 700; color: var(--accent-2); }
 .explain p { font-size: .82rem; color: var(--muted); margin: 8px 0 0; }
 
+/* ---------------------------------------------------- 노출 미리보기 (v3.127)
+   실험실 「별 점상 노출」의 계산값을 그림으로 보여 주는 카드. */
+.ex-preview {
+  background: rgba(255, 255, 255, .04); border: 1px solid var(--border);
+  border-radius: 14px; padding: 12px 14px 10px; display: flex; flex-direction: column; gap: 8px;
+}
+.ex-preview-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.ex-preview-secs { font-size: .95rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.ex-preview-canvas { border-radius: 10px; overflow: hidden; line-height: 0; border: 1px solid rgba(255, 255, 255, .07); }
+.ex-preview-canvas canvas { width: 100%; height: auto; display: block; }
+.ex-preview-range { width: 100%; margin: 2px 0 0; accent-color: var(--accent); }
+.ex-preview-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ex-preview-chips .mini-btn { font-size: .72rem; padding: 4px 9px; }
+.ex-preview .result-note { line-height: 1.55; }
+.ex-preview .result-note b { color: var(--text); }
+
 /* --------------------------------------------------------- 초보자 단계 */
 .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 16px; }
 .step {
@@ -3633,6 +3649,18 @@ body.red .nc-tr-link, body.red .nc-ko-mt { border-color: rgba(255, 130, 95, .45)
 .nd-sum { color: var(--text); line-height: 1.8; font-size: .92rem; white-space: pre-wrap; }
 .nd-note { color: var(--faint); font-size: .8rem; margin-top: 14px; }
 .nd-links { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+/* v3.127 — 상세 창 「같은 곳의 다른 소식」 */
+.nd-rel { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+.nd-rel-head { font-size: .74rem; font-weight: 800; color: var(--faint); letter-spacing: .02em; margin: 0 0 2px; }
+.nd-rel-item {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px; width: 100%;
+  text-align: left; background: rgba(255, 255, 255, .04); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 11px; color: var(--text); font: inherit; font-size: .84rem;
+  line-height: 1.45; cursor: pointer;
+}
+.nd-rel-item span { flex: 1 1 auto; }
+.nd-rel-item small { flex: 0 0 auto; color: var(--faint); font-size: .72rem; }
+.nd-rel-item:hover, .nd-rel-item:focus-visible { border-color: rgba(255, 212, 121, .45); background: rgba(255, 212, 121, .08); outline: none; }
 
 /* ------------------------------------------- 지연 로딩 도감 · 쿠키 상태 */
 .lazy-note {
@@ -5177,6 +5205,9 @@ body.bd-open { overflow: hidden; }
   transition: opacity .35s ease;
 }
 .cookie-float.is-over { opacity: .42; }
+/* v3.127 — 글자(제목·문단) 위에 걸친 순간은 조금 더 옅게. 움직임이 글자 상자를 미끄러져
+   지나가므로 이 상태는 잠깐만 남습니다(모션 최소화 설정에서는 제자리에 머물 수 있음). */
+.cookie-float.is-text:not(.is-over) { opacity: .55; }
 /* v3.89 — 제보 「흐려지지만 눌리긴 눌려」: 흐려진 동안에는 쿠키가 포인터를 받지 않아
    아래 버튼·입력칸이 그대로 눌립니다. */
 .cookie-float.is-over .cookie-float-btn { pointer-events: none; cursor: default; }

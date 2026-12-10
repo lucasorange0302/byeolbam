@@ -277,7 +277,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.126</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.127</p>
         </div>
       </div>
     </div>
@@ -942,7 +942,7 @@
     <div class="section-head">
       <p class="eyebrow">촬영 · 계산 랩</p>
       <h2>감이 아니라 <span class="grad">계산</span>으로 찍습니다</h2>
-      <p class="section-sub">별이 점으로 찍히는 최대 노출, 망원경 배율·시야·사출동공, 등급과 거리 변환을 실제 공식으로 계산합니다.</p>
+      <p class="section-sub">별이 점으로 찍히는 최대 노출, 망원경 배율·시야·사출동공, 등급과 거리 변환을 실제 공식으로 계산합니다. 「별 점상 노출」에서는 노출을 바꿔 가며 <b>별이 얼마나 늘어나는지 그림</b>으로 볼 수 있습니다.</p>
     </div>
 
     <div class="lab-tabs" role="tablist" id="labTabs">
@@ -1001,6 +1001,22 @@
             <strong id="exTrail">—</strong>
             <div class="bar-track"><div class="bar-fill" id="exTrailBar"></div></div>
             <span class="result-note">2픽셀 이하면 점, 그 이상이면 타원으로 보입니다.</span>
+          </div>
+          <!-- v3.127 — 노출 미리보기: 같은 식으로 계산한 별 번짐을 그림으로 보여 줍니다 -->
+          <div class="ex-preview">
+            <div class="ex-preview-head">
+              <span class="result-label">이 노출로 별이 어떻게 찍히나</span>
+              <output class="ex-preview-secs" id="exSecsOut" for="exSecs">—</output>
+            </div>
+            <div class="ex-preview-canvas"><canvas id="exPreview" width="480" height="210" aria-label="노출 시간에 따른 별 번짐 미리보기"></canvas></div>
+            <input class="ex-preview-range" type="range" id="exSecs" min="0.5" max="60" step="0.5" value="6" aria-label="노출 시간(초)">
+            <div class="ex-preview-chips" role="group" aria-label="노출 시간 빠른 선택">
+              <button class="mini-btn" type="button" data-exsec="npf">NPF</button>
+              <button class="mini-btn" type="button" data-exsec="r500">500 법칙</button>
+              <button class="mini-btn" type="button" data-exsec="x2">2배</button>
+              <button class="mini-btn" type="button" data-exsec="30">30초</button>
+            </div>
+            <p class="result-note" id="exPreviewNote">—</p>
           </div>
           <p class="calc-explain" id="exExplain"></p>
           <details class="explain">
@@ -1665,7 +1681,7 @@
           </a>
           <a class="mn-row" href="#lab">
             <span class="mn-row-ico" aria-hidden="true">🧮</span>
-            <span class="mn-row-txt"><b>촬영 · 광학 계산기</b><small>노출 · 화각 · 배율 · 한계등급</small></span>
+            <span class="mn-row-txt"><b>촬영 · 광학 계산기</b><small>노출 미리보기 · 화각 · 배율 · 한계등급</small></span>
             <span class="mn-row-go" aria-hidden="true">→</span>
           </a>
           <a class="mn-row" href="#live">

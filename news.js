@@ -136,7 +136,7 @@
   ];
 
   /* ------------------------------------------------------------- 상태 */
-  var N = { items: [], cat: '', fallback: false, loaded: false, error: '', offset: 0 };
+  var N = { items: [], cat: '', fallback: false, loaded: false, error: '', offset: 0, detail: null };
 
   function getCache() {
     try {
@@ -240,17 +240,18 @@
     return 'https://translate.google.com/translate?sl=en&tl=ko&u=' + encodeURIComponent(a.url || '');
   }
 
-  function translateCard(a) {
+  function translateCard(a, after) {
     if (!a) return;
+    var done = function () { render(); if (after) after(); };
     if (a.koTitle) {            // 이미 번역됨 → 원문/번역 토글
       a.showKo = a.showKo === false;
-      render();
+      done();
       return;
     }
     if (a.trBusy) return;
     a.trBusy = true;
     a.trFail = false;
-    render();
+    done();
     Promise.all([
       gtranslate(a.title),
       a.summary ? gtranslate(a.summary) : Promise.resolve('')
@@ -259,11 +260,11 @@
       a.koTitle = res[0] || a.title;
       a.koSum = res[1] || '';
       a.showKo = true;
-      render();
+      done();
     }).catch(function () {
       a.trBusy = false;
       a.trFail = true;
-      render();
+      done();
       var w = null;
       try { w = window.open(translateUrl(a), '_blank', 'noopener'); } catch (e) { w = null; }
       // 팝업이 막혔으면 카드에 '새 창에서 번역' 링크가 남습니다(render 가 그려 줍니다).
@@ -358,12 +359,44 @@
     });
   }
 
+  /* v3.127 — 상세 창에서도 바로 번역/원문을 오갈 수 있게(전에는 목록 카드에서만 됐습니다). */
+  function detailTransBtn(a) {
+    if (!needsTranslation(a)) return '';
+    if (a.koTitle) {
+      return '<button class="btn btn-ghost btn-sm" type="button" data-news-dtr="1">' +
+        (a.showKo !== false ? '🌐 원문 보기' : '🌐 한국어로 보기') + '</button>';
+    }
+    if (a.trFail) {
+      return '<a class="btn btn-ghost btn-sm" href="' + esc(translateUrl(a)) + '" target="_blank" rel="noopener noreferrer">🌐 새 창에서 번역 ↗</a>';
+    }
+    return '<button class="btn btn-ghost btn-sm" type="button" data-news-dtr="1"' + (a.trBusy ? ' disabled' : '') + '>' +
+      (a.trBusy ? '번역 중…' : '🌐 번역') + '</button>';
+  }
+  /* 같은 곳(Spaceflight News · NASA · ESA …)의 다른 소식 3건 — 창을 닫고 목록을 다시 뒤지지 않게 */
+  function relatedHtml(a) {
+    var rel = [], i;
+    for (i = 0; i < N.items.length && rel.length < 3; i++) {
+      var x = N.items[i];
+      if (x === a || x.site !== a.site || !x.title) continue;
+      rel.push(x);
+    }
+    if (!rel.length) return '';
+    return '<div class="nd-rel"><p class="nd-rel-head">' + esc(a.site) + '의 다른 소식</p>' +
+      rel.map(function (x) {
+        var idx = N.items.indexOf(x);
+        return '<button class="nd-rel-item" type="button" data-news-rel="' + idx + '">' +
+          '<span>' + esc(x.koTitle && x.showKo !== false ? x.koTitle : x.title) + '</span>' +
+          '<small>' + esc(fmtDate(x.date)) + '</small></button>';
+      }).join('') + '</div>';
+  }
+
   function openDetail(a) {
     if (!a) return;
     var m = $('#newsModal');
     if (!m) return;
     m.hidden = false;
     document.body.classList.add('space-lock');
+    N.detail = a;
     var ko = !!a.koTitle && a.showKo !== false;
     $('#newsModalBody').innerHTML =
       '<p class="nd-meta"><span class="nc-cat">' + (CAT_LABEL[a.cat] || '') + '</span>' +
@@ -374,7 +407,9 @@
         : ko ? '<p class="nd-note">제목·요약의 한국어는 Google 번역의 기계 번역입니다. 정확한 내용은 원문에서 확인하세요.</p>'
           : '<p class="nd-note">요약은 Spaceflight News가 제공한 원문 요약(영어)입니다. 자세한 내용은 원문에서 확인하세요.</p>') +
       '<div class="nd-links"><a class="btn btn-primary btn-sm" href="' + esc(a.url) + '" target="_blank" rel="noopener noreferrer">원문 열기 ↗</a>' +
-      '<button class="btn btn-ghost btn-sm" type="button" data-news-close="1">닫기</button></div>';
+      detailTransBtn(a) +
+      '<button class="btn btn-ghost btn-sm" type="button" data-news-close="1">닫기</button></div>' +
+      relatedHtml(a);
     if (window.SkyHist) SkyHist.open('newsModal', closeDetail);   /* v3.88 — 뒤로 가기로 닫힘 */
     var c = $('.modal-close', m);
     if (c) c.focus();
@@ -417,6 +452,18 @@
     var m = $('#newsModal');
     if (m) {
       m.addEventListener('click', function (e) {
+        var dtr = e.target.closest('[data-news-dtr]');
+        if (dtr) {
+          var cur = N.detail;
+          if (cur) translateCard(cur, function () { openDetail(cur); });
+          return;
+        }
+        var rel = e.target.closest('[data-news-rel]');
+        if (rel) {
+          var item = N.items[+rel.getAttribute('data-news-rel')];
+          if (item) openDetail(item);
+          return;
+        }
         if (e.target.closest('[data-news-close]') || e.target.classList.contains('modal-backdrop')) closeDetail();
       });
       document.addEventListener('keydown', function (e) {

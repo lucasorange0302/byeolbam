@@ -2549,9 +2549,16 @@
      · prefers-reduced-motion 이면 움직이지 않고, 버튼과 겹치지 않는 자리에 서 있습니다.
      ====================================================================== */
   var CF = null;
-  var CFM = { x: 0, y: 0, vx: 16, vy: -9, rot: 0, spin: 7, raf: 0, last: 0, chk: 0, inited: false, over: false, overT: 0, clearT: 0 };
+  var CFM = { x: 0, y: 0, vx: 16, vy: -9, rot: 0, spin: 7, raf: 0, last: 0, chk: 0, inited: false, over: false, overT: 0, clearT: 0,
+    tx: [], txAt: 0, tOver: false };
   var CF_KEY = 'bw.cookie.hidden.v1';
   var CF_SEL = 'button, a, input, select, textarea, [role="button"]';
+  /* v3.127 — 제목 상자. v3.126까지 쿠키는 버튼·입력칸만 피했기 때문에 화면 위쪽의
+     큰 제목(히어로 「대한민국 어디서든, 오늘 밤 하늘을 10초 만에.」) 위를 지나며
+     글자를 가리는 순간이 있었습니다. 제목만 벽으로 세웁니다 —
+     문단·카드 글까지 모두 벽으로 두면 좁은 화면에서 쿠키가 버튼·입력칸이 몰린 띠에
+     갇혀 그 위에서만 떠다니게 되어(실측: 12초 동안 이동 7px·흐림 100%), 오히려 더 가립니다. */
+  var CF_TEXT_SEL = 'h1,h2';
 
   function cfHidden() { try { return localStorage.getItem(CF_KEY) === '1'; } catch (e) { return false; } }
   function cfSetHidden(hide, quiet) {
@@ -2628,6 +2635,80 @@
     }
     return out;
   }
+  /* 지금 화면에서 읽어야 하는 글자 상자(제목·문단·목록) — 쿠키가 비켜 지나갈 자리입니다. */
+  function cfTextBoxes() {
+    var out = [], els = document.querySelectorAll(CF_TEXT_SEL), W = window.innerWidth || 0, H = window.innerHeight || 0;
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (!e || (CF && CF.contains(e))) continue;
+      var cs;
+      try { cs = getComputedStyle(e); } catch (err) { continue; }
+      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
+      if (e.closest && e.closest('[hidden]')) continue;
+      var t = (e.textContent || '').trim();
+      if (!t) continue;
+      var r = e.getBoundingClientRect();
+      if (r.width < 20 || r.height < 8) continue;
+      if (r.right <= 0 || r.left >= W || r.bottom <= 0 || r.top >= H) continue;
+      out.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+    }
+    return out;
+  }
+  function cfRefreshText(now, force) {
+    if (!force && now - CFM.txAt < 240) return;
+    CFM.txAt = now;
+    CFM.tx = cfTextBoxes();
+  }
+  /* 글자 상자에 닿으면 가장 얕게 겹친 축으로 밀어내고 그 축의 속도만 뒤집습니다.
+     한 프레임에 최대 2px — 14~20px/s로 움직이는 쿠키가 벽에 닿는 순간은 0.4px 남짓이라
+     실제로는 미끄러지듯 옆으로 흐르고, 자리 이동·스크롤로 깊이 들어간 경우에만 천천히 빠져나옵니다. */
+  function cfSlideText(instant) {
+    if (!CF) return;
+    var tx = CFM.tx || [];
+    if (!tx.length) return;
+    var sz = cfSize(), m = 6, W = window.innerWidth || 0, H = window.innerHeight || 0;
+    for (var pass = 0; pass < 2; pass++) {
+      var moved = false;
+      for (var i = 0; i < tx.length; i++) {
+        var b = tx[i];
+        if (CFM.x + sz.w + m <= b.left || CFM.x - m >= b.right ||
+            CFM.y + sz.h + m <= b.top || CFM.y - m >= b.bottom) continue;
+        /* 제목 상자는 화면 폭을 거의 다 씁니다 — 좌우로 비켜설 자리가 없으면 위아래로 빠져나갑니다.
+           (좌우로만 밀면 화면 끝에 걸려 제목 위에 그대로 붙어 있게 됩니다. 실측으로 확인) */
+        var esc = [];
+        if (b.left - m - sz.w >= 0) esc.push({ d: (CFM.x + sz.w) - (b.left - m), ax: 'L' });
+        if (b.right + m + sz.w <= W) esc.push({ d: (b.right + m) - CFM.x, ax: 'R' });
+        if (b.top - m - sz.h >= 0) esc.push({ d: (CFM.y + sz.h) - (b.top - m), ax: 'T' });
+        if (b.bottom + m + sz.h <= H) esc.push({ d: (b.bottom + m) - CFM.y, ax: 'B' });
+        if (!esc.length) continue;               /* 어느 쪽으로도 못 비켜서면(화면을 덮는 상자) 그대로 둡니다 */
+        esc.sort(function (p, q) { return p.d - q.d; });
+        var min = instant ? esc[0].d : Math.min(esc[0].d, 2), ax = esc[0].ax;
+        if (ax === 'L') { CFM.x -= min; if (CFM.vx > 0) CFM.vx = -Math.abs(CFM.vx); }
+        else if (ax === 'R') { CFM.x += min; if (CFM.vx < 0) CFM.vx = Math.abs(CFM.vx); }
+        else if (ax === 'T') { CFM.y -= min; if (CFM.vy > 0) CFM.vy = -Math.abs(CFM.vy); }
+        else { CFM.y += min; if (CFM.vy < 0) CFM.vy = Math.abs(CFM.vy); }
+        moved = true;
+      }
+      /* 밀어낸 자리가 화면 밖으로 나가지 않게 */
+      if (CFM.x < 0) { CFM.x = 0; CFM.vx = Math.abs(CFM.vx); }
+      if (CFM.x > W - sz.w) { CFM.x = Math.max(0, W - sz.w); CFM.vx = -Math.abs(CFM.vx); }
+      if (CFM.y < 0) { CFM.y = 0; CFM.vy = Math.abs(CFM.vy); }
+      if (CFM.y > H - sz.h) { CFM.y = Math.max(0, H - sz.h); CFM.vy = -Math.abs(CFM.vy); }
+      if (!moved) break;
+    }
+  }
+  /* 지금 글자 위에 걸쳐 있나 — 걸친 동안만 살짝 옅게(설계: 완전히 사라지지 않음) */
+  function cfCheckText() {
+    if (!CF) return;
+    var sz = cfSize(), over = false;
+    var box = { left: CFM.x, top: CFM.y, right: CFM.x + sz.w, bottom: CFM.y + sz.h };
+    var tx = CFM.tx || [];
+    for (var i = 0; i < tx.length; i++) { if (cfHit(box, tx[i], 0)) { over = true; break; } }
+    if (over !== CFM.tOver) {
+      CFM.tOver = over;
+      CF.classList.toggle('is-text', over);
+    }
+  }
   function cfHit(a, b, m) {
     return !(a.right + m <= b.left || a.left - m >= b.right || a.bottom + m <= b.top || a.top - m >= b.bottom);
   }
@@ -2636,9 +2717,9 @@
     for (var i = 0; i < blocks.length; i++) if (cfHit(box, blocks[i], m == null ? 8 : m)) return false;
     return true;
   }
-  /* 처음 자리 — 버튼과 겹치지 않는 가장자리 높이를 고릅니다(움직이지 않는 설정·시작점). */
+  /* 처음 자리 — 버튼·글자와 겹치지 않는 가장자리 높이를 고릅니다(움직이지 않는 설정·시작점). */
   function cfFindFree() {
-    var b = cfBounds(), blocks = cfBlocks();
+    var b = cfBounds(), blocks = cfBlocks().concat(cfTextBoxes());
     var sides = Math.random() < 0.5 ? ['left', 'right'] : ['right', 'left'];
     var ys = [];
     var prefA = Math.round(b.top + (b.bottom - b.top) * 0.25);
@@ -2722,8 +2803,10 @@
     if (CFM.y <= b.top) { CFM.y = b.top; CFM.vy = Math.abs(CFM.vy); cfNudge(); }
     else if (CFM.y >= b.bottom) { CFM.y = b.bottom; CFM.vy = -Math.abs(CFM.vy); cfNudge(); }
     CFM.rot += CFM.spin * dt;
+    cfRefreshText(now);
+    cfSlideText();
     cfApplyPos();
-    if (now - CFM.chk > 180) { CFM.chk = now; cfCheckOver(); }
+    if (now - CFM.chk > 180) { CFM.chk = now; cfCheckOver(); cfCheckText(); }
     cfKick();
   }
   function cfKick() {
@@ -2738,6 +2821,7 @@
   }
   function cfStart(rebirth) {
     if (!CF) return;
+    if (CFM.fixT) { clearInterval(CFM.fixT); CFM.fixT = 0; }
     CFM.inited = true;
     CFM.x = 0; CFM.y = 0;
     CF.style.left = '0px';
@@ -2758,9 +2842,27 @@
     CFM.spin = (Math.random() < 0.5 ? -1 : 1) * (5 + Math.random() * 6);
     CFM.over = false; CFM.overT = 0; CFM.clearT = 0;
     CF.classList.remove('is-over');
+    cfRefreshText(0, true);
+    cfSlideText();
     cfApplyPos();
+    cfCheckText();
     if (cfReduced()) {                            /* 움직임 최소화 — 제자리에 둡니다 */
+      /* v3.127 — 제자리에 두는 설정에서도 제목과 겹치지 않아야 합니다.
+         (처음 그릴 때 제목이 아직 없을 수 있어, 곧바로 한 번 + 0.9초마다 자리를 다시 맞춥니다) */
+      cfRefreshText(0, true);
+      cfSlideText(true);
+      cfApplyPos();
       cfCheckOver();
+      cfCheckText();
+      if (!CFM.fixT) {
+        CFM.fixT = setInterval(function () {
+          if (!CF || cfHidden()) return;
+          cfRefreshText(0, true);
+          cfSlideText(true);
+          cfApplyPos();
+          cfCheckText();
+        }, 900);
+      }
       return;
     }
     cfKick();
@@ -2842,12 +2944,15 @@
         over: !!(CF && CF.classList.contains('is-over')),
         x: Math.round(CFM.x), y: Math.round(CFM.y),
         vx: +CFM.vx.toFixed(2), vy: +CFM.vy.toFixed(2), rot: +CFM.rot.toFixed(1),
+        textOver: !!CFM.tOver, texts: (CFM.tx || []).length,
         w: b ? Math.round(b.width) : 0, h: b ? Math.round(b.height) : 0,
         rect: b ? { left: Math.round(b.left), top: Math.round(b.top), right: Math.round(b.right), bottom: Math.round(b.bottom) } : null,
         bounds: cfBounds()
       };
     },
     setCookieFloatHidden: function (h) { cfSetHidden(!!h); },
+    /* v3.127 — 검증용: 지금 화면의 글자 상자(쿠키가 비켜 지나갈 자리) */
+    cookieTextBoxes: function () { return cfTextBoxes(); },
     moveCookieFloat: function (x, y) { CFM.x = Number(x) || 0; CFM.y = Number(y) || 0; cfApplyPos(); cfCheckOver(); },
     /* v3.122 — 통합 도감 쪽에 넘기는 문 — 목록 데이터·상세 카드·사진 미리 받기. */
     catalogAllRows: function () { return C2.rows; },
