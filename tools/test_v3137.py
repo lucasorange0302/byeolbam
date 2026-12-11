@@ -132,8 +132,12 @@ def files():
     pat = re.search(r"const APP_PATCH = '(\d+)';", _app).group(1)
     ok('A1 앱 판 ≥ v3.137 (APP_PATCH ≥ 47)', int(pat) >= 47, [CUR, pat])
     ok('A2 sw VERSION ≥ 2026-12-11.9', SW_VER >= '2026-12-11.9', SW_VER)
-    ok('A3 네 판 모두 v3.137 표기',
-       all(('PARALLAX ' + CUR) in (ROOT / f).read_text(encoding='utf-8')
+    # v3.138 도구 수정 — 판은 배포마다 올라가므로 「이번 판 이상」으로 봅니다.
+    def _ver_ge(txt, base=137):
+        m = re.findall(r'PARALLAX v3\.(\d+)', txt)
+        return bool(m) and max(int(x) for x in m) >= base
+    ok('A3 네 판 모두 v3.137 이상 표기',
+       all(_ver_ge((ROOT / f).read_text(encoding='utf-8'))
            for f in ('index.html', 'mobile.html', 'desktop.html', '패럴랙스지도.html')), CUR)
     ok('A4 app.js — 관측 지수 한 곳(nightCore·nightScoreAt)·명소 34곳 점수·공개 API',
        'function nightCore(' in _app and 'function nightScoreAt(' in _app
@@ -155,8 +159,9 @@ def files():
     ok('A8 공지사항 — %d회 · 맨 위 v%s' % (len(nd['items']), nd['items'][0]['v']),
        nd['items'][0]['v'] >= '3.137' and len(nd['items']) >= 108, nd['items'][0].get('title'))
     readme = (ROOT / 'README.md').read_text(encoding='utf-8')
-    ok('A9 README 맨 위 절이 v3.137', readme.lstrip().startswith('## ') and 'v3.137' in readme[:700],
-       readme[:90])
+    _top = re.search(r'v3\.(\d+)', readme[:700])
+    ok('A9 README 맨 위 절이 v3.137 이상', readme.lstrip().startswith('## ') and _top
+       and int(_top.group(1)) >= 137, readme[:90])
 
 
 # ------------------------------------------------------------------ B D-Day

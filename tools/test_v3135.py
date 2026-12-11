@@ -160,7 +160,8 @@ def calendar(br):
     pair = pg.evaluate("""() => {
       const out = [];
       ['2026-12-01', '2026-12-12', '2026-12-23'].forEach(d => {
-        OneulBam.setViewDate(d, '22:00');
+        // v3.138 도구 수정 — 시각을 고르면 그 한 시간 지수를 세므로, 밤 지수를 견주려면 시각을 비웁니다
+        OneulBam.setViewDate(d, '');
         const c = OneulBam.computeNight();
         const raw = window.Astro.observingScore(c.phase.illum, OneulBam.state.site.bortle,
           c.darkHours, c.cloud, c.rain, c.moonlessH);

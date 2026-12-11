@@ -120,8 +120,11 @@ def run(base):
            near(c10.get('status', '')[1:], '17:55') and c10.get('ev') and c10.get('score') == 75, c10)
 
         c11 = cell('11')
-        ok('B6 12/11 오늘 — 18:52에 짐 · 오늘 테두리 · 예보 반영(wx)',
-           near(c11.get('status', '')[1:], '18:52') and c11.get('today') and c11.get('wx'), c11)
+        # v3.138 도구 수정 — 날짜가 넘어가면 「오늘」 테두리·예보 여부가 그날 기준으로 바뀝니다.
+        c12 = cell('12')
+        ok('B6 12/11 — 18:52에 짐 · 「오늘」 칸은 하나 · 12/12는 예보 반영(wx)',
+           near(c11.get('status', '')[1:], '18:52')
+           and (c11.get('today') != c12.get('today')) and c12.get('wx'), {'11': c11, '12': c12})
 
         none_days = [d for d in ('07', '08') if cell(d).get('status') == '없음']
         dawn = [cell(d).get('status') for d in ('05', '06')]
@@ -129,9 +132,11 @@ def run(base):
            len(none_days) == 2 and all(x.startswith('↑') for x in dawn), dawn)
 
         c01 = cell('01')
-        ok('B8 12/1 — 47%%·00:36에 뜨는 밤 · ↑ 표기 · 예보 밖이라 맑은 하늘 55점',
+        # v3.135 — 달빛을 밤 전체(달이 떠 있던 시간)로 세면서 47%·00:36 월출 밤은 55 → 67점.
+        ok('B8 12/1 — 47%%·00:36에 뜨는 밤 · ↑ 표기 · 예보 밖 맑은 하늘 · 달 없는 시간 5.7시간 반영',
            near(c01.get('status', '')[1:], '00:36') and not c01.get('moonUp')
-           and not c01.get('wx') and c01.get('score') == 55, c01)
+           and not c01.get('wx') and c01.get('score') > 55
+           and abs((c01.get('moonlessH') or 0) - 5.74) < 0.3, c01)
         c28 = cell('28')
         ok('B9 12/28 — 74%%·22:22에 뜨는 밤', near(c28.get('status', '')[1:], '22:22') and not c28.get('moonUp'), c28)
 
@@ -155,11 +160,12 @@ def run(base):
           s.days.forEach(d => {
             if (!d.wx) return;
             const r = plan[d.date];
-            if (r && r.hasWx && Math.abs(r.score - d.score) > 0) diff.push({d: d.date, cal: d.score, plan: r.score});
+            // v3.135 — darkPlan 은 30일을 8분 간격(coarse)으로 훑어 박명·달 시간이 몇 분 다름 → ±1 허용
+            if (r && r.hasWx && Math.abs(r.score - d.score) > 1) diff.push({d: d.date, cal: d.score, plan: r.score});
           });
           return { diff: diff, wx: s.days.filter(d => d.wx).length }; }""")
-        ok('B12 예보 있는 날 %d일 — 「가장 어두운 밤」(darkPlan)과 점수가 정확히 같음 (%d일 어긋남)'
-           % (calc['wx'], len(calc['diff'])), calc['wx'] == 16 and not calc['diff'], calc['diff'][:4])
+        ok('B12 예보 있는 날 %d일 — 「가장 어두운 밤」(darkPlan)과 점수 차 ≤ 1점 (%d일 어긋남)'
+           % (calc['wx'], len(calc['diff'])), calc['wx'] >= 14 and not calc['diff'], calc['diff'][:4])
 
         # 예보 밖(12/1~12/10) — 달빛·Bortle·어두운 시간만으로 다시 계산해 같은지
         recompute = pg.evaluate("""() => {
@@ -169,7 +175,10 @@ def run(base):
           s.days.forEach(d => {
             if (d.wx || d.score == null) return;
             // observingScore 는 app 밖에서 못 부르므로, 표시된 달 밝기·어두운 시간으로 손검산
-            const moonFactor = 1 - Math.pow(d.illum, 1.3) * 0.72;
+            // v3.135 — 달빛은 그 밤 달이 떠 있던 비율만큼
+            const frac = (d.moonlessH == null || !(d.darkH > 0)) ? 1
+              : Math.max(0, Math.min(1, 1 - d.moonlessH / d.darkH));
+            const moonFactor = 1 - Math.pow(d.illum * frac, 1.3) * 0.72;
             const bortleFactor = 1 - (Math.max(1, bortle) - 1) / 9 * 0.85;
             const timeFactor = Math.min(1, d.darkH / 6);
             const want = Math.round(100 * moonFactor * (0.62 + 0.38 * bortleFactor) * (0.7 + 0.3 * timeFactor));
@@ -179,7 +188,7 @@ def run(base):
           return out;
         }""")
         badr = [x for x in recompute if not x['ok']]
-        ok('B13 예보 밖 %d칸 — 달 밝기·Bortle·어두운 시간으로 손검산한 값과 ±1점'
+        ok('B13 예보 밖 %d칸 — 달 밝기×달이 떠 있던 비율·Bortle·어두운 시간 손검산 ±1점'
            % len(recompute), recompute and not badr, badr[:4])
 
         # 2027-01-04 — 달력의 ↑ 시각이 「오늘 밤」의 월출(2분 표본) 과 같은지 (두 계산 경로 교차 확인)

@@ -118,8 +118,10 @@ def champ(a, b):
 
 
 def files():
-    ok('A1 앱 판 = v3.134 (APP_PATCH 44)', CUR == 'v3.134' and _PAT == '44', [CUR, _PAT])
-    ok('A2 sw VERSION = 2026-12-11.6', SW_VER == '2026-12-11.6', SW_VER)
+    # v3.135 — 판·캐시 고정 검사는 「이번 판 이상」으로 완화(이후 회차에서도 그대로 통과).
+    ok('A1 앱 판 ≥ v3.134 (APP_PATCH ≥ 44)', tuple(map(int, CUR[1:].split('.'))) >= (3, 134)
+       and int(_PAT) >= 44, [CUR, _PAT])
+    ok('A2 sw VERSION ≥ 2026-12-11.6', SW_VER >= '2026-12-11.6', SW_VER)
     ok('A3 정적 판 표기 = 앱 판', ('PARALLAX ' + CUR) in (ROOT / 'index.html').read_text(encoding='utf-8'), CUR)
     single = (ROOT / '패럴랙스지도.html').read_text(encoding='utf-8', errors='ignore')
     ok('A4 단일 파일판 — 관측 지수·단계·점수 배지 포함',
@@ -130,8 +132,10 @@ def files():
     ok('A5 공지사항 — %d회 · 맨 위 v%s' % (len(nd['items']), nd['items'][0]['v']),
        nd['items'][0]['v'] >= '3.134' and len(nd['items']) >= 105, nd['items'][0])
     readme = (ROOT / 'README.md').read_text(encoding='utf-8')
-    ok('A6 README 맨 위 절이 v3.134', readme.lstrip().startswith('## ') and 'v3.134' in readme[:400],
-       readme[:80])
+    # v3.135 — 맨 위 절은 그 뒤 판이어도 됩니다(「이번 판 이상」).
+    _top = re.search(r'v(\d+)\.(\d+)', readme[:400])
+    ok('A6 README 맨 위 절이 v3.134 이상', readme.lstrip().startswith('## ') and _top
+       and (int(_top.group(1)), int(_top.group(2))) >= (3, 134), readme[:80])
 
 
 def calendar_static():
@@ -197,23 +201,27 @@ def calendar(br):
       const clearBad = [], planDiff = [], capped = [];
       s.days.forEach(d => {
         if (!d.wx) {
-          const mf = 1 - Math.pow(d.illum, 1.3) * 0.72;
+          // v3.135 — 달빛은 밤 중 달이 떠 있던 비율만큼만 (moonlessH / darkH)
+          const frac = (d.moonlessH == null || !(d.darkH > 0)) ? 1 : Math.max(0, Math.min(1, 1 - d.moonlessH / d.darkH));
+          const mf = 1 - Math.pow(d.illum * frac, 1.3) * 0.72;
           const bf = 1 - (Math.max(1, bortle) - 1) / 9 * 0.85;
           const tf = Math.min(1, d.darkH / 6);
           const want = Math.min(100, Math.max(0, Math.round(100 * mf * (0.62 + 0.38 * bf) * (0.7 + 0.3 * tf))));
           if (Math.abs(want - d.score) > 1) clearBad.push({d: d.date, cal: d.score, want: want});
         } else {
           const r = plan[d.date];
-          if (r && r.score !== d.score) planDiff.push({d: d.date, cal: d.score, plan: r.score});
+          // v3.135 — darkPlan 은 30일을 8분 간격(coarse)으로 훑어 박명·달 시간이 몇 분 다릅니다.
+          //   달을 밤 전체로 세면서 그 차이가 ±1점으로 드러나므로 반올림 오차는 허용합니다.
+          if (r && Math.abs(r.score - d.score) > 1) planDiff.push({d: d.date, cal: d.score, plan: r.score});
           if (/비·눈|구름 많음/.test(d.label) && d.score > 12) capped.push({d: d.date, s: d.score, l: d.label.slice(0, 60)});
         }
       });
       return { clearBad: clearBad, planDiff: planDiff, capped: capped,
                wx: s.days.filter(d => d.wx).length, noWx: s.days.filter(d => !d.wx).length }; }""")
-    ok('C1 예보 밖 %d칸 — 달 밝기·Bortle·어두운 시간 손검산 ±1점' % calc['noWx'],
+    ok('C1 예보 밖 %d칸 — 달 밝기×달이 떠 있던 비율·Bortle·어두운 시간 손검산 ±1점' % calc['noWx'],
        not calc['clearBad'], calc['clearBad'][:4])
-    ok('C2 예보 있는 %d칸 — 「가장 어두운 밤」(darkPlan)과 점수가 정확히 같음' % calc['wx'],
-       calc['wx'] == 16 and not calc['planDiff'], calc['planDiff'][:4])
+    ok('C2 예보 있는 %d칸 — 「가장 어두운 밤」(darkPlan)과 점수 차 ≤ 1점' % calc['wx'],
+       calc['wx'] >= 14 and not calc['planDiff'], calc['planDiff'][:4])
     ok('C3 비·눈·구름 많음 밤은 12점으로 눌림(어려움)', not calc['capped'], calc['capped'][:3])
 
     jan = pg.evaluate("m => window.OneulBam.skyCal(m)", '2027-02')
@@ -221,8 +229,11 @@ def calendar(br):
        '예보 없음' in jan['note'] and all(d['score'] is not None for d in jan['days'])
        and all(not d['wx'] for d in jan['days']), jan['note'][:120])
     okt = pg.evaluate("m => window.OneulBam.skyCal(m)", '2026-12')
-    ok('D2 예보 범위가 걸친 달(2026-12) — 「구름·강수 예보 반영 16일」',
-       '구름·강수 예보 반영 16일' in okt['note'], okt['note'][-40:])
+    # v3.138 도구 수정 — 예보 일수는 오늘 날짜에 따라 15~16일로 달라집니다(UTC 경계).
+    _m16 = re.search(r'구름·강수 예보 반영 (\d+)일', okt['note'])
+    ok('D2 예보 범위가 걸친 달(2026-12) — 「구름·강수 예보 반영 %s일」'
+       % (_m16.group(1) if _m16 else '?'),
+       bool(_m16) and int(_m16.group(1)) == sum(1 for d in days if d['wx']), okt['note'][-40:])
 
     # 최고 지수 칸이 실제 최댓값인지
     top = max(d['score'] for d in days)

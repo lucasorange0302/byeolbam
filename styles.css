@@ -2683,6 +2683,22 @@ body.red .score-tier.t1 { color: #b2918a; background: rgba(132, 88, 76, .1); bor
 .cc-dot.cc-rain-dot { background: linear-gradient(180deg, #a8c8ff, #4a78dc); }
 .cc-hint { color: var(--faint); }
 .cc-refresh { margin-left: 4px; }
+/* v3.138 — 발치를 「값」·「안내+버튼」 두 줄로 나눕니다(한 줄일 때 넓은 화면에서 겹쳤음) */
+.cc-foot-row { display: block; }
+.cc-foot-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; }
+.cc-foot-tools .cc-hint { line-height: 1.5; }
+
+/* v3.138 — 시각별 관측 지수 띠 (막대와 같은 13칸) */
+.cc-score-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 12px 0 5px; }
+.cc-score-title { font-size: .74rem; font-weight: 700; color: var(--muted); letter-spacing: .01em; }
+.cc-score-note { font-size: .66rem; color: var(--faint); }
+.cc-scores { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 3px; }
+.cc-sc {
+  display: grid; place-items: center; height: 21px; margin: 0; padding: 0; border-radius: 7px;
+  font-size: .64rem; font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.cc-sc.is-na { color: var(--faint); background: rgba(255, 255, 255, .035); border: 1px solid transparent; font-weight: 600; }
+.cc-sc.is-best { box-shadow: 0 0 0 1px var(--accent) inset; }
 /* 강수량 — 막대 위에 파란 기둥으로 겹쳐 그립니다 */
 .cc-bar { position: relative; }
 .cc-bar .cc-rain {
@@ -2775,6 +2791,7 @@ body.red .cp-target-ring, body.red .cp-cross { stroke: #ff8a5c; }
   .cat-tab { flex: 1 1 0; justify-content: center; padding: 9px 10px; font-size: .84rem; }
   .cc-bar { height: 78px; }
   .cc-col { gap: 2px; }
+  .cc-sc { height: 19px; font-size: .6rem; }
   .cc-val { font-size: .6rem; }
   .cc-h { font-size: .58rem; }
   .score-basis { max-width: none; }
@@ -2784,6 +2801,7 @@ body.red .cp-target-ring, body.red .cp-cross { stroke: #ff8a5c; }
   .more-menu { position: fixed; top: 88px; left: 8px; right: 8px; width: auto; max-height: calc(100dvh - 104px - 72px); z-index: 130; }
   .mi-txt small { display: none; }
   .cc-bar { height: 68px; }
+  .cc-sc { height: 18px; font-size: .58rem; }
   .cloud-legend { font-size: .66rem; gap: 4px 10px; }
   .catphoto.is-modal .cp-media { max-height: 34dvh; }
 }

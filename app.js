@@ -170,6 +170,99 @@
     return v;
   }
 
+  /* ----------------------------------------- 그 밤 한 시간의 관측 지수 (v3.138)
+     「시간별 구름양」 차트가 시각마다 지수를 적고, 「오늘 밤」 카드에서 시각을 고르면
+     그 값이 곧 그 시각의 지수입니다 — **같은 함수**로 세어 한 화면 안에서 숫자가 갈리지 않습니다.
+       · 달: 그 한 시간 중 달이 지평선 위에 있던 비율만큼만 (밤 전체 비율이 아니라)
+       · 구름·강수: 그 시각 값
+       · 어두운 시간: 그 밤 전체의 길이(밤의 길이는 시각마다 달라지지 않으므로)
+       · 어두운 시간과 겹치지 않는 시각(낮·박명)은 지수를 내지 않습니다(score = null).
+     시각은 18~30시(30 = 다음 날 06시)로 셉니다 — 차트의 13칸과 같은 번호입니다. */
+  function nightHourAbs(h) { return h < 12 ? h + 24 : h; }
+
+  function nightHourCore(mi, absHour, lat, lon, bortle, dstr) {
+    const h = ((Math.round(absHour) % 24) + 24) % 24;
+    const day = absHour >= 24 ? addDays(dstr, 1) : dstr;
+    const start = A.jdFromDate(A.localToDate(day, (h < 10 ? '0' : '') + h + ':00'));
+    const end = start + 1 / 24;
+    const out = { abs: absHour, hour: h, score: null, tier: '', tierName: '',
+      cloud: null, rain: null, wet: false, bad: false, darkIn: 0, moonless: null, moon: '' };
+    if (mi.duskJd == null || mi.dawnJd == null || !(mi.darkH > 0)) return out;
+    /* 그 한 시간과 그 밤의 어두운 시간이 겹치는 구간 */
+    const s = Math.max(start, mi.duskJd), e = Math.min(end, mi.dawnJd);
+    const darkIn = Math.max(0, (e - s) * 24);
+    out.darkIn = darkIn;
+    /* 그 한 시간의 절반도 어둡지 않은 시각(박명·낮)은 지수를 내지 않습니다 —
+       박명 하늘을 어두운 밤과 같은 점수로 적으면 「언제 나갈까」를 잘못 알려 줍니다. */
+    if (darkIn < 0.5) return out;
+    const up = Math.max(0, Math.min(darkIn, A.moonUpHours(lat, lon, s, e)));
+    out.moonless = Math.max(0, darkIn - up);
+    out.moon = up >= darkIn - 0.02 ? 'up' : up <= 0.02 ? 'down' : 'part';
+    const wx = (window.SkyWeather && SkyWeather.cached) ? SkyWeather.cached(lat, lon, dstr) : null;
+    if (wx && wx.status === 'ok') {
+      out.cloud = SkyWeather.cloudFor(wx, { hour: h });
+      out.rain = SkyWeather.precipFor(wx, { hour: h });
+    }
+    let score = A.observingScore(mi.illum, bortle, mi.darkH, out.cloud, out.rain, out.moonless);
+    /* 달력·D-Day·명소와 같은 눌림 — 비·눈이 오거나 구름이 60% 이상인 한 시간은 12점 */
+    const mm = out.rain ? (Number(out.rain.mmMax) || 0) : 0;
+    const prob = out.rain ? (Number(out.rain.prob) || 0) : 0;
+    out.wet = out.cloud != null && (mm > DARK.wetMm || prob >= DARK.wetProb);
+    out.bad = out.cloud != null && (out.wet || out.cloud >= DARK.badCloud);
+    if (out.bad) score = Math.min(score, 12);
+    out.score = score;
+    const t = skcTier(score);
+    out.tier = t.key; out.tierName = t.name;
+    return out;
+  }
+
+  /* 차트 13칸(18~30시)의 지수 — 그 밤·그 관측지로 한 번만 세고 다시 씁니다.
+     (달 고도를 5분 간격으로 보므로 시각마다 다시 세면 가볍지 않습니다) */
+  const HOUR_SERIES = { key: '', list: [] };
+  function nightHourSeries(dstr, lat, lon, bortle) {
+    const mi = skcMoonInfo(dstr, lat, lon);
+    const wx = (window.SkyWeather && SkyWeather.cached) ? SkyWeather.cached(lat, lon, dstr) : null;
+    const key = [dstr, Number(lat).toFixed(3), Number(lon).toFixed(3), bortle,
+      mi.duskJd == null ? '-' : mi.duskJd.toFixed(6),
+      mi.dawnJd == null ? '-' : mi.dawnJd.toFixed(6),
+      wx && wx.status === 'ok' ? wx.fetchedAt : 0].join('|');
+    if (HOUR_SERIES.key === key) return HOUR_SERIES.list;
+    const list = [];
+    for (let a = 18; a <= 30; a++) list.push(nightHourCore(mi, a, lat, lon, bortle, dstr));
+    HOUR_SERIES.key = key;
+    HOUR_SERIES.list = list;
+    return list;
+  }
+
+  /** 시간별 지수에서 가장 좋은 구간(연속 1~3시간) — 차트의 추천 한 줄이 씁니다. */
+  function bestScoreWindow(list) {
+    const idx = [];
+    (list || []).forEach(function (x, i) { if (x && x.score != null) idx.push(i); });
+    if (!idx.length) return null;
+    const vals = idx.map(function (i) { return list[i].score; });
+    const mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+    const meanAll = vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
+    let best = null;
+    for (let len = 1; len <= 3; len++) {
+      for (let k = 0; k + len <= idx.length; k++) {
+        let run = true;
+        for (let j = 1; j < len; j++) if (idx[k + j] !== idx[k + j - 1] + 1) { run = false; break; }
+        if (!run) continue;
+        const part = idx.slice(k, k + len).map(function (i) { return list[i].score; });
+        const m = part.reduce(function (a, b) { return a + b; }, 0) / part.length;
+        if (!best || m > best.mean + 0.01 || (Math.abs(m - best.mean) <= 0.01 && len > best.len)) {
+          best = { from: idx[k], to: idx[k + len - 1], mean: m, len: len };
+        }
+      }
+    }
+    best.fromAbs = list[best.from].abs;
+    best.toAbs = list[best.to].abs;
+    best.flat = (mx - mn) <= 3 && idx.length >= 4;   // 밤새 비슷하면 「어느 때든」이라고 적습니다
+    best.meanAll = meanAll;
+    best.min = mn; best.max = mx; best.count = idx.length;
+    return best;
+  }
+
   function computeNight() {
     const lat = state.site.lat, lon = state.site.lon;
     const night = A.scanDay(lat, lon, state.dateStr);
@@ -207,15 +300,25 @@
       if (!rain) rain = rainAt;
     }
     const moonlessH = moonlessHours(lat, lon, darkStart, darkEnd, darkHours);
-    const score = A.observingScore(phase.illum, state.site.bortle, darkHours, cloud, rain, moonlessH);
+    /* v3.138 — 시각을 골랐으면(시각 칸·타임머신) 그 **한 시간**만 따로 셉니다.
+       달도 그 시간 기준이고(밤 전체 비율이 아니라), 시간별 차트의 그 칸과 **같은 함수·같은 값**입니다.
+       구름 예보가 없으면(cloudAt == null) 예전처럼 밤 전체 기준으로 둡니다 — 화면 라벨도 그때와 같습니다. */
+    const picked = !!(state.timeStr || state.simJd != null) && cloudAt != null;
+    const hcPick = picked
+      ? nightHourCore(skcMoonInfo(state.dateStr, lat, lon), nightHourAbs(selectedHour()),
+        lat, lon, state.site.bortle, state.dateStr)
+      : null;
+    const useHour = !!(hcPick && hcPick.score != null);
+    let score = useHour ? hcPick.score
+      : A.observingScore(phase.illum, state.site.bortle, darkHours, cloud, rain, moonlessH);
     /* v3.137 — 달력 칸·D-Day 카드·명소 카드와 **같은 눌림**을 씁니다.
        비·눈이 오거나 구름이 60% 이상이면 사실상 관측 불가라 12점으로 누르는 규칙이
        달력(darkPlan)에만 있어, v3.136까지는 같은 밤을 오늘 밤 카드(18점)와 달력 칸(12점)이
        다르게 적었습니다. 한 곳(여기)에서 같은 재료로 같은 값을 냅니다. */
     const rmm = rain ? (Number(rain.mm) || 0) : 0;
     const rprob = rain ? (Number(rain.prob) || 0) : 0;
-    const wet = cloud != null && (rmm > DARK.wetMm || rprob >= DARK.wetProb);
-    const bad = cloud != null && (wet || cloud >= DARK.badCloud);
+    const wet = useHour ? hcPick.wet : (cloud != null && (rmm > DARK.wetMm || rprob >= DARK.wetProb));
+    const bad = useHour ? hcPick.bad : (cloud != null && (wet || cloud >= DARK.badCloud));
     const scoreFinal = bad ? Math.min(score, 12) : score;
     /* v3.137 — 이 지수가 **어느 시간대**로 셈했는지 함께 돌려줍니다.
        시각을 고르면(시각 칸·타임머신) 그 시각 1시간으로, 아니면 그 밤(어두운 시간) 평균으로 셌습니다.
@@ -226,7 +329,7 @@
       night: night, jd: jd, sun: sun, sunHor: sunHor, moonPos: moonP, moonHor: moonH,
       phase: phase, planets: planets, darkStart: darkStart, darkEnd: darkEnd,
       darkHours: darkHours, moonlessH: moonlessH, score: scoreFinal, scoreRaw: score,
-      wet: wet, bad: bad,
+      wet: wet, bad: bad, hourScore: useHour ? hcPick : null,
       basisHour: basisHour, lst: A.lstHours(jd, lon),
       wx: wx, cloud: cloud, cloudAt: cloudAt, rain: rain, rainAt: rainAt
     };
@@ -596,8 +699,7 @@
       return;
     }
 
-    const best = SkyWeather.bestWindow(wx);
-    const showBest = !!best && best.hours < wx.series.length;
+    const cloudBest = SkyWeather.bestWindow(wx);
     const avg = SkyWeather.cloudFor(wx, { startH: win.start, endH: win.end });
     const rainAgg = SkyWeather.precipFor(wx, { startH: win.start, endH: win.end });
     /* v3.137 — 지수·구름 칸과 **같은 기준**을 씁니다. 시각을 골랐으면 그 시각 1시간,
@@ -606,8 +708,18 @@
     const bWord = bHour == null ? '밤 평균' : hh(bHour) + '시';
     const shownCloud = (c && c.cloud != null) ? c.cloud : avg;
     const shownRain = (c && c.rain) ? c.rain : rainAgg;
+    /* v3.138 — 막대와 같은 13칸(18~30시)의 관측 지수. 시각마다 달·구름이 달라지므로
+       「언제 나가면 좋은가」를 이 한 줄이 답합니다. 지수를 낼 수 없는 시각(박명·낮)은 「–」. */
+    const hours = nightHourSeries(state.dateStr, state.site.lat, state.site.lon, state.site.bortle);
+    const scoreBest = bestScoreWindow(hours);
+    const showScore = !!scoreBest;
+    /* 차트에서 밝게 표시할 구간 — 지수가 밤새 비슷하면(flat) 임의의 구간을 고르지 않습니다. */
+    const hiFrom = showScore ? (scoreBest.flat ? null : scoreBest.fromAbs)
+      : (cloudBest && cloudBest.hours < wx.series.length ? cloudBest.from : null);
+    const hiTo = showScore ? (scoreBest.flat ? null : scoreBest.toAbs)
+      : (cloudBest && cloudBest.hours < wx.series.length ? cloudBest.to : null);
     let html = '<div class="cc-cols">';
-    wx.series.forEach(function (s) {
+    wx.series.forEach(function (s, i) {
       const v = s.cloud == null ? null : Math.round(s.cloud);
       const mm = s.mm == null ? 0 : s.mm;
       const prob = s.prob == null ? null : s.prob;
@@ -619,13 +731,18 @@
       else if (v <= 85) cls += ' is-many';
       else cls += ' is-over';
       if (wet) cls += ' is-wet';
-      if (showBest && s.abs >= best.from && s.abs <= best.to) cls += ' is-best';
+      if (hiFrom != null && s.abs >= hiFrom && s.abs <= hiTo) cls += ' is-best';
       if (s.hour === 0) cls += ' is-midnight';
       const hPct = v == null ? 0 : Math.max(3, v);
       const rainPct = mm > 0 ? Math.min(100, 12 + mm * 18) : 0;
+      const hs = hours[i];
+      const st = (hs && hs.score != null)
+        ? ' · 관측 지수 ' + hs.score + '점(' + hs.tierName + ')' +
+          (hs.moon === 'down' ? ' · 달 없음' : hs.moon === 'up' ? ' · 달 떠 있음' : ' · 달 일부 떠 있음')
+        : '';
       const tip = hh(s.hour) + '시 · 구름 ' + (v == null ? '정보 없음' : v + '%') +
         (prob != null ? ' · 강수확률 ' + Math.round(prob) + '%' : '') +
-        (mm > 0 ? ' · 강수량 ' + nf(mm, 1) + 'mm' : '');
+        (mm > 0 ? ' · 강수량 ' + nf(mm, 1) + 'mm' : '') + st;
       html += '<div class="' + cls + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' +
         '<span class="cc-val">' + (v == null ? '–' : v) + '</span>' +
         '<div class="cc-bar"><i style="height:' + hPct + '%"></i>' +
@@ -634,6 +751,26 @@
         '</div>';
     });
     html += '</div>';
+
+    /* 시각별 관측 지수 띠 — 막대 아래 같은 13칸. 색은 달력·D-Day·명소와 같은 네 단계입니다. */
+    if (showScore) {
+      let strip = '<div class="cc-score-head"><span class="cc-score-title">시각별 관측 지수</span> ' +
+        '<span class="cc-score-note">구름·달·Bortle 반영</span></div><div class="cc-scores">';
+      hours.forEach(function (x) {
+        const on = hiFrom != null && x.abs >= hiFrom && x.abs <= hiTo;
+        const tip = hh(x.hour) + '시 ' + (x.score == null
+          ? '아직 밝아서(박명·낮) 그 한 시간의 절반이 어둡지 않아 관측 지수를 내지 않습니다'
+          : '관측 지수 ' + x.score + '점(' + x.tierName + ')' +
+            (x.cloud == null ? ' · 구름 정보 없음' : ' · 구름 ' + Math.round(x.cloud) + '%') +
+            (x.moon === 'down' ? ' · 달 없음' : x.moon === 'up' ? ' · 달 떠 있음' : ' · 달 일부 떠 있음'));
+        strip += '<span class="cc-sc' + (x.score == null ? ' is-na' : ' score-tier ' + x.tier) +
+          (on ? ' is-best' : '') + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' +
+          (x.score == null ? '–' : x.score) + '</span>';
+      });
+      strip += '</div>';
+      html += strip;
+    }
+
     const wetSlots = wx.series.filter(function (s) { return (s.mm || 0) > 0 || (s.prob || 0) >= 60; });
     if (wetSlots.length) {
       html += '<p class="cc-rainline">☔ 비·눈 예보 ' + wetSlots.map(function (s) {
@@ -645,15 +782,33 @@
         (bHour == null && rainAgg && rainAgg.prob != null
           ? ' · 밤 평균 강수확률 ' + Math.round(rainAgg.prob) + '%' : '') + '</p>';
     }
-    if (showBest && best) {
-      html += '<p class="cc-recommend">🎯 가장 맑은 관측 시간 <b>' +
-        (best.from === best.to ? hh(best.from) + '시' : hh(best.from) + '시 – ' + hh(best.to) + '시') + '</b>' +
-        '<span>평균 구름 ' + Math.round(best.mean) + '%</span></p>';
-    } else if (best) {
-      const firstH = wx.series.length ? wx.series[0].hour : 18;
-      const lastH = wx.series.length ? wx.series[wx.series.length - 1].hour : 6;
-      html += '<p class="cc-recommend">🌙 밤새 구름이 적습니다 <b>' + hh(firstH) + '시 – ' + hh(lastH) + '시</b>' +
-        '<span>평균 구름 ' + Math.round(best.mean) + '%</span></p>';
+    /* v3.138 — 추천 한 줄도 구름만이 아니라 **관측 지수**로 고릅니다(달·Bortle 까지 섬). */
+    if (showScore) {
+      const winTxt = scoreBest.fromAbs === scoreBest.toAbs
+        ? hh(scoreBest.fromAbs) + '시' : hh(scoreBest.fromAbs) + '시 – ' + hh(scoreBest.toAbs) + '시';
+      const mean = Math.round(scoreBest.mean);
+      const tierName = skcTier(mean).name;
+      if (scoreBest.flat) {
+        html += '<p class="cc-recommend">🌙 밤새 관측 지수가 비슷합니다 <b>' + scoreBest.min + '~' + scoreBest.max + '점</b>' +
+          '<span>' + skcTier(Math.round(scoreBest.meanAll)).name + ' · 어느 시각이든 비슷합니다</span></p>';
+      } else {
+        const cw = hours.filter(function (x) { return x.score != null && x.abs >= scoreBest.fromAbs && x.abs <= scoreBest.toAbs && x.cloud != null; });
+        const cmean = cw.length ? Math.round(cw.reduce(function (a, x) { return a + x.cloud; }, 0) / cw.length) : null;
+        html += '<p class="cc-recommend">🎯 가장 좋은 관측 시간 <b>' + winTxt + '</b> ' +
+          '<span>지수 ' + mean + '점 · ' + tierName + (cmean == null ? '' : ' · 구름 ' + cmean + '%') + '</span></p>';
+      }
+    } else if (cloudBest) {
+      const showBest = cloudBest.hours < wx.series.length;
+      if (showBest) {
+        html += '<p class="cc-recommend">🎯 가장 맑은 시간 <b>' +
+          (cloudBest.from === cloudBest.to ? hh(cloudBest.from) + '시' : hh(cloudBest.from) + '시 – ' + hh(cloudBest.to) + '시') + '</b>' +
+          '<span>평균 구름 ' + Math.round(cloudBest.mean) + '% · 관측 지수는 예보가 있어야 냅니다</span></p>';
+      } else {
+        const firstH = wx.series.length ? wx.series[0].hour : 18;
+        const lastH = wx.series.length ? wx.series[wx.series.length - 1].hour : 6;
+        html += '<p class="cc-recommend">🌙 밤새 구름이 적습니다 <b>' + hh(firstH) + '시 – ' + hh(lastH) + '시</b>' +
+          '<span>평균 구름 ' + Math.round(cloudBest.mean) + '%</span></p>';
+      }
     }
     chart.innerHTML = html;
 
@@ -676,14 +831,19 @@
         : '강수 정보 없음';
       // 손가락 화면에는 마우스 호버가 없으니 안내 문구를 화면에 맞춥니다.
       const hintTxt = document.documentElement.getAttribute('data-layout') === 'mobile'
-        ? '막대 위 숫자가 그 시각 구름양(%)이고, 파란 막대가 강수량입니다.'
-        : '막대에 마우스를 올리면 그 시각 구름양·강수량·강수확률이 보입니다. 파란 막대가 강수량입니다.';
-      foot.innerHTML = bWord + ' 구름 <b>' + shown + '</b> · ' + rainTxt +
+        ? (showScore ? '막대 위 숫자 = 그 시각 구름양(%), 아래 숫자 띠 = 관측 지수, 파란 기둥 = 강수량.'
+          : '막대 위 숫자가 그 시각 구름양(%)이고, 파란 기둥이 강수량입니다.')
+        : '막대에 마우스를 올리면 그 시각 구름·강수·관측 지수가 보입니다. 파란 기둥은 강수량입니다.';
+      /* v3.138 — 한 줄에 다 넣다 보니 넓은 화면에서 안내와 버튼이 겹쳤습니다(1024·1280 감사).
+         값 한 줄 · 안내+버튼 한 줄로 나눕니다. */
+      foot.innerHTML =
+        '<span class="cc-foot-row">' + bWord + ' 구름 <b>' + shown + '</b> · ' + rainTxt +
         (bHour == null
-          ? ' — 달·광공해와 함께 관측 지수에 반영됩니다. '
-          : ' — 그 시각 값이 관측 지수에 반영됩니다(밤 전체는 위 차트). ') +
-        '<span class="cc-hint">' + hintTxt + '</span> ' +
-        '<button class="mini-btn cc-refresh" type="button" id="cloudRefresh">예보 새로고침</button>';
+          ? ' — 달·광공해까지 함께 관측 지수에 반영됩니다.'
+          : ' — 그 시각 값이 관측 지수에 반영됩니다(밤 전체는 위 차트).') +
+        '</span>' +
+        '<span class="cc-foot-row cc-foot-tools"><span class="cc-hint">' + hintTxt + '</span>' +
+        '<button class="mini-btn cc-refresh" type="button" id="cloudRefresh">예보 새로고침</button></span>';
       const rb = $('#cloudRefresh');
       if (rb) rb.addEventListener('click', function () {
         try {
@@ -8619,7 +8779,7 @@
         어려움)으로 칠하고 칸 오른쪽 위에 점수를 적습니다. 앞으로 16일은 구름·강수 예보 반영.
      ② 「그냥 낮이랑 구분하지 말아줘」 — 라이브뷰·전천 지도에서 낮 하늘 밝기 전환을 없애
         낮에도 밤하늘 팔레트 그대로 그립니다(태양 위치·「· 낮」 안내는 유지). */
-  const APP_PATCH = '47';
+  const APP_PATCH = '48';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -14399,6 +14559,17 @@
       return nightScoreAt(state.site.lat, state.site.lon, state.site.bortle, dstr);
     },
     nightScoreAt: function (lat, lon, bortle, dstr) { return nightScoreAt(lat, lon, bortle, dstr); },
+    /* v3.138 — 시각별 관측 지수(18~30시 13칸). 「시간별 구름양」차트가 쓰는 값 그대로입니다.
+       · hourly() : 지금 고른 관측지·날짜의 13칸
+       · hourScoreAt(lat, lon, bortle, 날짜, 시각) : 어느 관측지든 한 시각(0~23시, 0~06시는 그 밤 새벽) */
+    hourly: function (dstr) {
+      return nightHourSeries(dstr || state.dateStr, state.site.lat, state.site.lon, state.site.bortle);
+    },
+    hourScoreAt: function (lat, lon, bortle, dstr, hour) {
+      return nightHourCore(skcMoonInfo(dstr, lat, lon), nightHourAbs(Number(hour)),
+        lat, lon, Number(bortle) || 6, dstr);
+    },
+    bestHourWindow: function (list) { return bestScoreWindow(list); },
     scoreBasisShort: function (sc) { return scoreBasisShort(sc); },
     scoreBasisLong: function (sc, label) { return scoreBasisLong(sc, label); },
     skyCal: function (month) {
