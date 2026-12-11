@@ -166,13 +166,17 @@ window.DDay = (function () {
   }
 
   /* ---------------------------------------------------- 타임머신 점프 */
+  /* v3.139 — 일정의 날짜·시각은 **그 순간의 달력 날짜**입니다(동지 12/22 05:50).
+     「오늘 밤」은 18시 → 다음 날 06시라 12시 이전 시각은 그 밤의 다음 날 새벽으로
+     해석되므로(app.js nightDateFor), 점프는 **밤 날짜**(위 nightDate)로 넘깁니다.
+     그래야 화면 날짜(12/22 05:50)와 그 밤 점수(12/21 밤 · 카드와 같은 값)가 맞습니다. */
   function jump(i) {
     var e = LIST[i];
     if (!e) return;
     var time = eventTime(e);
     var hit = null;
     try {
-      if (window.OneulBam && window.OneulBam.setViewDate) window.OneulBam.setViewDate(e.date, time);
+      if (window.OneulBam && window.OneulBam.setViewDate) window.OneulBam.setViewDate(nightDate(e), time);
       var name = String(e.title);
       if (e.type === '유성우') {
         var key = Object.keys(RADIANT).filter(function (k) { return name.indexOf(k) >= 0; })[0];

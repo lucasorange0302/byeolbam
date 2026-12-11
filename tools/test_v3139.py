@@ -252,7 +252,29 @@ def early(br):
     pg.wait_for_timeout(800)
     e = pg.evaluate(STATE)
     ok('E6 22:00 은 그날 밤', e['jdDate'][:10] == day, e['jdDate'])
-    ok('E7 새벽 규칙 화면 콘솔 오류 0', not errs, errs[:3])
+
+    # E7~E9 — 새벽 시각을 쓰는 다른 입구도 같은 밤을 가리키는가
+    pg.click('[data-preset="qua"]')
+    pg.wait_for_timeout(1000)
+    q = pg.evaluate(STATE)
+    ok('E7 빠른 선택 「1/4 사분의자리」 — 화면은 1월 4일 03:00',
+       q['date'].startswith('1월 4일') and '03:00' in q['date'] and q['jdDate'][:10] == '2027-01-04', q['date'])
+    ok('E8 그 카드 점수 = 1/3 밤 지수(새벽 시각의 밤 날짜)',
+       q['hero'] == pg.evaluate("() => OneulBam.nightScore('2027-01-03').score"),
+       {'hero': q['hero'], 'night13': pg.evaluate("() => OneulBam.nightScore('2027-01-03').score")})
+    hit = pg.evaluate("""() => { const b = [...document.querySelectorAll('#ddayRail .dd-card')]
+      .filter(x => x.textContent.indexOf('동지') >= 0)[0]; if (!b) return null; b.click(); return b.getAttribute('data-dd'); }""")
+    if hit is not None:
+        pg.wait_for_timeout(1200)
+        dd = pg.evaluate(STATE)
+        five = pg.evaluate("""() => (OneulBam.hourly('2026-12-21').filter(x => x.abs === 29)[0] || {}).score""")
+        ok('E9 D-Day 「동지 05:50」 — 화면 12/22 05:50 · 밤 날짜 12/21 · 점수는 그 밤 05시 칸',
+           '12월 22일' in dd['date'] and '05:50' in dd['date']
+           and dd['state']['date'] == '2026-12-21' and dd['hero'] == five,
+           {'date': dd['date'], 'nightDate': dd['state']['date'], 'hero': dd['hero'], 'cell05': five})
+    else:
+        ok('E9 D-Day 「동지 05:50」 카드가 목록에 없어 건너뜀(16일 밖)', True, '')
+    ok('E10 새벽 규칙 화면 콘솔 오류 0', not errs, errs[:3])
     ctx.close()
 
 

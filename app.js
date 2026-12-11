@@ -12811,12 +12811,15 @@
     if (name === 'gem') {
       dateStr = '2026-12-14'; timeStr = '22:00';
     } else if (name === 'qua') {
-      dateStr = '2027-01-04'; timeStr = '03:00';
+      /* v3.139 — 03:00은 1/4 새벽(극대 아침)입니다. 「오늘 밤」의 밤 날짜는 전날(1/3)이라
+         1/3 밤으로 열어야 화면 날짜(1월 4일 03:00)와 그 밤 점수가 맞습니다. */
+      dateStr = '2027-01-03'; timeStr = '03:00';
     }
     setViewDate(dateStr, timeStr);
     syncQuickPresets(name);
     if (name !== 'dark') {
-      toast(Number(dateStr.slice(5, 7)) + '월 ' + Number(dateStr.slice(8, 10)) + '일 ' + (timeStr || '지금') + ' 기준으로 바꿨습니다.');
+      const shown = timeStr ? nightDateFor(dateStr, timeStr) : dateStr;
+      toast(Number(shown.slice(5, 7)) + '월 ' + Number(shown.slice(8, 10)) + '일 ' + (timeStr || '지금') + ' 기준으로 바꿨습니다.');
     }
   }
   function initExtra() {
