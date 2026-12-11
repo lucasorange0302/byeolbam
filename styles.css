@@ -851,6 +851,9 @@ body.red .ease { color: #ffc9b6; background: rgba(255, 150, 110, .12); border-co
 .site-cloud.is-many { color: #ffd479; background: rgba(255, 205, 90, .13); border-color: rgba(255, 205, 90, .26); }
 .site-cloud.is-overcast { color: #c3ccdb; background: rgba(190, 200, 215, .12); border-color: rgba(190, 200, 215, .24); }
 .site-dist { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+/* v3.137 — 명소 카드의 관측 지수 칩 (Bortle·달·어두운 시간·구름을 함께 센 0~100) */
+.site-score { font-size: .72rem; padding: 2px 8px; margin-left: 0; vertical-align: 0;
+  font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .site-coord { font-variant-numeric: tabular-nums; opacity: .82; }
 .site-wx-note {
   margin: 0 0 12px; padding: 9px 12px; font-size: .8rem; line-height: 1.62;
@@ -4934,6 +4937,17 @@ body.red .lf-aim { color: #ffb59a; border-color: rgba(255, 106, 61, .4); }
 .dd-go { margin-top: auto; font-size: .68rem; font-weight: 800; color: var(--accent-2); }
 .dd-empty { font-size: .78rem; color: var(--muted); }
 body.red .dd-badge { color: #1a0805; }
+
+/* v3.137 — D-Day 카드의 「그 밤 관측 지수」 (달력 칸·오늘 밤 카드와 같은 네 단계 칩) */
+.dd-rating {
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  font-size: .68rem; line-height: 1.3; color: var(--muted);
+}
+.dd-rating b { font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.dd-rating em { font-style: normal; color: var(--faint); }
+.dd-rating.is-none { color: var(--faint); }
+.dd-rating .score-tier { margin-left: 0; }
+
 
 /* ---- 🧪 학습관 인터랙티브 실험실 ---- */
 .lsim-intro p { margin: 0 0 14px; font-size: .86rem; line-height: 1.75; color: var(--muted); }

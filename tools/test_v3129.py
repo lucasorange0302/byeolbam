@@ -288,16 +288,24 @@ def run(base):
                    and 1 <= st['pts'] <= 2, st)
 
                 # 카드를 누르면 펼쳐지고, 하나만 열립니다
-                pg.evaluate("() => document.querySelectorAll('#ntList .nt-card')[1].click()")
-                pg.wait_for_timeout(400)
-                o1 = pg.evaluate("""() => ({ open: document.querySelectorAll('#ntList .nt-card.is-open').length,
-                  pts: document.querySelectorAll('#ntList .nt-card')[1].querySelectorAll('.nt-pts li').length,
-                  more: document.querySelectorAll('#ntList .nt-card')[1].querySelector('.nt-more').getAttribute('aria-expanded') })""")
-                pg.evaluate("() => document.querySelectorAll('#ntList .nt-card')[2].click()")
-                pg.wait_for_timeout(400)
-                o2 = pg.evaluate("() => document.querySelectorAll('#ntList .nt-card.is-open').length")
-                ok('F3 [%s] 카드를 누르면 펼침(요점 %d줄) · 한 번에 하나만' % (tag, o1['pts']),
-                   o1['pts'] >= 3 and o1['more'] == 'true' and o1['open'] == 1 and o2 == 1, [o1, o2])
+                # v3.137 — 최신 두세 판의 요점이 2줄이면 「자세히」 단추가 없으므로,
+                #           단추가 있는 가장 가까운 카드를 골라 검사합니다(판 내용에 따라 자리가 달라짐).
+                idx = pg.evaluate("""() => [...document.querySelectorAll('#ntList .nt-card')]
+                  .findIndex(c => c.querySelector('.nt-more') && c.querySelectorAll('.nt-pts li').length > 2)""")
+                if idx < 0:
+                    ok('F3 [%s] 「자세히」 단추가 있는 카드 없음(요점 2줄 이하) — 건너뜀' % tag, True, '')
+                else:
+                    pg.evaluate("i => document.querySelectorAll('#ntList .nt-card')[i].click()", idx)
+                    pg.wait_for_timeout(400)
+                    o1 = pg.evaluate("""i => ({ open: document.querySelectorAll('#ntList .nt-card.is-open').length,
+                      pts: document.querySelectorAll('#ntList .nt-card')[i].querySelectorAll('.nt-pts li').length,
+                      more: document.querySelectorAll('#ntList .nt-card')[i].querySelector('.nt-more').getAttribute('aria-expanded') })""", idx)
+                    other = 0 if idx > 0 else 1
+                    pg.evaluate("i => document.querySelectorAll('#ntList .nt-card')[i].click()", other)
+                    pg.wait_for_timeout(400)
+                    o2 = pg.evaluate("() => document.querySelectorAll('#ntList .nt-card.is-open').length")
+                    ok('F3 [%s] 카드를 누르면 펼침(요점 %d줄) · 한 번에 하나만' % (tag, o1['pts']),
+                       o1['pts'] >= 3 and o1['more'] == 'true' and o1['open'] == 1 and o2 == 1, [o1, o2])
                 pg.screenshot(path=str(SHOT / ('%s-notices.png' % tag)))
 
                 # 검색

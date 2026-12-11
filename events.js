@@ -72,16 +72,54 @@ window.DDay = (function () {
   }
 
   /* ------------------------------------------------------------ 카드 그리기 */
+  /* v3.137 — 그 일정이 있는 **밤**의 관측 지수(0~100).
+     자정을 넘긴 일정(00:35 등)은 **전날 밤**에 속하므로 날짜를 하루 앞당깁니다 —
+     달력 칸도 17:00 → 다음 날 새벽을 그 날짜의 밤으로 셉니다. */
+  function shiftDate(dateStr, n) {
+    var p = String(dateStr).split('-').map(Number);
+    return new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)).toISOString().slice(0, 10);
+  }
+  function nightDate(e) {
+    var h = Number(String(eventTime(e)).split(':')[0]);
+    /* 00~05시 일정은 전날 밤에 속합니다(그 밤의 새벽). 낙·해·정오 일정은 그날 밤 그대로. */
+    return h < 6 ? shiftDate(e.date, -1) : e.date;
+  }
+  function scoreOf(e) {
+    try {
+      if (window.OneulBam && window.OneulBam.nightScore) return window.OneulBam.nightScore(nightDate(e));
+    } catch (err) { /* 계산할 수 없으면 지수 줄만 빼고 그립니다 */ }
+    return null;
+  }
+  function nightLabel(dateStr) {
+    var p = dateStr.split('-');
+    return Number(p[1]) + '월 ' + Number(p[2]) + '일 밤';
+  }
+  function scoreHtml(e) {
+    var sc = scoreOf(e);
+    if (!sc) return '<span class="dd-rating is-none">관측 지수 계산 전</span>';
+    var short = (window.OneulBam && OneulBam.scoreBasisShort) ? OneulBam.scoreBasisShort(sc) : '';
+    var long = (window.OneulBam && OneulBam.scoreBasisLong) ? OneulBam.scoreBasisLong(sc, nightLabel(nightDate(e))) : '';
+    return '<span class="dd-rating" title="' + esc(long) + '" aria-label="' + esc(long) + '">' +
+      '<span class="score-tier ' + sc.tier + '">' + sc.tierName + '</span> <b>' + sc.score + '점</b>' +
+      (short ? ' <em>' + esc(short) + '</em>' : '') + '</span>';
+  }
+  function ariaFor(e) {
+    var sc = scoreOf(e);
+    return esc(e.title) + ' — ' + esc(e.date) + ' 밤 하늘로 이동' +
+      (sc ? ', 그 밤 관측 지수 ' + sc.score + '점(' + sc.tierName + ')' : '');
+  }
+
   function cardHtml(e, i) {
     var n = daysUntil(e.date);
     var p = e.date.split('-');
     return '<button class="dd-card' + (n === 0 ? ' is-today' : '') + '" type="button" data-dd="' + i + '" ' +
-      'aria-label="' + esc(e.title) + ' — ' + esc(e.date) + ' 밤 하늘로 이동">' +
+      'aria-label="' + ariaFor(e) + '">' +
       '<span class="dd-top"><span class="dd-badge" data-days="' + n + '">' + ddayLabel(n) + '</span>' +
       '<span class="dd-kind">' + icon(e.type) + ' ' + esc(e.type) + '</span>' +
       (e.visible ? '' : '<span class="dd-hide">한국에서 안 보임</span>') + '</span>' +
       '<strong class="dd-title">' + esc(e.title) + '</strong>' +
       '<span class="dd-meta">' + p[0] + '.' + p[1] + '.' + p[2] + ' (' + weekday(e.date) + ') · 달 ' + esc(e.moon) + '</span>' +
+      scoreHtml(e) +
       '<span class="dd-go">그날 ' + eventTime(e) + ' 하늘로 →</span>' +
       '</button>';
   }
@@ -106,6 +144,23 @@ window.DDay = (function () {
     if (!nx) { box.textContent = ''; return; }
     var n = daysUntil(nx.date);
     box.innerHTML = '가장 가까운 일정 <b>' + esc(nx.title) + '</b> · ' + ddayLabel(n) + ' (' + esc(nx.date) + ')';
+  }
+
+  /* v3.137 — 예보가 도착하거나 관측지를 바꾸면 카드의 관측 지수만 다시 칠합니다.
+     카드를 새로 그리면 가로 레일의 스크롤 위치가 처음으로 되돌아가므로, 점수 줄만 갈아 끼웁니다. */
+  function repaint() {
+    ['#ddayRail', '#ddayRailCal'].forEach(function (sel) {
+      var el = $(sel);
+      if (!el) return;
+      Array.prototype.forEach.call(el.querySelectorAll('[data-dd]'), function (card) {
+        var e = LIST[Number(card.getAttribute('data-dd'))];
+        if (!e) return;
+        var box = card.querySelector('.dd-rating');
+        if (!box) return;
+        box.outerHTML = scoreHtml(e);
+        card.setAttribute('aria-label', ariaFor(e));
+      });
+    });
   }
 
   /* ---------------------------------------------------- 타임머신 점프 */
@@ -157,6 +212,7 @@ window.DDay = (function () {
 
   return {
     render: render,
+    repaint: repaint,
     jump: function (i) { jump(i); },
     list: function () {
       return LIST.map(function (e) {

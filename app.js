@@ -509,6 +509,7 @@
       /* v3.120 — 추천 카드의 「지금 좋음 / 고도 좋음 · 흐림」 배지도 예보를 읽습니다.
          예보가 늦게 도착하면 첫 렌더에는 고도만 보고 그려지므로, 도착했을 때 카드를 다시 그립니다. */
       renderTargets(c);
+      if (window.DDay && DDay.repaint) DDay.repaint();      // v3.137 — 그 밤 예보가 도착하면 D-Day 카드도
     });
   }
 
@@ -1675,6 +1676,7 @@
     SkyWeather.fetchRange(lat, lon, today, addDays(today, DARK.wxDays - 1), function (out, fresh) {
       if (Math.abs(state.site.lat - lat) > 1e-6 || Math.abs(state.site.lon - lon) > 1e-6) return;
       if (!fresh || !fresh.length) return;          // 모두 캐시에 있었음 — 다시 그릴 필요 없음
+      if (window.DDay && DDay.repaint) DDay.repaint();       // v3.137 — 16일 예보가 차면 D-Day 카드 지수도
       if (!$('#bestNights')) return;
       renderBestNights(state.last || computeNight());
     });
@@ -3598,9 +3600,17 @@
        darkPlan 과 같이 12점으로 눌러 「어려움」이 되게 합니다(사실상 관측 불가).
      · 예보가 없거나 범위 밖(과거 달·먼 달)은 맑은 하늘을 가정한 달빛·고도 기준입니다. */
   function skcScore(dstr, mi) {
-    const site = state.site;
+    return nightCore(mi, state.site.bortle, state.site.lat, state.site.lon, dstr);
+  }
+
+  /* ------------------------------------- 그 밤의 관측 지수 — 어느 관측지든 (v3.137)
+     v3.136까지는 이 식이 「지금 고른 관측지」에만 묶여 있어 달력 칸과 「오늘 밤」 카드만
+     점수를 가질 수 있었습니다. v3.137은 관측지(위도·경도·Bortle)를 인자로 받게 떼어 내
+     **D-Day 카드**(events.js)와 **관측 명소 34곳 카드**도 같은 식으로 셉니다.
+       → 앱 안의 모든 「관측 지수」가 한 함수에서 나오고, 네 단계 이름·색도 같습니다. */
+  function nightCore(mi, bortle, lat, lon, dstr) {
     const win = darkWindowHours(mi.duskJd, mi.dawnJd);
-    const wx = (window.SkyWeather && SkyWeather.cached) ? SkyWeather.cached(site.lat, site.lon, dstr) : null;
+    const wx = (window.SkyWeather && SkyWeather.cached) ? SkyWeather.cached(lat, lon, dstr) : null;
     let cloud = null, rain = null;
     if (wx && wx.status === 'ok') {
       cloud = SkyWeather.cloudFor(wx, { startH: win.start, endH: win.end });
@@ -3610,16 +3620,58 @@
     /* v3.135 — 그 밤(어두운 시간) 중 달이 지평선 아래에 있던 시간을 지수에 넣습니다.
        22:00 한 시각만 보면 「22:00에 막 진 25% 달」과 「밤새 떠 있는 25% 달」이 같아집니다. */
     if (mi.moonlessH == null) {
-      mi.moonlessH = moonlessHours(site.lat, site.lon, mi.duskJd, mi.dawnJd, mi.darkH);
+      mi.moonlessH = moonlessHours(lat, lon, mi.duskJd, mi.dawnJd, mi.darkH);
     }
-    let score = A.observingScore(mi.illum, site.bortle, mi.darkH, hasWx ? cloud : null, hasWx ? rain : null, mi.moonlessH);
+    let score = A.observingScore(mi.illum, bortle, mi.darkH, hasWx ? cloud : null, hasWx ? rain : null, mi.moonlessH);
     const mm = rain ? (Number(rain.mm) || 0) : 0;
     const prob = rain ? (Number(rain.prob) || 0) : 0;
     const wet = hasWx && (mm > DARK.wetMm || prob >= DARK.wetProb);
     const bad = hasWx && (wet || cloud >= DARK.badCloud);
     if (bad) score = Math.min(score, 12);
-    return { score: score, tier: skcTier(score).key, wx: hasWx, cloud: cloud, rain: rain, wet: wet, bad: bad,
-      moonlessH: mi.moonlessH };
+    /* 예보 상태 — 「구름 17%」와 「예보 없음(16일 뒤)」과 「아직 확인 중」을 구분합니다.
+       (예보 범위 밖 날짜는 받아도 unavailable 로만 돌아오므로 날짜로 먼저 가릅니다) */
+    let wxa = 'pending';
+    if (hasWx) wxa = 'ok';
+    else if (dstr > addDays(todayKST(), DARK.wxDays - 1)) wxa = 'none';
+    else if (wx) wxa = 'none';
+    return { score: score, tier: skcTier(score).key, wx: hasWx, wxa: wxa, cloud: cloud, rain: rain,
+      wet: wet, bad: bad, moonlessH: mi.moonlessH };
+  }
+
+  /** 어느 관측지·어느 날 밤의 관측 지수 묶음 — D-Day 카드·명소 카드가 씁니다. */
+  function nightScoreAt(lat, lon, bortle, dstr) {
+    const mi = skcMoonInfo(dstr, lat, lon);
+    const core = nightCore(mi, Number(bortle) || 6, lat, lon, dstr);
+    const tier = skcTier(core.score);
+    return Object.assign({ date: dstr, lat: lat, lon: lon, bortle: Number(bortle) || 6,
+      tierName: tier.name, darkH: mi.darkH, illum: mi.illum, duskJd: mi.duskJd, dawnJd: mi.dawnJd },
+      core);
+  }
+
+  /** 관측 지수의 근거를 한 줄로 — 「구름 17%」·「비·눈 예보」·「예보 없음」 */
+  function scoreBasisShort(sc) {
+    if (!sc) return '';
+    if (sc.bad) return sc.wet ? '비·눈 예보' : '구름 많음';
+    if (sc.wxa === 'ok') return '구름 ' + Math.round(sc.cloud) + '%';
+    if (sc.wxa === 'none') return '예보 없음';
+    return '구름 확인 중';
+  }
+
+  /** 관측 지수의 근거를 길게(툴팁·낭독) — 달·달 없는 시간·구름·Bortle 을 한 문장에 */
+  function scoreBasisLong(sc, label) {
+    if (!sc) return '';
+    const bits = ['관측 지수 ' + sc.score + '점(' + sc.tierName + ')' + (label ? ' — ' + label : '')];
+    if (sc.wxa === 'ok') bits.push('구름 ' + Math.round(sc.cloud) + '%' + (sc.bad ? (sc.wet ? ' · 비·눈 예보' : ' · 구름 많음') : ''));
+    else if (sc.wxa === 'none') bits.push('날씨 예보 범위(16일) 밖이라 맑은 하늘로 셈');
+    else bits.push('구름 예보를 아직 받지 못해 맑은 하늘로 셈');
+    bits.push('달 ' + Math.round((sc.illum || 0) * 100) + '%(22:00)');
+    if (sc.darkH > 0 && sc.moonlessH != null) {
+      bits.push(sc.moonlessH >= sc.darkH - 0.34 ? '달이 밤새 떠 있음'
+        : sc.moonlessH <= 0.34 ? '달 없는 시간 거의 없음'
+        : '달 없는 시간 ' + hoursToHM(sc.moonlessH));
+    }
+    bits.push('Bortle ' + sc.bortle);
+    return bits.join(' · ');
   }
 
   /* 관측 지수 네 단계 — 칸 색과 범례가 같은 기준을 씁니다.
@@ -3867,7 +3919,23 @@
      받아 카드에 붙이고, 「오늘 밤 맑은 순」으로 견줄 수 있게 합니다.
      · 밤 구간은 「오늘 밤」 화면이 쓰는 어두운 시간(darkWindowHours)과 같습니다.
      · 예보를 받지 못하면 배지·정렬을 만들지 않고 광공해·거리만으로 보여 줍니다. */
-  let siteWx = { date: '', snaps: null, loading: false, failed: false };
+  let siteWx = { date: '', snaps: null, scores: null, loading: false, failed: false };
+
+  /* v3.137 — 그 명소의 그 밤 「관측 지수」. Bortle(광공해)·달·어두운 시간·구름을 함께 셉니다
+     (달력 칸·「오늘 밤」·D-Day 카드와 같은 식). 34곳을 한 번에 계산해 두고,
+     필터·정렬로 다시 그릴 때는 계산을 반복하지 않습니다 — 달 고도를 5~10분 간격으로 훑는
+     계산이라 34곳이면 가볍지 않습니다. */
+  function siteScoresBuild(dateStr) {
+    return D.sites.map(function (s) {
+      try { return nightScoreAt(s.lat, s.lon, Number(s.bortle) || 6, dateStr); }
+      catch (e) { return null; }
+    });
+  }
+  function siteScore(s) {
+    if (!siteWx.scores) return null;
+    const i = D.sites.indexOf(s);
+    return i >= 0 ? siteWx.scores[i] : null;
+  }
 
   function siteNightWin() {
     const c = state.last;
@@ -3875,8 +3943,12 @@
     return { start: 18, end: 30 };
   }
 
-  /** 그 명소의 밤 평균 구름양(%) — 모르면 null */
+  /** 그 명소의 밤 평균 구름양(%) — 모르면 null.
+      v3.137부터는 그 명소의 관측 지수가 쓴 **같은 구름값**을 그대로 돌려줍니다
+      (지수가 명소마다 자기 박명 경계로 재므로, 카드 안에서 구름 숫자가 둘로 갈리지 않게). */
   function siteCloud(s) {
+    const sc = siteScore(s);
+    if (sc) return sc.cloud;
     if (!siteWx.snaps || !window.SkyWeather) return null;
     const i = D.sites.indexOf(s);
     const snap = i >= 0 ? siteWx.snaps[i] : null;
@@ -3915,14 +3987,16 @@
     if (!sitesVisible()) return;
     if (siteWx.date === state.dateStr) return;                 // 이미 받았거나 받는 중
     const stale = !!(siteWx.snaps || siteWx.failed);
-    siteWx = { date: state.dateStr, snaps: null, loading: true, failed: false };
+    siteWx = { date: state.dateStr, snaps: null, scores: null, loading: true, failed: false };
     if (stale) renderSites();                                  // 다른 날짜의 배지를 먼저 지웁니다
     SkyWeather.fetchMany(D.sites.map(function (s) { return { lat: s.lat, lon: s.lon }; }), state.dateStr,
       function (out) {
         siteWx.loading = false;
         const got = (out || []).filter(function (x) { return x && x.status === 'ok'; }).length;
-        if (got) siteWx.snaps = out;
-        else siteWx.failed = true;
+        if (got) {
+          siteWx.snaps = out;
+          siteWx.scores = siteScoresBuild(state.dateStr);     // v3.137 — 34곳 관측 지수
+        } else siteWx.failed = true;
         renderSites();
       });
   }
@@ -4003,7 +4077,7 @@
       return '<article class="site-card">' +
         '<div class="site-top"><div><h3>' + esc(s.name) + '</h3><div class="site-region-tag">' + esc(s.region) + '</div></div>' +
         '<span class="site-bortle">Bortle ' + nf(s.bortle, 1) + ' 추정</span></div>' +
-        '<div class="site-stats">' + siteCloudBadge(s) +
+        '<div class="site-stats">' + siteScoreBadge(s) + siteCloudBadge(s) +
         '<span class="site-dist" title="지금 고른 관측지에서 직선거리">' + nf(dk, 0) + 'km</span>' +
         (s.elev ? '<span>해발 ' + s.elev + 'm</span>' : '') +
         '<span class="site-coord">' + nf(s.lat, 2) + '°N ' + nf(s.lon, 2) + '°E</span></div>' +
@@ -4018,6 +4092,15 @@
         '</div>' +
         '</article>';
     }).join('') : '<p class="muted small">조건에 맞는 관측지가 없습니다. 필터를 바꿔 보세요.</p>';
+  }
+
+  /** 카드의 관측 지수 칩 (v3.137) — 그 명소의 그 밤 점수와 네 단계 이름.
+      예보가 도착해 지수를 계산하기 전에는 그리지 않습니다. */
+  function siteScoreBadge(s) {
+    const sc = siteScore(s);
+    if (!sc) return '';
+    return '<span class="site-score score-tier ' + sc.tier + '" title="' +
+      esc(scoreBasisLong(sc, siteNightLabel() + ' · ' + s.name)) + '">관측 ' + sc.score + ' · ' + sc.tierName + '</span>';
   }
 
   /** 카드의 구름 배지 — 예보가 없으면 아무것도 그리지 않습니다(광공해만 보입니다). */
@@ -4053,11 +4136,15 @@
     if (!rows.length) { el.hidden = true; return; }
     const clear = rows.filter(function (r) { return Math.round(r.v) <= 25; }).length;
     const best = rows.slice().sort(function (a, b) { return a.v - b.v; })[0];
+    /* v3.137 — 구름만 보던 한 줄에 「관측 좋은 곳」을 더합니다. 구름이 적어도 Bortle 7 도심은
+       Bortle 3 산간보다 점수가 낮으므로, 둘을 함께 센 곳 수가 실제로 떠날 곳을 가릅니다. */
+    const good = rows.filter(function (r) { const sc = siteScore(r.s); return sc && sc.score >= 60; }).length;
     el.hidden = false;
     el.className = 'site-wx-note';
-    el.innerHTML = '<b>☁️ ' + esc(siteNightLabel()) + ' ' + esc(siteWinText()) + ' 구름</b> — 보이는 ' + rows.length +
-      '곳 중 <b>' + clear + '곳이 맑음</b>(25% 이하) · 가장 맑은 곳 <b>' + esc(best.s.name) + ' ' +
-      Math.round(best.v) + '%</b>';
+    el.title = '관측 지수는 그 명소의 Bortle(광공해)·달·어두운 시간·구름을 함께 세는 0~100 점입니다(60점 이상을 「관측 좋은 곳」으로 셉니다).';
+    el.innerHTML = '<b>☁️ ' + esc(siteNightLabel()) + ' ' + esc(siteWinText()) + ' 구름</b> — ' + rows.length +
+      '곳 중 <b>' + clear + '곳이 맑음</b>(25%↓) · 관측 좋은 곳 <b>' + good + '곳</b> · 가장 맑은 곳 <b>' +
+      esc(best.s.name) + ' ' + Math.round(best.v) + '%</b>';
   }
 
   function syncSiteSortBtns() {
@@ -8477,7 +8564,7 @@
         어려움)으로 칠하고 칸 오른쪽 위에 점수를 적습니다. 앞으로 16일은 구름·강수 예보 반영.
      ② 「그냥 낮이랑 구분하지 말아줘」 — 라이브뷰·전천 지도에서 낮 하늘 밝기 전환을 없애
         낮에도 밤하늘 팔레트 그대로 그립니다(태양 위치·「· 낮」 안내는 유지). */
-  const APP_PATCH = '46';
+  const APP_PATCH = '47';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -12830,6 +12917,9 @@
        관측지를 바꾸면 칸 색·점수도 같이 바뀌어야 하므로 여기서 다시 그립니다
        (달별 달·해 계산은 SKC_MOON 캐시에 있어 값이 그대로면 즉시 끝납니다). */
     renderSkyCal();
+    /* v3.137 — D-Day 카드의 관측 지수는 관측지(Bortle·위도·경도)에 달렸습니다.
+       관측지를 바꾸면 카드도 같이 다시 칠합니다(달 계산은 SKC_MOON 캐시로 즉시). */
+    if (window.DDay && DDay.repaint) DDay.repaint();
     renderCatalog(c);
     if (state.siteSortNear || state.siteSortWx) renderSites();
     ensureSiteWx();
@@ -14245,6 +14335,14 @@
        v3.132 — 22:00에 달이 없는 날은 % 대신 시각(↓·↑·없음)이 적히므로 status 로도 돌려줍니다.
        v3.134 — 칸마다 그 밤의 관측 지수(score·tier)와 예보 반영 여부(wx)·구름양을 돌려줍니다.
        v3.135 — 그 밤 달이 지평선 아래에 있던 시간(moonlessH)도 함께 돌려줍니다. */
+    /* v3.137 — 어느 날 밤의 관측 지수(지금 고른 관측지). D-Day 카드(events.js)가 씁니다.
+       달력 칸·「오늘 밤」 카드와 같은 식·같은 네 단계입니다. */
+    nightScore: function (dstr) {
+      return nightScoreAt(state.site.lat, state.site.lon, state.site.bortle, dstr);
+    },
+    nightScoreAt: function (lat, lon, bortle, dstr) { return nightScoreAt(lat, lon, bortle, dstr); },
+    scoreBasisShort: function (sc) { return scoreBasisShort(sc); },
+    scoreBasisLong: function (sc, label) { return scoreBasisLong(sc, label); },
     skyCal: function (month) {
       renderSkyCal(month);
       const days = Array.prototype.map.call(document.querySelectorAll('#skcGrid button.skc-day'), function (b) {

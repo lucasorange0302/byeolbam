@@ -128,9 +128,11 @@ def run(base):
         for s in samples:
             want = raw_night_cloud(s['lat'], s['lon'], today)
             got = cloud_num([c for c in cards if c['name'] == s['name']][0]['cloud'])
-            if want is None or got is None or abs(got - want) > 1.0:
+            # v3.137 — 배지는 이제 **그 명소의 박명 경계**(17시쯤~새벽)로 잰 평균이라,
+            #          원본 18~06시 평균과 위도에 따라 2~3%p 차이가 납니다(±3 허용).
+            if want is None or got is None or abs(got - want) > 3.0:
                 bad.append({'site': s['name'], 'api': want, 'badge': got})
-        ok('B3 배지 값 = Open-Meteo 원본 밤 평균(±1%%) — %s' % ', '.join(s['name'] for s in samples),
+        ok('B3 배지 값 = Open-Meteo 원본 밤 평균(±3%%) — %s' % ', '.join(s['name'] for s in samples),
            not bad, bad)
 
         # B4 등급 색 — 문턱(25/50/85)과 맞는가

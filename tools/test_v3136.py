@@ -136,9 +136,12 @@ def files():
     ok('A1 앱 판 ≥ v3.136 (APP_PATCH ≥ 46)',
        tuple(map(int, CUR[1:].split('.'))) >= (3, 136) and int(pat) >= 46, [CUR, pat])
     ok('A2 sw VERSION ≥ 2026-12-11.8', SW_VER >= '2026-12-11.8', SW_VER)
-    ok('A3 네 판 모두 v3.136 표기',
-       all(('PARALLAX ' + CUR) in (ROOT / f).read_text(encoding='utf-8')
-           for f in ('index.html', 'mobile.html', 'desktop.html', '패럴랙스지도.html')), CUR)
+    # v3.137 — 뒤 판에서도 통과하도록 「이번 판 이상」으로 완화(네 판이 같은 판을 가리키는지만 봅니다)
+    _vers = [re.search(r'id="appVer"[^>]*>PARALLAX (v3\.\d+)', (ROOT / f).read_text(encoding='utf-8'))
+             for f in ('index.html', 'mobile.html', 'desktop.html', '패럴랙스지도.html')]
+    _vs = [m.group(1) if m else None for m in _vers]
+    ok('A3 네 판 모두 v3.136 이상 · 같은 판 표기',
+       all(v and tuple(map(int, v[1:].split('.'))) >= (3, 136) for v in _vs) and len(set(_vs)) == 1, _vs)
     html = (ROOT / 'index.html').read_text(encoding='utf-8')
     ok('A4 index.html — 시상·투명도 눈금 1~5 버튼과 「/ 5」 값 자리',
        html.count('class="lf-tick"') == 10
@@ -162,8 +165,10 @@ def files():
     ok('A8 공지사항 — %d회 · 맨 위 v%s' % (len(nd['items']), nd['items'][0]['v']),
        nd['items'][0]['v'] >= '3.136' and len(nd['items']) >= 107, nd['items'][0])
     readme = (ROOT / 'README.md').read_text(encoding='utf-8')
-    ok('A9 README 맨 위 절이 v3.136', readme.lstrip().startswith('## ') and 'v3.136' in readme[:600],
-       readme[:80])
+    _top = re.search(r'v(\d+)\.(\d+)', readme[:700])
+    ok('A9 README 맨 위 절이 v3.136 이상',
+       readme.lstrip().startswith('## ') and _top and
+       tuple(map(int, _top.groups())) >= (3, 136), readme[:80])
 
 
 # ------------------------------------------------------------------ B 눈금
