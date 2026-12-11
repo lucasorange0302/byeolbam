@@ -309,6 +309,9 @@ def photos(br):
     ok('C11 저장 — 기록에 사진 4장이 Data URL로 함께 담김',
        len(ls) == 1 and len(ls[0].get('photos') or []) == 4
        and all(u.startswith('data:image/jpeg') for u in ls[0]['photos']), len(ls[0].get('photos') or []))
+    ok('C11b 저장된 시상·투명도가 폼 값 그대로(3 · 3)',
+       ls and ls[0].get('seeing') == 3 and ls[0].get('trans') == 3,
+       [ls[0].get('seeing'), ls[0].get('trans')] if ls else None)
     ok('C12 저장 뒤 폼의 사진이 비워지고 값이 「3 / 5」로 돌아옴',
        pg.evaluate(PHOTOS)['n'] == 0 and pg.evaluate(SCALES)['logSeeing']['val'] == '3 / 5',
        pg.evaluate(PHOTOS)['count'])
