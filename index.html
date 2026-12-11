@@ -309,7 +309,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.139</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.140</p>
         </div>
       </div>
     </div>
@@ -930,7 +930,15 @@
 
     <div class="cat-panel" id="panelConstellations" role="tabpanel" aria-labelledby="tabConst" hidden>
       <div class="con-block" id="constellations">
-        <p class="cat-panel-lead">한국 하늘 33~38°N에서 뜨는 IAU 별자리 88개를 빠짐없이 담았습니다. 카드를 누르면 설명이 열리고, <b>🎯</b>를 누르면 라이브 하늘 뷰가 그 별자리로 돌아갑니다.</p>
+        <!-- v3.140 — 별자리 문화 전환(서양 IAU ↔ 동양 천상열차). 상태는 localStorage 에 남습니다. -->
+        <div class="culture-bar" id="conCultureBar">
+          <button class="deep-switch culture-switch" id="conCultureBtn" type="button" aria-pressed="false" title="별자리 문화를 서양 IAU 88별자리와 동양 천상열차분야지도(삼원·28수·312성좌) 사이에서 바꿉니다">
+            <span class="dt-dot" aria-hidden="true"></span>
+            <span class="deep-switch-txt">별자리 문화 · 동양(천상열차) <em id="conCultureState">OFF</em></span>
+          </button>
+          <span class="culture-note" id="conCultureNote">서양 IAU 88별자리 · 그리스·로마 신화</span>
+        </div>
+        <p class="cat-panel-lead" id="conLead">한국 하늘 33~38°N에서 뜨는 IAU 별자리 88개를 빠짐없이 담았습니다. 카드를 누르면 설명이 열리고, <b>🎯</b>를 누르면 라이브 하늘 뷰가 그 별자리로 돌아갑니다.</p>
         <div class="panel">
           <div class="con-tools">
             <input type="search" id="conSearch" class="con-search" placeholder="별자리 이름 · 영문 · 약자로 찾기" aria-label="별자리 검색">
@@ -938,7 +946,7 @@
             <span class="con-count" id="conCount">88개</span>
           </div>
           <div class="con-grid" id="conGrid"></div>
-          <p class="panel-foot">연결선은 Stellarium 현대 IAU 별자리 그림, 좌표·등급은 J2000 카탈로그를 썼습니다. ‘가장 밝은 별’은 그 별자리에 속한 별 중 겉보기 등급이 가장 낮은 별입니다.</p>
+          <p class="panel-foot" id="conFoot">연결선은 Stellarium 현대 IAU 별자리 그림, 좌표·등급은 J2000 카탈로그를 썼습니다. ‘가장 밝은 별’은 그 별자리에 속한 별 중 겉보기 등급이 가장 낮은 별입니다.</p>
         </div>
       </div>
     </div>
@@ -2111,6 +2119,8 @@
 <script src="sky-weather.js"></script>
 <script src="astro.js"></script>
 <script src="conart.js"></script>
+<script src="data-eastern.js"></script>
+<script src="eastern.js"></script>
 <script src="stars-deep.js"></script>
 <script src="dial.js"></script>
 <script src="deep.js"></script>

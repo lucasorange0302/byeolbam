@@ -1507,6 +1507,8 @@
       absM = o.m - 5 * (Math.log10(pc) - 1);
     } else if (o.absm != null) {
       absM = o.absm;
+    } else if (typeof o.pc === 'number' && o.pc > 0 && o.m != null && o.m < 90) {
+      absM = o.m - 5 * (Math.log10(o.pc) - 1);
     }
     var rows = [
       ['적경 (J2000)', o.ra != null ? fmtRA(o.ra) : '—'],
@@ -1515,7 +1517,8 @@
       ['절대 등급', absM == null ? '—' : (absM > 0 ? '+' : '') + absM.toFixed(2) + '등'],
       ['별자리', o.c ? conName(o.c) : '—'],
       ['거리', o.d ? (o.d >= 1000000 ? (o.d / 1000000).toFixed(2) + '백만 광년' : o.d >= 1000 ? Math.round(o.d).toLocaleString('en-US') + '광년' : o.d + '광년') : '—'],
-      ['겉보기 크기', o.s ? (o.s >= 60 ? (o.s / 60).toFixed(2) + '°' : o.s.toFixed(1) + '′') : '—'],
+      ['겉보기 크기', o.s ? (o.s >= 60 ? (o.s / 60).toFixed(2) + '°' : o.s.toFixed(1) + '′') :
+        (o.k === 's' ? '점광원 (< 0.01″)' : o.k === 'd' ? '기록 없음 (OpenNGC)' : '—')],
       ['지금 고도', h ? (h.alt > 0 ? nf(h.alt, 0) + '° (' + dirName(h.az) + ')' : '지평선 아래 ' + nf(h.alt, 0) + '°') : '—']
     ];
     if (o.M) rows.unshift(['메시에 번호', displayId(o.M) + ' (메시에 ' + String(o.M).replace(/\D/g, '') + '번)']);

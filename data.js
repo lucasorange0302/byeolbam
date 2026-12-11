@@ -449,7 +449,7 @@ window.SKY_DATA = (function () {
     },
     {
       id: 'rigel', name: '리겔', sub: 'β Orionis', type: '항성', group: 'star',
-      raH: 5.2423, decD: -8.2016, mag: 0.13, dist: '863광년', size: '—',
+      raH: 5.2423, decD: -8.2016, mag: 0.13, dist: '863광년', size: '점광원 (< 0.01″)',
       con: '오리온자리', months: [11, 12, 1, 2, 3], equip: 1, diff: 1,
       brief: '오리온의 발. 밤하늘에서 일곱 번째로 밝은 청백색 초거성.',
       detail: '오리온자리 사각형의 오른쪽 아래(남서쪽) 발끝. 겨울철 대삼각형의 구성원은 아니지만 겨울 육각형(겨울철 대육각형)의 한 꼭짓점입니다.',
@@ -468,7 +468,7 @@ window.SKY_DATA = (function () {
     },
     {
       id: 'sirius', name: '시리우스', sub: 'α Canis Majoris', type: '항성', group: 'star',
-      raH: 6.7525, decD: -16.7161, mag: -1.46, dist: '8.6광년', size: '—',
+      raH: 6.7525, decD: -16.7161, mag: -1.46, dist: '8.6광년', size: '점광원 (< 0.01″)',
       con: '큰개자리', months: [12, 1, 2, 3], equip: 1, diff: 1,
       brief: '밤하늘에서 가장 밝은 별. 깜빡임이 심해 "반짝이는 다이아몬드" 같습니다.',
       detail: '오리온자리 삼태성에서 남동쪽으로 선을 따라가면 닿습니다. 겨울철 대삼각형의 한 꼭짓점이자 겨울 육각형의 하나.',
@@ -488,7 +488,7 @@ window.SKY_DATA = (function () {
     /* ---------- 겨울 · 사냥꾼 주변 ---------- */
     {
       id: 'aldebaran', name: '알데바란', sub: 'α Tauri', type: '항성', group: 'star',
-      raH: 4.5987, decD: 16.5093, mag: 0.87, dist: '65광년', size: '—',
+      raH: 4.5987, decD: 16.5093, mag: 0.87, dist: '65광년', size: '점광원 (< 0.01″)',
       con: '황소자리', months: [11, 12, 1, 2], equip: 1, diff: 1,
       brief: '황소의 눈. 히아데스 성단 앞에 놓인 주황색 거성.',
       detail: '플레이아데스에서 남동쪽으로 따라가면 V자 모양의 히아데스 성단이 나오고, 그 한쪽 끝에 주황색으로 빛납니다.',
@@ -575,7 +575,7 @@ window.SKY_DATA = (function () {
     },
     {
       id: 'regulus', name: '레굴루스', sub: 'α Leonis', type: '항성', group: 'star',
-      raH: 10.1395, decD: 11.9672, mag: 1.35, dist: '79광년', size: '—',
+      raH: 10.1395, decD: 11.9672, mag: 1.35, dist: '79광년', size: '점광원 (< 0.01″)',
       con: '사자자리', months: [2, 3, 4, 5], equip: 1, diff: 1,
       brief: '사자의 심장. 황도 위에 있어 달과 행성이 자주 지나갑니다.',
       detail: '사자자리의 낫 모양 손잡이 끝. 봄철 하늘에서 찾기 쉬운 별입니다.',
@@ -586,7 +586,7 @@ window.SKY_DATA = (function () {
     /* ---------- 여름 ---------- */
     {
       id: 'vega', name: '베가', sub: 'α Lyrae', type: '항성', group: 'star',
-      raH: 18.6156, decD: 38.7837, mag: 0.03, dist: '25광년', size: '—',
+      raH: 18.6156, decD: 38.7837, mag: 0.03, dist: '25광년', size: '점광원 (< 0.01″)',
       con: '거문고자리', months: [5, 6, 7, 8, 9, 10], equip: 1, diff: 1,
       brief: '여름철 대삼각형의 꼭짓점. 겉보기 등급 0등급의 기준 별.',
       detail: '여름 밤 머리 위 가까이 보이는 가장 밝은 별. 주변에 작은 평행사변형(거문고)을 이룹니다.',
@@ -595,7 +595,7 @@ window.SKY_DATA = (function () {
     },
     {
       id: 'deneb', name: '데네브', sub: 'α Cygni', type: '항성', group: 'star',
-      raH: 20.6905, decD: 45.2803, mag: 1.25, dist: '약 2,600광년', size: '—',
+      raH: 20.6905, decD: 45.2803, mag: 1.25, dist: '약 2,600광년', size: '점광원 (< 0.01″)',
       con: '백조자리', months: [6, 7, 8, 9, 10, 11], equip: 1, diff: 1,
       brief: '백조의 꼬리. 밤하늘에서 가장 멀리서 보이는 1등성.',
       detail: '백조자리 머리(알비레오)에서 몸통을 따라 꼬리까지. 여름철 대삼각형의 북동쪽 꼭짓점.',
@@ -604,7 +604,7 @@ window.SKY_DATA = (function () {
     },
     {
       id: 'altair', name: '알타이르', sub: 'α Aquilae', type: '항성', group: 'star',
-      raH: 19.8464, decD: 8.8683, mag: 0.77, dist: '16.7광년', size: '—',
+      raH: 19.8464, decD: 8.8683, mag: 0.77, dist: '16.7광년', size: '점광원 (< 0.01″)',
       con: '독수리자리', months: [6, 7, 8, 9, 10], equip: 1, diff: 1,
       brief: '견우와 직녀의 견우별. 여름철 대삼각형의 남쪽 꼭짓점.',
       detail: '밝은 별 두 개(타라제드, 알샤인)를 거느린 독수리의 목. 대삼각형의 가장 남쪽.',
@@ -668,7 +668,7 @@ window.SKY_DATA = (function () {
     },
     {
       id: 'albireo', name: '알비레오', sub: 'β Cygni', type: '이중성', group: 'star',
-      raH: 19.5120, decD: 27.9597, mag: 3.1, dist: '430광년', size: '—',
+      raH: 19.5120, decD: 27.9597, mag: 3.1, dist: '430광년', size: '이중성 · 분리 약 35″',
       con: '백조자리', months: [6, 7, 8, 9, 10, 11], equip: 2, diff: 2,
       brief: '금빛과 푸른빛이 나란한, 하늘에서 가장 아름다운 이중성.',
       detail: '백조자리 머리(부리). 쌍안경으로도 두 색이 분리되어 보이는 경우가 있습니다. 망원경 30배면 완벽하게 갈라집니다.',
@@ -688,7 +688,7 @@ window.SKY_DATA = (function () {
     /* ---------- 외계행성 · 근접 항성 ---------- */
     {
       id: 'proxima', name: '프록시마 센타우리', sub: 'Proxima Centauri / α Cen C', type: '항성(적색왜성)', group: 'star',
-      raH: 14.4959, decD: -62.6795, mag: 11.13, dist: '4.24광년', size: '—',
+      raH: 14.4959, decD: -62.6795, mag: 11.13, dist: '4.24광년', size: '점광원 (< 0.01″)',
       con: '센타우루스자리', months: [], equip: 5, diff: 5,
       brief: '태양계에서 가장 가까운 별. 그러나 한국에서는 절대 지평선 위로 뜨지 않습니다.',
       detail: '적위 -62.7°라 북위 27°보다 북쪽에서는 지평선 위로 올라오지 않습니다. 서울(북위 37.6°)에서는 최대 고도가 약 -10°로, 영원히 보이지 않습니다.',
@@ -698,7 +698,7 @@ window.SKY_DATA = (function () {
     },
     {
       id: 'barnard', name: '버나드별', sub: "Barnard's Star / V2500 Oph", type: '항성(적색왜성)', group: 'star',
-      raH: 17.9634, decD: 4.6933, mag: 9.51, dist: '5.96광년', size: '—',
+      raH: 17.9634, decD: 4.6933, mag: 9.51, dist: '5.96광년', size: '점광원 (< 0.01″)',
       con: '뱀주인자리', months: [5, 6, 7, 8, 9], equip: 4, diff: 4,
       brief: '고유운동이 가장 큰 별. 2025년, 작은 행성 4개가 확인되었습니다.',
       detail: '뱀주인자리 β(세푸스) 동쪽. 9.5등급이라 망원경이 필요하고, 워낙 빨리 움직여(연 10.3″) 옛 성도와 위치가 다릅니다.',
@@ -798,7 +798,7 @@ window.SKY_DATA = (function () {
     /* ---------- 북쪽 길잡이 별 ---------- */
     {
       id: 'polaris', name: '북극성', sub: 'Polaris / α Ursae Minoris', type: '항성', group: 'star',
-      raH: 2.5303, decD: 89.2641, mag: 1.98, dist: '약 433광년', size: '—', con: '작은곰자리',
+      raH: 2.5303, decD: 89.2641, mag: 1.98, dist: '약 433광년', size: '점광원 (< 0.01″)', con: '작은곰자리',
       months: [1,2,3,4,5,6,7,8,9,10,11,12], equip: 1, diff: 1,
       find: '북두칠성 국자 끝의 두 별(두베·메라크)을 이어 다섯 배쯤 늘리면 만납니다.',
       brief: '하늘의 북쪽 축. 거의 움직이지 않아 북쪽 찾기와 극축 정렬의 기준이 됩니다.',

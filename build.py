@@ -28,7 +28,7 @@ if _index_now != html:
     open(os.path.join(BASE, 'index.html'), 'w', encoding='utf-8').write(html)
     print('index.html 정적 수정판 표기 →', _ver_label)
 css = open(os.path.join(BASE, 'styles.css'), encoding='utf-8').read()
-js_files = ['data.js', 'data-extra.js', 'data-conalias.js', 'regions-kr.js', 'data-catalog.js', 'space-data.js', 'catalog-photos.js', 'photo-sets.js', 'photo-ui.js', 'gallery.js', 'sky-weather.js', 'astro.js', 'conart.js', 'stars-deep.js', 'splash.js', 'dial.js', 'deep.js', 'hist.js', 'app.js', 'satellite.min.js', 'data-sat.js', 'sat.js', 'fov.js', 'events.js', 'space-ui.js', 'auth.js', 'favorites.js', 'live-fav.js', 'live-find.js', 'mypage.js', 'mysky.js', 'board.js', 'learn-figs.js', 'learn-plus.js', 'learn-qna.js', 'learn.js', 'lab-sims.js', 'quiz.js', 'records.js', 'news.js', 'data-notices.js', 'notices.js', 'sitefind.js', 'feedback.js', 'views.js', 'pwa.js', 'dev.js']
+js_files = ['data.js', 'data-extra.js', 'data-conalias.js', 'regions-kr.js', 'data-catalog.js', 'space-data.js', 'catalog-photos.js', 'photo-sets.js', 'photo-ui.js', 'gallery.js', 'sky-weather.js', 'astro.js', 'conart.js', 'data-eastern.js', 'eastern.js', 'stars-deep.js', 'splash.js', 'dial.js', 'deep.js', 'hist.js', 'app.js', 'satellite.min.js', 'data-sat.js', 'sat.js', 'fov.js', 'events.js', 'space-ui.js', 'auth.js', 'favorites.js', 'live-fav.js', 'live-find.js', 'mypage.js', 'mysky.js', 'board.js', 'learn-figs.js', 'learn-plus.js', 'learn-qna.js', 'learn.js', 'lab-sims.js', 'quiz.js', 'records.js', 'news.js', 'data-notices.js', 'notices.js', 'sitefind.js', 'feedback.js', 'views.js', 'pwa.js', 'dev.js']
 
 SINGLE = '패럴랙스지도.html'          # 단일 파일판의 새 이름
 LEGACY = ['별너울지도.html', '별밤지도.html']   # 옛 이름 — 404 대신 새 파일로 안내

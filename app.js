@@ -94,6 +94,7 @@
     siteRegion: '전체',
     siteBortle: 'all',
     conSeason: '전체',
+    conEastGroup: 'all',
     conQuery: '',
     siteSortNear: false,
     siteSortWx: false,   // v3.128 — 「오늘 밤 맑은 순」(구름 예보 기준)
@@ -1993,11 +1994,34 @@
 
   /* v3.121 — 절대등급 표기. 거리 문자열('25광년', '2,540광년', '—')을 광년으로 읽어
      M = m − 5(log10 d[pc] − 1) 로 계산합니다. 거리가 없으면 '—'. */
-  function absMagText(mag, distTxt) {
+  function absMagText(mag, distTxt, obj) {
     if (mag == null || !isFinite(mag) || mag >= 90) return '—';
-    var m = String(distTxt || '').replace(/,/g, '').match(/([\d.]+)\s*(만\s*)?광년/);
-    if (!m) return '—';
-    var ly = Number(m[1]) * (m[2] ? 10000 : 1);
+    /* v3.140 — 태양은 10pc 기준 절대등급이 +4.83등으로 정해져 있습니다.
+       (예전에는 거리 글에서 「광년」만 찾아 '1 AU' 인 태양·행성·달이 모두 '—' 였습니다) */
+    const o = obj || {};
+    if (o.dynamic === 'sun' || (o.name === '태양')) return '+4.83등';
+    var s = String(distTxt || '').replace(/,/g, '');
+    /* 태양계 천체(행성·달) — 10pc 기준 M 대신 1 AU 기준 H 로 표기합니다. */
+    var au = s.match(/([\d.]+)\s*AU/i);
+    var km = s.match(/([\d.]+)\s*(만\s*)?km/i);
+    if (!au && km) {
+      var kmv = Number(km[1]) * (km[2] ? 10000 : 1);
+      if (kmv > 0) au = [null, String(kmv / 149597870.7)];
+    }
+    if (au) {
+      var dAU = Number(au[1]);
+      if (!(dAU > 0)) return '—';
+      var H = mag - 5 * Math.log10(dAU);
+      return 'H ' + (H > 0 ? '+' : '') + H.toFixed(2) + '등 (1 AU 기준)';
+    }
+    /* 항성·은하 — 거리 지수 M = m − 5(log10 d[pc] − 1) */
+    var m = s.match(/([\d.]+)\s*(만\s*)?광년/);
+    var ly = null;
+    if (m) ly = Number(m[1]) * (m[2] ? 10000 : 1);
+    if (ly == null) {
+      var pm = s.match(/([\d.]+)\s*(만\s*)?(?:파섹|pc)/i);
+      if (pm) ly = Number(pm[1]) * (pm[2] ? 10000 : 1) * 3.26156;
+    }
     if (!(ly > 0)) return '—';
     var M = mag - 5 * (Math.log10(ly / 3.26156) - 1);
     return (M > 0 ? '+' : '') + M.toFixed(2) + '등';
@@ -2980,7 +3004,7 @@
         stat('필요 장비', '맨눈')
       ) : (
         stat('겉보기 등급', (pos.mag > 0 ? '+' : '') + nf(pos.mag, 1) + '등', '지구에서 본 밝기. 숫자가 작을수록 밝습니다.') +
-        stat('절대 등급', absMagText(pos.mag, o.dist), '10파섹(32.6광년) 거리에서 봤을 때의 밝기. 실제 광도를 비교하는 값입니다.') +
+      stat('절대 등급', absMagText(pos.mag, o.dist, o), '10파섹(32.6광년) 거리에서 봤을 때의 밝기. 태양은 +4.83등, 행성·달은 10pc 대신 1 AU 기준 H 로 표기합니다.') +
         stat('거리', o.dist) +
         stat('크기', o.size, '하늘에서 차지하는 각도 크기. 달이 약 0.5°(30′)입니다.') +
         stat('적경', fmtRA(pos.raH), '하늘의 가로 좌표(경도 같은 것). 24시간이 360°입니다.') +
@@ -3007,7 +3031,14 @@
       (o.views ? '<div class="md-section"><h3>장비별로 실제 어떻게 보이나</h3>' + viewsTable(o) + '</div>' : '') +
       '<div class="md-section"><h3>과학적 배경</h3><p>' + esc(o.science) + '</p></div>' +
       (o.photo ? '<div class="md-section"><h3>촬영 팁</h3><p>' + esc(o.photo) + '</p></div>' : '') +
-      (o.myth ? '<div class="md-section"><h3>이야기 · 신화</h3><p>' + esc(o.myth) + '</p></div>' : '') +
+      (function () {
+        /* v3.140 — 「별자리의 유래」 — 서양 신화 ↔ 동양 천상열차 유래 토글 */
+        const west = o.myth || ('서양 별자리 ' + (o.con && o.con !== '—' ? o.con : '구역') +
+          ' 안의 천체입니다. 이 천체 자체의 서양 신화 기록은 따로 전해지지 않습니다.');
+        const east = (window.Eastern && Eastern.ready() && pos.raH != null)
+          ? Eastern.originAt(pos.raH * 15, pos.decD, 18) : '';
+        return mythSection(west, east);
+      })() +
       '<div class="md-section"><h3>실전 팁</h3><p class="md-tip">' + esc(o.tips) + '</p></div>' +
       (o.bestNote ? '<div class="md-section"><h3>최적 시기 메모</h3><p>' + esc(o.bestNote) + '</p></div>' : '') +
       '<details class="explain md-principle"><summary>원리로 이해하기 — 이 천체는 왜 그렇게 보이나</summary>' +
@@ -3027,6 +3058,7 @@
     }
 
     openModalEl();          /* v3.88 — 뒤로 가기로 닫히도록 기록에 쌓습니다 */
+    wireMythSection();
     $('#modalClose').focus();
   }
 
@@ -4590,6 +4622,22 @@
         ['연결선 별', con.lines.length + '구간']
       ];
       conAbbr = con.abbr; members = conMembers(con); fovDeg = conFov(con);
+    } else if (kind === 'eastcon') {
+      /* v3.140 — 동양 성좌의 중심 좌표로 조준·상세 카드를 엽니다. */
+      if (!window.Eastern) return null;
+      const ec = Eastern.byId(key);
+      if (!ec) return null;
+      raH = ec.raH; decD = ec.decD; name = ec.name + (ec.hanja ? '(' + ec.hanja + ')' : '');
+      sub = '동양 성좌 · ' + ec.groupLabel + (ec.stars ? ' · 별 ' + ec.stars + '개' : '');
+      note = Eastern.describe(ec);
+      cells = [
+        ['소속', ec.groupLabel],
+        ['중심 적경', Eastern.fmtRA(ec.ra)],
+        ['중심 적위', Eastern.fmtDec(ec.dec)],
+        ['가장 밝은 별', ec.bright ? ec.bright + eastMag(ec) : '—'],
+        ['잘 보이는 때', ec.month + '월 · ' + ec.season],
+        ['서양 대응', ec.westKo ? ec.westKo + ' 일대' : '—']
+      ];
     } else if (kind === 'sun') {
       const sp = A.sunPos(jd);
       raH = sp.raH; decD = sp.decD; name = '태양'; mag = -26.7;
@@ -8850,7 +8898,7 @@
         어려움)으로 칠하고 칸 오른쪽 위에 점수를 적습니다. 앞으로 16일은 구름·강수 예보 반영.
      ② 「그냥 낮이랑 구분하지 말아줘」 — 라이브뷰·전천 지도에서 낮 하늘 밝기 전환을 없애
         낮에도 밤하늘 팔레트 그대로 그립니다(태양 위치·「· 낮」 안내는 유지). */
-  const APP_PATCH = '49';
+  const APP_PATCH = '50';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -9740,11 +9788,11 @@
        찾아도 못 찾아도 「도감에서 보기」는 항상 뜨고, 못 찾으면 그 별만의 상세 카드가 열립니다. */
     const wide = (info.objId || info.wideId || info.raH == null)
       ? null : wideMatch(info.raH, info.decD, info.name);
-    const objBtn = info.objId
+    const objBtn = hit.kind === 'eastcon' ? '' : (info.objId
       ? '<button class="btn btn-primary btn-sm" type="button" data-li-obj="' + esc(info.objId) + '">도감에서 보기</button>'
       : (wide || info.wideId)
         ? '<button class="btn btn-primary btn-sm" type="button" data-li-wide="' + esc(info.wideId || wide.i) + '">도감에서 보기</button>'
-        : '<button class="btn btn-primary btn-sm" type="button" data-li-card="1">도감에서 보기</button>';
+        : '<button class="btn btn-primary btn-sm" type="button" data-li-card="1">도감에서 보기</button>');
     const facts = [];
     facts.push(factRow('지금', dirName(info.az) + ' ' + nf(info.alt, 0) + '° (방위 ' + nf(info.az, 0) + '°)'));
     if (typeof info.mag === 'number') facts.push(factRow('겉보기 등급', (info.mag > 0 ? '+' : '') + nf(info.mag, Math.abs(info.mag) >= 10 ? 1 : 2) + '등'));
@@ -13824,6 +13872,14 @@
       $('#' + id).addEventListener('input', calcOptics);
     });
     $('#mgCalc').addEventListener('click', calcMagnitude);
+    /* v3.140 — 처음 열어도 결과 칸이 비어 있지 않게, 시리우스(m −1.46 · 8.6광년) 예시로
+       한 번 계산해 둡니다. (예전에는 두 칸이 비어 #mgOutAbs 가 '—' 로만 보였습니다) */
+    if ($('#mgApparent') && $('#mgDistance') && $('#mgApparent').value === '' && $('#mgDistance').value === '') {
+      $('#mgApparent').value = '-1.46';
+      $('#mgDistance').value = '8.6';
+      $('#mgUnit').value = 'ly';
+      calcMagnitude();
+    }
     $('#mgClear').addEventListener('click', function () {
       $('#mgApparent').value = ''; $('#mgAbsolute').value = ''; $('#mgDistance').value = '';
       $('#mgOutM').textContent = '—'; $('#mgOutAbs').textContent = '—';
@@ -14105,7 +14161,13 @@
       '<div class="md-now"><span>연결선 ' + con.lines.length + '구간</span>' +
       '<span>오늘 밤 최고: ' + (ni.neverUp ? '지평선 위로 안 오름' : nf(ni.maxAlt, 0) + '° (' + A.fmtClock(ni.maxJd) + ')') + '</span>' +
       '<span>출/몰: ' + A.fmtClock(ni.riseJd) + ' / ' + A.fmtClock(ni.setJd) + '</span></div>' +
-      '<div class="md-section"><h3>별자리</h3><p>' + esc(con.desc) + '</p></div>' +
+      (function () {
+        /* v3.140 — 서양 IAU 별자리 ↔ 동양 천상열차 유래 (같은 토글 상태를 공유) */
+        const west = 'IAU 88별자리는 1922년 국제천문연맹이 하늘을 88구역으로 나눠 정한 것입니다. ' + con.desc;
+        const east = (window.Eastern && Eastern.ready())
+          ? Eastern.originForWest(con.abbr, con.raH * 15, con.decD) : '';
+        return mythSection(west, east);
+      })() +
       '<div class="md-section"><h3>이 별자리의 대표 천체</h3>' + memberHtml +
       '<p class="small muted">천체 이름을 누르면 그 천체의 상세 정보가 열립니다.</p></div>' +
       '<div class="md-section"><h3>사진</h3><p class="small muted">사진은 별자리 중심 좌표의 NASA SkyView 실제 하늘 탐사 사진(DSS2 등)과, 이 별자리에 속한 대표 천체의 NASA·허블·제임스웹 촬영본입니다. 일러스트·아티스트 컨셉·다른 이름의 천체 사진은 넣지 않습니다.</p></div>' +
@@ -14126,12 +14188,15 @@
     }
 
     openModalEl();          /* v3.88 — 뒤로 가기로 닫히도록 기록에 쌓습니다 */
+    wireMythSection();
     $('#modalClose').focus();
   }
 
   function renderConGrid() {
     const grid = $('#conGrid');
     if (!grid) return;
+    /* v3.140 — 동양(천상열차) 모드에서는 같은 격자에 동양 성좌 카드를 그립니다. */
+    if (window.Eastern && Eastern.on) { renderEastGrid(); return; }
     const q = (state.conQuery || '').trim().toLowerCase();
     const season = state.conSeason || '전체';
     const list = D.constellations.filter(function (c) {
@@ -14156,45 +14221,271 @@
     if (cnt) cnt.textContent = list.length + ' / ' + D.constellations.length + '개';
   }
 
+  /* ================================================================
+     v3.140 — 🌏 별자리 문화 전환 (서양 IAU 88 ↔ 동양 천상열차 312)
+     · 상태는 Eastern(localStorage) 하나입니다. 도감 「별자리」 탭과
+       상세 창의 「별자리의 유래」가 같은 값을 읽고 씁니다.
+     · 전천 지도(#skymap)·라이브 뷰(#live)의 별자리 표시는 서양 IAU 그대로입니다.
+     ================================================================ */
+  function conFilterChips() {
+    if (window.Eastern && Eastern.on) {
+      return [['all', '전체'], ['three', '삼원'], ['mansion', '28수'], ['major', '주요 성좌'],
+        ['qinglong', '청룡'], ['xuanwu', '현무'], ['baihu', '백호'], ['zhuque', '주작']];
+    }
+    return [['전체', '전체'], ['봄', '봄'], ['여름', '여름'], ['가을', '가을'], ['겨울', '겨울']];
+  }
+
+  function paintConFilterRow() {
+    const row = $('#conSeason');
+    if (!row) return;
+    const east = !!(window.Eastern && Eastern.on);
+    const cur = east ? (state.conEastGroup || 'all') : (state.conSeason || '전체');
+    row.innerHTML = conFilterChips().map(function (it) {
+      return '<button class="chip' + (it[0] === cur ? ' is-active' : '') + '" type="button" data-season="' +
+        esc(it[0]) + '" aria-pressed="' + (it[0] === cur) + '">' + esc(it[1]) + '</button>';
+    }).join('');
+  }
+
+  /* 토글·안내·필터·검색 문구를 현재 문화에 맞춥니다. */
+  function conCulturePaint() {
+    const on = !!(window.Eastern && Eastern.on);
+    const b = $('#conCultureBtn');
+    if (b) b.setAttribute('aria-pressed', String(on));
+    const st = $('#conCultureState');
+    if (st) st.textContent = on ? 'ON' : 'OFF';
+    const note = $('#conCultureNote');
+    if (note) {
+      note.textContent = on
+        ? '동양 천상열차분야지도 · 삼원 · 28수 · 312성좌'
+        : '서양 IAU 88별자리 · 그리스·로마 신화';
+    }
+    const lead = $('#conLead');
+    if (lead) {
+      lead.innerHTML = on
+        ? '조선 태조 1396년 <b>천상열차분야지도</b> 계열의 한국 전통 별자리 <b>312성좌</b>를 담았습니다. 삼원(자미·태미·천시)과 28수(청룡·현무·백호·주작), 그 안의 성좌를 한글·한자 이름과 유래로 읽습니다. 카드를 누르면 상세와 <b>별자리의 유래(서양 ↔ 동양)</b>가 열립니다.'
+        : '한국 하늘 33~38°N에서 뜨는 IAU 별자리 88개를 빠짐없이 담았습니다. 카드를 누르면 설명이 열리고, <b>🎯</b>를 누르면 라이브 하늘 뷰가 그 별자리로 돌아갑니다.';
+    }
+    const foot = $('#conFoot');
+    if (foot) {
+      foot.textContent = on
+        ? '별자리 이름·연결선: Stellarium skycultures/korean(천상열차분야지도). 별 좌표는 d3-celestial J2000·HYG v4.1, 서양 대응은 HYG 별자리 기록을 다수결로 맞췄습니다. 동양 성좌는 이 도감에서만 보이며, 전천 지도·라이브 뷰의 서양 별자리 표시는 그대로입니다.'
+        : '연결선은 Stellarium 현대 IAU 별자리 그림, 좌표·등급은 J2000 카탈로그를 썼습니다. ‘가장 밝은 별’은 그 별자리에 속한 별 중 겉보기 등급이 가장 낮은 별입니다.';
+    }
+    const search = $('#conSearch');
+    if (search) {
+      search.placeholder = on
+        ? '동양 성좌 이름 · 한자 · 소속 · 서양 별자리로 찾기'
+        : '별자리 이름 · 영문 · 약자로 찾기';
+    }
+    const tab = $('#tabConst');
+    if (tab) {
+      tab.innerHTML = on
+        ? '🌏 동양 별자리 <span class="cat-tab-num">312성좌</span>'
+        : '✨ 별자리 88 <span class="cat-tab-num">IAU 전체</span>';
+    }
+    paintConFilterRow();
+  }
+
+  function eastMag(c) {
+    return c.brightMag == null ? '' : ' ' + (c.brightMag > 0 ? '+' : '') + nf(c.brightMag, 1) + '등';
+  }
+
+  function easternCard(c) {
+    const desc = Eastern.describe(c);
+    return '<article class="con-card east-card" data-east="' + esc(c.id) + '" tabindex="0" role="button" aria-expanded="false" aria-label="' + esc(c.name) + ' 동양 성좌 상세">' +
+      '<div class="con-head"><b>' + esc(c.name) + '</b>' +
+      (c.hanja ? '<span class="east-hanja">' + esc(c.hanja) + '</span>' : '') +
+      '<span class="con-abbr">' + esc(c.id) + '</span>' +
+      '<span class="con-aim" role="button" tabindex="0" data-east-aim="' + esc(c.id) + '" title="라이브 하늘에서 이 성좌의 중심으로" aria-label="' + esc(c.name) + ' 라이브 하늘에서 보기">🎯</span></div>' +
+      '<span class="east-group' + (c.gk === '삼원' ? ' is-three' : '') + '">' + esc(c.groupLabel) + '</span>' +
+      '<span class="con-meta">' + (c.stars ? '별 ' + c.stars + '개' : '이름 자리만') +
+        (c.bright ? ' · ' + esc(c.bright) + eastMag(c) : '') +
+        (c.westKo ? ' · ' + esc(c.westKo) + ' 일대' : '') + '</span>' +
+      '<span class="con-open-hint">📜 유래 · 상세 보기 →</span>' +
+      '<p class="east-preview">' + esc(desc.length > 120 ? desc.slice(0, 118) + '…' : desc) + '</p>' +
+      '</article>';
+  }
+
+  function renderEastGrid() {
+    const grid = $('#conGrid');
+    if (!grid || !window.Eastern) return;
+    const q = (state.conQuery || '').trim();
+    const group = state.conEastGroup || 'all';
+    const list = Eastern.search(q, group);
+    grid.innerHTML = list.length ? list.map(easternCard).join('')
+      : '<p class="con-empty">조건에 맞는 동양 성좌가 없습니다. 검색어나 분류를 바꿔 보세요.</p>';
+    const cnt = $('#conCount');
+    if (cnt) cnt.textContent = (q ? '검색 ' : '') + list.length + ' / ' + Eastern.list().length + '성좌';
+  }
+
+  /* 상세 창의 「별자리의 유래」 — 서양·동양 글을 함께 넣고 토글로 바꿉니다. */
+  function mythSection(westText, eastText) {
+    const on = !!(window.Eastern && Eastern.on);
+    return '<div class="md-section md-myth" id="mdMythSection">' +
+      '<div class="md-myth-head"><h3>별자리의 유래</h3>' +
+      '<button class="myth-switch" id="mdMythBtn" type="button" aria-pressed="' + on + '" title="서양(신화·IAU)과 동양(천상열차분야지도·28수) 유래를 바꿔 읽습니다">' +
+      '<span class="myth-opt" data-myth-opt="west">서양</span><span class="myth-opt" data-myth-opt="east">동양</span></button></div>' +
+      '<p class="md-myth-p" data-myth="west"' + (on ? ' hidden' : '') + '>' + esc(westText || '서양 유래 기록이 없습니다.') + '</p>' +
+      '<p class="md-myth-p" data-myth="east"' + (on ? '' : ' hidden') + '>' + esc(eastText || '대응하는 동양 전통 별자리 기록이 없습니다.') + '</p></div>';
+  }
+
+  function paintMythSection() {
+    const sec = $('#mdMythSection');
+    if (!sec) return;
+    const on = !!(window.Eastern && Eastern.on);
+    const b = $('#mdMythBtn');
+    if (b) b.setAttribute('aria-pressed', String(on));
+    $$('#mdMythSection .md-myth-p').forEach(function (p) {
+      p.hidden = (p.getAttribute('data-myth') === 'east') !== on;
+    });
+  }
+
+  function wireMythSection() {
+    paintMythSection();
+    const b = $('#mdMythBtn');
+    if (!b || b.dataset.wired) return;
+    b.dataset.wired = '1';
+    b.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (!window.Eastern) return;
+      const on = Eastern.toggle();
+      paintMythSection();
+      conCulturePaint();
+      renderConGrid();
+      toast(on ? '🌏 동양 유래 — 천상열차분야지도·삼원·28수로 읽습니다.'
+        : '✨ 서양 유래 — 그리스·로마 신화와 IAU 별자리로 읽습니다.');
+    });
+  }
+
+  function wireConCulture() {
+    const b = $('#conCultureBtn');
+    if (!b || b.dataset.wired) return;
+    b.dataset.wired = '1';
+    b.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      if (!window.Eastern || !Eastern.ready()) {
+        toast('동양 별자리 자료를 불러오지 못했습니다 — 잠시 뒤 다시 눌러 주세요.');
+        return;
+      }
+      const on = Eastern.toggle();
+      conCulturePaint();
+      renderConGrid();
+      paintMythSection();
+      toast(on
+        ? '🌏 동양 ON — 천상열차분야지도 삼원·28수 312성좌. 카드를 누르면 유래가 열립니다.'
+        : '✨ 서양 ON — IAU 88별자리와 그리스·로마 신화로 돌아왔습니다.');
+    });
+  }
+
+  function openEastern(id) {
+    if (!window.Eastern) return;
+    const c = Eastern.byId(id);
+    if (!c) return;
+    const cnt = state.last || computeNight();
+    const hor = A.equatorialToHorizontal(c.raH, c.decD, state.site.lat, state.site.lon, cnt.jd);
+    const ni = A.objectNight(c.raH, c.decD, state.site.lat, state.site.lon, state.dateStr);
+    const altTxt = hor.alt > 0 ? dirName(hor.az) + ' ' + nf(hor.alt, 0) + '°' : '지평선 아래 (' + nf(hor.alt, 0) + '°)';
+    const wcon = c.west ? D.constellations.find(function (x) { return x.abbr === c.west; }) : null;
+    const westText = wcon
+      ? '서양 IAU 별자리로는 ' + wcon.name + '(' + wcon.abbr + ') 구역에 놓입니다. ' + wcon.desc
+      : '서양 IAU 별자리 경계와 겹치지 않는 이름 자리 성좌입니다.';
+    const eastText = Eastern.describe(c) +
+      ' 천상열차분야지도(1396)는 하늘을 삼원과 28수로 나눠 그린 조선의 대표 성도로, 이 성좌는 ' + c.groupLabel + '에 속합니다.';
+    /* 이 성좌를 이루는 별 — 밝은 순으로 8개 */
+    const st = (Eastern.data().stars || []);
+    const seen = {};
+    const stars = [];
+    (c.polylines || []).forEach(function (line) {
+      line.forEach(function (i) {
+        if (seen[i]) return;
+        seen[i] = 1;
+        if (st[i]) stars.push(st[i]);
+      });
+    });
+    stars.sort(function (a, b) { return a[3] - b[3]; });
+    const starHtml = stars.length ? '<ul class="con-member-list east-stars">' + stars.slice(0, 8).map(function (s) {
+      const sid = typeof s[0] === 'string' ? s[0] : 'HIP ' + s[0];
+      const nm = s[4] || '';
+      const head = nm && nm !== sid ? '<b>' + esc(nm) + '</b> <span>' + esc(sid) + '</span>' : '<b>' + esc(sid) + '</b>';
+      return '<li><span class="con-member is-plain">' + head + ' · ' +
+        (s[3] > 0 ? '+' : '') + nf(s[3], 1) + '등</span></li>';
+    }).join('') + '</ul>' : '<p class="small muted">연결선 없이 이름 자리만 있는 성좌입니다.</p>';
+
+    $('#modalBody').innerHTML =
+      '<div class="md-head"><h2 id="modalTitle">' + esc(c.name) + (c.hanja ? ' <span class="east-h2hanja">' + esc(c.hanja) + '</span>' : '') + '</h2>' +
+      '<div class="md-sub">' + esc(c.groupLabel) + ' · ' + esc(c.en) + ' · 동양 성좌 ' + esc(c.id) + '</div></div>' +
+      '<div class="md-stats">' +
+      stat('소속', esc(c.gk) + ' · ' + esc(c.gname || '—'), '천상열차분야지도의 삼원·28수 구분입니다.') +
+      stat('별', (c.stars || 0) + '개', c.segs + '개 선으로 잇습니다.') +
+      stat('중심 적경', Eastern.fmtRA(c.ra), 'J2000 적경. 24시간이 360°입니다.') +
+      stat('중심 적위', Eastern.fmtDec(c.dec), 'J2000 적위. +90°가 북극성 방향입니다.') +
+      stat('가장 밝은 별', c.bright ? c.bright + eastMag(c) : '—') +
+      stat('잘 보이는 때', c.month + '월 · ' + c.season) +
+      stat('서양 대응', c.westKo ? c.westKo + ' 일대' : '—') +
+      stat('지금 하늘', altTxt, '선택한 관측지·시각 기준입니다.') +
+      '</div>' +
+      '<div class="md-now"><span>오늘 밤 최고: ' + (ni.neverUp ? '지평선 위로 안 오름' : nf(ni.maxAlt, 0) + '° (' + A.fmtClock(ni.maxJd) + ')') +
+      '</span><span>출/몰: ' + ((ni.riseJd == null && ni.setJd == null && !ni.neverUp)
+        ? '항상 지평선 위 (주극성)' : A.fmtClock(ni.riseJd) + ' / ' + A.fmtClock(ni.setJd)) + '</span></div>' +
+      mythSection(westText, eastText) +
+      '<div class="md-section"><h3>이 성좌의 별</h3>' + starHtml +
+      '<p class="small muted">별 이름과 HIP 번호, 겉보기 등급입니다. 좌표는 d3-celestial J2000·HYG v4.1.</p></div>' +
+      '<div class="con-actions">' +
+      '<button class="btn btn-primary btn-sm" type="button" data-con-aim="' + esc(c.id) + '" data-east-aim-modal="1" title="이 성좌의 중심 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button>' +
+      '<button class="mini-btn" type="button" data-close="1">닫기</button></div>';
+
+    const aimBtn = $('#modalBody [data-east-aim-modal]');
+    if (aimBtn) aimBtn.addEventListener('click', function (ev) {
+      ev.preventDefault(); ev.stopPropagation();
+      aimAt('eastcon', c.id);
+    });
+    wireMythSection();
+    openModalEl();
+    const mc = $('#modalClose');
+    if (mc) mc.focus();
+  }
+
   function initConGrid() {
     const grid = $('#conGrid');
     if (!grid) return;
-    const seasons = ['전체', '봄', '여름', '가을', '겨울'];
+    paintConFilterRow();
     const row = $('#conSeason');
     if (row) {
-      row.innerHTML = seasons.map(function (s) {
-        return '<button class="chip' + (s === '전체' ? ' is-active' : '') + '" type="button" data-season="' + s + '">' + s + '</button>';
-      }).join('');
       row.addEventListener('click', function (ev) {
         const b = ev.target.closest('[data-season]');
         if (!b) return;
-        state.conSeason = b.getAttribute('data-season');
-        $$('#conSeason .chip').forEach(function (x) { x.classList.toggle('is-active', x === b); });
+        if (window.Eastern && Eastern.on) state.conEastGroup = b.getAttribute('data-season');
+        else state.conSeason = b.getAttribute('data-season');
+        paintConFilterRow();
         renderConGrid();
       });
     }
     const search = $('#conSearch');
     if (search) search.addEventListener('input', function () { state.conQuery = this.value; renderConGrid(); });
-    function toggle(card) {
+    function openCard(card) {
+      const e = card.getAttribute('data-east');
+      if (e) { openEastern(e); return; }
       openConstellation(card.getAttribute('data-con'));
     }
     grid.addEventListener('click', function (ev) {
       const aim = ev.target.closest('[data-aim]');
-      if (aim) {
-        ev.stopPropagation();
-        aimAt('con', aim.getAttribute('data-aim'));
-        return;
-      }
+      if (aim) { ev.stopPropagation(); aimAt('con', aim.getAttribute('data-aim')); return; }
+      const ea = ev.target.closest('[data-east-aim]');
+      if (ea) { ev.stopPropagation(); aimAt('eastcon', ea.getAttribute('data-east-aim')); return; }
       const card = ev.target.closest('.con-card');
-      if (card) toggle(card);
+      if (card) openCard(card);
     });
     grid.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Enter' && ev.key !== ' ') return;
       const aim = ev.target.closest('[data-aim]');
       if (aim) { ev.preventDefault(); aimAt('con', aim.getAttribute('data-aim')); return; }
+      const ea = ev.target.closest('[data-east-aim]');
+      if (ea) { ev.preventDefault(); aimAt('eastcon', ea.getAttribute('data-east-aim')); return; }
       const card = ev.target.closest('.con-card');
-      if (card) { ev.preventDefault(); toggle(card); }
+      if (card) { ev.preventDefault(); openCard(card); }
     });
+    conCulturePaint();
+    wireConCulture();
     renderConGrid();
   }
 

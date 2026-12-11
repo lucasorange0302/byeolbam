@@ -111,8 +111,10 @@ def files():
     pat = re.search(r"const APP_PATCH = '(\d+)';", _app).group(1)
     ok('A1 앱 판 ≥ v3.139 (APP_PATCH ≥ 49)', int(pat) >= 49, [CUR, pat])
     ok('A2 sw VERSION ≥ 2026-12-12.1', SW_VER >= '2026-12-12.1', SW_VER)
-    ok('A3 네 판 모두 v3.139 표기',
-       all(('PARALLAX ' + CUR) in (ROOT / f).read_text(encoding='utf-8')
+    ok('A3 네 판 모두 v3.139 이상 표기',
+       all((lambda vs: vs and max(vs) >= (3, 139))(
+           [(int(a), int(b)) for a, b in re.findall(r'PARALLAX v(\d+)\.(\d+)',
+                                                    (ROOT / f).read_text(encoding='utf-8'))])
            for f in ('index.html', 'mobile.html', 'desktop.html', '패럴랙스지도.html')), CUR)
     ok('A4 「밤의 날짜」 규칙 한 곳 — nightDateFor 를 selectedJD 가 쓴다',
        'function nightDateFor(' in _app and 'A.localToDate(nightDateFor(state.dateStr, state.timeStr)' in _app, '')
