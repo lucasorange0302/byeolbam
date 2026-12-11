@@ -237,19 +237,21 @@ def run(base):
             if tag in ('p390', 'd1280'):
                 pg.screenshot(path=str(SHOT / ('%s-notices.png' % tag)))
 
-            # 펼침 · 검색 회귀
-            pg.evaluate("() => document.querySelectorAll('#ntList .nt-card')[1].click()")
+            # 펼침 · 검색 회귀 — 「자세히」 버튼이 있는 카드를 찾아 씁니다(v3.132: 맨 위 두 장은 요점 2줄이라 버튼이 없을 수 있음)
+            idx = pg.evaluate("""() => { const c = [...document.querySelectorAll('#ntList .nt-card')];
+              return c.findIndex(x => x.querySelector('.nt-more')); }""")
+            pg.evaluate("i => document.querySelectorAll('#ntList .nt-card')[i].click()", idx)
             pg.wait_for_timeout(350)
-            o1 = pg.evaluate("""() => ({ open: document.querySelectorAll('#ntList .nt-card.is-open').length,
-              pts: document.querySelectorAll('#ntList .nt-card')[1].querySelectorAll('.nt-pts li').length,
-              more: document.querySelectorAll('#ntList .nt-card')[1].querySelector('.nt-more').getAttribute('aria-expanded'),
-              radius: getComputedStyle(document.querySelectorAll('#ntList .nt-card')[1].querySelector('.nt-more')).borderRadius })""")
-            pg.evaluate("() => document.querySelectorAll('#ntList .nt-card')[2].click()")
+            o1 = pg.evaluate("""i => ({ open: document.querySelectorAll('#ntList .nt-card.is-open').length,
+              pts: document.querySelectorAll('#ntList .nt-card')[i].querySelectorAll('.nt-pts li').length,
+              more: document.querySelectorAll('#ntList .nt-card')[i].querySelector('.nt-more').getAttribute('aria-expanded'),
+              radius: getComputedStyle(document.querySelectorAll('#ntList .nt-card')[i].querySelector('.nt-more')).borderRadius })""", idx)
+            pg.evaluate("i => document.querySelectorAll('#ntList .nt-card')[i].click()", idx + 1)
             pg.wait_for_timeout(350)
             o2 = pg.evaluate("() => document.querySelectorAll('#ntList .nt-card.is-open').length")
-            ok('C3 [%s] 카드 펼침(요점 %d줄) · 한 번에 하나 · 「자세히」 버튼 마감 %s'
-               % (tag, o1['pts'], o1['radius']),
-               o1['pts'] >= 3 and o1['more'] == 'true' and o1['open'] == 1 and o2 == 1
+            ok('C3 [%s] 카드 펼침(%d번째 · 요점 %d줄) · 한 번에 하나 · 「자세히」 버튼 마감 %s'
+               % (tag, idx, o1['pts'], o1['radius']),
+               idx >= 0 and o1['pts'] >= 3 and o1['more'] == 'true' and o1['open'] == 1 and o2 == 1
                and o1['radius'].startswith('999'), [o1, o2])
             pg.fill('#ntQuery', '기능 찾기')
             pg.wait_for_timeout(500)

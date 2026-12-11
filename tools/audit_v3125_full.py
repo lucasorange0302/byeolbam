@@ -102,7 +102,7 @@ METRICS = r"""() => {
 }"""
 
 VIEWS = ['today', 'live', 'skymap', 'catalog', 'lab', 'guide', 'sites', 'plan',
-         'mysky', 'board', 'calendar', 'science', 'learn', 'records', 'news', 'manual', 'mypage']
+         'mysky', 'board', 'calendar', 'science', 'learn', 'records', 'news', 'notices', 'manual', 'mypage']
 
 DISMISS = """() => {
   ['bwSplash','bwWelcome'].forEach(id => { const e = document.getElementById(id); if (e && e.parentNode) e.remove(); });
@@ -121,7 +121,8 @@ VIEWPORTS = [
 
 
 def run():
-    want = (sys.argv[2] if len(sys.argv) > 2 else '').split(',')
+    want = [x for x in (sys.argv[2] if len(sys.argv) > 2 else '').split(',') if x]
+    # v3.132 — 빈 문자열이 목록에 들어가 태그를 주지 않으면 0검사로 끝나던 것을 고쳤습니다.
     with sync_playwright() as pw:
         br = pw.chromium.launch(args=['--no-sandbox', '--force-device-scale-factor=1'])
         for w, h, path, mobile, tag in VIEWPORTS:

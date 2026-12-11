@@ -75,7 +75,7 @@ def run(base):
         ndata = json.loads(src_nd.split('window.PARALLAX_NOTICES = ', 1)[1].rstrip().rstrip(';'))
         items = ndata['items']
         ok('A5 공지사항 자료 — %d회 · 맨 위 v%s' % (len(items), items[0]['v']),
-           items[0]['v'] == '3.131' and len(items) >= 103, [items[0]['v'], items[0]['date']])
+           items[0]['v'] >= '3.131' and len(items) >= 103, [items[0]['v'], items[0]['date']])
 
         # ------------------------------------------------------- B 밤하늘 달력
         ctx, pg, errs = T.open_page(br, base, 'mobile.html', '#calendar', viewport=(390, 844), mobile=True)
@@ -109,7 +109,8 @@ def run(base):
         ok('B1c 앞 빈칸 %d칸 — 1일 요일과 맞음' % out, out == first_dow, out)
 
         # 달 밝기 — 그 달의 삭(0%)과 보름(100%)이 자료의 일정과 맞는지
-        pcts = {d['date'][5:]: d['pct'] for d in st['days']}
+        #  v3.132 — 22:00에 달이 없는 날은 % 대신 시각(↓·↑·없음)이 적히므로 aria-label 에서 달 %를 읽습니다.
+        pcts = {d['date'][5:]: int(re.search(r'달 (\d+)%', d['label']).group(1)) for d in st['days']}
         nov = [d for d in pcts if pcts[d] == 0]
         full = [d for d in pcts if pcts[d] >= 99]
         ok('B2 달 밝기 — 가장 어두운 날 %s 0%% · 가장 밝은 날 %s' % (nov, full),
@@ -121,11 +122,12 @@ def run(base):
                pcts.get('12-23') == 100 and pcts.get('12-24') == 100, pcts)
             ok('B2c 12월 요약 — 「가장 어두운 밤 12/8~9 0%」·「쌍둥이자리 유성우」',
                '12/8~9 0%' in st['note'] and '쌍둥이자리 유성우' in st['note'], st['note'])
-        dark_n = sum(1 for d in st['days'] if d['pct'] <= 20)
-        ok('B3 어두운 밤 표시 — %d칸(%d%% 이하) · 요약 「어두운 밤 %d일」'
-           % (sum(1 for d in st['days'] if d['dark']), 20, dark_n),
-           dark_n > 0 and sum(1 for d in st['days'] if d['dark']) == dark_n and
-           ('어두운 밤 %d일' % dark_n) in st['note'].replace('<b>', '').replace('</b>', ''),
+        dark_n = sum(1 for d in st['days'] if d['dark'])
+        ok('B3 어두운 밤 표시 — %d칸 · 요약 「어두운 밤 %d일」' % (dark_n, dark_n),
+           dark_n > 0 and
+           ('어두운 밤 %d일' % dark_n) in st['note'] and
+           all(d['dark'] for d in st['days']
+               if d['pct'] is not None and d['pct'] <= 20),
            {'dark': dark_n, 'note': st['note'][:120]})
 
         # 일정 점 — 그 달 SKY_DATA.events 날짜와 일치

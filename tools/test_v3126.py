@@ -101,7 +101,7 @@ def main():
         ok('A1 앱 판 v3.126 이상', _vn(ver) >= 126, ver)
         js = pg.evaluate("() => fetch('sw.js').then(r => r.text())")
         sw = (js or '').split("var VERSION = '")[-1].split("'")[0] if js else ''
-        ok('A2 서비스 워커 캐시 2026-12-10 이상', bool(re.match(r'^2026-12-10\.\d+$', sw)) and sw >= '2026-12-10.6', sw)
+        ok('A2 서비스 워커 캐시 2026-12-10.6 이상', bool(re.match(r'^20\d\d-\d\d-\d\d\.\d+$', sw)) and sw >= '2026-12-10.6', sw)
         idx = pg.evaluate("() => fetch('index.html').then(r => r.text())")
         m = len(re.findall(r'>PARALLAX v3\.\d+<', idx))
         ok('A3 index.html 정적 판 표기 있음', m >= 1, {'n': m})
