@@ -3183,10 +3183,18 @@
         '<button class="edit" data-i="' + i + '" aria-label="이 기록 수정">✎</button> ' +
         '<button class="del" data-i="' + i + '" aria-label="이 기록 삭제">×</button></span></div>' +
         '<div class="small muted">' + esc(l.equip) + ' · ' + esc(l.target || '—') + ' · 시상 ' + l.seeing + '/5 · 투명도 ' + l.trans + '/5</div>' +
-        (l.memo ? '<p>' + esc(l.memo) + '</p>' : '') + '</div>';
+        (l.memo ? '<p>' + esc(l.memo) + '</p>' : '') + logEntryPhotos(l, i) + '</div>';
     }).join('');
     $$('#logList .edit').forEach(function (b) {
       b.addEventListener('click', function () { beginLogEdit(Number(b.getAttribute('data-i'))); });
+    });
+    $$('#logList [data-log-photo]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        const key = String(b.getAttribute('data-log-photo')).split(':');
+        const l = store.get('logs', [])[Number(key[0])];
+        if (!l || !Array.isArray(l.photos)) return;
+        openLogPhoto(l.photos[Number(key[1])], logPhotoCaption(l, Number(key[1]) + 1, l.photos.length));
+      });
     });
     $$('#logList .del').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -3224,6 +3232,13 @@
     $('#logTrans').value = l.trans || 3;
     $('#logResult').value = ['성공', '부분 성공', '실패'].indexOf(l.result) >= 0 ? l.result : '성공';
     $('#logMemo').value = l.memo || '';
+    paintLogScale('logSeeing');
+    paintLogScale('logTrans');
+    /* v3.136 — 그 기록에 붙어 있던 사진을 그대로 불러옵니다(없던 기록은 빈 채로). */
+    logPhotos = (Array.isArray(l.photos) ? l.photos : []).filter(function (u) {
+      return /^data:image\//.test(String(u));
+    }).slice(0, LOG_PHOTO_MAX);
+    renderLogPhotos();
     setLogFormMode(true);
     if ($('#logForm')) $('#logForm').scrollIntoView({ block: 'center' });
     toast('기록을 수정합니다. 고친 뒤 「수정 저장」을 누르세요.');
@@ -3236,6 +3251,188 @@
     $('#logSeeing').value = 3;
     $('#logTrans').value = 3;
     $('#logResult').value = '성공';
+    paintLogScale('logSeeing');
+    paintLogScale('logTrans');
+    clearLogPhotos();
+  }
+
+  /* ------------------------------------------ v3.136 시상·투명도 1~5 눈금 */
+  /* 슬라이더 아래 1~5 숫자를 thumb 자리와 똑같이 놓고, 지금 값은 「3 / 5」로
+     라벨 옆에 적습니다. 숫자를 눌러도 그 값으로 옮겨 갑니다. */
+  function paintLogScale(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const min = Number(el.min) || 1, max = Number(el.max) || 5;
+    const v = Math.round(Number(el.value) || min);
+    const p = max > min ? (v - min) / (max - min) : 0;
+    el.style.setProperty('--lf-fill', 'calc(10px + (100% - 20px) * ' + p.toFixed(3) + ')');
+    el.setAttribute('aria-valuetext', v + ' / ' + max);
+    const val = document.getElementById(id + 'Val');
+    if (val) val.textContent = v + ' / ' + max;
+    const ticks = document.getElementById(id + 'Ticks');
+    if (ticks) {
+      $$('.lf-tick', ticks).forEach(function (b) {
+        b.classList.toggle('is-on', Number(b.getAttribute('data-v')) === v);
+      });
+    }
+  }
+  function wireLogScale(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    ['input', 'change'].forEach(function (ev) {
+      el.addEventListener(ev, function () { paintLogScale(id); });
+    });
+    const ticks = document.getElementById(id + 'Ticks');
+    if (ticks) {
+      ticks.addEventListener('click', function (ev) {
+        const b = ev.target.closest ? ev.target.closest('.lf-tick') : null;
+        if (!b) return;
+        el.value = b.getAttribute('data-v');
+        paintLogScale(id);
+        el.focus({ preventScroll: true });
+      });
+    }
+    paintLogScale(id);
+  }
+
+  /* ---------------------------------------------- v3.136 관측 로그 사진 */
+  /* 사진은 이 브라우저(localStorage)에만 담깁니다. 5MB 남짓한 저장 공간을 넘지 않도록
+     붙일 때 긴 변 1000px · JPEG 0.78 로 줄여 Data URL 로 넣고, 넘치면 알려 줍니다. */
+  const LOG_PHOTO_MAX = 4, LOG_PHOTO_PX = 1000, LOG_PHOTO_Q = 0.78;
+  let logPhotos = [], logPhotoBusy = false;
+
+  function logPhotoKB(url) {
+    const s = String(url || '');
+    const i = s.indexOf(',');
+    return i < 0 ? 0 : Math.round((s.length - i - 1) * 0.75 / 1024);
+  }
+  function logPhotoTotalKB() {
+    return logPhotos.reduce(function (n, u) { return n + logPhotoKB(u); }, 0);
+  }
+  function shrinkLogPhoto(file) {
+    return new Promise(function (resolve, reject) {
+      if (!file || !/^image\//.test(file.type)) { reject(new Error('사진 파일만 붙일 수 있습니다.')); return; }
+      if (file.size > 25 * 1024 * 1024) { reject(new Error('사진이 너무 큽니다(25MB 이하).')); return; }
+      const fr = new FileReader();
+      fr.onerror = function () { reject(new Error('사진을 읽지 못했습니다.')); };
+      fr.onload = function () {
+        const img = new Image();
+        img.onerror = function () { reject(new Error('사진 형식을 읽지 못했습니다(JPEG·PNG·WebP).')); };
+        img.onload = function () {
+          const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          const k = Math.min(1, LOG_PHOTO_PX / Math.max(w, h));
+          const cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+          const c = document.createElement('canvas');
+          c.width = cw; c.height = ch;
+          const x = c.getContext('2d');
+          x.fillStyle = '#05070f';
+          x.fillRect(0, 0, cw, ch);
+          x.drawImage(img, 0, 0, cw, ch);
+          try { resolve(c.toDataURL('image/jpeg', LOG_PHOTO_Q)); }
+          catch (e) { reject(new Error('사진을 줄이지 못했습니다.')); }
+        };
+        img.src = String(fr.result);
+      };
+      fr.readAsDataURL(file);
+    });
+  }
+  function paintLogPhotoCount() {
+    const c = document.getElementById('logPhotoCount');
+    if (!c) return;
+    const kb = logPhotoTotalKB();
+    c.textContent = logPhotos.length + ' / ' + LOG_PHOTO_MAX +
+      (logPhotos.length ? ' · 약 ' + Math.max(1, kb) + 'KB' : '');
+  }
+  function renderLogPhotos() {
+    paintLogPhotoCount();
+    const box = document.getElementById('logPhotoList');
+    if (!box) return;
+    let html = logPhotos.map(function (u, i) {
+      return '<div class="lf-photo">' +
+        '<button type="button" class="lf-photo-open" data-lfp="' + i + '" aria-label="사진 ' + (i + 1) + ' 크게 보기"><img src="' + u + '" alt="관측 기록 사진 ' + (i + 1) + '"></button>' +
+        '<button type="button" class="lf-photo-x" data-lfx="' + i + '" aria-label="사진 ' + (i + 1) + ' 빼기">×</button>' +
+        '</div>';
+    }).join('');
+    if (logPhotos.length < LOG_PHOTO_MAX) {
+      html += '<button type="button" class="lf-photo-add" data-lfa="1"' + (logPhotoBusy ? ' disabled' : '') + '>' +
+        '<span>' + (logPhotoBusy ? '…' : '＋') + '</span><small>' + (logPhotoBusy ? '줄이는 중' : '사진') + '</small></button>';
+    }
+    box.innerHTML = html;
+  }
+  function addLogPhotos(files) {
+    const list = Array.prototype.slice.call(files || []).filter(function (f) { return f && /^image\//.test(f.type); });
+    if (!list.length) { toast('사진 파일(JPEG·PNG·WebP)만 붙일 수 있습니다.'); return; }
+    const room = LOG_PHOTO_MAX - logPhotos.length;
+    if (room <= 0) { toast('사진은 기록마다 ' + LOG_PHOTO_MAX + '장까지 붙일 수 있습니다.'); return; }
+    const take = list.slice(0, room);
+    const many = list.length > room;
+    logPhotoBusy = true;
+    renderLogPhotos();
+    Promise.all(take.map(function (f) {
+      return shrinkLogPhoto(f).then(function (url) { return { url: url }; },
+        function (e) { return { err: (e && e.message) || '사진을 붙이지 못했습니다.' }; });
+    })).then(function (res) {
+      const bad = res.filter(function (r) { return r.err; });
+      res.forEach(function (r) {
+        if (!r.err && r.url && logPhotos.length < LOG_PHOTO_MAX) logPhotos.push(r.url);
+      });
+      logPhotoBusy = false;
+      renderLogPhotos();
+      if (bad.length) toast(bad[0].err);
+      else if (many) toast('사진은 기록마다 ' + LOG_PHOTO_MAX + '장까지라 ' + take.length + '장만 붙였습니다.');
+      else toast('사진 ' + take.length + '장을 붙였습니다. 「기록 저장」을 누르면 함께 담깁니다.');
+    });
+  }
+  function clearLogPhotos() {
+    logPhotos = [];
+    logPhotoBusy = false;
+    renderLogPhotos();
+    const inp = document.getElementById('logPhotoInput');
+    if (inp) inp.value = '';
+  }
+  function logPhotoCaption(l, n, total) {
+    if (!l) return '';
+    const head = [l.date, l.place, l.target].filter(Boolean).join(' · ');
+    return head + (total > 1 ? ' · 사진 ' + n + '/' + total : '');
+  }
+  function logEntryPhotos(l, i) {
+    const ph = Array.isArray(l.photos) ? l.photos.filter(function (u) {
+      return /^data:image\//.test(String(u));
+    }).slice(0, LOG_PHOTO_MAX) : [];
+    if (!ph.length) return '';
+    return '<div class="log-entry-photos">' + ph.map(function (u, k) {
+      return '<button type="button" data-log-photo="' + i + ':' + k + '" aria-label="사진 ' + (k + 1) + ' 크게 보기"><img src="' + u + '" alt="관측 기록 사진 ' + (k + 1) + '" loading="lazy"></button>';
+    }).join('') + '</div>';
+  }
+  function openLogPhoto(src, cap) {
+    const box = document.getElementById('logPhotoViewer');
+    if (!box || !src) return;
+    document.getElementById('logPhotoViewImg').src = src;
+    document.getElementById('logPhotoViewCap').textContent = cap || '';
+    box.hidden = false;
+    const x = document.getElementById('logPhotoViewClose');
+    if (x) x.focus();
+  }
+  function closeLogPhoto() {
+    const box = document.getElementById('logPhotoViewer');
+    if (!box || box.hidden) return false;
+    box.hidden = true;
+    document.getElementById('logPhotoViewImg').src = '';
+    return true;
+  }
+  /* 저장이 넘칠 때(QuotaExceededError)는 조용히 삼키지 않고 사진을 줄이라고 알려 줍니다. */
+  function saveLogs(list) {
+    try {
+      localStorage.setItem('ob.logs', JSON.stringify(list));
+      return true;
+    } catch (e) {
+      const quota = e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+        e.code === 22 || e.code === 1014);
+      toast(quota
+        ? '이 기기의 저장 공간이 가득 찼습니다. 사진을 줄이거나 예전 기록을 지운 뒤 다시 저장해 주세요.'
+        : '기록을 저장하지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+      return false;
+    }
   }
 
   /* ------------------------------------------------------- 캘린더 */
@@ -8280,7 +8477,7 @@
         어려움)으로 칠하고 칸 오른쪽 위에 점수를 적습니다. 앞으로 16일은 구름·강수 예보 반영.
      ② 「그냥 낮이랑 구분하지 말아줘」 — 라이브뷰·전천 지도에서 낮 하늘 밝기 전환을 없애
         낮에도 밤하늘 팔레트 그대로 그립니다(태양 위치·「· 낮」 안내는 유지). */
-  const APP_PATCH = '45';
+  const APP_PATCH = '46';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -13244,6 +13441,43 @@
 
     // 로그
     $('#logDate').value = todayKST();
+    wireLogScale('logSeeing');
+    wireLogScale('logTrans');
+    renderLogPhotos();
+    /* 사진 붙이기 · 빼기 · 크게 보기 — 목록은 다시 그려지므로 한 번만 위임으로 겁니다. */
+    (function () {
+      const box = document.getElementById('logPhotoList');
+      const inp = document.getElementById('logPhotoInput');
+      if (inp) inp.addEventListener('change', function () {
+        const files = Array.prototype.slice.call(inp.files || []);
+        inp.value = '';
+        if (files.length) addLogPhotos(files);
+      });
+      if (box) box.addEventListener('click', function (ev) {
+        const t = ev.target;
+        if (!t || !t.closest) return;
+        const x = t.closest('.lf-photo-x');
+        if (x) { logPhotos.splice(Number(x.getAttribute('data-lfx')), 1); renderLogPhotos(); return; }
+        const o = t.closest('.lf-photo-open');
+        if (o) {
+          const i = Number(o.getAttribute('data-lfp'));
+          openLogPhoto(logPhotos[i], '관측 기록 사진 ' + (i + 1) + '/' + logPhotos.length +
+            ($('#logPlace').value.trim() ? ' · ' + $('#logPlace').value.trim() : ''));
+          return;
+        }
+        if (t.closest('.lf-photo-add')) { if (inp) inp.click(); }
+      });
+      const viewer = document.getElementById('logPhotoViewer');
+      if (viewer) {
+        viewer.addEventListener('click', function (ev) {
+          const t = ev.target;
+          if (t && t.closest && (t.closest('[data-lfv-close]') || t.closest('#logPhotoViewClose'))) closeLogPhoto();
+        });
+      }
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeLogPhoto();
+      });
+    })();
     $('#logForm').addEventListener('submit', function (e) {
       e.preventDefault();
       const logs = store.get('logs', []);
@@ -13256,23 +13490,26 @@
         trans: Number($('#logTrans').value) || 3,
         result: $('#logResult').value,
         memo: $('#logMemo').value.trim(),
+        photos: logPhotos.slice(),
         ts: Date.now()
       };
       if (logEditing != null && logs[logEditing]) {
         const prev = logs[logEditing];
         rec.ts = prev && prev.ts ? prev.ts : rec.ts;
-        logs[logEditing] = Object.assign({}, prev, rec);
-        store.set('logs', logs);
+        const next = logs.slice();
+        next[logEditing] = Object.assign({}, prev, rec);
+        if (!saveLogs(next)) return;
         endLogEdit();
         renderLogs();
         toast('관측 기록을 수정했습니다.');
         return;
       }
-      logs.push(rec);
-      store.set('logs', logs);
+      const nPhoto = rec.photos.length;
+      if (!saveLogs(logs.concat([rec]))) return;
       $('#logTarget').value = ''; $('#logMemo').value = '';
+      clearLogPhotos();
       renderLogs();
-      toast('관측 기록을 저장했습니다.');
+      toast(nPhoto ? '관측 기록과 사진 ' + nPhoto + '장을 저장했습니다.' : '관측 기록을 저장했습니다.');
     });
     $('#logCancelEdit').addEventListener('click', function () { endLogEdit(); toast('수정을 취소했습니다.'); });
     // 전체 삭제 — 실수로 지우지 않도록 두 번 눌러야 지웁니다(4초 안에 다시 누르지 않으면 원래대로).
@@ -13315,11 +13552,14 @@
               date: String(l.date), place: String(l.place || ''), equip: String(l.equip || '맨눈'),
               target: String(l.target || ''), seeing: Number(l.seeing) || 3, trans: Number(l.trans) || 3,
               result: ['성공', '부분 성공', '실패'].indexOf(l.result) >= 0 ? l.result : '성공',
-              memo: String(l.memo || ''), ts: Number(l.ts) || Date.now()
+              memo: String(l.memo || ''), ts: Number(l.ts) || Date.now(),
+              photos: (Array.isArray(l.photos) ? l.photos : []).filter(function (u) {
+                return /^data:image\//.test(String(u));
+              }).slice(0, LOG_PHOTO_MAX)
             };
           });
           const logs = store.get('logs', []).concat(clean);
-          store.set('logs', logs);
+          if (!saveLogs(logs)) return;
           renderLogs();
           toast(clean.length + '건을 가져왔습니다.');
         } catch (err) {

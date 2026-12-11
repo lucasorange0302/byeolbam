@@ -290,7 +290,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.135</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.136</p>
         </div>
       </div>
     </div>
@@ -1395,12 +1395,30 @@
             </label>
             <label class="field"><span class="field-label">관측 대상</span><input type="text" id="logTarget" placeholder="예: M42, 목성"></label>
           </div>
+          <div class="log-row log-row-scales">
+            <div class="field lf-scale">
+              <div class="lf-scale-head"><span class="field-label" id="logSeeingLbl">시상</span><span class="lf-scale-val" id="logSeeingVal">3 / 5</span></div>
+              <input type="range" id="logSeeing" min="1" max="5" step="1" value="3" aria-labelledby="logSeeingLbl" aria-describedby="logSeeingEnds">
+              <div class="lf-scale-ticks" id="logSeeingTicks" aria-hidden="true"><button type="button" class="lf-tick" tabindex="-1" data-v="1" style="--t:0">1</button><button type="button" class="lf-tick" tabindex="-1" data-v="2" style="--t:.25">2</button><button type="button" class="lf-tick" tabindex="-1" data-v="3" style="--t:.5">3</button><button type="button" class="lf-tick" tabindex="-1" data-v="4" style="--t:.75">4</button><button type="button" class="lf-tick" tabindex="-1" data-v="5" style="--t:1">5</button></div>
+              <div class="lf-scale-ends" id="logSeeingEnds"><span>나쁨</span><span>좋음</span></div>
+            </div>
+            <div class="field lf-scale">
+              <div class="lf-scale-head"><span class="field-label" id="logTransLbl">투명도</span><span class="lf-scale-val" id="logTransVal">3 / 5</span></div>
+              <input type="range" id="logTrans" min="1" max="5" step="1" value="3" aria-labelledby="logTransLbl" aria-describedby="logTransEnds">
+              <div class="lf-scale-ticks" id="logTransTicks" aria-hidden="true"><button type="button" class="lf-tick" tabindex="-1" data-v="1" style="--t:0">1</button><button type="button" class="lf-tick" tabindex="-1" data-v="2" style="--t:.25">2</button><button type="button" class="lf-tick" tabindex="-1" data-v="3" style="--t:.5">3</button><button type="button" class="lf-tick" tabindex="-1" data-v="4" style="--t:.75">4</button><button type="button" class="lf-tick" tabindex="-1" data-v="5" style="--t:1">5</button></div>
+              <div class="lf-scale-ends" id="logTransEnds"><span>나쁨</span><span>좋음</span></div>
+            </div>
+          </div>
           <div class="log-row">
-            <label class="field"><span class="field-label">시상 (1~5)</span><input type="range" id="logSeeing" min="1" max="5" value="3"></label>
-            <label class="field"><span class="field-label">투명도 (1~5)</span><input type="range" id="logTrans" min="1" max="5" value="3"></label>
             <label class="field"><span class="field-label">결과</span>
               <select id="logResult"><option>성공</option><option>부분 성공</option><option>실패</option></select>
             </label>
+          </div>
+          <div class="field lf-photos-field">
+            <div class="lf-photos-head"><span class="field-label">사진 <span class="lf-photos-count" id="logPhotoCount">0 / 4</span></span><span class="lf-photos-hint">이 기기에만 저장</span></div>
+            <input type="file" id="logPhotoInput" accept="image/*" multiple hidden>
+            <div class="lf-photos" id="logPhotoList"></div>
+            <p class="lf-photo-note">붙인 사진은 긴 변 1000px · JPEG로 줄여 이 기기에만 저장합니다(기록당 4장).</p>
           </div>
           <label class="field"><span class="field-label">메모</span><textarea id="logMemo" rows="2" placeholder="무엇이 보였나요?"></textarea></label>
           <div class="log-actions">
@@ -2031,6 +2049,15 @@
   </div>
 </div>
 
+<!-- 관측 로그 사진 크게 보기 (v3.136) -->
+<div class="lf-viewer" id="logPhotoViewer" hidden>
+  <div class="lf-viewer-bg" data-lfv-close></div>
+  <figure class="lf-viewer-card" role="dialog" aria-modal="true" aria-label="관측 기록 사진 크게 보기">
+    <img id="logPhotoViewImg" alt="관측 기록 사진">
+    <figcaption id="logPhotoViewCap"></figcaption>
+    <button type="button" class="lf-viewer-x" id="logPhotoViewClose" aria-label="사진 닫기">×</button>
+  </figure>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- 뉴스 상세 창 -->
