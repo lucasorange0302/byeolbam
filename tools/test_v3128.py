@@ -277,6 +277,11 @@ def run(base):
            far['date'] != before['date'] and far['appDate'] != before['appDate'], {'before': before, 'far': far})
 
         # D5 낮에는 성도에 낮 하늘 막 + 태양 (D4 뒤가 다음 날 낮)
+        # v3.133 도구 수정 — D4 의 1.45바퀴는 시작 시각에 따라 05시대에 떨어져 해가 뜨기 전일
+        #   수 있습니다(2026-12-11 16:0x 실행에서 05:03 → 실서버 v3.132 에서도 실패). 검사
+        #   취지는 「낮에 성도가 낮 막·태양을 그리는가」이므로 그날 12:00 으로 맞춰 봅니다.
+        pg.evaluate("() => { OneulBam.setViewDate(document.getElementById('dateInput').value, '12:00'); }")
+        pg.wait_for_timeout(1000)
         day = pg.evaluate("""() => { const svg = document.getElementById('skyMap');
           const txt = svg.textContent || '';
           return { note: document.getElementById('skyMapNote').textContent,

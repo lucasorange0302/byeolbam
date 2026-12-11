@@ -141,8 +141,11 @@ def files_and_version():
        and 'ctx.strokeText(text, tx, ty);' in _app, '')
     ok('A6 낮에는 지평선 아래 이름표를 그리지 않음', 'underGround(tx, ty, w)' in _app
        and 'allowUnder' in _app, '')
-    ok('A7 낮에는 지평선 아래 별자리 선·격자도 그리지 않음',
-       'a.under && b.under' in _app and 'const seeUnder = dayF <= 0.02;' in _app, '')
+    ok('A7 낮 지평선 아래 별자리 선 — 본 경로에서 빼고 40% 진하기로 따로 그림',
+       'underSegs.push(a.x, a.y, b.x, b.y)' in _app and 'conA * 0.4' in _app
+       and 'const seeUnder = dayF <= 0.02;' in _app, '')
+    ok('A7b 낮 하늘·땅빛·전천 지도 낮 막이 한 상수(DAY_SKY)에서 파생',
+       "const DAY_SKY = {" in _app and 'const ds = isRed() ? DAY_SKY_RED : DAY_SKY;' in _app, '')
     ok('A8 도감 서브탭 2열 격자 (모바일·620px 이하)', 
        'grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr;' in _css_m
        and 'grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr;' in _css, '')
@@ -161,11 +164,15 @@ def day_ground(br):
     d = [abs(a[i] - b[i]) for i in range(3)]
     ok('B2 지평선 위아래 색이 이어짐 (채널 차 ≤ 30)', max(d) <= 30, {'above': a, 'below': b, 'diff': d})
     lum = 0.299 * b[0] + 0.587 * b[1] + 0.114 * b[2]
-    ok('B3 낮 땅이 새까맣지 않음 (휘도 > 70)', lum > 70, {'luminance': round(lum, 1), 'rgb': b})
+    # v3.133 — 남현님 「하늘도 더 어둡게」(2026-12-11 15:37)로 낮 하늘·땅을 한 단계 깊은
+    #   남색으로 낮췄습니다. 검사의 뜻은 그대로 「낮 땅이 새까맣지 않다(밤 4 수준이 아니다)」
+    #   이므로 바닥값만 70 → 50 으로 낮췄습니다.
+    ok('B3 낮 땅이 새까맣지 않음 (휘도 > 50 · 밤은 4 수준)', lum > 50, {'luminance': round(lum, 1), 'rgb': b})
     ok('B4 땅이 하늘과 같은 색 계열 (파랑 > 빨강)', b[2] > b[0] + 20, b)
     st = pg.evaluate(BELOW)
-    ok('B5 낮 땅이 고르고 별이 훤히 보이지 않음 (p50 > 60 · 밝은 점 < 200)',
-       st['p50'] > 60 and st['nBright'] < 200, st)
+    # v3.133 — 하늘·땅이 어두워진 만큼 p50 바닥만 60 → 45 로(뜻: 땅이 고르고 검지 않다).
+    ok('B5 낮 땅이 고르고 별이 훤히 보이지 않음 (p50 > 45 · 밝은 점 < 200)',
+       st['p50'] > 45 and st['nBright'] < 200, st)
 
     # 이름표 뒤 어두운 판 — 낮에는 fillRect 판을 아예 그리지 않아야 합니다.
     nlab = pg.evaluate("() => (OneulBam.live.conLabels||[]).length + (OneulBam.live.starLabels||[]).length")

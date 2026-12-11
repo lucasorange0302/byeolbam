@@ -1460,11 +1460,14 @@
     const sunAlt = c.sunHor ? c.sunHor.alt : -90;
     if (sunAlt > -6) {
       const dayF = clamp((sunAlt + 6) / 12, 0, 1);            // −6°에서 0, +6° 이상은 1
-      const veil = red ? ['rgba(126,46,30,', 'rgba(48,14,9,'] : ['rgba(120,163,214,', 'rgba(58,92,138,'];
+      /* v3.133 — 2026-12-11 15:38 제보 「낮 밝기가 너무 이상해」: 낮 막이 (120,163,214) 0.84 라
+         원판이 희뿌연 하늘색으로 차올라 흰 별·별자리 이름이 배경에 묻혔습니다. 낮에도 카드의
+         어두운 남색과 어우러지고 이름표 대비가 살아나도록 짙은 청색 막으로 바꿉니다. */
+      const veil = red ? ['rgba(126,46,30,', 'rgba(48,14,9,'] : ['rgba(28,58,100,', 'rgba(4,12,26,'];
       s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="' + veil[0] +
-        (0.42 + 0.42 * dayF).toFixed(2) + ')"/>';
+        (0.34 + 0.36 * dayF).toFixed(2) + ')"/>';
       s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="' + veil[1] +
-        (0.08 * dayF).toFixed(2) + ')"/>';
+        (0.10 * dayF).toFixed(2) + ')"/>';
       if (sunAlt > -1) {
         const sp = proj(sunAlt, c.sunHor.az);
         s += '<circle cx="' + sp.x.toFixed(1) + '" cy="' + sp.y.toFixed(1) + '" r="12" fill="' +
@@ -5144,6 +5147,16 @@
     return 'rgba(' + r[0] + ',' + r[1] + ',' + r[2] + ',' + clamp(alpha, 0, 1).toFixed(2) + ')';
   }
 
+  /* v3.133 — 낮 하늘 색을 한 곳에 모읍니다.
+     2026-12-11 15:37·15:38 남현님 제보 「지표면 아래가 너무 불투명해」·「하늘도 더 어둡게 해줘」.
+     v3.124~v3.132 의 낮 색(#123a72 · #3f6f9c · #7d95a8)은 해가 14° 높은 오후인데도 화면이
+     형광 파랑에 가깝고 지평선 아래 땅까지 밝아, 별·별자리 선·이름표가 배경에 묻혔습니다.
+     한 단계 깊고 차분한 남색으로 낮추되 밤(#0d1c3e → #010206)보다는 확실히 밝게 남겨
+     낮 느낌을 유지합니다. 라이브 하늘 그라디언트·지평선 아래 땅빛·전천 지도 낮 막이
+     모두 이 값에서 파생되므로 하늘과 땅 경계가 어느 때나 같은 빛깔로 이어집니다. */
+  const DAY_SKY = { top: '#102c4f', mid: '#2a5078', low: '#5f7e99' };
+  const DAY_SKY_RED = { top: '#2a0b05', mid: '#3a1209', low: '#5a2010' };
+
   function livePalette() {
     if (isRed()) {
       return {
@@ -6681,9 +6694,10 @@
     const dayF = clamp((sunAlt + 18) / 18, 0, 1);
     const bg = ctx.createLinearGradient(0, 0, 0, H);
     if (dayF > 0.001) {
-      bg.addColorStop(0, mixHex(isRed() ? pal.bg1 : '#0d1c3e', isRed() ? '#2a0b05' : '#123a72', dayF));
-      bg.addColorStop(0.55, mixHex(pal.bg2, isRed() ? '#3a1209' : '#3f6f9c', dayF));
-      bg.addColorStop(1, mixHex('#000000', isRed() ? '#5a2010' : '#7d95a8', dayF * 0.85));
+      const ds = isRed() ? DAY_SKY_RED : DAY_SKY;   // v3.133 — 낮 하늘은 한 단계 깊은 남색
+      bg.addColorStop(0, mixHex(isRed() ? pal.bg1 : '#0d1c3e', ds.top, dayF));
+      bg.addColorStop(0.55, mixHex(pal.bg2, ds.mid, dayF));
+      bg.addColorStop(1, mixHex('#000000', ds.low, dayF * 0.85));
     } else {
       bg.addColorStop(0, pal.bg1);
       bg.addColorStop(0.62, pal.bg2);
@@ -6810,9 +6824,10 @@
        안개처럼 떠 보입니다) */
     function groundTones() {
       const dm = clamp(dayF, 0, 1);
-      const c0 = mixRGB(isRed() ? '#1d0805' : '#0d1c3e', isRed() ? '#2a0b05' : '#123a72', dm);
-      const c1 = mixRGB(isRed() ? '#080101' : '#010206', isRed() ? '#3a1209' : '#3f6f9c', dm);
-      const c2 = mixRGB('#000000', isRed() ? '#5a2010' : '#7d95a8', dm * 0.85);
+      const ds = isRed() ? DAY_SKY_RED : DAY_SKY;   // v3.133 — 하늘과 같은 색에서 파생
+      const c0 = mixRGB(isRed() ? '#1d0805' : '#0d1c3e', ds.top, dm);
+      const c1 = mixRGB(isRed() ? '#080101' : '#010206', ds.mid, dm);
+      const c2 = mixRGB('#000000', ds.low, dm * 0.85);
       const t = clamp((groundTop === Infinity ? H : groundTop) / H, 0, 1);
       const sky = t <= 0.55 ? mixRGB(c0, c1, t / 0.55) : mixRGB(c1, c2, (t - 0.55) / 0.45);
       return { top: scaleRgb(sky, 0.86), bot: scaleRgb(sky, 0.52) };
@@ -6832,7 +6847,11 @@
     }
     /* 땅 표면(반투명 베일) — 천체를 다 그린 뒤 덮어 '땅'임을 알립니다.
        낮에는 지표빛으로 한 번 더 덮어 지평선 아래 천체·격자를 은은하게 가립니다
-       (밤에는 기존대로 0.55 → 0.88 어두운 땅, 별이 그 너머로 비칩니다). */
+       (밤에는 기존대로 0.55 → 0.88 어두운 땅, 별이 그 너머로 비칩니다).
+       v3.133 — 2026-12-11 15:37 제보 「지표면 아래가 너무 불투명해」: 낮 베일이 0.50 → 0.64 로
+       두꺼워 지평선 아래 별·별자리 선이 거의 지워졌습니다. 낮 0.17 → 0.27 로 낮추고
+       (박명 0.12 → 0.18 — 해 질 무렵 땅과 하늘 구분은 그대로 남깁니다), 지평선 아래
+       천체는 아래 underFade 로 은은하게 비치게 했습니다. */
     function drawGround() {
       const rows = groundRows || buildGroundRows();
       if (!rows.length) return;
@@ -6840,8 +6859,8 @@
       if (dayF > 0.02) {
         const t = groundTones();
         const dm = clamp(dayF, 0, 1);
-        gTop = rgbA(t.top, 0.16 + 0.34 * dm);
-        gBot = rgbA(t.bot, 0.22 + 0.42 * dm);
+        gTop = rgbA(t.top, 0.12 + 0.05 * dm);
+        gBot = rgbA(t.bot, 0.18 + 0.09 * dm);
       }
       fillRows(rows, groundTop, gTop, gBot);
       // 지평선 경계는 또렷하게 — 위(하늘)·아래(땅) 구분이 한눈에 남습니다.
@@ -7131,8 +7150,11 @@
     const starFade = 1 - dayF * 0.72;
     /* v3.124 — 지평선 아래 별이 밤에는 땅 너머로 은은히 비치지만, 낮에는 그 반짝임이
        땅을 '밤하늘'처럼 보이게 했습니다(2026-12-10 16:33 제보). 낮에는 낮 하늘 비율만큼만
-       남겨, 땅 아래는 땅으로 읽히고 별은 흔젹만 남습니다. */
-    const underFade = clamp((starFade + 0.35) * (1 - clamp(dayF, 0, 1) * 0.9), 0.06, 1);
+       남겨, 땅 아래는 땅으로 읽히고 별은 흔적만 남깁니다.
+       v3.133 — 0.9 배로 눌러 낮에는 0.06(사실상 0)이 되어 지평선 아래 별이 사라졌습니다.
+       땅 베일을 얇게 한 만큼 낮에도 0.24 수준으로 남겨, 별자리 모양이 땅 너머로 은은하게
+       읽히게 했습니다(밤 값 1.0 은 그대로). */
+    const underFade = clamp((starFade + 0.35) * (1 - clamp(dayF, 0, 1) * 0.62), 0.06, 1);
     /* ---- 천체 겉보기 크기의 기준자 — 달(시지름 0.52°).
        행성(수십 각초)·별(점광원)은 **언제나 달 원반보다 작게** 그립니다.
        확대하면 달·해는 실제 각지름 비례로 커지고, 행성은 실제 시지름까지 자라되
@@ -7329,13 +7351,23 @@
         sx += px; sy += py; n++;
       };
       ctx.beginPath();
+      /* v3.133 — 낮에도 지평선 아래로 내려간 선분을 모아 두었다가 아주 옅게 한 번 더
+         그립니다. v3.124 는 이 선분을 통째로 건너뛰어, 땅 베일을 얇게 하면 별만 점점이
+         떠 있고 별자리 모양이 끊겨 보였습니다(2026-12-11 15:37 제보 후). */
+      const underSegs = dayF > 0.02 ? [] : null;
       con.lines.forEach(function (pair) {
         total++;
         const a = starPts[pair[0]], b = starPts[pair[1]];
-        /* v3.124 — 낮에는 지평선 아래로 내려간 선분을 그리지 않습니다. 땅 위에 남은 별자리
-           선은 밝은 낮 하늘에서는 읽히지 않고, 땅을 다시 "하늘"처럼 보이게 했습니다.
-           (지평선을 가로지르는 선분은 그대로 — 경계에서 자연스럽게 끊깁니다) */
-        if (dayF > 0.02 && a && b && a.under && b.under) return;
+        /* v3.124 — 낮에는 지평선 아래로 내려간 선분을 본 경로에 넣지 않습니다(밝은 낮 하늘에서는
+           읽히지 않고 땅을 다시 "하늘"처럼 보이게 했습니다).
+           v3.133 — 대신 따로 모아 두었다가 아래에서 40% 진하기로 그립니다.
+           (지평선을 가로지르는 선분은 그대로 — 경계에서 자연스럽게 이어집니다) */
+        if (dayF > 0.02 && a && b && a.under && b.under) {
+          if (underSegs && Math.hypot(a.x - b.x, a.y - b.y) <= Math.max(W, H) * 1.4) {
+            underSegs.push(a.x, a.y, b.x, b.y);
+          }
+          return;
+        }
         if (a && b) {
           if (Math.hypot(a.x - b.x, a.y - b.y) > Math.max(W, H) * 1.4) return;
           shown++;
@@ -7353,11 +7385,22 @@
         shown++;
         acc(v0.x, v0.y); acc(v1.x, v1.y);
       });
-      if (!shown) return;
+      if (!shown && !(underSegs && underSegs.length)) return;
       const frac = shown / total;
-      ctx.strokeStyle = isRed() ? pal.con : 'rgba(130,172,255,' + Math.min(0.78, (0.28 + 0.26 * frac) * (con.rank === 1 ? 1.3 : con.rank === 2 ? 1.08 : 0.92) * (1 - dayF * 0.45)).toFixed(3) + ')';
+      const conA = Math.min(0.78, (0.28 + 0.26 * frac) * (con.rank === 1 ? 1.3 : con.rank === 2 ? 1.08 : 0.92) * (1 - dayF * 0.45));
+      ctx.strokeStyle = isRed() ? pal.con : 'rgba(130,172,255,' + conA.toFixed(3) + ')';
       ctx.lineWidth = con.rank === 1 ? 1.7 : 1.3;
-      ctx.stroke();
+      if (shown) ctx.stroke();
+      /* v3.133 — 지평선 아래 선분은 같은 색을 40% 진하기로(땅 베일이 한 번 더 덮습니다). */
+      if (underSegs && underSegs.length) {
+        ctx.beginPath();
+        for (let k = 0; k < underSegs.length; k += 4) {
+          ctx.moveTo(underSegs[k], underSegs[k + 1]);
+          ctx.lineTo(underSegs[k + 2], underSegs[k + 3]);
+        }
+        ctx.strokeStyle = isRed() ? pal.con : 'rgba(130,172,255,' + (conA * 0.4).toFixed(3) + ')';
+        ctx.stroke();
+      }
       const mx = n ? sx / n : cx, my = n ? sy / n : cy;
       /* 이름 자리 — 별자리 중심(raH·decD)을 화면에 투영한 곳.
          v3.93 — 예전에는 「지평선 위(lh.u > 0)」일 때만 그 자리를 썼습니다. 그래서
@@ -8238,7 +8281,13 @@
      22:00에 달이 이미 진 밤(12/1~12/14)에도 47%·25%처럼 달이 떠 있는 밤으로 보였습니다.
      이제 그 밤(17:00~04:00) 달의 고도를 재서, 22:00에 달이 없으면 % 대신 지거나 뜨는
      시각(↓21:54 · ↑00:38 · 없음)을 적고, 달이 떠 있지 않은 밤도 어두운 밤으로 칩니다. */
-  const APP_PATCH = '42';
+  /* v3.133 — 2026-12-11 15:37·15:38 남현님 라이브뷰·전천 지도 제보를 한 판에:
+     ① 「지표면 아래가 너무 불투명해」 — 낮 땅 베일 0.50→0.17 / 0.64→0.27, 지평선 아래 별
+        underFade 낮 0.06→0.24 로 지평선 아래 별자리·별이 땅 너머로 읽히게.
+     ② 「낮 밝기가 너무 이상해」·「하늘도 더 어둡게」 — 낮 하늘(#123a72·#3f6f9c·#7d95a8)을
+        한 단계 깊은 남색(DAY_SKY)으로 낮추고, 전천 지도 낮 막도 희부연 하늘색
+        (120,163,214)@0.84 → 짙은 청색(28,58,100)@0.70 으로 바꿔 별·이름표 대비를 살렸습니다. */
+  const APP_PATCH = '43';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
