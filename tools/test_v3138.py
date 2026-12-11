@@ -116,8 +116,12 @@ def files():
     pat = re.search(r"const APP_PATCH = '(\d+)';", _app).group(1)
     ok('A1 앱 판 ≥ v3.138 (APP_PATCH ≥ 48)', int(pat) >= 48, [CUR, pat])
     ok('A2 sw VERSION ≥ 2026-12-12.0', SW_VER >= '2026-12-12.0', SW_VER)
-    ok('A3 네 판 모두 v3.138 표기',
-       all(('PARALLAX ' + CUR) in (ROOT / f).read_text(encoding='utf-8')
+    # v3.139 도구 수정 — 판은 배포마다 올라가므로 「이번 판 이상」으로 봅니다(test_v3137 과 같은 방식).
+    def _ver_ge(txt, base=138):
+        m = re.findall(r'PARALLAX v3\.(\d+)', txt)
+        return bool(m) and max(int(x) for x in m) >= base
+    ok('A3 네 판 모두 v3.138 이상 표기',
+       all(_ver_ge((ROOT / f).read_text(encoding='utf-8'))
            for f in ('index.html', 'mobile.html', 'desktop.html', '패럴랙스지도.html')), CUR)
     ok('A4 app.js — 한 시간 지수(nightHourCore)·13칸(nightHourSeries)·추천(bestScoreWindow) 한 곳',
        'function nightHourCore(' in _app and 'function nightHourSeries(' in _app
@@ -270,7 +274,10 @@ def invariants(br):
         for b in others:
             if abs(a['cloud'] - b['cloud']) <= 2 and a['d'] == b['d']:
                 pairs += 1
-                if a['score'] < b['score']:
+                # v3.139 도구 수정 — 달이 5%처럼 어두운 밤에는 달빛 감점이 1점도 안 되어,
+                # 구름 2% 차이가 1점을 뒤집습니다(12/14 23시 다운 54% 38점 vs 20시 업 52% 39점).
+                # 「달이 없는 시각이 더 낮지 않다」는 1점 허용으로 봅니다.
+                if a['score'] < b['score'] - 1:
                     pairs = -999
                     break
     ok('D2 달이 없는 시각은 같은 구름에서 달이 떠 있는 시각보다 점수가 낮지 않다',

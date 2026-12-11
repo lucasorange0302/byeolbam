@@ -146,9 +146,14 @@ def run(base):
 
         note = pg.evaluate(NOTE_JS)
         clear = sum(1 for c in cards if cloud_num(c['cloud']) <= 25)
+        # v3.139 도구 수정 — 구름이 같은 곳이 여럿이면(2026-12-12: 세 곳 38%) 「가장 맑은 곳」은
+        # 그중 하나만 적습니다. 카드 순서의 첫 최소값 하나만 요구하지 않고, 최소값인 이름이면 봅니다.
+        minv = min(cloud_num(c['cloud']) for c in cards)
+        best_names = [c['name'] for c in cards if cloud_num(c['cloud']) == minv]
         best = min(cards, key=lambda c: cloud_num(c['cloud']))
         ok('B5 목록 위 한 줄 — 「%s」' % note['text'][:80],
-           '곳이 맑음' in note['text'] and ('%d곳이 맑음' % clear) in note['text'] and best['name'] in note['text']
+           '곳이 맑음' in note['text'] and ('%d곳이 맑음' % clear) in note['text']
+           and any(n in note['text'] for n in best_names)
            and ('12월' in note['text'] or '오늘 밤' in note['text']), note)
 
         # B6 「오늘 밤 맑은 순」 정렬
@@ -156,9 +161,11 @@ def run(base):
         pg.wait_for_timeout(700)
         sorted_cards = pg.evaluate(CARDS_JS)
         vals = [cloud_num(c['cloud']) for c in sorted_cards]
+        # v3.139 도구 수정 — 같은 값이 여럿이면 정렬 순서에서 어느 이름이 먼저 올지 정해지지 않으므로,
+        # 이름 대신 「첫 카드가 최소값」을 봅니다.
         ok('B6 %s「오늘 밤 맑은 순」 — 오름차순' % ('[실서버] ' if base else '[로컬] '),
-           all(vals[i] >= vals[i - 1] for i in range(1, len(vals))) and sorted_cards[0]['name'] == best['name'],
-           {'first': sorted_cards[0]['name'], 'vals': vals[:6]})
+           all(vals[i] >= vals[i - 1] for i in range(1, len(vals))) and vals[0] == minv,
+           {'first': sorted_cards[0]['name'], 'vals': vals[:6], 'min': minv})
         ok('B6b 정렬 버튼 상태 — aria-pressed true · 「%s」' % pg.evaluate(
             "() => document.getElementById('btnSortWx').textContent"),
            pg.evaluate("() => document.getElementById('btnSortWx').getAttribute('aria-pressed')") == 'true', '')

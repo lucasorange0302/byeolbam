@@ -146,13 +146,22 @@
   }
 
   /* ------------------------------------------------------------- 시간 계산 */
+  /* v3.139 — 「오늘 밤」은 그날 18시 → 다음 날 06시입니다. 시각 칸·프리셋에서 12시 이전을 고르면
+     **그 밤의 다음 날 새벽**으로 셉니다(라이브 시간 카드가 쓰는 규칙과 같습니다).
+     v3.138까지는 12/12 밤에 03:00을 고르면 하늘은 12/12 03:00(그 전날 새벽), 지수는 12/13 03시 칸
+     으로 서로 다른 밤을 가리켰습니다. */
+  function nightDateFor(dstr, timeStr) {
+    const h = parseInt(String(timeStr || '').slice(0, 2), 10);
+    return (isFinite(h) && h < 12) ? addDays(dstr, 1) : dstr;
+  }
+
   function selectedJD() {
     if (state.simJd != null) return state.simJd;
     if (!state.timeStr) {
       if (state.dateStr === todayKST()) return A.jdFromDate(new Date());
       return A.jdFromDate(A.localToDate(state.dateStr, '22:00'));
     }
-    return A.jdFromDate(A.localToDate(state.dateStr, state.timeStr));
+    return A.jdFromDate(A.localToDate(nightDateFor(state.dateStr, state.timeStr), state.timeStr));
   }
 
   /* v3.135 — 그 밤(어두운 시간) 중 **달이 지평선 아래에 있던 시간**. 관측 지수의 달 항목과
@@ -486,9 +495,11 @@
     const timeLabel = state.simJd != null
       ? A.fmtClock(state.simJd) + ' (타임랩스)'
       : (state.timeStr || (state.dateStr === todayKST() ? nowClockStr() + ' (지금)' : '22:00 기준'));
-    // v3.72 — 시뮬레이션 시각이 자정을 넘어 며칠 지나면 state.dateStr 은 그대로라
+    // v3.72 — 시뮬레이션 시이 자정을 넘어 며칠 지나면 state.dateStr 은 그대로라
     // 날짜가 어긋납니다. simJd 가 있으면 그 시각의 실제 KST 날짜를 씁니다.
-    const shownDate = state.simJd != null ? jdToKstDateStr(state.simJd) : state.dateStr;
+    // v3.139 — 시각 칸에서 12시 이전을 고르면 그 밤의 다음 날 새벽이므로 날짜도 그날로 적습니다.
+    const shownDate = state.simJd != null ? jdToKstDateStr(state.simJd)
+      : (state.timeStr ? nightDateFor(state.dateStr, state.timeStr) : state.dateStr);
     $('#summaryDate').textContent = (Number(shownDate.slice(5, 7))) + '월 ' +
       Number(shownDate.slice(8, 10)) + '일 (' + weekdayKR(shownDate) + ') ' + timeLabel;
     $('#summaryPlace').textContent = site.name + ' · Bortle ' + (site.bortle || '?');
@@ -717,6 +728,8 @@
     const hours = nightHourSeries(state.dateStr, state.site.lat, state.site.lon, state.site.bortle);
     const scoreBest = bestScoreWindow(hours);
     const showScore = !!scoreBest;
+    /* v3.139 — 지금 「오늘 밤」 카드가 어느 시각을 보고 있는지(18~30시 번호). 막대·띠에서 그 칸을 표시합니다. */
+    const pickAbs = bHour == null ? null : nightHourAbs(bHour);
     /* 차트에서 밝게 표시할 구간 — 지수가 밤새 비슷하면(flat) 임의의 구간을 고르지 않습니다. */
     const hiFrom = showScore ? (scoreBest.flat ? null : scoreBest.fromAbs)
       : (cloudBest && cloudBest.hours < wx.series.length ? cloudBest.from : null);
@@ -736,6 +749,7 @@
       else cls += ' is-over';
       if (wet) cls += ' is-wet';
       if (hiFrom != null && s.abs >= hiFrom && s.abs <= hiTo) cls += ' is-best';
+      if (pickAbs != null && s.abs === pickAbs) cls += ' is-picked';
       if (s.hour === 0) cls += ' is-midnight';
       const hPct = v == null ? 0 : Math.max(3, v);
       const rainPct = mm > 0 ? Math.min(100, 12 + mm * 18) : 0;
@@ -746,8 +760,8 @@
         : '';
       const tip = hh(s.hour) + '시 · 구름 ' + (v == null ? '정보 없음' : v + '%') +
         (prob != null ? ' · 강수확률 ' + Math.round(prob) + '%' : '') +
-        (mm > 0 ? ' · 강수량 ' + nf(mm, 1) + 'mm' : '') + st;
-      html += '<div class="' + cls + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' +
+        (mm > 0 ? ' · 강수량 ' + nf(mm, 1) + 'mm' : '') + st + ' · 누르면 이 시각으로';
+      html += '<div class="' + cls + '" data-abs="' + s.abs + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' +
         '<span class="cc-val">' + (v == null ? '–' : v) + '</span>' +
         '<div class="cc-bar"><i style="height:' + hPct + '%"></i>' +
         (mm > 0 ? '<b class="cc-rain" style="height:' + rainPct + '%"></b>' : '') + '</div>' +
@@ -756,20 +770,38 @@
     });
     html += '</div>';
 
-    /* 시각별 관측 지수 띠 — 막대 아래 같은 13칸. 색은 달력·D-Day·명소와 같은 네 단계입니다. */
+    /* 시각별 관측 지수 띠 — 막대 아래 같은 13칸. 색은 달력·D-Day·명소와 같은 네 단계입니다.
+       v3.139 — 칸을 **누를 수 있는 버튼**으로 바꿔 그 시각으로 바로 옮겨 봅니다(키보드 ←→도).
+       지금 보고 있는 시각은 흰 테두리, 추천 구간은 강조색 테두리 — 두 표시가 다른 일을 합니다. */
     if (showScore) {
+      const scored = hours.filter(function (x) { return x.score != null; });
+      const tabAbs = (pickAbs != null && scored.some(function (x) { return x.abs === pickAbs; }))
+        ? pickAbs : (scored.length ? scored[0].abs : null);
       let strip = '<div class="cc-score-head"><span class="cc-score-title">시각별 관측 지수</span> ' +
-        '<span class="cc-score-note">구름·달·Bortle 반영</span></div><div class="cc-scores">';
+        '<span class="cc-score-note">' + (pickAbs == null ? '누르면 그 시각 기준' : hh(bHour) + '시 기준') +
+        ' · 구름·달·Bortle</span>' +
+        (pickAbs == null ? '' : '<button class="cc-sc-all" type="button" id="ccAllNight" ' +
+          'aria-label="시각 선택을 지우고 그 밤 전체 평균으로 돌아갑니다">밤 전체로</button>') +
+        '</div><div class="cc-scores">';
       hours.forEach(function (x) {
         const on = hiFrom != null && x.abs >= hiFrom && x.abs <= hiTo;
+        const here = pickAbs != null && x.abs === pickAbs;
         const tip = hh(x.hour) + '시 ' + (x.score == null
           ? '아직 밝아서(박명·낮) 그 한 시간의 절반이 어둡지 않아 관측 지수를 내지 않습니다'
           : '관측 지수 ' + x.score + '점(' + x.tierName + ')' +
             (x.cloud == null ? ' · 구름 정보 없음' : ' · 구름 ' + Math.round(x.cloud) + '%') +
-            (x.moon === 'down' ? ' · 달 없음' : x.moon === 'up' ? ' · 달 떠 있음' : ' · 달 일부 떠 있음'));
-        strip += '<span class="cc-sc' + (x.score == null ? ' is-na' : ' score-tier ' + x.tier) +
-          (on ? ' is-best' : '') + '" title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' +
-          (x.score == null ? '–' : x.score) + '</span>';
+            (x.moon === 'down' ? ' · 달 없음' : x.moon === 'up' ? ' · 달 떠 있음' : ' · 달 일부 떠 있음') +
+            ' · 누르면 이 시각 기준으로 바뀝니다');
+        if (x.score == null) {
+          strip += '<span class="cc-sc is-na' + (on ? ' is-best' : '') + '" title="' + esc(tip) +
+            '" aria-label="' + esc(tip) + '">–</span>';
+          return;
+        }
+        strip += '<button type="button" class="cc-sc score-tier ' + x.tier +
+          (on ? ' is-best' : '') + (here ? ' is-picked' : '') + '" data-abs="' + x.abs + '"' +
+          ' aria-pressed="' + (here ? 'true' : 'false') + '"' +
+          ' tabindex="' + (x.abs === tabAbs ? '0' : '-1') + '"' +
+          ' title="' + esc(tip) + '" aria-label="' + esc(tip) + '">' + x.score + '</button>';
       });
       strip += '</div>';
       html += strip;
@@ -816,6 +848,41 @@
     }
     chart.innerHTML = html;
 
+    /* v3.139 — 막대·지수 칸을 누르면 그 시각으로. (같은 밤 안에서 「몇 시에 나갈까」를 바로 옮겨 봅니다)
+       같은 경로(setViewDate)를 쓰므로 카드·하늘·구름 칸·플랜이 모두 그 한 시간 기준이 됩니다. */
+    const pickHour = function (abs) {
+      const h = ((Number(abs) % 24) + 24) % 24;
+      setViewDate(state.dateStr, (h < 10 ? '0' : '') + h + ':00');
+      const el = chart.querySelector('.cc-sc[data-abs="' + abs + '"]');
+      if (el && el.focus) el.focus({ preventScroll: true });
+    };
+    Array.prototype.forEach.call(chart.querySelectorAll('.cc-sc[data-abs]'), function (el) {
+      el.addEventListener('click', function () { pickHour(el.getAttribute('data-abs')); });
+    });
+    Array.prototype.forEach.call(chart.querySelectorAll('.cc-col[data-abs]'), function (el) {
+      el.addEventListener('click', function () { pickHour(el.getAttribute('data-abs')); });
+    });
+    /* 키보드 — 띠 안에서 ←→로 옆 시각을 고릅니다(누른 것과 같은 경로).
+       차트 상자는 다시 그릴 때마다 같은 요소이므로 한 번만 겁니다. */
+    if (!chart._ccKeyBound) {
+      chart._ccKeyBound = true;
+      chart.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        const cur = e.target && e.target.getAttribute && e.target.getAttribute('data-abs');
+        if (cur == null) return;
+        const list = Array.prototype.slice.call(chart.querySelectorAll('.cc-sc[data-abs]'));
+        const i = list.indexOf(e.target);
+        const next = list[i + (e.key === 'ArrowRight' ? 1 : -1)];
+        e.preventDefault();
+        if (next) pickHour(next.getAttribute('data-abs'));
+      });
+    }
+    const allNight = $('#ccAllNight');
+    if (allNight) allNight.addEventListener('click', function () {
+      setViewDate(state.dateStr, '');
+      toast('밤 전체 기준으로 돌아왔습니다.');
+    });
+
     const shown = shownCloud == null ? '—' : Math.round(shownCloud) + '%';
     if (pill) {
       pill.textContent = shown + ' · ' + SkyWeather.labelOf(shownCloud) + (wetSlots.length ? ' · ☔' : '');
@@ -835,9 +902,9 @@
         : '강수 정보 없음';
       // 손가락 화면에는 마우스 호버가 없으니 안내 문구를 화면에 맞춥니다.
       const hintTxt = document.documentElement.getAttribute('data-layout') === 'mobile'
-        ? (showScore ? '막대 위 숫자 = 그 시각 구름양(%), 아래 숫자 띠 = 관측 지수, 파란 기둥 = 강수량.'
+        ? (showScore ? '막대 위 숫자 = 그 시각 구름양(%), 아래 숫자 띠 = 관측 지수, 파란 기둥 = 강수량. 칸을 누르면 그 시각으로 바뀝니다.'
           : '막대 위 숫자가 그 시각 구름양(%)이고, 파란 기둥이 강수량입니다.')
-        : '막대에 마우스를 올리면 그 시각 구름·강수·관측 지수가 보입니다. 파란 기둥은 강수량입니다.';
+        : '막대·띠 칸을 누르면 그 시각 기준으로 바뀝니다. 막대에 마우스를 올리면 그 시각 구름·강수·관측 지수가 보입니다. 파란 기둥은 강수량입니다.';
       /* v3.138 — 한 줄에 다 넣다 보니 넓은 화면에서 안내와 버튼이 겹쳤습니다(1024·1280 감사).
          값 한 줄 · 안내+버튼 한 줄로 나눕니다. */
       foot.innerHTML =
@@ -8783,7 +8850,7 @@
         어려움)으로 칠하고 칸 오른쪽 위에 점수를 적습니다. 앞으로 16일은 구름·강수 예보 반영.
      ② 「그냥 낮이랑 구분하지 말아줘」 — 라이브뷰·전천 지도에서 낮 하늘 밝기 전환을 없애
         낮에도 밤하늘 팔레트 그대로 그립니다(태양 위치·「· 낮」 안내는 유지). */
-  const APP_PATCH = '48';
+  const APP_PATCH = '49';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -12924,7 +12991,24 @@
         return (i + 1) + ') ' + r.obj.name + ' (' + r.why + (band ? ' · ' + band : '') + ')';
       }).join(' / '));
     }
-    lines.push('📊 관측 지수 ' + c.score + '/100 · Bortle ' + (site.bortle || '?') + (c.cloud != null ? ' · 구름 ' + Math.round(c.cloud) + '%' : ''));
+    lines.push('📊 관측 지수 ' + c.score + '/100' +
+      (basisHour == null ? '' : ' (' + hh(basisHour) + '시 기준)') +
+      ' · Bortle ' + (site.bortle || '?') + (c.cloud != null ? ' · 구름 ' + Math.round(c.cloud) + '%' : ''));
+    /* v3.139 — 복사한 계획에도 「몇 시에 나가면 좋은가」를 적습니다(화면의 추천과 같은 함수).
+       시각을 골라 둔 상태면 그 시각을 이미 지수 줄에 적었으므로 추천은 넣지 않습니다. */
+    if (basisHour == null && c.wx && c.wx.status === 'ok') {
+      const win = bestScoreWindow(nightHourSeries(state.dateStr, site.lat, site.lon, site.bortle));
+      if (win) {
+        if (win.flat) {
+          lines.push('🎯 밤새 관측 지수가 비슷합니다: ' + win.min + '~' + win.max + '점 · 어느 시각이든 비슷');
+        } else {
+          const hrs = win.fromAbs === win.toAbs ? hh(win.fromAbs) + '시'
+            : hh(win.fromAbs) + '시–' + hh(win.toAbs) + '시';
+          const mean = Math.round(win.mean);
+          lines.push('🎯 가장 좋은 시간: ' + hrs + ' · 지수 ' + mean + '점 · ' + skcTier(mean).name);
+        }
+      }
+    }
     lines.push('🧣 준비물: 방한복·적색 손전등·돗자리·보조배터리');
     const planetUp = c.planets.filter(function (p) { return p.hor.alt > 10 && p.mag <= 2; })
       .map(function (p) { return p.name + ' ' + nf(p.mag, 1) + '등 ' + dirName(p.hor.az) + ' ' + Math.round(p.hor.alt) + '°'; });
@@ -14574,6 +14658,8 @@
         lat, lon, Number(bortle) || 6, dstr);
     },
     bestHourWindow: function (list) { return bestScoreWindow(list); },
+    /* v3.139 — 복사되는 플랜 글(검증·미리보기용) */
+    planText: function () { return buildShareText(state.last || computeNight()); },
     scoreBasisShort: function (sc) { return scoreBasisShort(sc); },
     scoreBasisLong: function (sc, label) { return scoreBasisLong(sc, label); },
     skyCal: function (month) {
