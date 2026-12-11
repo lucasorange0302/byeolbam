@@ -65,12 +65,16 @@ def local_server():
     return srv, 'http://127.0.0.1:%d' % srv.server_address[1]
 
 
-def open_page(br, base, path='mobile.html', hash_='#live', viewport=(390, 844), mobile=True, url=None):
+def open_page(br, base, path='mobile.html', hash_='#live', viewport=(390, 844), mobile=True, url=None,
+              init_extra=None):
+    """init_extra — 페이지 스크립트보다 먼저 돌릴 초기화 스크립트(v3.138, 예보 고정용)."""
     ctx = br.new_context(viewport={'width': viewport[0], 'height': viewport[1]}, is_mobile=mobile,
                          has_touch=mobile, locale='ko-KR', timezone_id='Asia/Seoul',
                          user_agent=UA if mobile else None, service_workers='block')
     ctx.add_init_script("try { localStorage.setItem('bw.welcome.seen','1');"
                         " localStorage.setItem('bw.deepExt','0'); } catch (e) {}")
+    if init_extra:
+        ctx.add_init_script(init_extra)
     pg = ctx.new_page()
     errs = []
     pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)[:220]))

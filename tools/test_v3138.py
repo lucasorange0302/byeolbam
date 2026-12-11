@@ -16,6 +16,9 @@
   F  레이아웃 — 360·390·768·1024·1280 넘침·겹침 0 · 레드라이트 · 콘솔 오류 0
   G  스크린샷 — /workspace/screenshots/v3138/
 
+  ※ 예보는 Open-Meteo 하루 호출 한도를 피하려고 고정 스냅(WX_FIX)을 캐시에 넣고 검사합니다.
+     검사하는 것은 「예보가 있을 때 차트·띠·카드가 같은 값을 쓰는가」입니다.
+
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
         python3 tools/test_v3138.py
   실서버: python3 tools/test_v3138.py https://parallax-kr.vercel.app
@@ -75,11 +78,36 @@ CHART = """() => {
 
 PICK = """(hh) => { OneulBam.setViewDate(OneulBam.state.dateStr, hh); }"""
 
+# 예보 고정 — Open-Meteo 는 IP당 하루 호출 한도가 있어(2026-12-12 한도 초과로 확인)
+# 검증이 네트워크에 흔들리지 않도록, 같은 모양의 예보 스냅을 localStorage 캐시에 미리 넣습니다.
+# (SkyWeather.cached 가 읽는 자리 — 사이트 코드는 그대로입니다)
+WX_FIX = """try {
+  const d = new Date(Date.now() + 9 * 3600000);
+  const today = d.toISOString().slice(0, 10);
+  const p = today.split('-').map(Number);
+  const next = new Date(Date.UTC(p[0], p[1] - 1, p[2] + 1)).toISOString().slice(0, 10);
+  const clouds = [39, 39, 17, 23, 37, 26, 37, 38, 66, 65, 59, 45, 47];
+  const series = [];
+  for (let a = 18; a <= 23; a++) series.push({ abs: a, hour: a, day: today, clock: a, cloud: clouds[a - 18], prob: 0, mm: 0 });
+  for (let b = 0; b <= 6; b++) series.push({ abs: 24 + b, hour: b, day: next, clock: b, cloud: clouds[6 + b], prob: 0, mm: 0 });
+  const snap = { status: 'ok', date: today, lat: 37.5665, lon: 126.978, series: series,
+                 fetchedAt: Date.now() - 60000, tz: 'Asia/Seoul' };
+  localStorage.setItem('skywx.37.57|126.98|' + today, JSON.stringify({ ts: Date.now(), snap: snap }));
+} catch (e) {}"""
+
 
 def open_view(br, view, viewport=(390, 844), mobile=True, path='mobile.html', wait=4600):
-    ctx, pg, errs = T.open_page(br, BASE, path, '#' + view, viewport=viewport, mobile=mobile)
+    ctx, pg, errs = T.open_page(br, BASE, path, '#' + view, viewport=viewport, mobile=mobile,
+                                init_extra=WX_FIX)
     pg.wait_for_timeout(wait)
     pg.evaluate(DISMISS)
+    # 예보가 늦게 오면 차트가 골격 상태입니다 — 막대 13칸이 그려질 때까지 기다립니다(실서버 대비).
+    for _ in range(16):
+        n = pg.evaluate("() => document.querySelectorAll('#cloudChart .cc-col').length")
+        if n == 13:
+            break
+        pg.wait_for_timeout(1000)
+    pg.wait_for_timeout(400)
     return ctx, pg, errs
 
 
@@ -282,6 +310,36 @@ def foot(br):
     ctx.close()
 
 
+# ------------------------------------------------------------------ E6 예보 실패
+def wxfail(br):
+    """예보를 받지 못했을 때 — 「확인 중…」이 남지 않고, 지수 띠도 그리지 않습니다."""
+    ctx = br.new_context(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True,
+                         locale='ko-KR', timezone_id='Asia/Seoul', service_workers='block')
+    ctx.add_init_script("try { localStorage.setItem('bw.welcome.seen','1');"
+                        " localStorage.setItem('bw.deepExt','0'); } catch (e) {}")
+    ctx.route('**api.open-meteo.com/**', lambda route: route.abort())
+    pg = ctx.new_page()
+    errs = []
+    pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)[:200]))
+    pg.goto(BASE + '/mobile.html#today', wait_until='networkidle')
+    pg.wait_for_timeout(3200)
+    pg.evaluate(DISMISS)
+    v = pg.evaluate("""() => ({
+      side: (document.getElementById('heroCloud') || {}).textContent || '',
+      pill: (document.getElementById('cloudPill') || {}).textContent || '',
+      empty: !!document.querySelector('#cloudChart .cc-empty'),
+      retry: !!document.getElementById('cloudRetry'),
+      chips: document.querySelectorAll('#cloudChart .cc-sc').length,
+      hero: Number((document.getElementById('heroScoreNum') || {}).textContent) })""")
+    ok('E6 예보 실패 — 「확인 중…」 대신 실패를 적는다', '확인 중' not in v['side'] and
+       ('실패' in v['side'] or '범위' in v['side']), v)
+    ok('E7 예보 실패 — 차트는 안내·다시 시도 · 지수 띠는 그리지 않음',
+       v['empty'] and v['retry'] and v['chips'] == 0, v)
+    ok('E8 예보가 없어도 오늘 밤 지수는 맑은 하늘 기준으로 낸다', 0 <= v['hero'] <= 100, v['hero'])
+    ok('E9 예보 실패 화면 콘솔 오류 0', not errs, errs[:2])
+    ctx.close()
+
+
 # ------------------------------------------------------------------ F 레이아웃
 def layout(br):
     sizes = [('p360', (360, 800), True, 'mobile.html'), ('p390', (390, 844), True, 'mobile.html'),
@@ -335,6 +393,7 @@ def main():
         pick(br, d)
         invariants(br)
         foot(br)
+        wxfail(br)
         layout(br)
         shots(br)
         br.close()

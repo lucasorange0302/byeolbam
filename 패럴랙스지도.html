@@ -17581,6 +17581,10 @@ window.SkyHist = (function () {
       if (c.cloud != null) {
         hc.textContent = Math.round(c.cloud) + '% · ' + SkyWeather.labelOf(c.cloud) + rainTxt;
       } else if (c.wx && c.wx.status === 'ok') hc.textContent = '예보 없음';
+      /* v3.138 — 예보를 받아 오지 못했는데 「확인 중…」이 남아 있으면 계속 기다리는 줄 압니다.
+         (2026-12-12 Open-Meteo 일일 한도 초과로 실제로 드러난 자리) 실패는 실패라고 적습니다. */
+      else if (c.wx && c.wx.status === 'unavailable')
+        hc.textContent = c.wx.reason === 'range' ? '예보 범위 밖' : '예보 연결 실패';
       else hc.textContent = '확인 중…';
     }
 
