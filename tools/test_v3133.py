@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""🌇 PARALLAX v3.133 — 2026-12-11 현장 제보 두 건 (낮 하늘·지평선 아래·전천 지도 낮 원판)
+"""🌇 PARALLAX v3.133 → v3.134 기준 (낮/밤 구분 없음) — 라이브뷰·전천 지도의 낮 화면
 
-  A  판·캐시 — v3.133 · sw 2026-12-11.5 · 네 판 + 단일 파일판 · DAY_SKY 한 곳에서 파생
-  B  라이브뷰 낮(2026-12-11 15:37) — 하늘 한 단계 어두움(위/가운데/아래 25%↓) · 밤보다 확실히 밝음 ·
-     지평선 위아래 이어짐 · 지평선 아래 땅이 새까맣지 않음 · 지평선 아래 별·별자리 선이 보임
-     (이전 0화소 → 40화소 이상)
-  C  라이브뷰 밤(22:00) — 밤 색은 그대로(땅 휘도 < 20 · 아래 별 500화소 이상) · 낮/밤 차이
-  D  전천 지도 낮(15:38) — 원판이 희뿌연 하늘색이 아니라 짙은 청색 · 밤 원판과 구별 · 태양·「· 낮」 안내
-  E  레드라이트 — 낮 원판이 붉은 계열(R > G > B)
+  남현님 2026-12-11 「그냥 낮이랑 구분하지 말아줘」로, 낮에도 라이브 하늘·전천 지도를
+  **밤하늘 팔레트 그대로** 그립니다. 이 도구는 v3.133 의 「낮은 밤보다 밝다」 검사를
+  새 기준으로 바꾼 판입니다 — 하늘 바탕색이 낮과 밤에 같은지(픽셀 분포), 땅이 어두운지,
+  지평선 아래 별이 땅 너머로 보이는지를 봅니다. 태양 위치·「· 낮」 안내는 그대로인지도 봅니다.
+
+  A  판·캐시 — v3.134 · sw 2026-12-11.6 · 낮 보정 상수(DAY_SKY·dayF·낮 막) 없음
+  B  라이브뷰 낮(2026-12-11 15:37) — 하늘 바탕색이 밤과 같음(채널 차 ≤ 4) · 어둡다(평균 휘도 < 45)
+     · 지평선 아래 땅 어두움 · 지평선 아래 별이 땅 너머로 보임
+  C  라이브뷰 밤(22:00) — 값이 그대로(1~4 차이)
+  D  전천 지도 낮(15:38) — 낮 막 없음(빈 하늘 바탕이 밤과 같음) · 태양·「· 낮」 안내 유지
+  E  레드라이트 — 낮에도 밤과 같은 붉은 원판
   F  레이아웃 — 360·390·1280 넘침 0 · 콘솔 오류 0
-  G  스크린샷 — /workspace/screenshots/v3133/
+  G  스크린샷 — /workspace/screenshots/v3134/
 
   로컬: LD_LIBRARY_PATH=/workspace/.local/chromium-libs/usr/lib/x86_64-linux-gnu \\
         python3 tools/test_v3133.py
@@ -32,7 +36,7 @@ from playwright.sync_api import sync_playwright
 ok = T.ok
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = (sys.argv[1] if len(sys.argv) > 1 else '').rstrip('/')
-SHOT = pathlib.Path('/workspace/screenshots/v3133')
+SHOT = pathlib.Path('/workspace/screenshots/v3134')
 SHOT.mkdir(parents=True, exist_ok=True)
 
 _app = (ROOT / 'app.js').read_text(encoding='utf-8')
@@ -43,154 +47,152 @@ CUR = 'v%d.%d' % (int(_REL) // 10, (int(_REL) % 10) * 10 + int(_PAT))
 SW_VER = re.search(r"var VERSION = '([^']+)'", _sw).group(1)
 DISMISS = V.DISMISS
 
-# 낮 하늘 세 띠의 평균색 — 캔버스에서 직접 (HUD·카드를 피해 가로 25~75%)
-SKY_BANDS = """() => {
+# 하늘 세 띠의 색 분포 — 별·은하수가 닿지 않는 「바탕색」은 10% 분위수와 중앙값으로 봅니다.
+BANDS = """() => {
   const cv = document.getElementById('liveCanvas'), L = OneulBam.live, dpr = L.dpr || 1;
   const g = cv.getContext('2d');
   const W = cv.width / dpr, H = cv.height / dpr;
-  function avg(y0, y1) {
-    const d = g.getImageData(Math.round(W * 0.25 * dpr), Math.round(y0 * dpr),
-                             Math.round(W * 0.5 * dpr), Math.round((y1 - y0) * dpr)).data;
-    let s = [0, 0, 0], n = 0;
-    for (let i = 0; i < d.length; i += 4) { s[0] += d[i]; s[1] += d[i+1]; s[2] += d[i+2]; n++; }
-    return [Math.round(s[0]/n), Math.round(s[1]/n), Math.round(s[2]/n)];
+  function band(y0, y1) {
+    const d = g.getImageData(Math.round(W*0.25*dpr), Math.round(y0*dpr),
+                             Math.round(W*0.5*dpr), Math.round((y1-y0)*dpr)).data;
+    const r = [], gg = [], b = [];
+    for (let i = 0; i < d.length; i += 4) { r.push(d[i]); gg.push(d[i+1]); b.push(d[i+2]); }
+    const q = (a, p) => { a.sort((x, y) => x - y); return a[Math.floor(a.length * p)]; };
+    const avg = a => Math.round(a.reduce((x, y) => x + y, 0) / a.length);
+    return { p10: [q(r, .10), q(gg, .10), q(b, .10)], med: [q(r, .5), q(gg, .5), q(b, .5)],
+             avg: [avg(r), avg(gg), avg(b)] };
   }
   const lum = c => Math.round(10 * (0.299*c[0] + 0.587*c[1] + 0.114*c[2])) / 10;
-  const out = { top: avg(H*0.05, H*0.12), mid: avg(H*0.20, H*0.28), low: avg(H*0.40, H*0.48), H: Math.round(H) };
-  out.lumTop = lum(out.top); out.lumMid = lum(out.mid); out.lumLow = lum(out.low);
+  const out = { top: band(H*0.05, H*0.12), mid: band(H*0.20, H*0.28), low: band(H*0.40, H*0.48) };
+  out.lumTop = lum(out.top.avg); out.lumMid = lum(out.mid.avg); out.lumLow = lum(out.low.avg);
   return out;
 }"""
 
-BELOW = V.BELOW   # 지평선 아래 영역 밝기 통계(땅·별)
+BELOW = V.BELOW
+
+# 전천 지도 원판의 하늘 바탕색 분포 — 빈 하늘(어두운 쪽 10%)을 봅니다.
+DISC = """() => {
+  const svg = document.getElementById('skyMap');
+  const disc = [...svg.children].find(e => e.tagName === 'circle');
+  const r = disc.getBoundingClientRect();
+  return { x: r.x, y: r.y, w: r.width, h: r.height,
+           veils: [...svg.children].filter(e => e.tagName === 'circle' &&
+             /rgba\\((28,58,100|4,12,26|126,46,30|48,14,9)/.test(e.getAttribute('fill') || '')).length };
+}"""
 
 
-def open_live(br, date_str='2026-12-11', time_str='15:37', aim=(180, 6, 80), w=390, h=844):
+def open_live(br, time_str, w=390, h=844):
     ctx, pg, errs = T.open_page(br, BASE, 'mobile.html', '#live', viewport=(w, h))
     pg.wait_for_timeout(2000)
     pg.evaluate(DISMISS)
-    pg.evaluate("([d, t]) => { OneulBam.setViewDate(d, t); }", [date_str, time_str])
+    pg.evaluate("([d, t]) => { OneulBam.setViewDate(d, t); }", ['2026-12-11', time_str])
     pg.evaluate("""([az, alt, fov]) => {
       const L = OneulBam.live; L.az = L.targetAz = az; L.alt = L.targetAlt = alt; L.fov = fov;
-      OneulBam.redrawLive(); }""", aim)
+      OneulBam.redrawLive(); }""", (180, 6, 80))
     pg.wait_for_timeout(1500)
     return ctx, pg, errs
 
 
-def disc_color(pg):
-    """전천 지도 원판 안, 별·선이 없는 자리(중심 위 0.42R)의 화면 색."""
-    box = pg.evaluate("""() => {
-      const svg = document.getElementById('skyMap');
-      const disc = [...svg.children].find(e => e.tagName === 'circle');
-      const r = disc.getBoundingClientRect();
-      return { cx: r.x + r.width / 2, cy: r.y + r.height / 2, R: r.width / 2 };
-    }""")
-    png = pg.screenshot(clip={'x': box['cx'] - 8, 'y': box['cy'] - box['R'] * 0.42 - 8,
-                              'width': 16, 'height': 16})
+def disc_stats(pg):
+    box = pg.evaluate(DISC)
+    png = pg.screenshot(clip={'x': box['x'], 'y': box['y'], 'width': box['w'], 'height': box['h']})
     im = Image.open(io.BytesIO(png)).convert('RGB')
     px = list(im.getdata())
-    return [round(sum(c[i] for c in px) / len(px)) for i in range(3)]
+    L = [0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2] for c in px]
+    L.sort()
+    low = L[:max(1, len(L) // 10)]
+    return {'p25': round(L[len(L) // 4], 1), 'dark10': round(sum(low) / len(low), 1),
+            'mean': round(sum(L) / len(L), 1), 'veils': box['veils'],
+            'top': px[0] if px else None}
 
 
-def lum(c):
-    return round(0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2], 1)
+def champ(a, b):
+    return max(abs(a[i] - b[i]) for i in range(3))
 
 
 def files_and_version():
-    ok('A1 앱 판 = v3.133 (APP_PATCH 43)', CUR == 'v3.133' and int(_REL) >= 39, CUR)
-    ok('A2 sw VERSION = 2026-12-11.5', SW_VER == '2026-12-11.5', SW_VER)
+    ok('A1 앱 판 = v3.134 (APP_PATCH 44)', CUR == 'v3.134', CUR)
+    ok('A2 sw VERSION = 2026-12-11.6', SW_VER == '2026-12-11.6', SW_VER)
     ok('A3 정적 판 표기 = 앱 판', ('PARALLAX ' + CUR) in (ROOT / 'index.html').read_text(encoding='utf-8'), CUR)
-    ok('A4 낮 하늘·땅빛이 한 상수(DAY_SKY)에서 파생 — 두 곳이 갈라지지 않음',
-       "const DAY_SKY = { top: '#102c4f', mid: '#2a5078', low: '#5f7e99' };" in _app
-       and _app.count('const ds = isRed() ? DAY_SKY_RED : DAY_SKY;') == 2, '')
-    ok('A5 낮 땅 베일 0.12+0.05 / 0.18+0.09 (낮 0.17 → 0.27)',
-       'gTop = rgbA(t.top, 0.12 + 0.05 * dm);' in _app and 'gBot = rgbA(t.bot, 0.18 + 0.09 * dm);' in _app, '')
-    ok('A6 지평선 아래 별 underFade — 낮 계수 0.62 (낮 값 0.06 → 0.24)',
-       '(1 - clamp(dayF, 0, 1) * 0.62)' in _app, '')
-    ok('A7 지평선 아래 별자리 선 — 40% 진하기로 따로 그림',
-       'const underSegs = dayF > 0.02 ? [] : null;' in _app and 'conA * 0.4' in _app, '')
-    ok('A8 전천 지도 낮 막 — 짙은 청색 (28,58,100) 0.70',
-       "'rgba(28,58,100,'" in _app and "(0.34 + 0.36 * dayF)" in _app, '')
+    ok('A4 낮 보정 상수 없음 — DAY_SKY·dayF·낮 막·낮 땅빛', 'const DAY_SKY' not in _app
+       and 'DAY_SKY_RED' not in _app and 'const dayF' not in _app
+       and 'function groundTones()' not in _app and 'function drawGroundBase()' not in _app, '')
+    ok('A5 낮 지평선 아래 별 감쇠 없음 — underFade 1 · starFade 1',
+       'const starFade = 1;' in _app and 'const underFade = 1;' in _app, '')
 
 
-def day_live(br):
-    ctx, pg, errs = open_live(br)
+def live_day(br):
+    ctx, pg, errs = open_live(br, '15:37')
     sun = pg.evaluate("() => (OneulBam.state.last.sunHor||{}).alt")
-    sky = json.loads(pg.evaluate('JSON.stringify((' + SKY_BANDS + ')())'))
+    b = json.loads(pg.evaluate('JSON.stringify((' + BANDS + ')())'))
     ok('B0 낮 조건 (태양 고도 > 10°)', sun is not None and sun > 10, {'sunAlt': round(sun, 1)})
-    ok('B1 낮 하늘 한 단계 어두움 — 위 ≤ 50 · 가운데 ≤ 65 · 아래 ≤ 82',
-       sky['lumTop'] <= 50 and sky['lumMid'] <= 65 and sky['lumLow'] <= 82, sky)
-    ok('B2 낮 느낌 유지 — 지평선 쪽이 위보다 밝다 (아래 − 위 ≥ 20)',
-       sky['lumLow'] - sky['lumTop'] >= 20, {'d': round(sky['lumLow'] - sky['lumTop'], 1)})
-    ok('B3 하늘색이 남색 계열 (파랑 > 초록 > 빨강)',
-       sky['top'][2] > sky['top'][1] > sky['top'][0], sky['top'])
-    p = json.loads(pg.evaluate('JSON.stringify((' + V.PROFILE + ')([40, 0.20, 0.98, 2]))'))
-    a, b = p['above'], p['below']
-    d = [abs(a[i] - b[i]) for i in range(3)]
-    ok('B4 지평선 위아래 색이 이어짐 (채널 차 ≤ 30)', p['hz'] > 0 and max(d) <= 30,
-       {'above': a, 'below': b, 'diff': d})
-    ok('B5 지평선 아래 땅이 새까맣지 않음 (휘도 > 50)', lum(b) > 50, {'lum': lum(b), 'rgb': b})
+    ok('B1 낮 하늘 바탕색이 어둡다 (위 띠 평균 휘도 < 45)', b['lumTop'] < 45, {'lumTop': b['lumTop'], 'avg': b['top']['avg']})
+    ok('B2 하늘색이 남색 계열 (파랑 > 초록 > 빨강)', b['top']['med'][2] > b['top']['med'][1] > b['top']['med'][0], b['top']['med'])
     st = pg.evaluate(BELOW)
-    ok('B6 지평선 아래 별·선이 보임 (밝은 화소 > 40 · 이전 0)', st['nBright'] > 40, st)
-    ok('B7 지평선 아래가 너무 밝지 않음 (p50 < 75 · 밤하늘처럼 보이지 않게)', st['p50'] < 75, st)
-    ok('B8 콘솔 오류 0', errs == [], errs[:2])
-    pg.screenshot(path=str(SHOT / 'v3133-live-day1537-390x844.png'))
+    ok('B3 지평선 아래 별이 땅 너머로 보임 (밝은 화소 > 500)', st['nBright'] > 500, st)
+    ok('B4 지평선 아래 땅이 어둡다 (p50 < 25)', st['p50'] < 25, st)
+    ok('B5 콘솔 오류 0', errs == [], errs[:2])
+    pg.screenshot(path=str(SHOT / 'v3134-live-day1537-390x844.png'))
     ctx.close()
-    return sky, st
+    return b
 
 
-def night_live(br, day_sky):
-    ctx, pg, errs = open_live(br, time_str='22:00')
-    sky = json.loads(pg.evaluate('JSON.stringify((' + SKY_BANDS + ')())'))
+def live_night(br, day):
+    ctx, pg, errs = open_live(br, '22:00')
+    b = json.loads(pg.evaluate('JSON.stringify((' + BANDS + ')())'))
+    ok('C1 밤 하늘 값 그대로 (위 띠 휘도 24~34 · 아래 < 25)',
+       24 <= b['lumTop'] <= 34 and b['lumLow'] < 25, {'lumTop': b['lumTop'], 'lumLow': b['lumLow']})
+    ok('C2 낮과 밤의 하늘 바탕색이 같음 (10%% 분위수 채널 차 ≤ 4 · 위 %s / 밤 %s)'
+       % (day['top']['p10'], b['top']['p10']),
+       champ(day['top']['p10'], b['top']['p10']) <= 4 and champ(day['low']['p10'], b['low']['p10']) <= 4,
+       {'day': day['top']['p10'], 'night': b['top']['p10']})
+    ok('C3 낮과 밤의 하늘 중앙값이 같음 (채널 차 ≤ 4 · 위 %s / 밤 %s)'
+       % (day['top']['med'], b['top']['med']), champ(day['top']['med'], b['top']['med']) <= 4,
+       {'day': day['top']['med'], 'night': b['top']['med']})
     st = pg.evaluate(BELOW)
-    ok('C1 밤 하늘은 그대로 (위 휘도 24~34 · 아래 < 25)',
-       24 <= sky['lumTop'] <= 34 and sky['lumLow'] < 25, sky)
-    ok('C2 낮과 밤이 확실히 다름 (아래 휘도 차 ≥ 35)',
-       day_sky['lumLow'] - sky['lumLow'] >= 35, {'day': day_sky['lumLow'], 'night': sky['lumLow']})
-    p = json.loads(pg.evaluate('JSON.stringify((' + V.PROFILE + ')([40, 0.20, 0.98, 2]))'))
-    ok('C3 밤 땅이 어둡다 (휘도 < 20)', lum(p['below']) < 20, {'lum': lum(p['below'])})
     ok('C4 밤 지평선 아래 별이 땅 너머로 보임 (밝은 화소 > 500)', st['nBright'] > 500, st)
     ok('C5 콘솔 오류 0', errs == [], errs[:2])
-    pg.screenshot(path=str(SHOT / 'v3133-live-night2200-390x844.png'))
+    pg.screenshot(path=str(SHOT / 'v3134-live-night2200-390x844.png'))
     ctx.close()
-    return sky
+    return b
 
 
 def skymap(br, time_str, name):
     ctx, pg, errs = T.open_page(br, BASE, 'mobile.html', '#skymap', viewport=(390, 844))
-    pg.wait_for_timeout(2200)
+    pg.wait_for_timeout(2000)
     pg.evaluate(DISMISS)
     pg.evaluate("([d, t]) => { OneulBam.setViewDate(d, t); }", ['2026-12-11', time_str])
-    pg.wait_for_timeout(1600)
-    pg.evaluate("() => { const el = document.querySelector('.skymap-wrap'); if (el) el.scrollIntoView({block: 'center'}); }")
+    pg.wait_for_timeout(1400)
+    pg.evaluate("() => { const el = document.querySelector('.skymap-wrap'); if (el) el.scrollIntoView({block:'center'}); }")
     pg.wait_for_timeout(500)
-    c = disc_color(pg)
+    c = disc_stats(pg)
     info = pg.evaluate("""() => { const svg = document.getElementById('skyMap');
-      const txt = svg.textContent || '';
       return { note: document.getElementById('skyMapNote').textContent,
-               sun: /태양\\s*-?\\d+°/.test(txt), nStar: svg.querySelectorAll('circle').length }; }""")
+               sun: /태양\\s*-?\\d+°/.test(svg.textContent || ''),
+               nStar: svg.querySelectorAll('circle').length }; }""")
     pg.screenshot(path=str(SHOT / name))
     ctx.close()
     return c, info, errs
 
 
 def day_skymap(br):
-    c, info, errs = skymap(br, '15:38', 'v3133-skymap-day1538-390x844.png')
-    ok('D1 낮 원판이 희뿌연 하늘색이 아님 (휘도 < 60)', lum(c) < 60, {'rgb': c, 'lum': lum(c)})
-    ok('D2 낮 원판이 짙은 청색 (R < 45 · B > R + 25)', c[0] < 45 and c[2] > c[0] + 25, c)
-    ok('D3 낮 원판이 밤처럼 새까맙지 않음 (휘도 > 30)', lum(c) > 30, {'lum': lum(c)})
-    ok('D4 낮 표시 — 「· 낮」 안내 + 성도에 태양', '낮' in info['note'] and info['sun'], info)
-    ok('D5 별·별자리 선 40개 이상 (원판이 비지 않음)', info['nStar'] > 35, info['nStar'])
-    ok('D6 콘솔 오류 0', errs == [], errs[:2])
+    c, info, errs = skymap(br, '15:38', 'v3134-skymap-day1538-390x844.png')
+    ok('D1 낮 원판에 낮 하늘 막(veil) 없음', c['veils'] == 0, {'veils': c['veils']})
+    ok('D2 낮 원판 빈 하늘이 어둡다 (p25 < 20 · 어두운 10% < 15)', c['p25'] < 20 and c['dark10'] < 15, c)
+    ok('D3 낮 표시 — 「· 낮」 안내 + 성도에 태양', '낮' in info['note'] and info['sun'], info)
+    ok('D4 별·별자리 선 35개 이상 (원판이 비지 않음)', info['nStar'] > 35, info['nStar'])
+    ok('D5 콘솔 오류 0', errs == [], errs[:2])
     return c
 
 
-def night_skymap(br, day_c):
-    c, info, errs = skymap(br, '22:00', 'v3133-skymap-night2200-390x844.png')
-    ok('D7 밤 원판은 그대로 (휘도 < 25)', lum(c) < 25, {'rgb': c, 'lum': lum(c)})
-    ok('D8 낮 원판과 밤 원판이 구별됨 (휘도 차 ≥ 15)', lum(day_c) - lum(c) >= 15,
-       {'day': lum(day_c), 'night': lum(c)})
-    ok('D9 밤에는 「· 낮」 안내 없음', '낮' not in info['note'], info['note'])
-    ok('D10 콘솔 오류 0', errs == [], errs[:2])
+def night_skymap(br, day):
+    c, info, errs = skymap(br, '22:00', 'v3134-skymap-night2200-390x844.png')
+    ok('D6 밤 원판 그대로 (p25 < 20 · 어두운 10% < 15)', c['p25'] < 20 and c['dark10'] < 15, c)
+    ok('D7 낮 원판과 밤 원판의 빈 하늘이 같음 (p25 차 ≤ 3 · 어두운 10%% 차 ≤ 3 — 낮 %s / 밤 %s)'
+       % (c['dark10'], day['dark10']), abs(c['p25'] - day['p25']) <= 3 and abs(c['dark10'] - day['dark10']) <= 3,
+       {'day': day, 'night': c})
+    ok('D8 밤에는 「· 낮」 안내 없음', '낮' not in info['note'], info['note'])
+    ok('D9 콘솔 오류 0', errs == [], errs[:2])
 
 
 def red_day(br):
@@ -199,12 +201,20 @@ def red_day(br):
     pg.evaluate("() => { const b = document.getElementById('btnRed'); if (b) b.click(); }")
     pg.evaluate("([d, t]) => { OneulBam.setViewDate(d, t); }", ['2026-12-11', '15:38'])
     pg.wait_for_timeout(1500)
-    pg.evaluate("() => { const el = document.querySelector('.skymap-wrap'); if (el) el.scrollIntoView({block: 'center'}); }")
+    pg.evaluate("() => { const el = document.querySelector('.skymap-wrap'); if (el) el.scrollIntoView({block:'center'}); }")
     pg.wait_for_timeout(500)
-    c = disc_color(pg)
-    ok('E1 레드라이트 낮 원판이 붉은 계열 (R > G > B)', c[0] > c[1] > c[2], c)
-    ok('E2 레드라이트 콘솔 오류 0', errs == [], errs[:2])
-    pg.screenshot(path=str(SHOT / 'v3133-skymap-red-day1538-390x844.png'))
+    c = disc_stats(pg)
+    # 빈 하늘 픽셀 하나를 캔버스 대신 SVG 의 skyG 정지점 대신 화면에서 직접 — 왼쪽 위 원판 안쪽
+    box = pg.evaluate(DISC)
+    png = pg.screenshot(clip={'x': box['x'] + box['w'] * 0.42, 'y': box['y'] + box['h'] * 0.12,
+                              'width': 10, 'height': 10})
+    im = Image.open(io.BytesIO(png)).convert('RGB')
+    px = list(im.getdata())
+    rgb = [round(sum(p[i] for p in px) / len(px)) for i in range(3)]
+    ok('E1 레드라이트 낮 원판이 붉은 계열 (R > G > B)', rgb[0] > rgb[1] > rgb[2], rgb)
+    ok('E2 레드라이트 낮에도 낮 막 없음', c['veils'] == 0, c['veils'])
+    ok('E3 레드라이트 콘솔 오류 0', errs == [], errs[:2])
+    pg.screenshot(path=str(SHOT / 'v3134-skymap-red-day1538-390x844.png'))
     ctx.close()
 
 
@@ -233,14 +243,14 @@ def main():
     files_and_version()
     with sync_playwright() as p:
         br = p.chromium.launch(args=['--no-sandbox'])
-        ctx, pg, errs = open_live(br)
+        ctx, pg, errs = open_live(br, '15:37')
         ver = pg.evaluate("() => { const v = document.querySelector('[data-app-version]'); return v ? v.textContent : ''; }")
-        ok('A9 화면 판 표기 = PARALLAX %s' % CUR, ver.strip() == 'PARALLAX ' + CUR, ver)
+        ok('A6 화면 판 표기 = PARALLAX %s' % CUR, ver.strip() == 'PARALLAX ' + CUR, ver)
         ctx.close()
-        day_sky, _ = day_live(br)
-        night_live(br, day_sky)
-        day_c = day_skymap(br)
-        night_skymap(br, day_c)
+        day = live_day(br)
+        live_night(br, day)
+        dc = day_skymap(br)
+        night_skymap(br, dc)
         red_day(br)
         layout(br)
         br.close()

@@ -290,7 +290,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.133</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.134</p>
         </div>
       </div>
     </div>
@@ -781,7 +781,7 @@
       </div>
 
       <div class="live-foot">
-        <div class="live-day-hint" id="liveDayHint" hidden>지금은 낮입니다 — 별은 밤에 보입니다. <b class="ldh-key">🕒 시각</b>에서 밤으로 바꿔 보세요.</div>
+        <div class="live-day-hint" id="liveDayHint" hidden>지금은 낮입니다 — 화면은 밤하늘 기준이라 별이 보이지만, 실제 낮 하늘에서는 잘 보이지 않습니다. <b class="ldh-key">🕒 시각</b>에서 밤으로 바꿔 보세요.</div>
         <div class="live-inview" id="liveInView"></div>
         <p class="live-help" id="liveHelp">드래그하거나 <b>북·동·남·서·천정</b> 버튼으로 돌려 보세요. 센서는 보안 연결에서만 동작합니다(iOS는 권한 허용 필요).</p>
       </div>
@@ -1517,11 +1517,11 @@
           <button type="button" class="mini-btn" id="skcToday">이번 달</button>
         </div>
       </div>
-      <p class="panel-note skc-note" id="skcNote">이 달의 어두운 밤과 천문 일정을 한눈에 봅니다.</p>
+      <p class="panel-note skc-note" id="skcNote">이 달의 관측 지수와 천문 일정을 한눈에 봅니다.</p>
       <div class="skc-dow" aria-hidden="true"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
-      <div class="skc-grid" id="skcGrid" aria-label="달 밝기와 천문 일정 달력"></div>
-      <p class="skc-legend"><span><i class="skc-lg lg-dark" aria-hidden="true"></i>달 20% 이하 · 22~4시 달 없음 — 어두운 밤</span><span><i class="skc-lg lg-ev" aria-hidden="true"></i>천문 일정</span><span><i class="skc-lg lg-today" aria-hidden="true"></i>오늘</span></p>
-      <p class="skc-hint">달 밝기는 그날 밤 10시(22:00) 기준입니다. 22:00에 달이 없으면 % 대신 지거나 뜨는 시각(↓·↑)을 적고, 22시~4시에 달이 없거나 달 20% 이하면 어두운 밤으로 칩니다. 날짜를 누르면 「오늘 밤」이 그 밤으로 열립니다.</p>
+      <div class="skc-grid" id="skcGrid" aria-label="관측 지수와 천문 일정 달력"></div>
+      <p class="skc-legend"><span><i class="skc-lg lg-t4" aria-hidden="true"></i>80+ 최상</span><span><i class="skc-lg lg-t3" aria-hidden="true"></i>60~79 양호</span><span><i class="skc-lg lg-t2" aria-hidden="true"></i>40~59 보통</span><span><i class="skc-lg lg-t1" aria-hidden="true"></i>~39 어려움</span><span><i class="skc-lg lg-ev" aria-hidden="true"></i>천문 일정</span><span><i class="skc-lg lg-today" aria-hidden="true"></i>오늘</span></p>
+      <p class="skc-hint">칸 색과 오른쪽 위 숫자는 그날 밤의 관측 지수(0~100)입니다. 달 밝기(22:00)·달이 떠 있는 시간·관측지 광공해(Bortle)로 계산하고, 앞으로 16일은 구름·강수 예보까지 반영합니다. <span id="skcCeil"></span> 22:00에 달이 없으면 % 대신 지거나 뜨는 시각(↓·↑)을 적습니다. 날짜를 누르면 「오늘 밤」이 그 밤으로 열립니다.</p>
     </div>
 
     <div class="panel dday-panel">
@@ -1935,11 +1935,11 @@
           <ul class="op-list">
             <li class="op-item">
               <span class="op-keys"><kbd>날짜 누르기</kbd></span>
-              <span class="op-txt"><b>그날 밤 22시로</b><span>「밤하늘 달력」에서 날마다 달 밝기 %와 달 그림, 천문 일정 점을 봅니다. 날짜를 누르면 「오늘 밤」 화면이 그날 밤 22시 기준으로 열립니다.</span></span>
+              <span class="op-txt"><b>그날 밤 22시로</b><span>「밤하늘 달력」에서 날마다 관측 지수(칸 색·점수)·달 밝기 %·달 그림·천문 일정을 봅니다. 날짜를 누르면 「오늘 밤」 화면이 그날 밤 22시 기준으로 열립니다.</span></span>
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>‹</kbd><kbd>›</kbd><kbd>이번 달</kbd></span>
-              <span class="op-txt"><b>달 넘기기</b><span>앞뒤 달로 옮겨 어두운 밤(달 20% 이하)을 미리 골라 두세요. 「이번 달」로 한 번에 돌아옵니다.</span></span>
+              <span class="op-txt"><b>달 넘기기</b><span>앞뒤 달로 옮겨 관측 지수가 높은 밤(칸 색·점수)을 미리 골라 두세요. 「이번 달」로 한 번에 돌아옵니다.</span></span>
             </li>
           </ul>
         </div>

@@ -3,7 +3,7 @@
 """🚀 PARALLAX v3.131 — 2026-12-11 03시 야간 대규모 업데이트
 
   A  판·캐시 — v3.131 · sw 2026-12-11.3 · 네 판 + 단일 파일판 · 공지사항 자료
-  B  🌙 밤하늘 달력 — 한 달 격자(날수·요일 정렬·오늘 표시) · 달 밝기 % · 어두운 밤(20% 이하) ·
+  B  🌙 밤하늘 달력 — 한 달 격자(날수·요일 정렬·오늘 표시) · 달 밝기 % · 관측 지수(색·점수, v3.134) ·
      천문 일정 점(그 달 자료와 일치) · 날짜를 누르면 그 밤 22:00 · 달 넘기기·이번 달 ·
      넓은 화면 폭 · 레드라이트
   C  ☰ 더보기 기능 찾기 — 폰 키보드가 올라와도 결과가 가려지지 않음(visualViewport) ·
@@ -120,15 +120,22 @@ def run(base):
             ok('B2b 2026-12 — 삭 12/8~9 0% · 보름 12/23~24 100%',
                pcts.get('12-08') == 0 and pcts.get('12-09') == 0 and
                pcts.get('12-23') == 100 and pcts.get('12-24') == 100, pcts)
-            ok('B2c 12월 요약 — 「가장 어두운 밤 12/8~9 0%」·「쌍둥이자리 유성우」',
-               '12/8~9 0%' in st['note'] and '쌍둥이자리 유성우' in st['note'], st['note'])
-        dark_n = sum(1 for d in st['days'] if d['dark'])
-        ok('B3 어두운 밤 표시 — %d칸 · 요약 「어두운 밤 %d일」' % (dark_n, dark_n),
-           dark_n > 0 and
-           ('어두운 밤 %d일' % dark_n) in st['note'] and
-           all(d['dark'] for d in st['days']
-               if d['pct'] is not None and d['pct'] <= 20),
-           {'dark': dark_n, 'note': st['note'][:120]})
+            # v3.134 — 요약이 「어두운 밤 N일」에서 「관측 좋은 날(60점 이상) · 최고 지수」로 바뀌었습니다.
+            ok('B2c 12월 요약 — 「최고 지수 12/7 75점」(달이 가장 어두운 밤)·「쌍둥이자리 유성우」',
+               re.search(r'최고 지수 12/([0-9]+) 75점', st['note']) is not None
+               and '쌍둥이자리 유성우' in st['note'], st['note'])
+        # v3.134 — 어두운 밤 표시 대신 날마다 관측 지수(0~100)와 네 단계 색이 붙습니다.
+        scored = [d for d in st['days'] if d['score'] is not None]
+        good_n = sum(1 for d in st['days'] if (d['score'] or 0) >= 60)
+        ok('B3 관측 지수 — %d칸 모두 0~100 점수 · 요약 「관측 좋은 날(60점 이상) %d일」'
+           % (len(scored), good_n),
+           len(scored) == len(st['days']) and good_n > 0
+           and ('관측 좋은 날(60점 이상) %d일' % good_n) in st['note'],
+           {'scored': len(scored), 'good': good_n, 'note': st['note'][:140]})
+        ok('B3b 점수와 색 등급이 짝 — 최상 80+ · 양호 60+ · 보통 40+ · 어려움 ~39',
+           all(d['tier'] == ('t4' if d['score'] >= 80 else 't3' if d['score'] >= 60
+                             else 't2' if d['score'] >= 40 else 't1') for d in scored)
+           and all(d['tier'] for d in scored), st['days'][:2])
 
         # 일정 점 — 그 달 SKY_DATA.events 날짜와 일치
         evcheck = pg.evaluate("""m => {
@@ -195,13 +202,19 @@ def run(base):
         pg2.wait_for_timeout(2000)
         pg2.evaluate("() => document.body.classList.add('red')")
         pg2.wait_for_timeout(250)
-        red = pg2.evaluate("""() => { const d = document.querySelector('#skcGrid .is-dark');
+        red = pg2.evaluate("""() => { const d = document.querySelector('#skcGrid .skc-day.t2, #skcGrid .skc-day.t1');
           const t = document.querySelector('#skcGrid .is-today');
-          return { dark: d ? getComputedStyle(d).backgroundColor : null,
+          const sc = document.querySelector('#skcGrid .skc-sc');
+          return { tier: d ? getComputedStyle(d).backgroundColor : null,
+                   tierFg: sc ? getComputedStyle(sc).color : null,
                    todayBorder: t ? getComputedStyle(t).borderTopColor : null,
                    moon: getComputedStyle(document.querySelector('#skcGrid .skc-moon svg .moon-lit')).fill }; }""")
-        ok('B10 레드라이트 — 달 채움 %s · 오늘 테두리 %s' % (red['moon'], red['todayBorder']),
-           '255, 106, 61' in (red['moon'] or '') and '255, 138, 92' in (red['todayBorder'] or ''), red)
+        def rgb_of(x):
+            return [int(v) for v in re.findall(r'\d+', x or '')[:3]]
+        rbg, rfg, rbd = rgb_of(red['tier']), rgb_of(red['tierFg']), rgb_of(red['todayBorder'])
+        ok('B10 레드라이트 — 등급 칸 %s · 점수색 %s · 오늘 테두리 %s' % (red['tier'], red['tierFg'], red['todayBorder']),
+           len(rbg) == 3 and rbg[0] > rbg[1] >= rbg[2] and len(rfg) == 3 and rfg[0] > rfg[1] > rfg[2]
+           and '255, 106, 61' in (red['moon'] or '') and rbd == [255, 138, 92], red)
         pg2.screenshot(path=str(SHOT / 'p390-calendar-red.png'))
         ctx2.close()
 
@@ -279,7 +292,7 @@ def run(base):
                    calText: cal ? cal.textContent.replace(/\\s+/g, ' ').slice(0, 160) : '' };
         }""")
         ok('D1 조작 사전 — 「천문 캘린더」 2항목', man['calItems'] == 2 and any('달력 2' in h for h in man['heads']), man['heads'])
-        ok('D2 달력 항목 문구 — 그날 밤 22시 · 어두운 밤', '그날 밤 22시' in man['calText'] and '어두운 밤' in man['calText'],
+        ok('D2 달력 항목 문구 — 그날 밤 22시 · 관측 지수', '그날 밤 22시' in man['calText'] and '관측 지수' in man['calText'],
            man['calText'])
         cal_sub = pg5.evaluate("""() => (document.querySelector('#calendar .section-sub') || {}).textContent || ''""")
         ok('D3 캘린더 머리 안내에 「밤하늘 달력」', '밤하늘 달력' in cal_sub, cal_sub[:120])

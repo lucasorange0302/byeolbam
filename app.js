@@ -1454,29 +1454,18 @@
     // 천정
     s += '<circle cx="' + cx + '" cy="' + cy + '" r="1.6" fill="' + (red ? RC.zenith : 'rgba(255,255,255,.5)') + '"/>';
 
-    /* v3.128 — 재생·다이얼이 낮으로 넘어가면 성도가 밤하늘 그대로였습니다(13시인데 별이 총총).
-       해가 지평선 위(−6° 이상)일 때는 성도 위에 **낮 하늘 막**을 덮고 태양을 그립니다.
-       밤하늘 성도라는 성격은 유지하되, “지금 별을 볼 수 없다”는 사실이 한눈에 보이게 합니다. */
+    /* v3.128 은 낮에 성도 위에 「낮 하늘 막」을 덮고 태양을 그렸습니다.
+       v3.134 — 2026-12-11 남현님 「그냥 낮이랑 구분하지 말아줘」: 낮에도 전천 지도를
+       밤 원판 그대로 그립니다(낮 막 없음). 태양과 「· 낮」 안내는 그대로 둡니다. */
     const sunAlt = c.sunHor ? c.sunHor.alt : -90;
-    if (sunAlt > -6) {
-      const dayF = clamp((sunAlt + 6) / 12, 0, 1);            // −6°에서 0, +6° 이상은 1
-      /* v3.133 — 2026-12-11 15:38 제보 「낮 밝기가 너무 이상해」: 낮 막이 (120,163,214) 0.84 라
-         원판이 희뿌연 하늘색으로 차올라 흰 별·별자리 이름이 배경에 묻혔습니다. 낮에도 카드의
-         어두운 남색과 어우러지고 이름표 대비가 살아나도록 짙은 청색 막으로 바꿉니다. */
-      const veil = red ? ['rgba(126,46,30,', 'rgba(48,14,9,'] : ['rgba(28,58,100,', 'rgba(4,12,26,'];
-      s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="' + veil[0] +
-        (0.34 + 0.36 * dayF).toFixed(2) + ')"/>';
-      s += '<circle cx="' + cx + '" cy="' + cy + '" r="' + R + '" fill="' + veil[1] +
-        (0.10 * dayF).toFixed(2) + ')"/>';
-      if (sunAlt > -1) {
-        const sp = proj(sunAlt, c.sunHor.az);
-        s += '<circle cx="' + sp.x.toFixed(1) + '" cy="' + sp.y.toFixed(1) + '" r="12" fill="' +
-          (red ? 'rgba(255,150,110,.32)' : 'rgba(255,236,160,.38)') + '"/>';
-        s += '<circle cx="' + sp.x.toFixed(1) + '" cy="' + sp.y.toFixed(1) + '" r="6.5" fill="' +
-          (red ? '#ffb08a' : '#ffe9a8') + '"/>';
-        s += '<text x="' + (sp.x + 10).toFixed(1) + '" y="' + (sp.y + 4).toFixed(1) + '" class="sky-planet-label" fill="' +
-          (red ? '#ffc0a4' : '#fff3cd') + '">태양 ' + Math.round(sunAlt) + '°</text>';
-      }
+    if (sunAlt > -1) {
+      const sp = proj(sunAlt, c.sunHor.az);
+      s += '<circle cx="' + sp.x.toFixed(1) + '" cy="' + sp.y.toFixed(1) + '" r="12" fill="' +
+        (red ? 'rgba(255,150,110,.32)' : 'rgba(255,236,160,.38)') + '"/>';
+      s += '<circle cx="' + sp.x.toFixed(1) + '" cy="' + sp.y.toFixed(1) + '" r="6.5" fill="' +
+        (red ? '#ffb08a' : '#ffe9a8') + '"/>';
+      s += '<text x="' + (sp.x + 10).toFixed(1) + '" y="' + (sp.y + 4).toFixed(1) + '" class="sky-planet-label" fill="' +
+        (red ? '#ffc0a4' : '#fff3cd') + '">태양 ' + Math.round(sunAlt) + '°</text>';
     }
 
     // --- 클릭·탭 히트 영역(투명) ---
@@ -3281,12 +3270,16 @@
   }
 
   /* ======================================================================
-     🌙 밤하늘 달력 (v3.131)
+     🌙 밤하늘 달력 (v3.131 → v3.134)
      · 「천문 캘린더」는 그동안 목록과 D-Day 카드뿐이라, 한 달을 통째로 보려면
-       날짜를 하나씩 짚어야 했습니다. 이 달력은 날마다 그 밤 23시의 달 밝기를
-       달 그림과 %로 보여 주고, 천문 일정이 있는 날에 점을 찍습니다.
-     · 달 20% 이하인 날은 '어두운 밤'으로 옅게 칠해, 은하수·성운을 보기 좋은
-       날이 한눈에 들어옵니다.
+       날짜를 하나씩 짚어야 했습니다. 이 달력은 날마다 그 밤의 달 밝기를
+       달 그림과 %로 보여 주고, 천문 일정이 있는 날에 표시를 합니다.
+     · v3.134 — 2026-12-11 남현님 「천문 일정표에 어두운 하늘인지를 표시하지 말고
+       관측 지수가 어느정도인지 색을 달리하여 표시해줘」:
+       「어두운 밤」 한 가지 초록 칠을 걷어 내고, 날마다 **그 밤의 관측 지수(0~100)** 를
+       네 단계 색(최상·양호·보통·어려움)으로 칠하고 칸 오른쪽 위에 점수를 적습니다.
+       점수는 「오늘 밤」·「🌑 가장 어두운 밤」·주말 추천과 **같은 식**(A.observingScore)이며,
+       앞으로 16일(Open-Meteo 예보 범위)은 그 밤의 구름·강수까지 반영합니다.
      · 날짜를 누르면 setViewDate(그날 22:00) → 「오늘 밤」 화면. 화면 이동은
        D-Day 카드와 같은 공용 함수(setViewDate)를 씁니다.
      ====================================================================== */
@@ -3328,7 +3321,39 @@
       if (k >= 30 && k <= 66 && h > 0) upMin += 10;   // 22:00~04:00
       prev = h;
     }
-    const out = { illum: ph.illum, waxing: ph.waxing, alt22: alt22, upMin: upMin,
+    /* v3.134 — 관측 지수의 「어두운 시간」을 같은 10분 표본으로 잽니다. 해가 -18°(천문 박명)
+       아래로 내려간 뒤 다시 올라오기까지가 그 밤의 어두운 시간이고, 여름처럼 -18°에
+       닿지 않는 밤은 -12°(항해) → -6°(시민) 박명으로 물러섭니다(scanDay·darkPlan 과 같은 규칙).
+       새벽은 06:00을 넘기도 하므로(12월 천문 박명 ~06:10) 해만 17:00 → 08:00 으로 넓게 봅니다. */
+    const sunStep = 10 / 1440;
+    const SUN_N = 90;                    // 17:00 → 08:00 (15시간)
+    const sunCross = {};
+    [-18, -12, -6].forEach(function (h0) { sunCross[h0] = []; });
+    let sunPrev = A.altitudeOf('sun', start, lat, lon);
+    for (let k = 1; k <= SUN_N; k++) {
+      const jd = start + k * sunStep;
+      const sh = A.altitudeOf('sun', jd, lat, lon);
+      [-18, -12, -6].forEach(function (h0) {
+        const a0 = sunPrev - h0, b0 = sh - h0;
+        if ((a0 < 0) !== (b0 < 0)) sunCross[h0].push({ jd: jd - sunStep * b0 / (b0 - a0), up: b0 > a0 });
+      });
+      sunPrev = sh;
+    }
+    /* 그 밤의 박명 경계 — 마지막으로 지는(저녁) 교차가 dusk, 처음 뜨는(새벽) 교차가 dawn */
+    function skcTwilight(list) {
+      let dusk = null, dawn = null;
+      list.forEach(function (x) {
+        if (!x.up) dusk = x.jd;
+        else if (dawn == null) dawn = x.jd;
+      });
+      return { dusk: dusk, dawn: dawn };
+    }
+    let tw = skcTwilight(sunCross[-18]);
+    if (tw.dusk == null || tw.dawn == null) tw = skcTwilight(sunCross[-12]);
+    if (tw.dusk == null || tw.dawn == null) tw = skcTwilight(sunCross[-6]);
+    const darkH = (tw.dusk != null && tw.dawn != null) ? Math.max(0, (tw.dawn - tw.dusk) * 24) : 0;
+    const out = { date: dstr, illum: ph.illum, waxing: ph.waxing, alt22: alt22, upMin: upMin,
+      duskJd: tw.dusk, dawnJd: tw.dawn, darkH: darkH,
       setTxt: setJd != null ? A.fmtClock(setJd) : '',
       riseTxt: riseJd != null ? A.fmtClock(riseJd) : '',
       /* 자정을 넘는 시각인지(17:00 기준 7시간 뒤) — 「다음 날 04:50에 뜸」처럼 적기 위해 */
@@ -3336,6 +3361,80 @@
       riseNext: riseJd != null && (riseJd - start) * 24 >= 7 };
     SKC_MOON[key] = out;
     return out;
+  }
+
+  /* ------------------------------------------- 그 밤의 관측 지수 (v3.134)
+     「오늘 밤」 카드·「🌑 가장 어두운 밤」(darkPlan)·주말 추천과 **똑같은 식**을 씁니다 —
+       A.observingScore(달 밝기, 관측지 Bortle, 그 밤 어두운 시간, 구름, 강수)
+     · 앞으로 16일(Open-Meteo 예보 범위)에 그 밤 예보가 있으면 그 밤(어두운 시간)의
+       구름양·강수확률·강수량을 넣습니다. 비·눈이 오거나 구름이 60% 이상인 밤은
+       darkPlan 과 같이 12점으로 눌러 「어려움」이 되게 합니다(사실상 관측 불가).
+     · 예보가 없거나 범위 밖(과거 달·먼 달)은 맑은 하늘을 가정한 달빛·고도 기준입니다. */
+  function skcScore(dstr, mi) {
+    const site = state.site;
+    const win = darkWindowHours(mi.duskJd, mi.dawnJd);
+    const wx = (window.SkyWeather && SkyWeather.cached) ? SkyWeather.cached(site.lat, site.lon, dstr) : null;
+    let cloud = null, rain = null;
+    if (wx && wx.status === 'ok') {
+      cloud = SkyWeather.cloudFor(wx, { startH: win.start, endH: win.end });
+      rain = SkyWeather.precipFor(wx, { startH: win.start, endH: win.end });
+    }
+    const hasWx = cloud != null;
+    let score = A.observingScore(mi.illum, site.bortle, mi.darkH, hasWx ? cloud : null, hasWx ? rain : null);
+    const mm = rain ? (Number(rain.mm) || 0) : 0;
+    const prob = rain ? (Number(rain.prob) || 0) : 0;
+    const wet = hasWx && (mm > DARK.wetMm || prob >= DARK.wetProb);
+    const bad = hasWx && (wet || cloud >= DARK.badCloud);
+    if (bad) score = Math.min(score, 12);
+    return { score: score, tier: skcTier(score).key, wx: hasWx, cloud: cloud, rain: rain, wet: wet, bad: bad };
+  }
+
+  /* 관측 지수 네 단계 — 칸 색과 범례가 같은 기준을 씁니다.
+     「오늘 밤」 카드의 등급(80+ 최고의 밤 · 65+ 아주 좋은 밤)과 같은 **절대 0~100 눈금**입니다.
+     다만 도시 관측지(서울 Bortle 8)는 맑은 삭밤이 75점이 한계라 「최상」이 좀처럼 나오지 않습니다.
+     그래서 힌트에 "지금 관측지에서 낼 수 있는 최고 점수"를 함께 적고, 요약은 「관측 좋은 날」을
+     양호 경계(60점 이상)로 셉니다 — 어느 관측지에서도 0일로 비어 보이지 않게. */
+  const SKC_TIERS = [
+    { key: 't4', min: 80, name: '최상' },
+    { key: 't3', min: 60, name: '양호' },
+    { key: 't2', min: 40, name: '보통' },
+    { key: 't1', min: 0, name: '어려움' }
+  ];
+  function skcTier(score) {
+    for (let i = 0; i < SKC_TIERS.length; i++) if (score >= SKC_TIERS[i].min) return SKC_TIERS[i];
+    return SKC_TIERS[SKC_TIERS.length - 1];
+  }
+  /** 그 관측지에서 낼 수 있는 최고 관측 지수(삭·맑음·12시간 어두운 밤). */
+  function skcSiteCeil() {
+    return A.observingScore(0, state.site.bortle, 12, 0, null);
+  }
+
+  /* 달력 화면이 보일 때만 그 달과 겹치는 예보(오늘~15일 뒤)를 한 번 받아 옵니다.
+     받는 동안에도 달력은 달빛 기준으로 먼저 그려 두고, 도착하면 다시 그립니다. */
+  const SKC_WX = { key: '' };
+  function skcVisible() {
+    const sec = document.getElementById('calendar');
+    if (!sec || sec.hidden === true) return false;
+    if (window.__VIEWS_MODE__ && !sec.classList.contains('is-active')) return false;
+    return true;
+  }
+  function ensureSkyCalWx() {
+    if (!window.SkyWeather || typeof SkyWeather.fetchRange !== 'function') return;
+    if (!skcVisible()) return;
+    const today = todayKST();
+    const last = addDays(today, DARK.wxDays - 1);
+    const first = SKC.month + '-01';
+    const y = Number(SKC.month.slice(0, 4)), m = Number(SKC.month.slice(5, 7));
+    const monthEnd = SKC.month + '-' + skcPad2(new Date(Date.UTC(y, m, 0)).getUTCDate());
+    if (monthEnd < today || first > last) return;             // 이번에 보는 달에 예보 범위가 없음
+    const key = state.site.lat.toFixed(3) + '|' + state.site.lon.toFixed(3) + '|' + today;
+    if (SKC_WX.key === key) return;
+    SKC_WX.key = key;
+    const lat = state.site.lat, lon = state.site.lon;
+    SkyWeather.fetchRange(lat, lon, today, last, function () {
+      if (Math.abs(state.site.lat - lat) > 1e-6 || Math.abs(state.site.lon - lon) > 1e-6) return;
+      renderSkyCal();                                        // 예보가 도착하면 달력도 다시
+    });
   }
 
   function skcEventsByDate() {
@@ -3373,20 +3472,21 @@
     const cells = [];
     for (let i = 0; i < startDow; i++) cells.push('<span class="skc-day is-out" aria-hidden="true"></span>');
 
-    let darkCount = 0, evCount = 0, topEvent = null;
-    const monthDays = [];                 // [{date, pct}] — 가장 어두운 밤을 정확히 고르기 위해
+    let evCount = 0, topEvent = null;
+    let goodCount = 0, wxCount = 0, top = null;      // 80점 이상 · 예보 반영 날 수 · 최고 지수
     const EV_RANK = { '일식': 5, '월식': 5, '유성우': 4, '행성': 3, '계절': 2, '달': 1 };
     for (let d = 1; d <= daysInMonth; d++) {
       const dstr = SKC.month + '-' + skcPad2(d);
       const mi = skcMoonInfo(dstr, state.site.lat, state.site.lon);
       const pct = Math.round(mi.illum * 100);
       const evs = evMap[dstr] || [];
-      /* v3.132 — 어두운 밤은 달 밝기만이 아니라 「그 밤에 달이 떠 있었는지」로 정합니다.
-         12/14(쌍둥이자리 유성우)처럼 25%라도 21:54에 지면 밤새 달이 없는 밤입니다. */
       const moonUp = mi.alt22 > 0;
-      const isDark = mi.illum <= 0.2 || mi.upMin === 0;
-      if (isDark) darkCount++;
-      monthDays.push({ date: dstr, pct: pct });
+      /* v3.134 — 그 밤의 관측 지수(0~100)와 네 단계 색. 「어두운 밤」 판별은 없앴습니다. */
+      const sc = skcScore(dstr, mi);
+      const tier = skcTier(sc.score);
+      if (sc.wx) wxCount++;
+      if (sc.score >= 60) goodCount++;
+      if (!top || sc.score > top.score) top = { date: dstr, score: sc.score };
       if (evs.length) {
         evCount += evs.length;
         evs.forEach(function (e) {
@@ -3402,19 +3502,22 @@
       const moonTxt = '달 ' + pct + '%' + (moonUp ? ''
         : (mi.setTxt ? ' · ' + (mi.setNext ? '다음 날 ' : '') + mi.setTxt + '에 짐'
           : (mi.riseTxt ? ' · ' + (mi.riseNext ? '다음 날 ' : '') + mi.riseTxt + '에 뜸' : ' · 이 밤 달 없음')));
+      const scoreTxt = '관측 지수 ' + sc.score + '점(' + tier.name + ')' +
+        (sc.bad ? (sc.wet ? ' · 비·눈 예보' : ' · 구름 많음') : (sc.wx ? ' · 구름 ' + Math.round(sc.cloud) + '%' : ' · 맑은 하늘 가정'));
 
-      const cls = ['skc-day'];
-      if (isDark) cls.push('is-dark');
+      const cls = ['skc-day', tier.key];
       if (!moonUp) cls.push('no-moon');
       if (dstr === today) cls.push('is-today');
       if (evs.length) cls.push('is-event');
       const wd = SKC_DOW[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
-      const label = m + '월 ' + d + '일 ' + wd + '요일 · ' + moonTxt +
+      const label = m + '월 ' + d + '일 ' + wd + '요일 · ' + scoreTxt + ' · ' + moonTxt +
         (evs.length ? ' · 일정: ' + evs.map(function (e) { return skcShortTitle(e.title); }).join(', ').slice(0, 70) : '');
-      const tip = dstr + ' (' + wd + ') · ' + moonTxt + (evs.length ? ' · ' + evs.map(function (e) { return e.title; }).join(' / ') : '');
+      const tip = dstr + ' (' + wd + ') · ' + scoreTxt + ' · ' + moonTxt +
+        (evs.length ? ' · ' + evs.map(function (e) { return e.title; }).join(' / ') : '');
       cells.push('<button type="button" class="' + cls.join(' ') + '" data-skc="' + dstr + '"' +
         ' aria-label="' + esc(label) + '" title="' + esc(tip) + '">' +
-        '<span class="skc-d">' + d + '</span>' +
+        '<span class="skc-top"><span class="skc-d">' + d + '</span>' +
+        '<span class="skc-sc">' + sc.score + '</span></span>' +
         '<span class="skc-moon" aria-hidden="true">' + moonSvg(mi.illum, mi.waxing) + '</span>' +
         '<span class="skc-pct' + sCls + '">' + status + '</span>' +
         (evs.length ? '<i class="skc-ev" aria-hidden="true"></i>' : '') +
@@ -3425,34 +3528,27 @@
     const lbl = $('#skcLabel');
     if (lbl) lbl.textContent = y + '년 ' + m + '월';
 
-    /* 가장 어두운 밤 — 같은 밝기(0%)인 날이 이어지면 「12/8~9 0%」처럼 범위로 적습니다.
-       (12/8 23시와 12/9 23시가 둘 다 0%인데 하루만 적으면 일정의 「12/9 삭」과 어긋나 보입니다) */
-    const minPct = monthDays.reduce(function (a, x) { return Math.min(a, x.pct); }, 100);
-    const minDays = monthDays.filter(function (x) { return x.pct === minPct; }).map(function (x) { return x.date; });
-    const dayNo = function (s) { return Number(s.slice(8, 10)); };
-    let darkestTxt = '—';
-    if (minDays.length) {
-      const first = minDays[0], last = minDays[minDays.length - 1];
-      const span = minDays.length > 1 &&
-        (Date.UTC(Number(last.slice(0, 4)), Number(last.slice(5, 7)) - 1, dayNo(last)) -
-         Date.UTC(Number(first.slice(0, 4)), Number(first.slice(5, 7)) - 1, dayNo(first))) / 86400000 === minDays.length - 1;
-      const mm = Number(SKC.month.slice(5, 7));
-      darkestTxt = (span ? mm + '/' + dayNo(first) + '~' + dayNo(last) : minDays.map(function (x) { return mm + '/' + dayNo(x); }).join('·')) + ' ' + minPct + '%';
-    }
-
     const note = $('#skcNote');
     if (note) {
-      const tail = !evDates.length
-        ? ' · 2026~2027 일정만 정리했습니다.'
-        : evCount
-          ? ' · 천문 일정 <b>' + evCount + '개</b>' + (topEvent ? ' — ' + esc(skcShortTitle(topEvent.title)) : '')
-          : ' · 이 달에는 등록된 천문 일정이 없습니다.';
-      note.innerHTML = '어두운 밤 <b>' + darkCount + '일</b> · 가장 어두운 밤 <b>' + darkestTxt + '</b>' + tail;
+      const md = function (s) { return Number(s.slice(5, 7)) + '/' + Number(s.slice(8, 10)); };
+      const parts = [];
+      parts.push('관측 좋은 날(60점 이상) <b>' + goodCount + '일</b>');
+      parts.push('최고 지수 <b>' + (top ? md(top.date) + ' ' + top.score + '점' : '—') + '</b>');
+      if (evCount) parts.push('천문 일정 <b>' + evCount + '개</b>' + (topEvent ? ' — ' + esc(skcShortTitle(topEvent.title)) : ''));
+      else parts.push(!evDates.length ? '2026~2027 일정만 정리했습니다.' : '이 달에는 등록된 천문 일정이 없습니다.');
+      note.innerHTML = parts.join(' · ') + ' · <span class="skc-wxn">' +
+        (wxCount ? '구름·강수 예보 반영 ' + wxCount + '일' : '예보 없음 — 맑은 하늘 가정') + '</span>';
+    }
+    const ceil = $('#skcCeil');
+    if (ceil) {
+      ceil.textContent = '지금 관측지 ' + state.site.name + '(Bortle ' + (state.site.bortle || '?') +
+        ')에서 맑은 삭밤이 ' + skcSiteCeil() + '점이 최고입니다.';
     }
 
     const prev = $('#skcPrev'), next = $('#skcNext');
     if (prev) prev.disabled = SKC.month <= minMonth;
     if (next) next.disabled = SKC.month >= maxMonth;
+    ensureSkyCalWx();                      // 보는 달에 예보 범위가 걸치면 한 번 받아 옵니다
   }
 
   function skcStep(delta) {
@@ -5106,56 +5202,8 @@
     set('#liveAltChip', '고도 ' + altR + '°', 'altC');
   }
 
-  function mixHex(a, b, t) {
-    const pa = [parseInt(a.slice(1, 3), 16), parseInt(a.slice(3, 5), 16), parseInt(a.slice(5, 7), 16)];
-    const pb = [parseInt(b.slice(1, 3), 16), parseInt(b.slice(3, 5), 16), parseInt(b.slice(5, 7), 16)];
-    const r = pa.map(function (v, i) { return Math.round(v + (pb[i] - v) * clamp(t, 0, 1)); });
-    return 'rgb(' + r.join(',') + ')';
-  }
-
-  /* mixHex 가 돌려준 'rgb(r,g,b)' 에 알파를 붙입니다 — 낮 땅 그라디언트에 투명도를 줄 때. */
-  function rgbA(rgb, alpha) {
-    return 'rgba(' + String(rgb).slice(4, -1) + ',' + clamp(alpha, 0, 1).toFixed(2) + ')';
-  }
-
-  /* 색 문자열('#rrggbb' 또는 'rgb(r,g,b)') → [r,g,b] · 섞기 · 배수 · 문자열.
-     v3.124 — 땅빛을 「지평선 바로 위의 하늘색」에서 그대로 파생하려고 수치로 다룹니다. */
-  function rgbParts(c) {
-    if (Array.isArray(c)) return c;
-    const s = String(c);
-    if (s.charAt(0) === '#') {
-      return [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
-    }
-    return s.slice(4, -1).split(',').map(Number);
-  }
-  function mixRGB(a, b, t) {
-    const pa = rgbParts(a), pb = rgbParts(b), k = clamp(t, 0, 1);
-    return [Math.round(pa[0] + (pb[0] - pa[0]) * k), Math.round(pa[1] + (pb[1] - pa[1]) * k),
-      Math.round(pa[2] + (pb[2] - pa[2]) * k)];
-  }
-  /* 배열 [r,g,b] 또는 'rgb()' 문자열을 k 배 밝기로 → 'rgb(r,g,b)' */
-  function scaleRgb(c, k) {
-    const p = typeof c === 'string' ? rgbParts(c) : c;
-    return 'rgb(' + Math.round(p[0] * k) + ',' + Math.round(p[1] * k) + ',' + Math.round(p[2] * k) + ')';
-  }
-
-  /* mixHex 와 같지만 알파를 붙입니다 — 낮 하늘 아래 땅을 반투명하게 깔 때 사용. */
-  function mixRGBA(a, b, t, alpha) {
-    const pa = [parseInt(a.slice(1, 3), 16), parseInt(a.slice(3, 5), 16), parseInt(a.slice(5, 7), 16)];
-    const pb = [parseInt(b.slice(1, 3), 16), parseInt(b.slice(3, 5), 16), parseInt(b.slice(5, 7), 16)];
-    const r = pa.map(function (v, i) { return Math.round(v + (pb[i] - v) * clamp(t, 0, 1)); });
-    return 'rgba(' + r[0] + ',' + r[1] + ',' + r[2] + ',' + clamp(alpha, 0, 1).toFixed(2) + ')';
-  }
-
-  /* v3.133 — 낮 하늘 색을 한 곳에 모읍니다.
-     2026-12-11 15:37·15:38 남현님 제보 「지표면 아래가 너무 불투명해」·「하늘도 더 어둡게 해줘」.
-     v3.124~v3.132 의 낮 색(#123a72 · #3f6f9c · #7d95a8)은 해가 14° 높은 오후인데도 화면이
-     형광 파랑에 가깝고 지평선 아래 땅까지 밝아, 별·별자리 선·이름표가 배경에 묻혔습니다.
-     한 단계 깊고 차분한 남색으로 낮추되 밤(#0d1c3e → #010206)보다는 확실히 밝게 남겨
-     낮 느낌을 유지합니다. 라이브 하늘 그라디언트·지평선 아래 땅빛·전천 지도 낮 막이
-     모두 이 값에서 파생되므로 하늘과 땅 경계가 어느 때나 같은 빛깔로 이어집니다. */
-  const DAY_SKY = { top: '#102c4f', mid: '#2a5078', low: '#5f7e99' };
-  const DAY_SKY_RED = { top: '#2a0b05', mid: '#3a1209', low: '#5a2010' };
+  /* v3.134 — 낮 하늘·땅빛을 섞던 색 도구(mixHex·rgbA·rgbParts·mixRGB·scaleRgb·mixRGBA)는
+     「낮/밤 구분 없이」로 바꾸면서 쓰는 곳이 없어져 함께 걷어 냈습니다. */
 
   function livePalette() {
     if (isRed()) {
@@ -6689,20 +6737,15 @@
 
     ctx.setTransform(live.dpr, 0, 0, live.dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    // 태양 고도 → 주간 하늘 밝기 (0 밤, 1 낮). 박명도 반영해 정직하게 그립니다.
+    /* v3.134 — 2026-12-11 남현님 「그냥 낮이랑 구분하지 말아줘」:
+       낮에도 라이브 하늘을 **밤하늘 팔레트 그대로** 그립니다. 하늘 그라데이션·땅 베일·
+       별·은하수·이름표에서 낮(dayF) 보정을 모두 걷어 냈습니다. 해의 위치와 「· 낮」 표기,
+       「지금은 낮입니다」 안내 같은 천문 계산·안내는 그대로 둡니다. */
     const sunAlt = c.sunHor.alt;
-    const dayF = clamp((sunAlt + 18) / 18, 0, 1);
     const bg = ctx.createLinearGradient(0, 0, 0, H);
-    if (dayF > 0.001) {
-      const ds = isRed() ? DAY_SKY_RED : DAY_SKY;   // v3.133 — 낮 하늘은 한 단계 깊은 남색
-      bg.addColorStop(0, mixHex(isRed() ? pal.bg1 : '#0d1c3e', ds.top, dayF));
-      bg.addColorStop(0.55, mixHex(pal.bg2, ds.mid, dayF));
-      bg.addColorStop(1, mixHex('#000000', ds.low, dayF * 0.85));
-    } else {
-      bg.addColorStop(0, pal.bg1);
-      bg.addColorStop(0.62, pal.bg2);
-      bg.addColorStop(1, '#000000');
-    }
+    bg.addColorStop(0, pal.bg1);
+    bg.addColorStop(0.62, pal.bg2);
+    bg.addColorStop(1, '#000000');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
@@ -6816,58 +6859,16 @@
       ctx.fill();
       ctx.restore();
     }
-    /* 지평선 아래(땅) 두 빛 — 위(지평선 쪽)와 아래(발밑).
-       v3.124 — 2026-12-10 16:33 제보: 낮 하늘 바로 아래가 밤하늘처럼 새까매 위아래가
-       어색하게 갈라졌습니다. 이제 땅빛을 **지평선 바로 위 하늘색**(배경 그라디언트와 같은
-       세 정지점·같은 식)에서 조금 어두운 색으로 파생해, 낮·박명 어느 때나 지평선
-       위아래가 같은 빛깔에서 이어집니다. (고정한 낮 색을 쓰면 박명에 땅만 밝아
-       안개처럼 떠 보입니다) */
-    function groundTones() {
-      const dm = clamp(dayF, 0, 1);
-      const ds = isRed() ? DAY_SKY_RED : DAY_SKY;   // v3.133 — 하늘과 같은 색에서 파생
-      const c0 = mixRGB(isRed() ? '#1d0805' : '#0d1c3e', ds.top, dm);
-      const c1 = mixRGB(isRed() ? '#080101' : '#010206', ds.mid, dm);
-      const c2 = mixRGB('#000000', ds.low, dm * 0.85);
-      const t = clamp((groundTop === Infinity ? H : groundTop) / H, 0, 1);
-      const sky = t <= 0.55 ? mixRGB(c0, c1, t / 0.55) : mixRGB(c1, c2, (t - 0.55) / 0.45);
-      return { top: scaleRgb(sky, 0.86), bot: scaleRgb(sky, 0.52) };
-    }
-    /* 낮에는 땅 아래를 *먼저* 깔아 둡니다(천체를 그리기 전).
-       예전에는 이 바탕을 밤하늘색으로 깔아 지평선 아래 천체(별·행성·격자)를 또렷하게
-       보여 주려 했지만, 그 검은 판이 낮 하늘과 갈라져 보였습니다. 이제 낮에는 하늘에서
-       이어지는 옅은 지표빛으로 깔고, 지평선 아래 천체는 아래 fade(underFade)로 은은하게
-       줄여 '땅'으로 읽히게 합니다. */
-    function drawGroundBase() {
-      if (!(dayF > 0.02)) return;
-      const rows = buildGroundRows();
-      if (!rows.length) return;
-      const t = groundTones();
-      const a = clamp(dayF * 1.15, 0, 0.94);
-      fillRows(rows, groundTop, rgbA(t.top, a), rgbA(t.bot, Math.min(0.96, a + 0.05)));
-    }
     /* 땅 표면(반투명 베일) — 천체를 다 그린 뒤 덮어 '땅'임을 알립니다.
-       낮에는 지표빛으로 한 번 더 덮어 지평선 아래 천체·격자를 은은하게 가립니다
-       (밤에는 기존대로 0.55 → 0.88 어두운 땅, 별이 그 너머로 비칩니다).
-       v3.133 — 2026-12-11 15:37 제보 「지표면 아래가 너무 불투명해」: 낮 베일이 0.50 → 0.64 로
-       두꺼워 지평선 아래 별·별자리 선이 거의 지워졌습니다. 낮 0.17 → 0.27 로 낮추고
-       (박명 0.12 → 0.18 — 해 질 무렵 땅과 하늘 구분은 그대로 남깁니다), 지평선 아래
-       천체는 아래 underFade 로 은은하게 비치게 했습니다. */
+       밤에는 0.55 → 0.88 어두운 땅으로 덮고, 별이 그 너머로 비칩니다.
+       v3.134 — 낮에도 같은 베일·같은 땅빛을 씁니다(낮 지표빛·낮 베일 없음). */
     function drawGround() {
       const rows = groundRows || buildGroundRows();
       if (!rows.length) return;
-      let gTop = pal.ground, gBot = pal.groundDeep;
-      if (dayF > 0.02) {
-        const t = groundTones();
-        const dm = clamp(dayF, 0, 1);
-        gTop = rgbA(t.top, 0.12 + 0.05 * dm);
-        gBot = rgbA(t.bot, 0.18 + 0.09 * dm);
-      }
-      fillRows(rows, groundTop, gTop, gBot);
+      fillRows(rows, groundTop, pal.ground, pal.groundDeep);
       // 지평선 경계는 또렷하게 — 위(하늘)·아래(땅) 구분이 한눈에 남습니다.
       strokePts(hzPts, pal.horizon, 2);
     }
-    // 낮에는 땅 아래를 먼저 깔고, 그 위에 격자·은하수·별·행성·태양을 그립니다.
-    drawGroundBase();
 
     /* v3.125 — 「시야 중앙」 카드 내용을 **글자를 그리기 전에** 먼저 맞춥니다.
        카드는 캔버스 위 HTML 이라 크기가 내용에 따라 달라지는데, 지난 판(v3.124)은 글자를 다 그린 뒤에
@@ -6940,14 +6941,6 @@
       }
       live.__chipBoxes = chipBoxes;
     })();
-    /* v3.124 — 이 점이 지평선 아래(땅)에 있는지. 낮에 땅 위에 떠 있는 이름표를 걸러냅니다. */
-    function underGround(x, y, w) {
-      const sp = groundSpans(y);
-      for (let i = 0; i < sp.length; i++) {
-        if (sp[i][1] > x - 2 && sp[i][0] < x + w + 2) return true;
-      }
-      return false;
-    }
     function drawLabel(text, x, y, color, font, align, allowUnder) {
       const f = font || '600 11px system-ui, sans-serif';
       ctx.font = f;
@@ -6963,11 +6956,6 @@
          그 자리는 비웁니다. (버튼에 가린 이름은 읽을 수 없고, 겹쳐 보이면 지저분합니다) */
       if (tx + w > W - 62 && ty > H * 0.26 && ty < H * 0.94) return false;
       if (ty > H - 58) return false;
-      /* v3.124 — 낮에는 지평선 아래(땅) 이름표를 그리지 않습니다. 땅 위에 뜬 이름은 낮 하늘에서
-         읽히지도 않고, 땅을 다시 '하늘'처럼 보이게 만들었습니다(2026-12-10 16:33 제보).
-         밤에는 그대로 땅 너머로 은은하게 비치고, 해·달처럼 "지평선 아래"를 일부러 적는
-         이름표는 allowUnder 로 그대로 그립니다. */
-      if (dayF > 0.02 && !allowUnder && underGround(tx, ty, w)) return false;
       const bx = align === 'center' ? { x: tx - w / 2, y: ty - 9, w: w, h: 13 } : { x: tx, y: ty - 9, w: w, h: 13 };
       if (cardBox && bx.x < cardBox.x + cardBox.w && bx.x + bx.w > cardBox.x &&
         bx.y < cardBox.y + cardBox.h && bx.y + bx.h > cardBox.y) return false;
@@ -6994,35 +6982,17 @@
       labelBoxes.push(bx);
       /* v3.118 — 은하수·별이 빽빽한 곳에서도 이름이 묻히지 않게 이름표 뒤에 옅은 판을 깝니다.
          (검은 하늘에서는 거의 보이지 않고, 밝은 띠 위에서만 대비를 올립니다 — 스텔라리움식)
-         v3.124 — 낮에는 그 어두운 판이 밝은 하늘 위에 네모로 떠 보였습니다(2026-12-10 제보).
-         그래서 밤에만 판을 깔고(낮에는 dayF 만큼 빠짐), 낮에는 대신 글자에 얇은 어두운
-         테두리를 둘러 네모 없이도 하늘에서 읽히게 합니다. 레드라이트는 창백한 판을 그대로. */
+         v3.134 — 낮에도 같은 판을 그대로 깝니다(낮 전용 halo·밝기 보정 없음). */
       const ga0 = ctx.globalAlpha;
       ctx.textAlign = align === 'center' ? 'center' : 'left';
       if (ga0 > 0.08) {
         const fs = parseInt((String(f).match(/(\d+(?:\.\d+)?)px/) || [])[1], 10) || 11;
-        const plateA = clamp(1 - dayF * 1.35, 0, 1);
-        if (plateA > 0.02) {
-          ctx.globalAlpha = ga0 * 0.9 * plateA;
-          ctx.fillStyle = pal.plate || 'rgba(3,6,14,.5)';
-          ctx.fillRect(bx.x - 2, ty - Math.round(fs * 0.92) - 1, bx.w + 4, Math.round(fs * 1.25) + 2);
-        }
-        const haloA = clamp(dayF * 1.35, 0, 1);
-        if (haloA > 0.02) {
-          /* 낮 하늘용 — 판 대신 얇은 어두운 테두리(halo). 이름표가 빛나 보이지 않게 0.65 이하. */
-          ctx.globalAlpha = ga0 * 0.62 * haloA;
-          ctx.strokeStyle = isRed() ? 'rgba(44,8,3,.92)' : 'rgba(7,17,34,.92)';
-          ctx.lineWidth = Math.max(2.2, Math.round(fs * 0.24));
-          ctx.lineJoin = 'round';
-          ctx.miterLimit = 2;
-          ctx.strokeText(text, tx, ty);
-        }
+        ctx.globalAlpha = ga0 * 0.9;
+        ctx.fillStyle = pal.plate || 'rgba(3,6,14,.5)';
+        ctx.fillRect(bx.x - 2, ty - Math.round(fs * 0.92) - 1, bx.w + 4, Math.round(fs * 1.25) + 2);
         ctx.globalAlpha = ga0;
       }
-      /* 낮에는 글자도 조금 밝게(#rrggbb 만) — 파란 낮 하늘에 #c3d4f5 는 묻힐 수 있습니다. */
-      const d0 = clamp(dayF, 0, 1);
-      ctx.fillStyle = (d0 > 0.02 && String(color).charAt(0) === '#')
-        ? scaleRgb(mixRGB(color, '#ffffff', 0.55 * d0), 1) : color;
+      ctx.fillStyle = color;
       ctx.fillText(text, tx, ty);
       ctx.textAlign = 'left';
       return true;
@@ -7050,9 +7020,8 @@
       }
       /* 지평선 아래로 내려다볼 때의 고도 고리 — −30° · −60° · −80°.
          땅 너머로도 격자가 이어져, 발밑이 하늘의 연장임을 눈으로 확인할 수 있습니다.
-         v3.124 — 낮에는 땅이 지표빛으로 덮이므로 땅 아래 고리·세로선은 그리지 않습니다
-         (낮 땅을 가로지르던 회색 세로줄이 사라집니다). */
-      const seeUnder = dayF <= 0.02;
+         v3.134 — 낮에도 밤과 같이 그립니다(낮에 땅 아래 고리를 빼던 보정 없음). */
+      const seeUnder = true;
       if (seeUnder && live.alt < 5) {
         [-30, -60, -80].forEach(function (alt) {
           const pts = [];
@@ -7118,8 +7087,8 @@
        한 번 구운 텍스처를 1/4 해상도에서 읽어 한 번에 확대하므로 직선 경계(줄무늬)가
        없고, 경계를 지우려고 쓰던 ctx.filter(blur) 없이도 매끈합니다. */
     (function drawMilkyWay() {
-      /* 밤 1 → 박명 0.5 → 해가 뜨면 0 (낮에는 은하수를 아예 그리지 않습니다) */
-      const mwFade = clamp(1.06 - dayF * 1.12, 0, 1);
+      /* v3.134 — 낮에도 은하수를 그립니다(낮에는 아예 그리지 않던 보정 없음). */
+      const mwFade = 1;
       if (mwFade <= 0.02) { MW.clear(); return; }
       const mtx = MW.cameraMtx(P, lat, lon, jd);
       const anchor = MW.paintLive(ctx, {
@@ -7135,8 +7104,7 @@
     })();
 
     /* 별 — 배경에 묻히지 않게 크기·밝기를 올렸습니다.
-       · 낮에도 별이 0.28 수준으로 남아, 밝은 하늘에서도 별자리 모양이 읽힙니다.
-       · 지평선 아래(반투명 땅 너머)의 별은 밤에 더 밝게(underFade) 그려 발밑 하늘을 또렷하게. */
+       · 지평선 아래(반투명 땅 너머)의 별도 같은 밝기로 그립니다(v3.134 — 낮 감쇠 없음). */
     const starPts = new Array(D.stars.length);
     const starByName = {};
     const labelStars = ['시리우스', '베텔게우스', '리겔', '베가', '데네브', '알타이르', '카펠라', '폴룩스', '아르크투루스',
@@ -7147,14 +7115,10 @@
        기본 성도 별(D.stars)은 live.hits 에만 넣고 inView 에는 넣지 않아, 중앙 카드가
        행성·달·도감 천체만 인식했습니다. 중앙 근처(60px)의 별만 후보로 모아 둡니다. */
     const starCand = [];
-    const starFade = 1 - dayF * 0.72;
-    /* v3.124 — 지평선 아래 별이 밤에는 땅 너머로 은은히 비치지만, 낮에는 그 반짝임이
-       땅을 '밤하늘'처럼 보이게 했습니다(2026-12-10 16:33 제보). 낮에는 낮 하늘 비율만큼만
-       남겨, 땅 아래는 땅으로 읽히고 별은 흔적만 남깁니다.
-       v3.133 — 0.9 배로 눌러 낮에는 0.06(사실상 0)이 되어 지평선 아래 별이 사라졌습니다.
-       땅 베일을 얇게 한 만큼 낮에도 0.24 수준으로 남겨, 별자리 모양이 땅 너머로 은은하게
-       읽히게 했습니다(밤 값 1.0 은 그대로). */
-    const underFade = clamp((starFade + 0.35) * (1 - clamp(dayF, 0, 1) * 0.62), 0.06, 1);
+    const starFade = 1;
+    /* v3.134 — 지평선 아래 별도 밤과 같은 밝기로(underFade 1). 낮에 발밑 별을 지우거나
+       줄이던 보정은 남현님 요청 「그냥 낮이랑 구분하지 말아줘」로 걷어 냈습니다. */
+    const underFade = 1;
     /* ---- 천체 겉보기 크기의 기준자 — 달(시지름 0.52°).
        행성(수십 각초)·별(점광원)은 **언제나 달 원반보다 작게** 그립니다.
        확대하면 달·해는 실제 각지름 비례로 커지고, 행성은 실제 시지름까지 자라되
@@ -7175,12 +7139,12 @@
        Stellarium 그림 85종을 별자리 선 '뒤'에 은은하게 얹습니다. 기준점 3개로 픽셀→하늘
        아핀 변환을 풀어 네 모서리를 투영하므로, 확대·드래그·천정 통과에도 선과 함께 움직입니다.
        · 그림은 별보다 먼저(별 아래) 그려 밝은 별을 가리지 않습니다.
-       · 낮에는 보이지 않고(dayF), 아주 좁게 확대하면(FOV 20° 아래) 서서히 사라집니다.
+       · 아주 좁게 확대하면(FOV 20° 아래) 서서히 사라집니다. (v3.134 — 낮에도 그립니다)
        · 레드라이트에서는 따뜻한 붉은색으로 한 번만 물들여 그립니다. */
     live.artDrawn = 0;
     (function drawConArt() {
       if (!window.ConArt || !ConArt.on || !ConArt.ready()) return;
-      const artFade = clamp((fovDeg - 6) / 14, 0, 1) * (1 - dayF * 0.96);
+      const artFade = clamp((fovDeg - 6) / 14, 0, 1);
       if (artFade <= 0.02) return;
       const color = isRed() ? '#ff9a74' : '#cfe0ff';
       let pending = 0;                 // v3.122 — 아직 받는 중인 그림 수
@@ -7351,23 +7315,11 @@
         sx += px; sy += py; n++;
       };
       ctx.beginPath();
-      /* v3.133 — 낮에도 지평선 아래로 내려간 선분을 모아 두었다가 아주 옅게 한 번 더
-         그립니다. v3.124 는 이 선분을 통째로 건너뛰어, 땅 베일을 얇게 하면 별만 점점이
-         떠 있고 별자리 모양이 끊겨 보였습니다(2026-12-11 15:37 제보 후). */
-      const underSegs = dayF > 0.02 ? [] : null;
+      /* v3.134 — 낮에 지평선 아래 선분을 따로 40% 진하기로 그리던 보정을 걷어 냈습니다.
+         낮에도 밤과 같은 한 경로로 이어 그립니다(땅 베일이 한 번 덮습니다). */
       con.lines.forEach(function (pair) {
         total++;
         const a = starPts[pair[0]], b = starPts[pair[1]];
-        /* v3.124 — 낮에는 지평선 아래로 내려간 선분을 본 경로에 넣지 않습니다(밝은 낮 하늘에서는
-           읽히지 않고 땅을 다시 "하늘"처럼 보이게 했습니다).
-           v3.133 — 대신 따로 모아 두었다가 아래에서 40% 진하기로 그립니다.
-           (지평선을 가로지르는 선분은 그대로 — 경계에서 자연스럽게 이어집니다) */
-        if (dayF > 0.02 && a && b && a.under && b.under) {
-          if (underSegs && Math.hypot(a.x - b.x, a.y - b.y) <= Math.max(W, H) * 1.4) {
-            underSegs.push(a.x, a.y, b.x, b.y);
-          }
-          return;
-        }
         if (a && b) {
           if (Math.hypot(a.x - b.x, a.y - b.y) > Math.max(W, H) * 1.4) return;
           shown++;
@@ -7385,22 +7337,12 @@
         shown++;
         acc(v0.x, v0.y); acc(v1.x, v1.y);
       });
-      if (!shown && !(underSegs && underSegs.length)) return;
+      if (!shown) return;
       const frac = shown / total;
-      const conA = Math.min(0.78, (0.28 + 0.26 * frac) * (con.rank === 1 ? 1.3 : con.rank === 2 ? 1.08 : 0.92) * (1 - dayF * 0.45));
+      const conA = Math.min(0.78, (0.28 + 0.26 * frac) * (con.rank === 1 ? 1.3 : con.rank === 2 ? 1.08 : 0.92));
       ctx.strokeStyle = isRed() ? pal.con : 'rgba(130,172,255,' + conA.toFixed(3) + ')';
       ctx.lineWidth = con.rank === 1 ? 1.7 : 1.3;
       if (shown) ctx.stroke();
-      /* v3.133 — 지평선 아래 선분은 같은 색을 40% 진하기로(땅 베일이 한 번 더 덮습니다). */
-      if (underSegs && underSegs.length) {
-        ctx.beginPath();
-        for (let k = 0; k < underSegs.length; k += 4) {
-          ctx.moveTo(underSegs[k], underSegs[k + 1]);
-          ctx.lineTo(underSegs[k + 2], underSegs[k + 3]);
-        }
-        ctx.strokeStyle = isRed() ? pal.con : 'rgba(130,172,255,' + (conA * 0.4).toFixed(3) + ')';
-        ctx.stroke();
-      }
       const mx = n ? sx / n : cx, my = n ? sy / n : cy;
       /* 이름 자리 — 별자리 중심(raH·decD)을 화면에 투영한 곳.
          v3.93 — 예전에는 「지평선 위(lh.u > 0)」일 때만 그 자리를 썼습니다. 그래서
@@ -7871,7 +7813,9 @@
     /* 중앙 초록 조준원(반지름 9px + 눈금 15px) 안에 실제로 들어온 천체만 '시야 중앙'으로 인정합니다. */
     paintCenterCard(inView);
     const hint = $('#liveDayHint');
-    if (hint) hint.hidden = !(dayF > 0.02);
+    /* v3.134 — 화면은 낮에도 밤하늘 그대로지만, 「지금은 낮입니다」 안내는 해 고도로 계속 띄웁니다
+       (예전 조건 dayF>0.02 = 해 고도 −17.6° 이상과 같은 기준). */
+    if (hint) hint.hidden = !(sunAlt > -17.6);
     const now = Date.now();
     if (now - live.lastIv > 350) {
       live.lastIv = now;
@@ -8287,7 +8231,14 @@
      ② 「낮 밝기가 너무 이상해」·「하늘도 더 어둡게」 — 낮 하늘(#123a72·#3f6f9c·#7d95a8)을
         한 단계 깊은 남색(DAY_SKY)으로 낮추고, 전천 지도 낮 막도 희부연 하늘색
         (120,163,214)@0.84 → 짙은 청색(28,58,100)@0.70 으로 바꿔 별·이름표 대비를 살렸습니다. */
-  const APP_PATCH = '43';
+  /* v3.134 — 2026-12-11 남현님 두 요청을 한 판에:
+     ① 「천문 일정표에 어두운 하늘인지를 표시하지 말고 관측 지수가 어느정도인지 색을 달리하여
+        표시해줘」 — 🌙 밤하늘 달력의 「어두운 밤」 한 가지 칠을 걷어 내고, 날마다 그 밤의
+        관측 지수(0~100, 「오늘 밤」·「가장 어두운 밤」과 같은 식)를 네 단계 색(최상·양호·보통·
+        어려움)으로 칠하고 칸 오른쪽 위에 점수를 적습니다. 앞으로 16일은 구름·강수 예보 반영.
+     ② 「그냥 낮이랑 구분하지 말아줘」 — 라이브뷰·전천 지도에서 낮 하늘 밝기 전환을 없애
+        낮에도 밤하늘 팔레트 그대로 그립니다(태양 위치·「· 낮」 안내는 유지). */
+  const APP_PATCH = '44';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -12635,6 +12586,10 @@
     renderHourlyPlan(c);
     renderBestNights(c);
     refreshBestNightsWeather();
+    /* v3.134 — 달력의 관측 지수는 관측지(Bortle·위도·경도)와 예보에 따라 달라집니다.
+       관측지를 바꾸면 칸 색·점수도 같이 바뀌어야 하므로 여기서 다시 그립니다
+       (달별 달·해 계산은 SKC_MOON 캐시에 있어 값이 그대로면 즉시 끝납니다). */
+    renderSkyCal();
     renderCatalog(c);
     if (state.siteSortNear || state.siteSortWx) renderSites();
     ensureSiteWx();
@@ -13864,6 +13819,8 @@
        명소가 보이지 않으므로 미리 받지 않습니다 — 호출 한도를 아깨기). */
     document.addEventListener('parallax:view', function (e) {
       if (e && e.detail && e.detail.name === 'sites') { ensureSiteWx(); renderSites(); }
+      /* v3.134 — 달력 화면을 열 때도 칸을 다시 그립니다(관측지·예보가 바뀌었을 수 있음). */
+      if (e && e.detail && e.detail.name === 'calendar') renderSkyCal();
     });
     renderEvents();
     initSkyCal();
@@ -14002,22 +13959,31 @@
     /* v3.129 — 라이브 하늘 「지금 볼 수 있는 것」 목록(검증용). */
     liveBest: function () { return state.liveBest || []; },
     /* v3.131 — 밤하늘 달력(검증용). 달을 넘기면 그 달로 그리고 칸·요약을 돌려줍니다.
-       v3.132 — 22:00에 달이 없는 날은 % 대신 시각(↓·↑·없음)이 적히므로 status 로도 돌려줍니다. */
+       v3.132 — 22:00에 달이 없는 날은 % 대신 시각(↓·↑·없음)이 적히므로 status 로도 돌려줍니다.
+       v3.134 — 칸마다 그 밤의 관측 지수(score·tier)와 예보 반영 여부(wx)·구름양을 돌려줍니다. */
     skyCal: function (month) {
       renderSkyCal(month);
       const days = Array.prototype.map.call(document.querySelectorAll('#skcGrid button.skc-day'), function (b) {
         const st = (b.querySelector('.skc-pct') || {}).textContent || '';
+        const scEl = (b.querySelector('.skc-sc') || {}).textContent || '';
         const ds = b.getAttribute('data-skc');
         const mi = SKC_MOON[ds + '|' + state.site.lat.toFixed(2) + '|' + state.site.lon.toFixed(2)] || {};
+        const score = /^\d+$/.test(scEl) ? Number(scEl) : null;
+        const tier = score == null ? null : skcTier(score).key;
+        const wxCached = (window.SkyWeather && SkyWeather.cached) ? SkyWeather.cached(state.site.lat, state.site.lon, ds) : null;
         return { date: ds,
           pct: /%$/.test(st) ? Number(st.replace('%', '')) : null,
           status: st, moonUp: !b.classList.contains('no-moon'),
           upMin: mi.upMin, illum: mi.illum, alt22: mi.alt22, setTxt: mi.setTxt, riseTxt: mi.riseTxt,
-          dark: b.classList.contains('is-dark'), ev: b.classList.contains('is-event'),
+          darkH: mi.darkH, score: score, tier: tier, tierName: tier ? skcTier(score).name : null,
+          wx: !!(wxCached && wxCached.status === 'ok'),
+          ev: b.classList.contains('is-event'),
           today: b.classList.contains('is-today'), label: b.getAttribute('aria-label') };
       });
       return { month: SKC.month, label: ($('#skcLabel') || {}).textContent,
-        note: ($('#skcNote') || {}).textContent, days: days,
+        note: ($('#skcNote') || {}).textContent,
+        tiers: SKC_TIERS.map(function (t) { return { key: t.key, min: t.min, name: t.name }; }),
+        days: days,
         prevDisabled: $('#skcPrev').disabled, nextDisabled: $('#skcNext').disabled, today: todayKST() };
     },
     /* 검증용 — 수동 시선 값을 바꾼 뒤 화면·HUD 를 한 번 다시 그립니다. */

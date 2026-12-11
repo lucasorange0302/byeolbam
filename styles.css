@@ -6342,9 +6342,11 @@ body.red .mn-find-tip { border-left-color: #ff8a5c; background: rgba(255, 106, 6
 
 /* =========================================================================
    v3.131 — 🌙 밤하늘 달력 (#calendar)
-   · 한 달을 통째로: 날마다 그 밤 23시의 달 밝기를 달 그림과 %로,
-     천문 일정이 있는 날은 금색 점으로.
-   · 달 20% 이하 = '어두운 밤' — 은하수·성운을 보기 좋은 날을 옅게 칠합니다.
+   · 한 달을 통째로: 날마다 그 밤 22시의 달 밝기를 달 그림과 %로,
+     천문 일정이 있는 날은 표시(왼쪽 띠)로.
+   v3.134 — 「어두운 밤」 한 가지 초록 칠을 걷어 내고, 날마다 그 밤의
+     **관측 지수(0~100)** 를 네 단계 색(최상·양호·보통·어려움)으로 칠하고
+     칸 오른쪽 위에 점수를 적습니다. (남현님 2026-12-11 요청)
    ========================================================================= */
 .skc-nav { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 .skc-month {
@@ -6354,6 +6356,7 @@ body.red .mn-find-tip { border-left-color: #ff8a5c; background: rgba(255, 106, 6
 .skc-step { min-width: 34px; padding: 5px 0; font-size: 1rem; line-height: 1; }
 .skc-note { margin: -2px 0 10px; line-height: 1.5; }
 .skc-note b { color: var(--text); font-weight: 700; }
+.skc-note .skc-wxn { color: var(--muted); }
 .skc-dow { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .skc-dow span {
   text-align: center; padding-bottom: 5px;
@@ -6361,44 +6364,68 @@ body.red .mn-find-tip { border-left-color: #ff8a5c; background: rgba(255, 106, 6
 }
 .skc-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .skc-day {
+  --skc-bg: rgba(255, 255, 255, .035);
+  --skc-fg: #9aa6bb;
   position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px;
-  min-height: 58px; padding: 5px 0 4px; border: 1px solid transparent; border-radius: 10px;
-  background: rgba(255, 255, 255, .035); color: var(--text); font: inherit; cursor: pointer;
-  transition: background .14s ease, border-color .14s ease;
+  min-height: 58px; padding: 4px 0 4px; border: 1px solid transparent; border-radius: 10px;
+  background: var(--skc-bg); color: var(--text); font: inherit; cursor: pointer;
+  transition: background .14s ease, border-color .14s ease, filter .14s ease;
 }
 .skc-day.is-out { background: none; cursor: default; }
 @media (hover: hover) and (pointer: fine) {
-  .skc-day:not(.is-out):hover { background: rgba(255, 255, 255, .075); border-color: var(--border-hi); }
+  .skc-day:not(.is-out):hover { filter: brightness(1.16); border-color: var(--border-hi); }
 }
 .skc-day:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+/* 관측 지수 네 단계 — 최상(80+) 청록 · 양호(60~79) 하늘 · 보통(40~59) 호박 · 어려움(~39) 회청 */
+.skc-day.t4 { --skc-bg: rgba(63, 214, 168, .30); --skc-fg: #8ef4d2; border-color: rgba(94, 226, 184, .30); }
+.skc-day.t3 { --skc-bg: rgba(90, 168, 255, .25); --skc-fg: #accfff; border-color: rgba(110, 176, 255, .24); }
+.skc-day.t2 { --skc-bg: rgba(255, 194, 71, .19); --skc-fg: #ffd98d; border-color: rgba(255, 198, 84, .20); }
+.skc-day.t1 { --skc-bg: rgba(122, 134, 156, .11); --skc-fg: #a7b1c2; border-color: rgba(150, 161, 180, .14); }
+.skc-top { display: flex; align-items: baseline; justify-content: space-between; width: 100%; padding: 0 4px; }
 .skc-d { font-size: .72rem; font-weight: 700; line-height: 1.1; color: var(--muted); font-variant-numeric: tabular-nums; }
+.skc-sc {
+  font-size: .54rem; font-weight: 800; line-height: 1.1; color: var(--skc-fg);
+  font-variant-numeric: tabular-nums; letter-spacing: -.02em;
+}
 .skc-moon { display: block; width: 20px; height: 20px; }
 .skc-moon svg { display: block; width: 100%; height: 100%; }
-.skc-pct { font-size: .56rem; line-height: 1; color: var(--faint); font-variant-numeric: tabular-nums; }
+/* v3.134 — 칸 배경이 단계 색으로 물들어 달 %·시각도 조금 밝게(파란 칸에서도 읽히게) */
+.skc-pct { font-size: .56rem; line-height: 1; color: #9fabc4; font-variant-numeric: tabular-nums; }
 /* v3.132 — 22:00에 달이 없으면 % 대신 지거나 뜨는 시각(↓21:54 · ↑00:38)을 적습니다. */
 .skc-pct.is-time { font-size: .5rem; letter-spacing: -.02em; }
-.skc-pct.is-none { font-size: .5rem; color: var(--faint); opacity: .85; }
+.skc-pct.is-none { font-size: .5rem; color: #9aa6bd; opacity: .9; }
 .skc-day.no-moon .skc-moon { opacity: .42; }
-.skc-day.no-moon.is-dark .skc-pct { font-weight: 700; }
-.skc-day.is-dark { background: var(--accent-2-soft); }
-.skc-day.is-dark .skc-pct { color: var(--accent-2); font-weight: 700; }
 .skc-day.is-today { border-color: rgba(255, 212, 121, .55); box-shadow: inset 0 0 0 1px rgba(255, 212, 121, .16); }
 .skc-day.is-today .skc-d { color: var(--accent); }
+/* 천문 일정 — v3.134 부터 오른쪽 위 점 대신 칸 왼쪽의 세로 띠(점수 자리를 비웁니다).
+   날짜 숫자와 1px 도 겹치지 않게 폭 2px·왼쪽 2px (숫자는 왼쪽 5px 에서 시작). */
 .skc-ev {
-  position: absolute; top: 5px; right: 5px; width: 5px; height: 5px; border-radius: 50%;
+  position: absolute; left: 2px; top: 6px; bottom: 6px; width: 2px; border-radius: 1px;
   background: var(--accent); box-shadow: 0 0 6px rgba(255, 212, 121, .55);
 }
-.skc-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 0; font-size: .68rem; color: var(--faint); }
+.skc-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 10px 0 0; font-size: .68rem; color: var(--faint); }
 .skc-legend span { display: inline-flex; align-items: center; gap: 5px; }
 .skc-lg { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
-.skc-lg.lg-dark { background: var(--accent-2-soft); border: 1px solid rgba(126, 224, 192, .38); }
-.skc-lg.lg-ev { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 5px rgba(255, 212, 121, .5); }
+.skc-lg.lg-t4 { background: rgba(63, 214, 168, .55); border: 1px solid rgba(126, 240, 200, .58); }
+.skc-lg.lg-t3 { background: rgba(90, 168, 255, .5); border: 1px solid rgba(157, 200, 255, .5); }
+.skc-lg.lg-t2 { background: rgba(255, 194, 71, .45); border: 1px solid rgba(255, 210, 122, .45); }
+.skc-lg.lg-t1 { background: rgba(122, 134, 156, .3); border: 1px solid rgba(150, 161, 180, .38); }
+.skc-lg.lg-ev { width: 3px; height: 10px; border-radius: 2px; background: var(--accent); box-shadow: 0 0 5px rgba(255, 212, 121, .5); }
 .skc-lg.lg-today { background: none; border: 1.5px solid rgba(255, 212, 121, .6); }
 .skc-hint { margin: 6px 0 0; font-size: .68rem; color: var(--faint); }
+/* 레드라이트 — 색상환을 붉은 계열로 좁히되, 네 단계는 밝기·진하기로 구별되게 */
+body.red .skc-day.t4 { --skc-bg: rgba(255, 150, 105, .32); --skc-fg: #ffcbaa; border-color: rgba(255, 168, 130, .30); }
+body.red .skc-day.t3 { --skc-bg: rgba(255, 122, 82, .26); --skc-fg: #ffb794; border-color: rgba(255, 140, 105, .26); }
+body.red .skc-day.t2 { --skc-bg: rgba(214, 96, 64, .17); --skc-fg: #eda487; border-color: rgba(214, 110, 78, .20); }
+body.red .skc-day.t1 { --skc-bg: rgba(132, 88, 76, .09); --skc-fg: #b2918a; border-color: rgba(164, 131, 122, .14); }
 body.red .skc-day.is-today { border-color: rgba(255, 138, 92, .6); box-shadow: inset 0 0 0 1px rgba(255, 138, 92, .2); }
-body.red .skc-lg.lg-dark { border-color: rgba(255, 138, 92, .42); }
 body.red .skc-lg.lg-today { border-color: rgba(255, 138, 92, .6); }
 body.red .skc-ev { background: var(--accent-2); box-shadow: 0 0 6px rgba(255, 138, 92, .55); }
+body.red .skc-lg.lg-ev { background: var(--accent-2); box-shadow: 0 0 5px rgba(255, 138, 92, .5); }
+body.red .skc-lg.lg-t4 { background: rgba(255, 160, 118, .62); border-color: rgba(255, 202, 168, .55); }
+body.red .skc-lg.lg-t3 { background: rgba(255, 130, 90, .46); border-color: rgba(255, 167, 128, .45); }
+body.red .skc-lg.lg-t2 { background: rgba(214, 96, 64, .3); border-color: rgba(220, 147, 118, .4); }
+body.red .skc-lg.lg-t1 { background: rgba(132, 88, 76, .22); border-color: rgba(164, 131, 122, .34); }
 
 /* 폰 — 칸을 조금 낮추고, 아주 좁은 화면(360px 이하)에서는 달 그림·%를 줄입니다 */
 html[data-layout="mobile"] .skc-day { min-height: 54px; }
@@ -6407,7 +6434,11 @@ html[data-layout="mobile"] .skc-note { margin-bottom: 8px; }
   .skc-day { min-height: 50px; }
   .skc-moon { width: 17px; height: 17px; }
   .skc-pct { font-size: .54rem; }
-  .skc-legend { font-size: .64rem; gap: 3px 10px; }
+  .skc-top { padding: 0 3px; }
+  /* 일정 띠(왼쪽 2~4px)와 날짜 숫자가 1px 도 겹치지 않게 일정 칸만 조금 더 들여 씁니다 */
+  .skc-day.is-event .skc-top { padding-left: 7px; }
+  .skc-sc { font-size: .5rem; }
+  .skc-legend { font-size: .64rem; gap: 3px 8px; }
 }
 
 /* -------------------------------------------------------------------------
