@@ -155,6 +155,21 @@
     return A.jdFromDate(A.localToDate(state.dateStr, state.timeStr));
   }
 
+  /* v3.135 — 그 밤(어두운 시간) 중 **달이 지평선 아래에 있던 시간**. 관측 지수의 달 항목과
+     「오늘 밤」 카드의 「달 없는 시간」이 같은 값을 쓰도록 한 곳에서 계산하고 기억해 둡니다.
+     (관측지·박명 경계가 그대로면 다시 세지 않습니다 — 달 고도를 5분 간격으로 봅니다.) */
+  const MOONLESS_MEMO = { key: '', v: 0 };
+  function moonlessHours(lat, lon, darkStart, darkEnd, darkHours) {
+    if (darkStart == null || darkEnd == null || !(darkEnd > darkStart)) return 0;
+    const key = lat.toFixed(3) + '|' + lon.toFixed(3) + '|' + darkStart.toFixed(5) + '|' + darkEnd.toFixed(5);
+    if (MOONLESS_MEMO.key === key) return MOONLESS_MEMO.v;
+    const span = darkHours != null ? darkHours : (darkEnd - darkStart) * 24;
+    const v = Math.max(0, span - A.moonUpHours(lat, lon, darkStart, darkEnd));
+    MOONLESS_MEMO.key = key;
+    MOONLESS_MEMO.v = v;
+    return v;
+  }
+
   function computeNight() {
     const lat = state.site.lat, lon = state.site.lon;
     const night = A.scanDay(lat, lon, state.dateStr);
@@ -191,12 +206,13 @@
       if (cloud == null) cloud = cloudAt;
       if (!rain) rain = rainAt;
     }
-    const score = A.observingScore(phase.illum, state.site.bortle, darkHours, cloud, rain);
+    const moonlessH = moonlessHours(lat, lon, darkStart, darkEnd, darkHours);
+    const score = A.observingScore(phase.illum, state.site.bortle, darkHours, cloud, rain, moonlessH);
 
     return {
       night: night, jd: jd, sun: sun, sunHor: sunHor, moonPos: moonP, moonHor: moonH,
       phase: phase, planets: planets, darkStart: darkStart, darkEnd: darkEnd,
-      darkHours: darkHours, score: score, lst: A.lstHours(jd, lon),
+      darkHours: darkHours, moonlessH: moonlessH, score: score, lst: A.lstHours(jd, lon),
       wx: wx, cloud: cloud, cloudAt: cloudAt, rain: rain, rainAt: rainAt
     };
   }
@@ -390,6 +406,17 @@
     if (c.cloud != null && c.cloud >= 85) scoreLabel = '구름 많아 관측 어려움';
     if (c.rain && (c.rain.mmMax >= 0.5 || (c.rain.prob || 0) >= 60)) scoreLabel = '비·눈 예보로 관측 어려움';
     $('#heroScoreNum').title = scoreLabel;
+    /* v3.135 — 달력 칸과 **같은 네 단계 이름·색**을 오늘 밤 카드에도 붙입니다.
+       (점수 고리 색은 예전 3단계 그대로 — 색이 두 가지 일을 하지 않게) */
+    const tier = skcTier(score);
+    const tierEl = $('#heroScoreTier');
+    if (tierEl) {
+      tierEl.hidden = false;
+      tierEl.textContent = tier.name;
+      tierEl.className = 'score-tier ' + tier.key;
+      tierEl.title = '점수 ' + score + '점 — ' + scoreLabel +
+        ' · 밤하늘 달력과 같은 네 단계(80+ 최상 · 60~79 양호 · 40~59 보통 · ~39 어려움)입니다.';
+    }
 
     // 점수 산출 근거 배지 — 구름 · 강수 · 달 · Bortle
     const basis = $('#heroScoreBasis');
@@ -402,7 +429,7 @@
         bits.push('<span class="sb-rain">☔ ' + (c.rain.mmMax > 0 ? nf(c.rain.mmMax, 1) + 'mm/시' : '') +
           (c.rain.prob != null ? ((c.rain.mmMax > 0 ? ' · ' : '') + Math.round(c.rain.prob) + '%') : '') + '</span>');
       }
-      bits.push('<span>달 ' + Math.round(c.phase.illum * 100) + '%</span>');
+      bits.push('<span title="' + esc(moonBasisTitle(c)) + '">달 ' + Math.round(c.phase.illum * 100) + '%</span>');
       bits.push('<span>Bortle ' + (site.bortle || '?') + '</span>');
       basis.innerHTML = bits.join('<i aria-hidden="true">·</i>');
       basis.title = c.cloud != null
@@ -625,21 +652,24 @@
     return 'is-over';
   }
 
+  /** 「오늘 밤」 점수 근거의 달 항목 설명 (v3.135) — 달을 밤 전체로 세는 방식을 한 줄로. */
+  function moonBasisTitle(c) {
+    const pct = Math.round(c.phase.illum * 100);
+    if (!(c.darkHours > 0)) return '달 ' + pct + '% — 이 밤의 어두운 시간을 잡지 못해 달 밝기만 반영했습니다.';
+    const m = noMoonDarkHours(c);
+    if (m <= 0.34) return '달 ' + pct + '%가 밤새 떠 있어 달빛을 그대로 반영했습니다.';
+    if (m >= c.darkHours - 0.34) return '달 ' + pct + '%지만 어두운 시간에는 달이 떠 있지 않아 달빛 감점이 없습니다.';
+    return '달 ' + pct + '% · 어두운 ' + hoursToHM(c.darkHours) + ' 중 ' + hoursToHM(m) +
+      '은 달이 없어, 달이 떠 있던 시간만큼만 달빛을 셉니다.';
+  }
+
   function noMoonDarkHours(c) {
-    const n = c.night;
     if (!c.darkStart || !c.darkEnd) return 0;
-    // 달이 떠 있는 구간을 어두운 시간에서 제거
-    let moonStart = n.moonRise, moonEnd = n.moonSet;
-    if (!moonStart && !moonEnd) {
-      // 달이 밤새 떠 있거나 밤새 없음
-      return (c.moonHor.alt > 0) ? 0 : c.darkHours;
-    }
-    let overlap = 0;
-    if (moonStart && moonEnd && moonEnd > moonStart) {
-      const s = Math.max(moonStart, c.darkStart), e = Math.min(moonEnd, c.darkEnd);
-      if (e > s) overlap = (e - s) * 24;
-    }
-    return Math.max(0, c.darkHours - overlap);
+    // v3.135 — 화면의 「달 없는 시간」과 관측 지수의 달 항목이 같은 계산을 쓰도록 통일했습니다.
+    //   (예전에는 밤의 월출·월몰 한 구간만 빼서, 달이 밤중에 지고 다시 뜨는 경우나
+    //    22:00 한 시각만 보던 지수와 어긋났습니다.)
+    if (c.moonlessH != null) return c.moonlessH;
+    return moonlessHours(state.site.lat, state.site.lon, c.darkStart, c.darkEnd, c.darkHours);
   }
 
   /* ------------------------------------------------------------ 추천 엔진 */
@@ -3380,13 +3410,19 @@
       rain = SkyWeather.precipFor(wx, { startH: win.start, endH: win.end });
     }
     const hasWx = cloud != null;
-    let score = A.observingScore(mi.illum, site.bortle, mi.darkH, hasWx ? cloud : null, hasWx ? rain : null);
+    /* v3.135 — 그 밤(어두운 시간) 중 달이 지평선 아래에 있던 시간을 지수에 넣습니다.
+       22:00 한 시각만 보면 「22:00에 막 진 25% 달」과 「밤새 떠 있는 25% 달」이 같아집니다. */
+    if (mi.moonlessH == null) {
+      mi.moonlessH = moonlessHours(site.lat, site.lon, mi.duskJd, mi.dawnJd, mi.darkH);
+    }
+    let score = A.observingScore(mi.illum, site.bortle, mi.darkH, hasWx ? cloud : null, hasWx ? rain : null, mi.moonlessH);
     const mm = rain ? (Number(rain.mm) || 0) : 0;
     const prob = rain ? (Number(rain.prob) || 0) : 0;
     const wet = hasWx && (mm > DARK.wetMm || prob >= DARK.wetProb);
     const bad = hasWx && (wet || cloud >= DARK.badCloud);
     if (bad) score = Math.min(score, 12);
-    return { score: score, tier: skcTier(score).key, wx: hasWx, cloud: cloud, rain: rain, wet: wet, bad: bad };
+    return { score: score, tier: skcTier(score).key, wx: hasWx, cloud: cloud, rain: rain, wet: wet, bad: bad,
+      moonlessH: mi.moonlessH };
   }
 
   /* 관측 지수 네 단계 — 칸 색과 범례가 같은 기준을 씁니다.
@@ -3504,15 +3540,21 @@
           : (mi.riseTxt ? ' · ' + (mi.riseNext ? '다음 날 ' : '') + mi.riseTxt + '에 뜸' : ' · 이 밤 달 없음')));
       const scoreTxt = '관측 지수 ' + sc.score + '점(' + tier.name + ')' +
         (sc.bad ? (sc.wet ? ' · 비·눈 예보' : ' · 구름 많음') : (sc.wx ? ' · 구름 ' + Math.round(sc.cloud) + '%' : ' · 맑은 하늘 가정'));
+      /* v3.135 — 지수가 달을 「그 밤 떠 있던 시간」으로 세므로, 달이 반만 떠 있는 밤은
+         그 사실을 함께 적습니다(칸 읽기·툴팁). */
+      const mLess = sc.moonlessH;
+      const moonlessTxt = (mLess == null || !(mi.darkH > 0)) ? ''
+        : (mLess <= 0.34 ? ' · 달이 밤새 떠 있음'
+          : (mLess >= mi.darkH - 0.34 ? '' : ' · 달 없는 시간 ' + hoursToHM(mLess)));
 
       const cls = ['skc-day', tier.key];
       if (!moonUp) cls.push('no-moon');
       if (dstr === today) cls.push('is-today');
       if (evs.length) cls.push('is-event');
       const wd = SKC_DOW[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
-      const label = m + '월 ' + d + '일 ' + wd + '요일 · ' + scoreTxt + ' · ' + moonTxt +
+      const label = m + '월 ' + d + '일 ' + wd + '요일 · ' + scoreTxt + ' · ' + moonTxt + moonlessTxt +
         (evs.length ? ' · 일정: ' + evs.map(function (e) { return skcShortTitle(e.title); }).join(', ').slice(0, 70) : '');
-      const tip = dstr + ' (' + wd + ') · ' + scoreTxt + ' · ' + moonTxt +
+      const tip = dstr + ' (' + wd + ') · ' + scoreTxt + ' · ' + moonTxt + moonlessTxt +
         (evs.length ? ' · ' + evs.map(function (e) { return e.title; }).join(' / ') : '');
       cells.push('<button type="button" class="' + cls.join(' ') + '" data-skc="' + dstr + '"' +
         ' aria-label="' + esc(label) + '" title="' + esc(tip) + '">' +
@@ -8238,7 +8280,7 @@
         어려움)으로 칠하고 칸 오른쪽 위에 점수를 적습니다. 앞으로 16일은 구름·강수 예보 반영.
      ② 「그냥 낮이랑 구분하지 말아줘」 — 라이브뷰·전천 지도에서 낮 하늘 밝기 전환을 없애
         낮에도 밤하늘 팔레트 그대로 그립니다(태양 위치·「· 낮」 안내는 유지). */
-  const APP_PATCH = '44';
+  const APP_PATCH = '45';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -11948,6 +11990,7 @@
     }
     return {
       date: dateStr, illum: phase.illum, phaseName: phase.name, moonAlt: mh.alt, darkHours: darkHours,
+      moonlessH: moonlessHours(lat, lon, ds, de, darkHours),
       cloud: cloud, rain: rain, wxStatus: wx ? wx.status : 'none'
     };
   }
@@ -11960,7 +12003,7 @@
     const allWx = rows.every(function (r) { return r.n.cloud != null; });
     rows.forEach(function (r) {
       r.score = A.observingScore(r.n.illum, state.site.bortle, r.n.darkHours,
-        allWx ? r.n.cloud : null, allWx ? r.n.rain : null);
+        allWx ? r.n.cloud : null, allWx ? r.n.rain : null, r.n.moonlessH);
     });
     let best = rows[0];
     rows.forEach(function (r) { if (r.score > best.score) best = r; });   // 동점이면 이른 밤
@@ -12119,14 +12162,14 @@
     for (let i = 0; i < DARK.days; i++) {
       const d = addDays(today, i);
       const n = weekendNight(d, '23:00', true);      // 30일 스캔은 8분 간격(coarse)으로 충분
-      const moonOnly = A.observingScore(n.illum, bortle, n.darkHours, null, null);
+      const moonOnly = A.observingScore(n.illum, bortle, n.darkHours, null, null, n.moonlessH);
       const row = { date: d, i: i, n: n, moonOnly: moonOnly, hasWx: n.cloud != null, bad: false, wet: false, score: moonOnly };
       if (row.hasWx) {
         const mm = n.rain ? (Number(n.rain.mm) || 0) : 0;
         const prob = n.rain ? (Number(n.rain.prob) || 0) : 0;
         row.wet = mm > DARK.wetMm || prob >= DARK.wetProb;
         row.bad = row.wet || n.cloud >= DARK.badCloud;
-        row.score = A.observingScore(n.illum, bortle, n.darkHours, n.cloud, n.rain);
+        row.score = A.observingScore(n.illum, bortle, n.darkHours, n.cloud, n.rain, n.moonlessH);
         if (row.bad) row.score = Math.min(row.score, 12);      // 사실상 관측 불가
       } else {
         row.score = Math.round(moonOnly * 0.9);                // 예보 없는 밤은 살짝 낮게
@@ -13960,7 +14003,8 @@
     liveBest: function () { return state.liveBest || []; },
     /* v3.131 — 밤하늘 달력(검증용). 달을 넘기면 그 달로 그리고 칸·요약을 돌려줍니다.
        v3.132 — 22:00에 달이 없는 날은 % 대신 시각(↓·↑·없음)이 적히므로 status 로도 돌려줍니다.
-       v3.134 — 칸마다 그 밤의 관측 지수(score·tier)와 예보 반영 여부(wx)·구름양을 돌려줍니다. */
+       v3.134 — 칸마다 그 밤의 관측 지수(score·tier)와 예보 반영 여부(wx)·구름양을 돌려줍니다.
+       v3.135 — 그 밤 달이 지평선 아래에 있던 시간(moonlessH)도 함께 돌려줍니다. */
     skyCal: function (month) {
       renderSkyCal(month);
       const days = Array.prototype.map.call(document.querySelectorAll('#skcGrid button.skc-day'), function (b) {
@@ -13975,7 +14019,8 @@
           pct: /%$/.test(st) ? Number(st.replace('%', '')) : null,
           status: st, moonUp: !b.classList.contains('no-moon'),
           upMin: mi.upMin, illum: mi.illum, alt22: mi.alt22, setTxt: mi.setTxt, riseTxt: mi.riseTxt,
-          darkH: mi.darkH, score: score, tier: tier, tierName: tier ? skcTier(score).name : null,
+          darkH: mi.darkH, moonlessH: mi.moonlessH == null ? null : Math.round(mi.moonlessH * 100) / 100,
+          score: score, tier: tier, tierName: tier ? skcTier(score).name : null,
           wx: !!(wxCached && wxCached.status === 'ok'),
           ev: b.classList.contains('is-event'),
           today: b.classList.contains('is-today'), label: b.getAttribute('aria-label') };

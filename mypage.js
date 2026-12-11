@@ -104,7 +104,7 @@ window.SkyMypage = (function () {
     var html;
     if (!u) {
       html = '<div class="panel-head"><h2>🔐 내 계정</h2><span class="panel-note">지금은 로그인하지 않았습니다</span></div>' +
-        '<p class="mp-note">읽기·관측·검색·공감은 로그인 없이 그대로 쓸 수 있습니다. <b>글·댓글·사진을 남기거나 천체 즐겨찾기를 계정에 저장</b>하려면 이메일로 로그인해 주세요. 비밀번호는 Supabase에 암호화해 보관하며 패럴랙스는 볼 수 없습니다.</p>' +
+        '<p class="mp-note"><b>글·댓글·사진을 남기거나 즐겨찾기를 계정에 저장</b>하려면 로그인이 필요합니다. 나머지 기능은 로그인 없이 그대로 씁니다. 비밀번호는 암호화해 보관하며 패럴랙스는 볼 수 없습니다.</p>' +
         '<div class="mp-acts"><button class="btn btn-primary btn-sm" type="button" data-au-in="1">로그인 · 회원가입</button></div>';
     } else {
       html = '<div class="panel-head"><h2>🔐 내 계정</h2><span class="panel-note">' + (adm ? '🛡️ 개발자' : '일반 회원') + '</span></div>' +

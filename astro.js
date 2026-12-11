@@ -506,10 +506,42 @@ window.Astro = (function () {
     };
   }
 
+  /**
+   * moonUpHours(lat, lon, aJd, bJd) — [a, b] 사이 달이 지평선 위에 있던 시간(시간 단위)
+   *   · 5분 표본으로 보고, 지평선을 가로지르는 칸은 두 표본 사이를 직선으로 메워 셉니다(±1분).
+   *   · v3.135 — 관측 지수의 달 항목이 「22:00 한 시각의 달」이 아니라 **그 밤 전체의 달빛**을
+   *     반영하도록 하는 근거 값입니다. 47% 달이라도 00:36에 떠서 밤 절반만 밝히면 절반만 셉니다.
+   */
+  function moonUpHours(lat, lon, aJd, bJd, stepMin) {
+    if (aJd == null || bJd == null || !(bJd > aJd)) return 0;
+    const step = (stepMin || 5) / 1440;
+    const n = Math.max(1, Math.round((bJd - aJd) / step));
+    let up = 0;
+    let ha = altitudeOf('moon', aJd, lat, lon);
+    for (let k = 0; k < n; k++) {
+      const hb = altitudeOf('moon', aJd + (k + 1) * step, lat, lon);
+      const ua = ha > 0, ub = hb > 0;
+      if (ua && ub) up += step;
+      else if (ua !== ub) {
+        const f = (ha === hb) ? 0.5 : (0 - ha) / (hb - ha);   // 이 칸 안에서 지평선을 지나는 위치(0~1)
+        up += step * (ua ? (1 - f) : f);
+      }
+      ha = hb;
+    }
+    return up * 24;
+  }
+
   /* --------------------------------------------------- 관측 가능성 지수 */
-  function observingScore(moonIllum, bortle, darkHours, cloud, rain) {
+  function observingScore(moonIllum, bortle, darkHours, cloud, rain, moonlessH) {
     // 달 영향(0~1), 광공해(0~1), 어두운 시간(0~1)
-    const moonFactor = 1 - Math.pow(moonIllum, 1.3) * 0.72;
+    // v3.135 — 달빛은 그 밤 어두운 시간 중 **달이 지평선 위에 있던 비율**만큼만 셉니다.
+    //   (moonlessH 를 주지 않으면 예전처럼 밤새 달이 떠 있다고 봅니다 — 다른 호출부와 호환)
+    let moonUpFrac = 1;
+    if (moonlessH != null && darkHours > 0) {
+      moonUpFrac = Math.max(0, Math.min(1, 1 - moonlessH / darkHours));
+    }
+    const effMoon = Math.max(0, Math.min(1, moonIllum)) * moonUpFrac;
+    const moonFactor = 1 - Math.pow(effMoon, 1.3) * 0.72;
     const bortleFactor = 1 - (Math.max(1, bortle) - 1) / 9 * 0.85;
     const timeFactor = Math.min(1, darkHours / 6);
     const cloudFactor = cloud == null ? 1 : (1 - cloud / 100 * 0.8);
@@ -538,6 +570,7 @@ window.Astro = (function () {
     equatorialToHorizontal: equatorialToHorizontal,
     moonPhase: moonPhase,
     altitudeOf: altitudeOf, scanDay: scanDay, objectNight: objectNight, nightSpan: nightSpan,
+    moonUpHours: moonUpHours,
     observingScore: observingScore,
     mod: mod
   };
