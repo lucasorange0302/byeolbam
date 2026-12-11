@@ -3289,8 +3289,51 @@
      ====================================================================== */
   const SKC = { month: null };          // 'YYYY-MM' — 지금 보고 있는 달
   const SKC_DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  const SKC_MOON = {};                  // 날짜|위도|경도 → 그 밤 달 정보 (한 번 계산해 두고 다시 씁니다)
 
   function skcPad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* v3.132 — 그 밤(17:00 → 다음 날 04:00) 달이 실제로 지평선 위에 있는지.
+     달 밝기(%)만으로는 「22:00에 달이 이미 진 밤」을 달이 뜬 밤처럼 보여 주게 됩니다.
+     (12월 초하룻달은 47%여도 22:00에는 지평선 아래입니다)
+       alt22  22:00 고도(도)
+       upMin  22:00~04:00 사이 달이 떠 있던 분
+       setTxt 22:00 전에 진 시각(그날 저녁 달이 떠 있다가 진 경우)
+       riseTxt 22:00 뒤에 뜨는 시각 */
+  function skcMoonInfo(dstr, lat, lon) {
+    const key = dstr + '|' + lat.toFixed(2) + '|' + lon.toFixed(2);
+    if (SKC_MOON[key]) return SKC_MOON[key];
+    if (Object.keys(SKC_MOON).length > 600) {
+      Object.keys(SKC_MOON).forEach(function (k) { delete SKC_MOON[k]; });
+    }
+    const jd22 = A.jdFromDate(A.localToDate(dstr, '22:00'));
+    const ph = A.moonPhase(jd22);
+    const alt22 = A.altitudeOf('moon', jd22, lat, lon);
+    const start = A.jdFromDate(A.localToDate(dstr, '17:00'));
+    const step = 10 / 1440;              // 10분
+    const N = 78;                        // 17:00 → 06:00 (13시간, 해 뜨기 전까지)
+    let prev = A.altitudeOf('moon', start, lat, lon);
+    let setJd = null, riseJd = null, upMin = 0;
+    for (let k = 1; k <= N; k++) {
+      const jd = start + k * step;
+      const h = A.altitudeOf('moon', jd, lat, lon);
+      if ((prev < 0) !== (h < 0)) {      // 지평선 교차 — 두 표본 사이를 직선으로 메워 시각을 구합니다
+        const cross = jd - step * h / (h - prev);
+        if (h > 0) { if (riseJd == null) riseJd = cross; }
+        else setJd = cross;
+      }
+      if (k >= 30 && k <= 66 && h > 0) upMin += 10;   // 22:00~04:00
+      prev = h;
+    }
+    const out = { illum: ph.illum, waxing: ph.waxing, alt22: alt22, upMin: upMin,
+      setTxt: setJd != null ? A.fmtClock(setJd) : '',
+      riseTxt: riseJd != null ? A.fmtClock(riseJd) : '',
+      /* 자정을 넘는 시각인지(17:00 기준 7시간 뒤) — 「다음 날 04:50에 뜸」처럼 적기 위해 */
+      setNext: setJd != null && (setJd - start) * 24 >= 7,
+      riseNext: riseJd != null && (riseJd - start) * 24 >= 7 };
+    SKC_MOON[key] = out;
+    return out;
+  }
 
   function skcEventsByDate() {
     const map = {};
@@ -3332,10 +3375,13 @@
     const EV_RANK = { '일식': 5, '월식': 5, '유성우': 4, '행성': 3, '계절': 2, '달': 1 };
     for (let d = 1; d <= daysInMonth; d++) {
       const dstr = SKC.month + '-' + skcPad2(d);
-      const ph = A.moonPhase(A.jdFromDate(A.localToDate(dstr, '22:00')));
-      const pct = Math.round(ph.illum * 100);
+      const mi = skcMoonInfo(dstr, state.site.lat, state.site.lon);
+      const pct = Math.round(mi.illum * 100);
       const evs = evMap[dstr] || [];
-      const isDark = ph.illum <= 0.2;
+      /* v3.132 — 어두운 밤은 달 밝기만이 아니라 「그 밤에 달이 떠 있었는지」로 정합니다.
+         12/14(쌍둥이자리 유성우)처럼 25%라도 21:54에 지면 밤새 달이 없는 밤입니다. */
+      const moonUp = mi.alt22 > 0;
+      const isDark = mi.illum <= 0.2 || mi.upMin === 0;
       if (isDark) darkCount++;
       monthDays.push({ date: dstr, pct: pct });
       if (evs.length) {
@@ -3345,19 +3391,29 @@
         });
       }
 
+      let status, sCls = '';
+      if (moonUp) status = pct + '%';
+      else if (mi.setTxt) { status = '↓' + mi.setTxt; sCls = ' is-time'; }
+      else if (mi.riseTxt) { status = '↑' + mi.riseTxt; sCls = ' is-time'; }
+      else { status = '없음'; sCls = ' is-none'; }
+      const moonTxt = '달 ' + pct + '%' + (moonUp ? ''
+        : (mi.setTxt ? ' · ' + (mi.setNext ? '다음 날 ' : '') + mi.setTxt + '에 짐'
+          : (mi.riseTxt ? ' · ' + (mi.riseNext ? '다음 날 ' : '') + mi.riseTxt + '에 뜸' : ' · 이 밤 달 없음')));
+
       const cls = ['skc-day'];
       if (isDark) cls.push('is-dark');
+      if (!moonUp) cls.push('no-moon');
       if (dstr === today) cls.push('is-today');
       if (evs.length) cls.push('is-event');
       const wd = SKC_DOW[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
-      const label = m + '월 ' + d + '일 ' + wd + '요일 · 달 ' + pct + '%' +
+      const label = m + '월 ' + d + '일 ' + wd + '요일 · ' + moonTxt +
         (evs.length ? ' · 일정: ' + evs.map(function (e) { return skcShortTitle(e.title); }).join(', ').slice(0, 70) : '');
-      const tip = dstr + ' (' + wd + ') · 달 ' + pct + '%' + (evs.length ? ' · ' + evs.map(function (e) { return e.title; }).join(' / ') : '');
+      const tip = dstr + ' (' + wd + ') · ' + moonTxt + (evs.length ? ' · ' + evs.map(function (e) { return e.title; }).join(' / ') : '');
       cells.push('<button type="button" class="' + cls.join(' ') + '" data-skc="' + dstr + '"' +
         ' aria-label="' + esc(label) + '" title="' + esc(tip) + '">' +
         '<span class="skc-d">' + d + '</span>' +
-        '<span class="skc-moon" aria-hidden="true">' + moonSvg(ph.illum, ph.waxing) + '</span>' +
-        '<span class="skc-pct">' + pct + '%</span>' +
+        '<span class="skc-moon" aria-hidden="true">' + moonSvg(mi.illum, mi.waxing) + '</span>' +
+        '<span class="skc-pct' + sCls + '">' + status + '</span>' +
         (evs.length ? '<i class="skc-ev" aria-hidden="true"></i>' : '') +
         '</button>');
     }
@@ -8178,7 +8234,11 @@
      한 달의 달 밝기(그날 밤 22시)를 달 그림·%로, 천문 일정이 있는 날은 점으로 보여 주고
      날짜를 누르면 그 밤으로 「오늘 밤」이 열립니다. 폰에서 ☰ 더보기 기능 찾기 칸을 누르면
      올라오는 키보드가 결과를 가리던 문제를 visualViewport 로 재서 고쳤습니다. */
-  const APP_PATCH = '41';
+  /* v3.132 — 2026-12-11 12시 점검: 🌙 밤하늘 달력이 달 밝기(%)만 보고 「어두운 밤」을 정해,
+     22:00에 달이 이미 진 밤(12/1~12/14)에도 47%·25%처럼 달이 떠 있는 밤으로 보였습니다.
+     이제 그 밤(17:00~04:00) 달의 고도를 재서, 22:00에 달이 없으면 % 대신 지거나 뜨는
+     시각(↓21:54 · ↑00:38 · 없음)을 적고, 달이 떠 있지 않은 밤도 어두운 밤으로 칩니다. */
+  const APP_PATCH = '42';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -13892,14 +13952,20 @@
     live: live,
     /* v3.129 — 라이브 하늘 「지금 볼 수 있는 것」 목록(검증용). */
     liveBest: function () { return state.liveBest || []; },
-    /* v3.131 — 밤하늘 달력(검증용). 달을 넘기면 그 달로 그리고 칸·요약을 돌려줍니다. */
+    /* v3.131 — 밤하늘 달력(검증용). 달을 넘기면 그 달로 그리고 칸·요약을 돌려줍니다.
+       v3.132 — 22:00에 달이 없는 날은 % 대신 시각(↓·↑·없음)이 적히므로 status 로도 돌려줍니다. */
     skyCal: function (month) {
       renderSkyCal(month);
       const days = Array.prototype.map.call(document.querySelectorAll('#skcGrid button.skc-day'), function (b) {
-        return { date: b.getAttribute('data-skc'),
-          pct: Number((b.querySelector('.skc-pct') || {}).textContent.replace('%', '')),
+        const st = (b.querySelector('.skc-pct') || {}).textContent || '';
+        const ds = b.getAttribute('data-skc');
+        const mi = SKC_MOON[ds + '|' + state.site.lat.toFixed(2) + '|' + state.site.lon.toFixed(2)] || {};
+        return { date: ds,
+          pct: /%$/.test(st) ? Number(st.replace('%', '')) : null,
+          status: st, moonUp: !b.classList.contains('no-moon'),
+          upMin: mi.upMin, illum: mi.illum, alt22: mi.alt22, setTxt: mi.setTxt, riseTxt: mi.riseTxt,
           dark: b.classList.contains('is-dark'), ev: b.classList.contains('is-event'),
-          today: b.classList.contains('is-today') };
+          today: b.classList.contains('is-today'), label: b.getAttribute('aria-label') };
       });
       return { month: SKC.month, label: ($('#skcLabel') || {}).textContent,
         note: ($('#skcNote') || {}).textContent, days: days,
