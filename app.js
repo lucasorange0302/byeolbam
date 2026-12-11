@@ -208,11 +208,26 @@
     }
     const moonlessH = moonlessHours(lat, lon, darkStart, darkEnd, darkHours);
     const score = A.observingScore(phase.illum, state.site.bortle, darkHours, cloud, rain, moonlessH);
+    /* v3.137 — 달력 칸·D-Day 카드·명소 카드와 **같은 눌림**을 씁니다.
+       비·눈이 오거나 구름이 60% 이상이면 사실상 관측 불가라 12점으로 누르는 규칙이
+       달력(darkPlan)에만 있어, v3.136까지는 같은 밤을 오늘 밤 카드(18점)와 달력 칸(12점)이
+       다르게 적었습니다. 한 곳(여기)에서 같은 재료로 같은 값을 냅니다. */
+    const rmm = rain ? (Number(rain.mm) || 0) : 0;
+    const rprob = rain ? (Number(rain.prob) || 0) : 0;
+    const wet = cloud != null && (rmm > DARK.wetMm || rprob >= DARK.wetProb);
+    const bad = cloud != null && (wet || cloud >= DARK.badCloud);
+    const scoreFinal = bad ? Math.min(score, 12) : score;
+    /* v3.137 — 이 지수가 **어느 시간대**로 셈했는지 함께 돌려줍니다.
+       시각을 고르면(시각 칸·타임머신) 그 시각 1시간으로, 아니면 그 밤(어두운 시간) 평균으로 셌습니다.
+       화면의 구름·강수 칸도 **같은 기준**을 적도록 이 값을 씁니다(남현님 제보 #20221 외). */
+    const basisHour = ((state.timeStr || state.simJd != null) && cloudAt != null) ? selectedHour() : null;
 
     return {
       night: night, jd: jd, sun: sun, sunHor: sunHor, moonPos: moonP, moonHor: moonH,
       phase: phase, planets: planets, darkStart: darkStart, darkEnd: darkEnd,
-      darkHours: darkHours, moonlessH: moonlessH, score: score, lst: A.lstHours(jd, lon),
+      darkHours: darkHours, moonlessH: moonlessH, score: scoreFinal, scoreRaw: score,
+      wet: wet, bad: bad,
+      basisHour: basisHour, lst: A.lstHours(jd, lon),
       wx: wx, cloud: cloud, cloudAt: cloudAt, rain: rain, rainAt: rainAt
     };
   }
@@ -418,36 +433,61 @@
         ' · 밤하늘 달력과 같은 네 단계(80+ 최상 · 60~79 양호 · 40~59 보통 · ~39 어려움)입니다.';
     }
 
+    /* v3.137 — 오늘 밤 화면의 **관측 지수 · 구름 칸 · 시간별 차트 발치**가 같은 기준·같은 숫자를
+       적도록 한 곳에서 만듭니다(남현님 제보 #20221 · #20226 · #20231 · #20237 —
+       「구름·강수량이랑 지수에 반영된 수치가 달라」).
+       · 시각을 고르면(시각 칸·타임머신) 지수는 그 시각 1시간으로 세므로, 세 곳 모두 그 시각을 적습니다.
+       · 아니면 세 곳 모두 그 밤(어두운 시간) 평균을 적습니다.
+       · 강수량은 **한 가지 값(mm)** 으로만 적습니다 — 한 곳은 mm/시, 한 곳은 밤 합계로 적어
+         같은 밤에 숫자가 달라 보이던 것을 없앴습니다. 강수확률도 20% 이상이면 모두 적습니다. */
+    const bHour = (c.basisHour == null) ? null : c.basisHour;
+    const bWord = bHour == null ? '밤 평균' : hh(bHour) + '시';
+    const rainShortHtml = function (rain) {
+      if (!rain) return '';
+      const mm = Number(rain.mm) || 0;
+      const prob = rain.prob == null ? null : Math.round(rain.prob);
+      if (mm < 0.05 && !(prob != null && prob >= 20)) return '';
+      const bits2 = [];
+      if (mm >= 0.05) bits2.push(nf(mm, 1) + 'mm' + (bHour == null ? '' : '/시'));
+      if (prob != null) bits2.push(prob + '%');
+      return '☔ ' + bits2.join(' · ');
+    };
+
     // 점수 산출 근거 배지 — 구름 · 강수 · 달 · Bortle
     const basis = $('#heroScoreBasis');
     if (basis) {
       const bits = [];
-      if (c.cloud != null) bits.push('<span class="sb-cloud">구름 ' + Math.round(c.cloud) + '%</span>');
+      if (c.cloud != null) bits.push('<span class="sb-cloud">' + bWord + ' 구름 ' + Math.round(c.cloud) + '%</span>');
       else if (c.wx) bits.push('<span class="sb-none">구름 예보 없음</span>');
       else bits.push('<span class="sb-loading">구름 확인 중</span>');
-      if (c.rain && ((c.rain.mmMax || 0) > 0 || (c.rain.prob || 0) >= 30)) {
-        bits.push('<span class="sb-rain">☔ ' + (c.rain.mmMax > 0 ? nf(c.rain.mmMax, 1) + 'mm/시' : '') +
-          (c.rain.prob != null ? ((c.rain.mmMax > 0 ? ' · ' : '') + Math.round(c.rain.prob) + '%') : '') + '</span>');
-      }
+      const rb = rainShortHtml(c.rain);
+      if (rb) bits.push('<span class="sb-rain">' + rb + '</span>');
       bits.push('<span title="' + esc(moonBasisTitle(c)) + '">달 ' + Math.round(c.phase.illum * 100) + '%</span>');
       bits.push('<span>Bortle ' + (site.bortle || '?') + '</span>');
       basis.innerHTML = bits.join('<i aria-hidden="true">·</i>');
-      basis.title = c.cloud != null
-        ? '구름 ' + Math.round(c.cloud) + '%는 관측 지수에 가장 크게 반영됩니다(85% 이상은 관측이 어렵습니다). 강수량·강수확률이 높으면 추가로 감점합니다.'
-        : '구름 예보가 없어 맑은 하늘(구름 0%)을 가정했습니다.';
+      basis.title = (c.cloud != null
+        ? bWord + ' 구름 ' + Math.round(c.cloud) + '%는 관측 지수에 가장 크게 반영됩니다(85% 이상은 관측이 어렵습니다). 강수량·강수확률이 높으면 추가로 감점합니다.'
+        : '구름 예보가 없어 맑은 하늘(구름 0%)을 가정했습니다.')
+        + (bHour == null
+          ? ' — 그 밤(어두운 시간) 평균 기준입니다.'
+          : ' — 고른 시각(' + hh(bHour) + '시) 한 시간 기준입니다. 시각을 비우면 그 밤 평균으로 돌아갑니다.');
     }
 
     const hc = $('#heroCloud');
+    const hcLbl = $('#heroCloudLbl');
+    if (hcLbl) hcLbl.textContent = '구름(' + bWord + ')';
     if (hc) {
-      if (c.wx && c.wx.status === 'ok') {
-        const win = darkWindowHours(c.darkStart, c.darkEnd);
-        const nv = SkyWeather.cloudFor(c.wx, { startH: win.start, endH: win.end });
-        const rv = SkyWeather.precipFor(c.wx, { startH: win.start, endH: win.end });
-        hc.textContent = (nv == null ? '—' : Math.round(nv) + '% · ' + SkyWeather.labelOf(nv)) +
-          (rv && rv.prob != null && rv.prob >= 20
-            ? ' · ☔ ' + Math.round(rv.prob) + '%' + (rv.mm >= 0.05 ? ' ' + nf(rv.mm, 1) + 'mm' : '')
-            : '');
-      } else if (c.wx) hc.textContent = '예보 없음';
+      const rr = c.rain;
+      const rainTxt = (function () {
+        if (!rr) return '';
+        const mm = Number(rr.mm) || 0;
+        const prob = rr.prob == null ? null : Math.round(rr.prob);
+        if (mm < 0.05 && !(prob != null && prob >= 20)) return '';
+        return ' · ☔ ' + (prob != null ? prob + '%' : '') + (mm >= 0.05 ? ' ' + nf(mm, 1) + 'mm' : '');
+      })();
+      if (c.cloud != null) {
+        hc.textContent = Math.round(c.cloud) + '% · ' + SkyWeather.labelOf(c.cloud) + rainTxt;
+      } else if (c.wx && c.wx.status === 'ok') hc.textContent = '예보 없음';
       else hc.textContent = '확인 중…';
     }
 
@@ -560,6 +600,12 @@
     const showBest = !!best && best.hours < wx.series.length;
     const avg = SkyWeather.cloudFor(wx, { startH: win.start, endH: win.end });
     const rainAgg = SkyWeather.precipFor(wx, { startH: win.start, endH: win.end });
+    /* v3.137 — 지수·구름 칸과 **같은 기준**을 씁니다. 시각을 골랐으면 그 시각 1시간,
+       아니면 그 밤 평균(차트도 밤 전체라 그대로). */
+    const bHour = (c && c.basisHour != null) ? c.basisHour : null;
+    const bWord = bHour == null ? '밤 평균' : hh(bHour) + '시';
+    const shownCloud = (c && c.cloud != null) ? c.cloud : avg;
+    const shownRain = (c && c.rain) ? c.rain : rainAgg;
     let html = '<div class="cc-cols">';
     wx.series.forEach(function (s) {
       const v = s.cloud == null ? null : Math.round(s.cloud);
@@ -596,7 +642,8 @@
       }).join(' · ') + '</p>';
     } else {
       html += '<p class="cc-rainline is-dry">☔ 강수 예보 없음' +
-        (rainAgg && rainAgg.prob != null ? ' · 밤 평균 강수확률 ' + Math.round(rainAgg.prob) + '%' : '') + '</p>';
+        (bHour == null && rainAgg && rainAgg.prob != null
+          ? ' · 밤 평균 강수확률 ' + Math.round(rainAgg.prob) + '%' : '') + '</p>';
     }
     if (showBest && best) {
       html += '<p class="cc-recommend">🎯 가장 맑은 관측 시간 <b>' +
@@ -610,23 +657,31 @@
     }
     chart.innerHTML = html;
 
-    const shown = avg == null ? '—' : Math.round(avg) + '%';
+    const shown = shownCloud == null ? '—' : Math.round(shownCloud) + '%';
     if (pill) {
-      pill.textContent = shown + ' · ' + SkyWeather.labelOf(avg) + (wetSlots.length ? ' · ☔' : '');
-      pill.className = 'cloud-pill ' + cloudClass(avg);
+      pill.textContent = shown + ' · ' + SkyWeather.labelOf(shownCloud) + (wetSlots.length ? ' · ☔' : '');
+      pill.className = 'cloud-pill ' + cloudClass(shownCloud);
+      pill.title = bHour == null ? '그 밤(어두운 시간) 평균 구름 — 관측 지수에 반영된 값과 같습니다'
+        : '고른 시각(' + hh(bHour) + '시) 한 시간 구름 — 관측 지수에 반영된 값과 같습니다';
     }
     if (note) note.textContent = 'Open-Meteo · ' + kstClock(wx.fetchedAt) + ' 갱신 · 오늘 18시 → 내일 06시';
     if (foot) {
-      const rainTxt = rainAgg && rainAgg.prob != null
-        ? (rainAgg.mm > 0.05
-          ? '강수확률 <b>' + Math.round(rainAgg.prob) + '%</b> · 밤 합계 <b>' + nf(rainAgg.mm, 1) + 'mm</b>'
-          : '강수확률 <b>' + Math.round(rainAgg.prob) + '%</b>')
+      const rr = shownRain;
+      const mm = rr ? (Number(rr.mm) || 0) : 0;
+      const prob = rr && rr.prob != null ? Math.round(rr.prob) : null;
+      const rainTxt = rr && prob != null
+        ? (mm >= 0.05
+          ? '강수확률 <b>' + prob + '%</b> · ' + (bHour == null ? '밤 합계 ' : '') + '<b>' + nf(mm, 1) + 'mm</b>' + (bHour == null ? '' : '/시')
+          : '강수확률 <b>' + prob + '%</b>')
         : '강수 정보 없음';
       // 손가락 화면에는 마우스 호버가 없으니 안내 문구를 화면에 맞춥니다.
       const hintTxt = document.documentElement.getAttribute('data-layout') === 'mobile'
         ? '막대 위 숫자가 그 시각 구름양(%)이고, 파란 막대가 강수량입니다.'
         : '막대에 마우스를 올리면 그 시각 구름양·강수량·강수확률이 보입니다. 파란 막대가 강수량입니다.';
-      foot.innerHTML = '밤 평균 구름 <b>' + shown + '</b> · ' + rainTxt + ' — 달·광공해와 함께 관측 지수에 반영됩니다. ' +
+      foot.innerHTML = bWord + ' 구름 <b>' + shown + '</b> · ' + rainTxt +
+        (bHour == null
+          ? ' — 달·광공해와 함께 관측 지수에 반영됩니다. '
+          : ' — 그 시각 값이 관측 지수에 반영됩니다(밤 전체는 위 차트). ') +
         '<span class="cc-hint">' + hintTxt + '</span> ' +
         '<button class="mini-btn cc-refresh" type="button" id="cloudRefresh">예보 새로고침</button>';
       const rb = $('#cloudRefresh');
@@ -12689,11 +12744,14 @@
       (n.moonlessNight
         ? ' · 오늘 밤 달 없음 (다음 월출 ' + A.fmtDateShort(n.moonRise) + ' ' + A.fmtClock(n.moonRise) + ')'
         : (n.moonSet ? ' (월몰 ' + A.fmtClock(n.moonSet) + ')' : '')));
-    if (c.cloud != null) lines.push('☁️ 구름: 밤 평균 ' + Math.round(c.cloud) + '% · ' + SkyWeather.labelOf(c.cloud));
+    /* v3.137 — 화면과 같은 기준을 적습니다(시각을 골랐으면 그 시각, 아니면 밤 평균). */
+    const basisHour = (c.basisHour == null) ? null : c.basisHour;
+    if (c.cloud != null) lines.push('☁️ 구름: ' + (basisHour == null ? '밤 평균 ' : hh(basisHour) + '시 ') +
+      Math.round(c.cloud) + '% · ' + SkyWeather.labelOf(c.cloud));
     if (c.rain && ((c.rain.prob || 0) >= 20 || (c.rain.mm || 0) > 0.05)) {
       lines.push('☔ 강수: 확률 ' + Math.round(c.rain.prob || 0) + '%' +
-        ((c.rain.mm || 0) > 0.05 ? ' · 밤 합계 ' + nf(c.rain.mm, 1) + 'mm' : '') +
-        (c.rain.mmMax >= 0.5 ? ' (한때 ' + nf(c.rain.mmMax, 1) + 'mm/시)' : ''));
+        ((c.rain.mm || 0) > 0.05 ? (basisHour == null ? ' · 밤 합계 ' : ' · ') + nf(c.rain.mm, 1) + 'mm' : '') +
+        (basisHour == null && c.rain.mmMax >= 0.5 ? ' (한때 ' + nf(c.rain.mmMax, 1) + 'mm/시)' : ''));
     }
     lines.push('🌇 일몰 ' + A.fmtClock(n.sunset) + ' → 천문박명 ' + A.fmtClock(n.astro.dusk) + (c.darkEnd ? ' → 새벽 ' + A.fmtClock(c.darkEnd) : ''));
     if (recs.length) {

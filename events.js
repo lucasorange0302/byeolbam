@@ -99,7 +99,9 @@ window.DDay = (function () {
     if (!sc) return '<span class="dd-rating is-none">관측 지수 계산 전</span>';
     var short = (window.OneulBam && OneulBam.scoreBasisShort) ? OneulBam.scoreBasisShort(sc) : '';
     var long = (window.OneulBam && OneulBam.scoreBasisLong) ? OneulBam.scoreBasisLong(sc, nightLabel(nightDate(e))) : '';
-    return '<span class="dd-rating" title="' + esc(long) + '" aria-label="' + esc(long) + '">' +
+    return '<span class="dd-rating" title="' + esc(long) +
+      ' · 카드를 누르면 그 일정 시각 하늘로 이동하며, 그때 오늘 밤 카드는 그 시각 한 시간 기준으로 보입니다.' +
+      '" aria-label="' + esc(long) + '">' +
       '<span class="score-tier ' + sc.tier + '">' + sc.tierName + '</span> <b>' + sc.score + '점</b>' +
       (short ? ' <em>' + esc(short) + '</em>' : '') + '</span>';
   }

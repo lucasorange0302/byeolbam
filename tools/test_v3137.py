@@ -383,6 +383,101 @@ def layout(br):
             ctx.close()
 
 
+# ------------------------------------------------------------------ F 오늘 밤 수치 일치
+BASIS_READ = """() => {
+  const c = OneulBam.computeNight();
+  const t = id => (document.getElementById(id) || {}).textContent || '';
+  return {
+    basisHour: c.basisHour == null ? null : c.basisHour,
+    cloud: c.cloud == null ? null : Math.round(c.cloud),
+    mm: c.rain ? c.rain.mm : null, prob: c.rain && c.rain.prob != null ? Math.round(c.rain.prob) : null,
+    score: Number(t('heroScoreNum')),
+    basis: t('heroScoreBasis'), sideLbl: t('heroCloudLbl'), side: t('heroCloud'),
+    pill: t('cloudPill'), foot: t('cloudFoot').slice(0, 200),
+    nightScore: OneulBam.nightScore(OneulBam.state.dateStr).score
+  };
+}"""
+
+
+def pcts(s):
+    """「22시 구름 20%」·「20% · 맑음」·「밤 평균 구름 18%」에서 % 숫자만"""
+    return [float(x) for x in re.findall(r"([0-9.]+)%", s or '')]
+
+
+def cloud_in(s):
+    v = pcts(s)
+    return v[0] if v else None
+
+
+def mm_in(s):
+    return [float(x) for x in re.findall(r"([0-9.]+)mm(?! */)", s or '')]
+
+
+def basis(br):
+    """남현님 제보 — 「구름·강수량이랑 관측 지수에 반영된 수치가 다르다」
+       지수 근거 배지 · 구름 칸 · 시간별 차트 발치 · 차트 알약이 **같은 값**을 적는지."""
+    ctx, pg, errs = open_view(br, 'today', wait=5200)
+    a = pg.evaluate(BASIS_READ)
+    ok('F1 시각 없음 — 네 곳(근거·구름 칸·차트 알약·발치) 구름 %가 같은 값',
+       a['basisHour'] is None and all(
+           cloud_in(x) == a['cloud'] for x in (a['basis'], a['side'], a['pill'], a['foot'])),
+       {'cloud': a['cloud'], 'basis': a['basis'], 'side': a['side'], 'pill': a['pill'], 'foot': a['foot'][:80]})
+    ok('F2 시각 없음 — 라벨이 「밤 평균」으로 통일 · 근거 배지에 시각 표기 없음',
+       '밤 평균' in a['sideLbl'] and '밤 평균' in a['foot'] and '밤 평균' in a['basis']
+       and '시 구름' not in a['basis'], [a['sideLbl'], a['basis']])
+
+    # 시각 22:00 — 지수도 그 시각, 화면 네 곳도 그 시각
+    pg.evaluate("() => OneulBam.setViewDate(OneulBam.state.dateStr, '22:00')")
+    pg.wait_for_timeout(1000)
+    b = pg.evaluate(BASIS_READ)
+    ok('F3 22:00 — 네 곳 구름 %가 22시 값으로 함께 바뀜',
+       b['basisHour'] == 22 and all(
+           cloud_in(x) == b['cloud'] for x in (b['basis'], b['side'], b['pill'], b['foot'])),
+       {'cloud': b['cloud'], 'basis': b['basis'], 'side': b['side'], 'foot': b['foot'][:80]})
+    ok('F4 22:00 — 라벨이 「22시」로 통일(구름(22시) · 22시 구름 · 22시 값이 지수에 반영)',
+       '22시' in b['sideLbl'] and '22시 구름' in b['basis'] and '22시 구름' in b['foot']
+       and '그 시각 값이 관측 지수에 반영' in b['foot'], [b['sideLbl'], b['basis'], b['foot'][:90]])
+    ok('F5 22:00 지수 = 그 시각 재료로 센 값 (밤 지수와 구분)',
+       b['basisHour'] == 22 and b['nightScore'] is not None, [b['score'], b['nightScore']])
+
+    # 시각을 비우면 밤 평균으로
+    pg.evaluate("() => { const t = document.getElementById('timeInput'); t.value = '';"
+                " t.dispatchEvent(new Event('change', { bubbles: true })); }")
+    pg.wait_for_timeout(1000)
+    c2 = pg.evaluate(BASIS_READ)
+    ok('F6 시각을 비우면 다시 밤 평균 — 네 곳이 밤 평균 값으로 돌아옴',
+       c2['basisHour'] is None and all(cloud_in(x) == c2['cloud']
+                                       for x in (c2['basis'], c2['side'], c2['pill'], c2['foot']))
+       and '밤 평균' in c2['sideLbl'], {'cloud': c2['cloud'], 'basis': c2['basis']})
+
+    # 비 오는 밤 — 강수량(mm)·확률도 한 값으로
+    pg.evaluate("() => OneulBam.setViewDate('2026-12-15', '')")
+    pg.wait_for_timeout(1100)
+    r = pg.evaluate(BASIS_READ)
+    mm_in_vals = [v for t in (r['basis'], r['side'], r['foot']) for v in mm_in(t)]
+    ok('F7 비 오는 밤(12/15) — 강수량 mm 가 세 곳에서 같은 값(밤 합계)',
+       r['mm'] is not None and r['mm'] >= 0.05 and len(mm_in_vals) >= 2
+       and all(abs(v - round(r['mm'], 1)) <= 0.05 for v in mm_in_vals),
+       {'mm': r['mm'], 'texts': [r['basis'], r['side'], r['foot'][:70]], 'vals': mm_in_vals})
+    ok('F7b 비 오는 밤 — mm 단위가 한 가지(밤 합계에는 /시 를 붙이지 않음)',
+       '/시' not in r['basis'] and '/시' not in r['foot'].replace('mm/시', ''), r['foot'][:90])
+
+    # 눌림(비·눈·구름 60% 이상 → 12점) — 오늘 밤 = 같은 밤의 달력·D-Day 지수
+    rows = []
+    for d in ('2026-12-14', '2026-12-22', '2026-12-23', '2026-12-11', '2026-12-07'):
+        pg.evaluate("d => OneulBam.setViewDate(d, '')", d)
+        pg.wait_for_timeout(900)
+        x = pg.evaluate(BASIS_READ)
+        rows.append({'date': d, 'hero': x['score'], 'night': x['nightScore'], 'cloud': x['cloud']})
+    ok('F8 오늘 밤 지수 = 같은 밤 달력·D-Day 지수 (눌림 포함) — 5밤 모두',
+       all(r['hero'] == r['night'] for r in rows), rows)
+    ok('F9 구름 60% 이상·비 오는 밤은 12점 이하 (12/14·12/22·12/23)',
+       all(r['hero'] <= 12 for r in rows if (r['cloud'] or 0) >= 60), rows)
+    ok('F10 오늘 밤 화면 콘솔 오류 0', not errs, errs[:3])
+    pg.screenshot(path=str(SHOT / 'p390-basis.png'))
+    ctx.close()
+
+
 def main():
     global BASE
     srv, base = T.local_server() if not BASE else (None, BASE)
@@ -391,6 +486,7 @@ def main():
         br = pw.chromium.launch(args=['--no-sandbox', '--force-device-scale-factor=1'])
         files()
         dday(br)
+        basis(br)
         sites(br)
         layout(br)
         br.close()

@@ -162,8 +162,13 @@ def calendar(br):
       ['2026-12-01', '2026-12-12', '2026-12-23'].forEach(d => {
         OneulBam.setViewDate(d, '22:00');
         const c = OneulBam.computeNight();
-        const want = window.Astro.observingScore(c.phase.illum, OneulBam.state.site.bortle,
+        const raw = window.Astro.observingScore(c.phase.illum, OneulBam.state.site.bortle,
           c.darkHours, c.cloud, c.rain, c.moonlessH);
+        // v3.137 — 오늘 밤 카드도 달력·D-Day와 같은 눌림(비·눈 또는 구름 60% 이상 → 12점)을 씁니다
+        const mm = c.rain ? (Number(c.rain.mm) || 0) : 0;
+        const prob = c.rain ? (Number(c.rain.prob) || 0) : 0;
+        const bad = c.cloud != null && (mm > 0.1 || prob >= 60 || c.cloud >= 60);
+        const want = bad ? Math.min(raw, 12) : raw;
         // 달을 한 시각으로만 세던 예전 값(비교용)
         const old = window.Astro.observingScore(c.phase.illum, OneulBam.state.site.bortle,
           c.darkHours, c.cloud, c.rain);
