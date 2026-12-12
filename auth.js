@@ -127,11 +127,28 @@ window.SkyAuth = (function () {
     };
   }
 
+  /* 응답 본문의 오류 낱말 — code·error_code 까지 함께 봅니다.
+     (v3.141 — GoTrue 는 `{"code":"same_password","error_code":"same_password","msg":"…"}` 처럼
+      기계용 코드와 사람용 문장을 같이 주는데, 예전에는 문장 쪽만 읽어 코드만 있는 응답을 놓쳤습니다) */
+  function errRaw(r) {
+    var j = (r && r.json) || {};
+    return String([j.error_code, j.code, j.error_description, j.msg, j.message, j.error]
+      .filter(Boolean).join(' ')).toLowerCase();
+  }
+
+  /* 재설정 링크가 만료·소진되어 새 메일이 필요한 응답인지 */
+  function needNewLink(r) {
+    if (!r) return false;
+    if (r.status === 401 || r.status === 403) return true;
+    return /session_not_found|session missing|invalid jwt|jwt expired|token.*(expired|invalid)/.test(errRaw(r));
+  }
+
   /* Supabase 오류 문구 → 한국어 안내 */
   function errText(r) {
-    var j = (r && r.json) || {};
-    var raw = String(j.error_description || j.msg || j.message || j.error || '').toLowerCase();
+    var raw = errRaw(r);
     if (r && r.status === 0) return '인터넷 연결을 확인해 주세요.';
+    if (/same_password|different from the old/.test(raw)) return '이전과 같은 비밀번호로는 바꿀 수 없습니다. 다른 새 비밀번호를 적어 주세요.';
+    if (/session_not_found|session missing|invalid jwt|jwt expired|token.*(expired|invalid)/.test(raw)) return '재설정 링크가 만료되었거나 이미 사용되었습니다. 「메일 다시 받기」로 새 링크를 받아 주세요.';
     if (/already registered|already been registered|user already exists/.test(raw)) return '이미 가입된 이메일입니다. 「로그인」 탭에서 들어와 주세요.';
     if (/invalid login credentials|invalid_grant|invalid credentials/.test(raw)) return '이메일 또는 비밀번호가 맞지 않습니다.';
     if (/email not confirmed/.test(raw)) return '이메일 인증이 아직 끝나지 않았습니다. 메일함의 인증 링크를 먼저 눌러 주세요.';
@@ -470,6 +487,7 @@ window.SkyAuth = (function () {
     if (!el) return;
     var m = (S.recovery && S.recovery.user && S.recovery.user.email) || '';
     el.textContent = m;
+    el.hidden = !m;
   }
 
   function tplReset(email) {
@@ -499,7 +517,10 @@ window.SkyAuth = (function () {
       '  <p class="au-eyebrow">🔐 계정 복구</p>' +
       '  <h3 class="au-title" id="auTitle">새 비밀번호를 정해 주세요</h3>' +
       '  <p class="au-sub">메일의 링크로 들어오셨습니다. 새 비밀번호를 정하면 바로 로그인됩니다.' +
-      (mail ? '<br><b id="auRecMail">' + esc(mail) + '</b>' : '<span id="auRecMail"></span>') + '</p>' +
+      /* v3.141 — 이메일은 늘 다음 줄에 굵게. `#access_token` 복구 경로에서는 모달을 열 때
+         S.recovery.user 가 아직 비어 있어, 예전에는 <span> 으로 그린 뒤 paintRecMail 이 글자만 채워
+         「로그인됩니다.mangoyellow12@naver.com」처럼 붙어 보였습니다. */
+      '<br><b id="auRecMail"' + (mail ? '' : ' hidden') + '>' + esc(mail) + '</b></p>' +
       '  <div class="field au-pw-field"><label class="field-label" for="auNewPw">새 비밀번호</label>' +
       '    <span class="au-pw-wrap"><input type="password" id="auNewPw" autocomplete="new-password" maxlength="72" placeholder="6자 이상">' +
       '    <button type="button" class="au-pw-toggle" id="auNewPwToggle" data-pw-toggle="auNewPw" aria-label="비밀번호 보기" aria-pressed="false" title="비밀번호 보기">' + EYE_ON + '</button></span></div>' +
@@ -590,8 +611,8 @@ window.SkyAuth = (function () {
       if (btn) { btn.disabled = false; btn.textContent = label; }
       if (!r.ok) {
         var again = document.getElementById('auPwAgain');
-        if (r.status === 401 || r.status === 403) {
-          fail('재설정 링크가 만료되었습니다. 「메일 다시 받기」로 새 링크를 받아 주세요.');
+        if (needNewLink(r)) {
+          fail(errText(r));
           if (again) again.hidden = false;
         } else fail(errText(r));
         return;

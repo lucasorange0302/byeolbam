@@ -140,8 +140,11 @@ def files():
     ok('A9 공지사항 — %d회 · 맨 위 v%s' % (len(nd['items']), nd['items'][0]['v']),
        nd['items'][0]['v'] >= '3.138' and len(nd['items']) >= 109, nd['items'][0].get('title'))
     readme = (ROOT / 'README.md').read_text(encoding='utf-8')
-    ok('A10 README 맨 위 절이 v3.138', readme.lstrip().startswith('## ') and 'v3.138' in readme[:700],
-       readme[:90])
+    # v3.141 도구 수정 — 판은 배포마다 올라가므로 「v3.138 이상」으로 봅니다.
+    _top38 = readme[:700]
+    _mv38 = re.findall(r'v3\.(\d+)', _top38)
+    ok('A10 README 맨 위 절이 v3.138 이상', readme.lstrip().startswith('## ')
+       and bool(_mv38) and max(int(x) for x in _mv38) >= 138, readme[:90])
     ok('A11 CSS — 지수 띠·발치 두 줄 규칙',
        '.cc-scores' in _css and '.cc-foot-tools' in _css and '.cc-sc.is-best' in _css, '')
 

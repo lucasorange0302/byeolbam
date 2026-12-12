@@ -8898,7 +8898,14 @@
         어려움)으로 칠하고 칸 오른쪽 위에 점수를 적습니다. 앞으로 16일은 구름·강수 예보 반영.
      ② 「그냥 낮이랑 구분하지 말아줘」 — 라이브뷰·전천 지도에서 낮 하늘 밝기 전환을 없애
         낮에도 밤하늘 팔레트 그대로 그립니다(태양 위치·「· 낮」 안내는 유지). */
-  const APP_PATCH = '50';
+  /* v3.141 — 2026-12-12 12시 장애 수정(관리자 제보): 「새 비밀번호를 정해 주세요」 화면에서
+     ① 이전과 같은 비밀번호를 넣으면 GoTrue 가 422 `same_password` 를 주는데, errText 가
+        code·error_code 를 읽지 않아 「지금 처리하지 못했습니다. 인터넷 연결을 확인한 뒤…」로
+        떨어지던 것 → 「이전과 같은 비밀번호로는 바꿀 수 없습니다」로, 링크가 만료·소진된
+        응답(401/403·session_not_found·invalid jwt)은 「메일 다시 받기」 버튼과 함께 안내합니다.
+     ② #access_token 복구 경로에서 이메일이 「로그인됩니다.mangoyellow12@naver.com」처럼
+        앞 문장에 붙던 것 → 이메일 자리를 늘 다음 줄 굵은 글씨로 두고, 값이 없으면 hidden. */
+  const APP_PATCH = '51';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;

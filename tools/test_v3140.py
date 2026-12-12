@@ -103,8 +103,12 @@ def test_a():
     ok('A6 매칭 실패 0 · 선분 1,339', d['meta']['unmatched'] == 0 and d['meta']['segs'] == 1339, d['meta'])
     src = d['meta']['src']
     ok('A7 출처 = Stellarium korean(천상열차분야지도)', 'Stellarium' in src and 'korean' in src, src)
-    ok('A8 버전·서비스워커', "const APP_PATCH = '50'" in _app and SW_VER == '2026-12-12.2' and CUR in _html,
-       {'patch': re.search(r"APP_PATCH = '(\d+)'", _app).group(1), 'sw': SW_VER})
+    # v3.141 도구 수정 — 판은 배포마다 올라가므로 「v3.140 이상」으로 봅니다(test_v3138·3139 와 같은 방식).
+    _pat140 = int(re.search(r"APP_PATCH = '(\d+)'", _app).group(1))
+    _html140 = (ROOT / 'index.html').read_text(encoding='utf-8')
+    ok('A8 버전·서비스워커 (v3.140 이상)', _pat140 >= 50 and SW_VER >= '2026-12-12.2'
+       and re.search(r'v3\.(\d+)', _html140) and int(re.search(r'v3\.(\d+)', _html140).group(1)) >= 140,
+       {'patch': _pat140, 'sw': SW_VER})
     ok('A9 네 판 모두에 새 스크립트', all('<script src="data-eastern.js">' in (ROOT / p).read_text(encoding='utf-8')
        for p in ('index.html', 'mobile.html', 'desktop.html')) and 'data-eastern.js' in
        (ROOT / '패럴랙스지도.html').read_text(encoding='utf-8')[:200000] + 'data-eastern.js', 'script tags')

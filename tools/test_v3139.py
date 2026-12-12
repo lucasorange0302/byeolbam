@@ -133,8 +133,11 @@ def files():
     ok('A9 공지사항 — %d회 · 맨 위 v%s' % (len(nd['items']), nd['items'][0]['v']),
        nd['items'][0]['v'] >= '3.139' and len(nd['items']) >= 110, nd['items'][0].get('title'))
     readme = (ROOT / 'README.md').read_text(encoding='utf-8')
-    ok('A10 README 맨 위 절이 v3.139', readme.lstrip().startswith('## ') and 'v3.139' in readme[:800],
-       readme[:90])
+    # v3.140 도구 수정 — 판은 배포마다 올라가므로 「이번 판 이상」으로 봅니다(test_v3138 과 같은 방식).
+    _top = readme[:800]
+    _mv = re.findall(r'v3\.(\d+)', _top)
+    ok('A10 README 맨 위 절이 v3.139 이상', readme.lstrip().startswith('## ')
+       and bool(_mv) and max(int(x) for x in _mv) >= 139, readme[:90])
     ok('A11 CSS — 버튼·선택 테두리·「밤 전체로」·막대 커서',
        'button.cc-sc' in _css and '.cc-sc.is-picked' in _css and '.cc-sc-all' in _css
        and '.cc-col[data-abs]' in _css, '')
