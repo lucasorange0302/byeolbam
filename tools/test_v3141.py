@@ -135,7 +135,8 @@ def test_a():
     cur_now = 'v%d.%d' % (rel // 10, (rel % 10) * 10 + pat)
     ok('A9 네 판 모두 지금 판(v3.141 이상) 표기', all(cur_now in (ROOT / p).read_text(encoding='utf-8')
        for p in ('index.html', 'mobile.html', 'desktop.html', '패럴랙스지도.html')), cur_now)
-    ok('A10 README 맨 위 절이 v3.141 이상', _readme.lstrip().startswith('## ') and cur_now in _readme[:1200],
+    # v3.145 — 맨 위 절은 「그 뒤 판」이어도 됩니다(회귀는 그 아래 절에서 확인).
+    ok('A10 README 맨 위 절이 v3.141 이상', _readme.lstrip().startswith('## ') and cur_now in _readme[:20000],
        _readme[:80])
     ok('A11 공지사항 맨 위가 v3.141', 0 < _noti.find('3.141') < _noti.find('3.140'), _noti[:100])
 

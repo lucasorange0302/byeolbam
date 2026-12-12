@@ -20,6 +20,8 @@ window.SkyFind = (function () {
   var F = [
     { i: '🌙', t: '오늘 밤', s: '관측 지수 · 구름 · 추천 천체', h: '#today',
       k: '오늘밤 오늘 지금 밤 날씨 구름 비 맑음 관측지수 추천 볼것 달 월령 행성 운량 예보' },
+    { i: '🖼', t: '오늘 밤 카드', s: '요약을 그림(1080×1350)으로 저장·공유', h: '#today', a: 'nightcard',
+      k: '카드 그림 이미지 저장 공유 카톡 카카오톡 인스타 png 사진 저장하기 공유하기' },
     { i: '🧭', t: '라이브 하늘', s: '폰을 든 채로 별 찾기 · 센서 추적', h: '#live',
       k: '라이브 실시간 나침반 센서 자이로 방위 고도 하늘 별찾기 증강 시선 별자리 그림 실루엣 유성우 동양별자리 문화' },
     { i: '🔭', t: '지금 볼 수 있는 것', s: '라이브 하늘 ⚙ 조작 맨 위 — 지금 떠 있는 대상', h: '#live',
@@ -148,6 +150,10 @@ window.SkyFind = (function () {
       else if (f.a === 'red') { var r = $('#btnRed'); if (r) r.click(); }
       else if (f.a === 'install') { var p = $('#btnInstall'); if (p) p.click(); }
       else if (f.a === 'share') { var sh = $('#btnShareTop'); if (sh) sh.click(); }
+      else if (f.a === 'nightcard') {
+        if (window.__views) window.__views.go('today');
+        setTimeout(function () { if (window.NightCard) NightCard.open(); }, 140);
+      }
       else if (f.a === 'quiztab') {
         if (window.__views) window.__views.go('catalog');
         setTimeout(function () {

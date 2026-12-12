@@ -295,7 +295,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.144</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.145</p>
         </div>
       </div>
     </div>
@@ -435,11 +435,17 @@
         <div class="sum-side-row"><span>달 출/몰</span><strong id="heroMoonRS">—</strong></div>
         <div class="sum-side-row"><span class="term" id="heroCloudLbl" data-tip="관측 지수와 같은 기준의 구름·강수입니다 — 시각을 고르지 않았을 때는 그 밤(어두운 시간) 평균, 시각을 고르면 그 시각 한 시간입니다. (Open-Meteo)">구름(밤 평균)</span><strong id="heroCloud">—</strong></div>
         <div class="sum-side-row"><span class="term" data-tip="내 위치 기준 하늘의 '현재 시각'. 적경 0h가 남중하는 때를 0시로 셉니다. 별이 지금 어디 있는지 계산하는 기준입니다.">지방항성시</span><strong id="heroLst">—</strong></div>
-        <button class="btn btn-primary btn-block" id="btnSharePlan">
-          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M9 12.5l6-3.5M9 12.5l6 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="6" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
-          오늘 밤 플랜 복사
-        </button>
-        <p class="side-hint">카카오톡·문자에 그대로 붙여넣으세요. 위치 권한이 막혀 있으면 위경도를 직접 입력하세요.</p>
+        <!-- v3.145 — 두 버튼을 한 줄에: ① 글로 복사 ② 그림 카드로 저장(1080×1350) -->
+        <div class="sum-actions">
+          <button class="btn btn-primary" id="btnSharePlan" aria-label="오늘 밤 플랜 복사">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M9 12.5l6-3.5M9 12.5l6 3.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="6" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="7" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
+            플랜 복사
+          </button>
+          <button class="btn btn-ghost" id="btnNightCard" type="button" title="점수·달·어두운 시간·구름·맨눈 추천을 1080×1350 그림 카드로 만들어 저장·공유합니다">
+            <span aria-hidden="true">🖼</span> 카드 저장
+          </button>
+        </div>
+        <p class="side-hint">카카오톡·문자에 그대로 붙여넣으세요.</p>
         <button class="mini-btn" id="btnPrintPlan">플랜 인쇄 · PDF</button>
       </div>
     </div>
@@ -2083,6 +2089,7 @@
         <li><span aria-hidden="true">📲</span><span><b>홈 화면에 추가</b> — <kbd>더보기 → 📲 앱</kbd>으로 설치하면 주소창 없는 전체 화면으로 열립니다.</span></li>
         <li><span aria-hidden="true">🌐</span><span><b>데이터 · 배터리</b> — 헤더 <kbd>딥스카이 OFF</kbd>로 어두운 별·Gaia 조회를 끄면 야외에서 오래 갑니다.</span></li>
         <li><span aria-hidden="true">🔗</span><span><b>계획 공유</b> — 헤더 <kbd>공유</kbd>로 오늘 밤 관측 계획을 한 번에 복사해 보냅니다.</span></li>
+        <li><span aria-hidden="true">🖼</span><span><b>오늘 밤 카드</b> — 「오늘 밤」 요약 카드의 <kbd>카드 저장</kbd>을 누르면 점수·달·어두운 시간·구름·맨눈 추천 3을 담은 <b>1080×1350 그림</b>이 열립니다. 「이미지로 저장」으로 사진에 받고(인터넷 없이도 그립니다), 공유가 되는 기기에서는 「공유」도 보입니다.</span></li>
         <li><span aria-hidden="true">📴</span><span><b>인터넷 없이</b> — <kbd>패럴랙스지도.html</kbd> 한 파일만 저장해 두면 전파가 없는 곳에서도 열립니다.</span></li>
       </ul>
       <p class="mn-foot">설명이 부족한 곳이 있으면 <b>더보기 → 💬 사용자 피드백</b>으로 알려 주세요. 바로 고칩니다.</p>
@@ -2118,6 +2125,22 @@
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button class="modal-close" id="modalClose" aria-label="닫기">&times;</button>
     <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- 🖼 오늘 밤 카드 (v3.145) — 10초 요약을 1080×1350 그림으로 저장·공유 -->
+<div class="modal nc-modal" id="nightCardModal" hidden>
+  <div class="modal-backdrop" data-nc-close="1"></div>
+  <div class="modal-card nc-card" role="dialog" aria-modal="true" aria-labelledby="ncTitle">
+    <button class="modal-close" type="button" data-nc-close="1" aria-label="닫기">&times;</button>
+    <h2 class="nc-title" id="ncTitle"><span aria-hidden="true">🖼</span> 오늘 밤 카드</h2>
+    <p class="nc-sub">지금 화면의 점수·달·어두운 시간·구름·맨눈 추천을 그대로 담았습니다. 이 기기에서 그리므로 인터넷 없이도 저장됩니다.</p>
+    <div class="nc-frame"><canvas id="nightCardCanvas" width="1080" height="1350" aria-label="오늘 밤 요약 카드 미리보기"></canvas></div>
+    <div class="nc-actions">
+      <button class="btn btn-primary" type="button" id="ncSave">이미지로 저장</button>
+      <button class="btn btn-ghost" type="button" id="ncShare" hidden>공유</button>
+    </div>
+    <p class="nc-hint">아이폰은 사진 앱에 저장한 뒤 카카오톡으로 보내면 가장 깔끔합니다.</p>
   </div>
 </div>
 
@@ -2171,6 +2194,7 @@
 <script src="deep.js"></script>
 <script src="hist.js"></script>
 <script src="app.js"></script>
+<script src="night-card.js"></script>
 <script src="kr-map-data.js"></script>
 <script src="kr-map.js"></script>
 <script src="satellite.min.js"></script>

@@ -5845,6 +5845,16 @@
 
   /* v3.122 — 별자리 그림 파일이 늦게 도착할 때 다시 그리기 위한 타이머 */
   let artRetry = 0, artRetryT = 0;
+  /* v3.145 — 별자리 그림을 한 번만 얹기 위한 임시 캔버스(화면 크기, 장치 픽셀)와
+     페이드 보간을 이어 그리는 타이머. 별자리 그림은 화면당 4~5장만 그려집니다. */
+  let artBuf = null, artFadeT2 = 0;
+  function artCanvas(w, h) {
+    try {
+      if (!artBuf) artBuf = document.createElement('canvas');
+      if (artBuf.width !== w || artBuf.height !== h) { artBuf.width = w; artBuf.height = h; }
+      return artBuf;
+    } catch (e) { return null; }
+  }
 
   function kickLive() {
     if (live.sensor) { trackStart(); return; }
@@ -7495,6 +7505,8 @@
       if (x <= -mm || x >= W + mm || y <= -mm || y >= H + mm) return null;
       return { x: x, y: y };
     }
+    /* v3.145 — 검증용(LiveSky.screenOf)이 같은 투영 함수를 쓰도록 밖으로 내어 둡니다. */
+    live.projectVec = projectVec;
 
     function strokePts(pts, style, width, dash) {
       ctx.save();
@@ -7898,20 +7910,30 @@
       if (artFade <= 0.02) return;
       const color = isRed() ? '#ff9a74' : '#cfe0ff';
       let pending = 0;                 // v3.122 — 아직 받는 중인 그림 수
-      /* v3.143 — 시선 정중앙 방향(단위벡터). 별자리 중심과의 **각거리**로 은은하게
-         페이드 인·아웃합니다(남현님 「각도에 따른 은은한 페이드 인 페이드 아웃」).
-           ang ≤ fov×0.28          → 1.0  (중앙 — 또렷하게)
-           fov×0.28 ~ fov×0.58     → smoothstep 으로 0까지
-           fov×0.58 초과           → 0    (화면 가장자리 — 그리지 않음)
-         예전에는 화면에 걸치기만 하면 최소 0.35 투명도로 전부 그려서, 넓은 시야에서
-         용·작은곰·세페우스·카시오페이아·헤르쿨레스가 한꺼번에 겹쳤습니다. */
       const altR = live.alt * RAD, azR = live.az * RAD;
       const fwd = [Math.cos(altR) * Math.sin(azR), Math.cos(altR) * Math.cos(azR), Math.sin(altR)];
-      const fInner = Math.max(6, fovDeg * 0.28);
-      const fOuter = Math.max(fInner + 1, fovDeg * 0.58);
+      /* v3.145 — 2026-12-12 남현님 「페이드인 페이드 아웃이 안 되잖아」·「별자리가 이동하지 않게 해」:
+         ① 페이드 기준을 **그림의 실제 중심**(픽셀 w/2,h/2 → 하늘)과 시선의 각거리로 잡습니다.
+            예전에는 별자리 표 중심(con.raH/decD)이라 그림 중심과 몇 도씩 어긋나, 정작 눈앞의
+            그림이 흐려지거나 화면 가장자리 그림이 또렷했습니다.
+         ② 범위를 좁혔습니다 — fov의 14%까지 또렷, 44%에서 완전히 사라짐. 감마 1.8 로
+            가장자리에서 뚝 끊기지 않고 서서히 옅어집니다(어두운 배경에서는 낮은 알파도
+            꽤 밝게 보이므로 감마를 줘야 눈에 보이는 페이드가 됩니다).
+         ③ 프레임 간 보간(지수 평활, 약 0.19초)으로 시선을 돌릴 때 툭 튀지 않고 피어오릅니다. */
+      const fInner = Math.max(4, fovDeg * 0.14);
+      const fOuter = Math.max(fInner + 2, fovDeg * 0.44);
       function smoothstep(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
-      /* 검증용 — 이번 프레임에 그린 별자리 그림의 각거리·투명도·격자 수 */
+      const GRID = 4;                  // v3.145 — 화면 곡률에 따라 격자를 바꾸지 않습니다(고정)
+      const FA = live.artFade || (live.artFade = {});
+      const nowT = (window.performance && performance.now) ? performance.now() : Date.now();
+      const dtMs = Math.min(140, Math.max(6, nowT - (live.artFadeT || (nowT - 16))));
+      live.artFadeT = nowT;
+      const ease = 1 - Math.exp(-dtMs / 190);
+      const dpr = live.dpr || 1;
+      const buf = artCanvas(Math.round(W * dpr), Math.round(H * dpr));
+      const bc = buf ? buf.getContext('2d') : null;
       live.artInfo = [];
+      let moving = false;
       D.constellations.forEach(function (con) {
         const it = ConArt.item(con.abbr);
         if (!it) return;
@@ -7919,75 +7941,62 @@
         if (!image) { pending += 1; return; }
         const aff = ConArt.affine(it);
         if (!aff) return;
+        const w = it.w || image.naturalWidth, h = it.h || image.naturalHeight;
 
-        /* ── ① 각거리 페이드 ──────────────────────────────────────────── */
-        const hv0 = horOfRaDec(con.raH * 15, con.decD, HF);
-        const ang = Math.acos(clamp(hv0.e * fwd[0] + hv0.n * fwd[1] + hv0.u * fwd[2], -1, 1)) / RAD;
-        let fade = ang <= fInner ? 1 : (ang >= fOuter ? 0 : 1 - smoothstep((ang - fInner) / (fOuter - fInner)));
-        if (fade <= 0.01) return;
+        /* ── ① 그림 중심의 각거리 → 목표 투명도 → 프레임 보간 ─────────── */
+        const skC = ConArt.pixelSky(it, aff, w / 2, h / 2);
+        const hvC = horOfRaDec(skC.ra, skC.dec, HF);
+        const ang = Math.acos(clamp(hvC.e * fwd[0] + hvC.n * fwd[1] + hvC.u * fwd[2], -1, 1)) / RAD;
+        let target = 1;
+        if (ang >= fOuter) target = 0;
+        else if (ang > fInner) target = Math.pow(1 - smoothstep((ang - fInner) / (fOuter - fInner)), 1.8);
+        /* 처음 보는 그림은 목표값에서 시작합니다(0에서 피어오르면 넓은 시야에서 깜빡입니다).
+           시선이 움직이면 목표값 자체가 각거리를 따라 서서히 변하고, 그 위에 프레임 보간을 둡니다. */
+        const prev = FA[con.abbr] == null ? target : FA[con.abbr];
+        const fade = prev + (target - prev) * ease;
+        FA[con.abbr] = fade;
+        if (Math.abs(target - fade) > 0.004) moving = true;
+        if (fade <= 0.012) return;
 
         /* ── ② 픽셀 → 화면 점 (구면 접평면 역변환) ───────────────────── */
-        const w = it.w || image.naturalWidth, h = it.h || image.naturalHeight;
         function scr(px, py) {
           const sk = ConArt.pixelSky(it, aff, px, py);
           const hv = horOfRaDec(sk.ra, sk.dec, HF);
           return projectVec(hv.e, hv.n, hv.u, Math.max(W, H));
         }
-        const q0 = scr(0, 0), q1 = scr(w, 0), q2 = scr(w, h), q3 = scr(0, h);
-        if (!q0 || !q1 || !q2 || !q3) {
-          /* v3.143 — 큰 별자리(용자리 50°)는 넓은 시야에서 네 모서리 중 하나가 카메라 뒤로
-             넘어갑니다. 예전에는 그림을 통째로 건너뛰어, 용자리를 정면에 두고도 그림이
-             사라졌습니다. 이제 **칸 단위로** 앞쪽 칸만 그립니다(아래 pts 계산에서 null 칸 제외). */
-        }
-
-        /* ── ③ 그림이 화면에서 차지하는 크기·찌그러짐 재기 ───────────────
-           넓은 그림(용자리 등)은 사각형 한 장으로 그리면 입체투영 곡률 때문에
-           가장자리가 휘고 비율이 어긋납니다. 네 모서리와 가운데의 실제 위치가
-           평면 보간과 얼마나 벌어지는지(sag)로 격자 수를 정합니다. */
-        const mid = function (a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
-        const sagOf = function (c, px, py) {
-          const p = scr(px, py);
-          if (!p || !c) return 999;
-          return Math.hypot(p.x - c.x, p.y - c.y);
-        };
-        let sag = 999;
-        if (q0 && q1 && q2 && q3) {
-          sag = Math.max(
-            sagOf(mid(q0, q2), w / 2, h / 2),
-            sagOf(mid(q0, q1), w / 2, 0),
-            sagOf(mid(q3, q2), w / 2, h),
-            sagOf(mid(q0, q3), 0, h / 2),
-            sagOf(mid(q1, q2), w, h / 2));
-        }
-        const span = (q0 && q1 && q3)
-          ? Math.max(Math.hypot(q0.x - q1.x, q0.y - q1.y), Math.hypot(q0.x - q3.x, q0.y - q3.y))
-          : Math.max(W, H);
-        let N = 1;
-        if (sag > 7 && span > 40) N = 3;
-        else if (sag > 2 && span > 24) N = 2;
-        if (!isFinite(span) || !isFinite(sag)) { span = Math.max(W, H); sag = 8; N = 3; }
-        if (N === 1 && (!q0 || !q1 || !q3)) { span = Math.max(W, H); sag = 8; N = 3; }   // 모서리가 뒤 → 칸 단위로
-
-        /* ── ④ 그리기 — 격자 칸마다 삼각형 두 개(클립 + 아핀) ─────────── */
-        if (N === 1) {
-          const area = Math.abs((q1.x - q0.x) * (q3.y - q0.y) - (q1.y - q0.y) * (q3.x - q0.x));
-          if (!(area > 400) || area > W * H * 26) return;   // 너무 작거나(점) 화면을 덮을 만큼 큰 그림은 건너뜀
-        }
-        const edgeFade = 1;                               // 각거리 페이드가 그 역할을 합니다
-        /* v3.143 — 중앙(fade=1)의 실루엣이 또렷하게 보이도록 0.26. 예전 값(0.19×0.35~1)과
-           비슷한 밝기이면서, 가장자리는 페이드가 0으로 만들어 겹침이 사라집니다. */
-        const alpha = 0.26 * artFade * fade * edgeFade;
-        const img = ConArt.tinted(con.abbr, image, color);
         const pts = [];
-        for (let j = 0; j <= N; j++) {
+        for (let j = 0; j <= GRID; j++) {
           const row = [];
-          for (let i = 0; i <= N; i++) row.push(scr(w * i / N, h * j / N));
+          for (let i = 0; i <= GRID; i++) row.push(scr(w * i / GRID, h * j / GRID));
           pts.push(row);
         }
-        /* 이미지 픽셀 (u,v) → 화면 (x,y) 아핀 — **삼각형** 단위로 풉니다.
-           v3.143 — 삼각형은 세 꼭짓점을 정확히 지나므로, 이웃 삼각형과 맞닿은 변의
-           그림 내용이 어긋나지 않습니다(사각형 한 장으로 그리면 변에서 최대 sag 만큼
-           어긋나 이음매가 보입니다). 격자는 그림이 화면에서 클 때만 씁니다. */
+        let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity, any = false;
+        for (let j = 0; j <= GRID; j++) {
+          for (let i = 0; i <= GRID; i++) {
+            const p = pts[j][i];
+            if (!p) continue;
+            any = true;
+            bx0 = Math.min(bx0, p.x); bx1 = Math.max(bx1, p.x);
+            by0 = Math.min(by0, p.y); by1 = Math.max(by1, p.y);
+          }
+        }
+        if (!any) return;
+        const bx = Math.max(-4, Math.floor(bx0)), by = Math.max(-4, Math.floor(by0));
+        const bxe = Math.min(W + 4, Math.ceil(bx1)), bye = Math.min(H + 4, Math.ceil(by1));
+        const bw = bxe - bx, bh = bye - by;
+        if (bw < 3 || bh < 3) return;                 // 화면 밖·점만 한 크기
+        if (bw * bh > W * H * 1.7) return;            // 화면을 덮을 만큼 큰 그림은 건너뜀
+        if (!bc) return;
+
+        /* ── ③ 임시 캔버스에 알파 1로 **한 번만** 그리고, 화면에는 한 번만 얹습니다 ──
+           v3.145 — 예전에는 삼각형마다 화면에 globalAlpha(0.26)로 그려, 두 삼각형이 맞닿은
+           대각선에서 알파가 두 번 곱해져(0.26 → 0.45) **밝은 대각선 이음매**가 보였습니다
+           (IMG_2929·IMG_2930 실측). 임시 캔버스에 1.0 으로 그린 뒤 한 번만 얹으면 경계가
+           보이지 않고, 격자를 고정해도 시선을 돌릴 때 그림이 별에서 미끄러지지 않습니다. */
+        const img = ConArt.tinted(con.abbr, image, color);
+        bc.setTransform(1, 0, 0, 1, 0, 0);
+        bc.clearRect(bx * dpr, by * dpr, bw * dpr, bh * dpr);
+        let drew = 0;
         function tri(s0, s1, s2, p0, p1, p2) {
           const det = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1]);
           if (Math.abs(det) < 1e-6) return false;
@@ -7995,51 +8004,61 @@
           const c = ((s2.x - s0.x) * (p1[0] - p0[0]) - (s1.x - s0.x) * (p2[0] - p0[0])) / det;
           const e = ((s1.y - s0.y) * (p2[1] - p0[1]) - (s2.y - s0.y) * (p1[1] - p0[1])) / det;
           const f = ((s2.y - s0.y) * (p1[0] - p0[0]) - (s1.y - s0.y) * (p2[0] - p0[0])) / det;
-          ctx.save();
           /* ⚠ 순서가 중요합니다 — 변환을 **먼저** 놓고, 그림 픽셀 좌표로 클립을 만듭니다.
-             (클립을 먼저 만들고 setTransform 을 하면 이 크로미움 계열에서 아무것도
-              그려지지 않았습니다 — 2026-12-12 실측: clip→setTransform 은 0px,
-              setTransform→clip 은 정상. 아이폰 사파리에서도 같은 순서가 안전합니다.) */
-          ctx.setTransform(live.dpr * b, live.dpr * c, live.dpr * e, live.dpr * f,
-            live.dpr * (s0.x - b * p0[0] - c * p0[1]), live.dpr * (s0.y - e * p0[0] - f * p0[1]));
-          ctx.beginPath();
-          ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.closePath();
-          ctx.clip();
-          /* 이전 겹에서 남은 합성 모드(lighter 등)에 영향받지 않게 명시합니다. */
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.globalAlpha = alpha;
-          ctx.drawImage(img, 0, 0, w, h);
-          ctx.restore();
-          ctx.setTransform(live.dpr, 0, 0, live.dpr, 0, 0);
+             (클립을 먼저 만들고 setTransform 을 하면 이 크로미움 계열에서 아무것도 그려지지
+              않았습니다 — 2026-12-12 실측. 아이폰 사파리에서도 같은 순서가 안전합니다.) */
+          bc.save();                     // 삼각형마다 클립을 따로 — 겹쳐 교집합되지 않게
+          bc.setTransform(dpr * b, dpr * c, dpr * e, dpr * f,
+            dpr * (s0.x - b * p0[0] - c * p0[1]), dpr * (s0.y - e * p0[0] - f * p0[1]));
+          bc.beginPath();
+          bc.moveTo(p0[0], p0[1]); bc.lineTo(p1[0], p1[1]); bc.lineTo(p2[0], p2[1]); bc.closePath();
+          bc.clip();
+          bc.globalCompositeOperation = 'source-over';
+          bc.globalAlpha = 1;
+          bc.drawImage(img, 0, 0, w, h);
+          bc.restore();
+          drew += 1;
           return true;
         }
-        const PX = function (i, j) { return [w * i / N, h * j / N]; };
-        let drew = 0;
-        if (N === 1) {
-          if (!q0 || !q1 || !q2 || !q3) return;
-          tri(q0, q1, q2, PX(0, 0), PX(1, 0), PX(1, 1));
-          tri(q0, q2, q3, PX(0, 0), PX(1, 1), PX(0, 1));
-          drew = 1;
-        } else {
-          for (let j = 0; j < N; j++) {
-            for (let i = 0; i < N; i++) {
-              const s00 = pts[j][i], s10 = pts[j][i + 1], s11 = pts[j + 1][i + 1], s01 = pts[j + 1][i];
-              if (!s00 || !s10 || !s11 || !s01) continue;   // 카메라 뒤로 넘어간 칸은 건너뜀
-              const p00 = PX(i, j), p10 = PX(i + 1, j), p11 = PX(i + 1, j + 1), p01 = PX(i, j + 1);
-              tri(s00, s10, s11, p00, p10, p11);
-              tri(s00, s11, s01, p00, p11, p01);
-              drew += 1;
-            }
+        for (let j = 0; j < GRID; j++) {
+          for (let i = 0; i < GRID; i++) {
+            const s00 = pts[j][i], s10 = pts[j][i + 1], s11 = pts[j + 1][i + 1], s01 = pts[j + 1][i];
+            if (!s00 || !s10 || !s11 || !s01) continue;      // 카메라 뒤로 넘어간 칸은 건너뜀
+            const p00 = [w * i / GRID, h * j / GRID], p10 = [w * (i + 1) / GRID, h * j / GRID];
+            const p11 = [w * (i + 1) / GRID, h * (j + 1) / GRID], p01 = [w * i / GRID, h * (j + 1) / GRID];
+            tri(s00, s10, s11, p00, p10, p11);
+            tri(s00, s11, s01, p00, p11, p01);
           }
-          if (!drew) return;
         }
+        if (!drew) return;
+        bc.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 0.26 * artFade * fade;
+        ctx.drawImage(buf, bx * dpr, by * dpr, bw * dpr, bh * dpr, bx, by, bw, bh);
+        ctx.restore();
         live.artDrawn += 1;
-        live.artInfo.push({ abbr: con.abbr, ang: Math.round(ang * 10) / 10, fade: Math.round(fade * 100) / 100,
-          alpha: Math.round(alpha * 1000) / 1000, grid: N, sag: Math.round(sag * 10) / 10,
-          span: Math.round(span) });
+        live.artInfo.push({
+          abbr: con.abbr, ang: Math.round(ang * 10) / 10,
+          fade: Math.round(fade * 1000) / 1000, target: Math.round(target * 1000) / 1000,
+          alpha: Math.round(0.26 * artFade * fade * 1000) / 1000, grid: GRID,
+          box: [bx, by, bw, bh],
+          center: pts[2] && pts[2][2] ? [Math.round(pts[2][2].x * 10) / 10, Math.round(pts[2][2].y * 10) / 10] : null,
+          corners: [pts[0][0], pts[0][GRID], pts[GRID][GRID], pts[GRID][0]].map(function (p) {
+            return p ? [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10] : null;
+          }),
+          gridPts: pts.map(function (row) {
+            return row.map(function (p) { return p ? [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10] : null; });
+          })
+        });
       });
-      /* v3.122 — 그림 파일이 늦게 도착하거나 첫 프레임에 하나도 못 그렸으면 몇 번 더 그립니다.
-         (네트워크가 느린 순간에 그림이 통째로 안 뜨던 문제) */
+      /* 페이드가 아직 움직이면 몇 프레임 더 그립니다 — 센서 추적 중에는 센서 루프가 이미 계속 그립니다. */
+      if (moving && !live.sensor) {
+        clearTimeout(artFadeT2);
+        artFadeT2 = setTimeout(function () { liveDirty = true; kickLive(); }, 40);
+      }
+      /* v3.122 — 그림 파일이 늦게 도착하거나 첫 프레임에 하나도 못 그렸으면 몇 번 더 그립니다. */
       if (pending === 0 && live.artDrawn > 0) { artRetry = 0; clearTimeout(artRetryT); }
       if ((pending > 0 || live.artDrawn === 0) && artRetry < 8) {
         artRetry += 1;
@@ -8047,7 +8066,6 @@
         artRetryT = setTimeout(function () { liveDirty = true; kickLive(); }, 450);
       }
     })();
-
     for (let i = 0; i < D.stars.length; i++) {
       const st = D.stars[i];
       const X = SVv[i * 3], Y = SVv[i * 3 + 1], Z = SVv[i * 3 + 2];
@@ -9177,7 +9195,10 @@
   /* v3.144 — 17시 야간 대규모 업데이트: ① 떠다니는 🍪 쿠키가 지도 제목·지도·카드·라이브 이름표를
      가리던 것(회피 대상 확대 + 하늘 화면에서 숨김) ② 🗺️ 지역 지도에 「오늘 밤 / 내일 밤」 전환과
      「가장 맑은 곳」 세 칩 ③ 지도 머리말·카드 숫자 정렬과 문구 다듬기(설명 3문장 → 짧게). */
-  const APP_PATCH = '54';
+  /* v3.145 — 18시 야간 대규모 업데이트: ① 🖼 「오늘 밤 카드」 — 10초 요약(점수·달·완전한 어둠·
+     가장 좋은 때·구름·맨눈 추천 3)을 1080×1350 그림으로 그려 저장·공유(외부 요청 0, 레드라이트 팔레트)
+     ② 요약 카드 발치 버튼 정돈(플랜 복사 · 카드 저장 한 줄) ③ 안내문 한 줄로 줄임. */
+  const APP_PATCH = '55';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -11335,6 +11356,15 @@
     basisAt: function (azDeg, altDeg, rollDeg) {
       const b = camBasis(azDeg, altDeg, rollDeg);
       return { fwd: b.fwd, right: b.right, up: b.up };
+    },
+    /* -- v3.145 검증용 — 적경(시)·적위(도)를 지금 라이브 화면의 캔버스 좌표로 옮깁니다.
+       별자리 그림이 별 좌표에 **정확히** 붙어 있는지(시선을 돌려도 흔들리지 않는지) 잴 때 씁니다.
+       화면 밖·카메라 뒤면 null. */
+    screenOf: function (raH, decD) {
+      const c = state.last || computeNight();
+      const HF = horFrame(c.jd, state.site.lat, state.site.lon);
+      const hv = horOfRaDec(raH * 15, decD, HF);
+      return (live.projectVec || function () { return null; })(hv.e, hv.n, hv.u, 1e6);
     },
     /* -- 검증용 — 드래그·관성이 쓰는 고도 한계. */
     altRange: function () { return { min: ALT_MIN, max: ALT_MAX }; },
@@ -15338,6 +15368,66 @@
     bestHourWindow: function (list) { return bestScoreWindow(list); },
     /* v3.139 — 복사되는 플랜 글(검증·미리보기용) */
     planText: function () { return buildShareText(state.last || computeNight()); },
+    /* v3.145 — 🖼 「오늘 밤 카드」의 재료. 화면(10초 요약)에 적힌 숫자와 **같은 출처**에서 뽑습니다 —
+       점수·달·완전한 어둠·가장 좋은 때·구름·맨눈 추천 3. 그림은 night-card.js 가 이 값으로 그립니다.
+       (검증용이라 값만 돌려줍니다. 화면·그림이 서로 다른 수를 적지 않게 한 곳에서 만듭니다.) */
+    nightCardData: function () {
+      const c = state.last || computeNight();
+      const site = state.site;
+      const start = c.darkStart, end = c.darkEnd;
+      const shownDate = state.simJd != null ? jdToKstDateStr(state.simJd)
+        : (state.timeStr ? nightDateFor(state.dateStr, state.timeStr) : state.dateStr);
+      const timeLabel = state.simJd != null
+        ? A.fmtClock(state.simJd) + ' (타임랩스)'
+        : (state.timeStr || (state.dateStr === todayKST() ? nowClockStr() + ' (지금)' : '22:00 기준'));
+      const tier = skcTier(c.score);
+      const bHour = (c.basisHour == null) ? null : c.basisHour;
+      const hourLabel = function (abs) {
+        const h = ((Math.round(abs) % 24) + 24) % 24;
+        return (h < 10 ? '0' : '') + h + '시';
+      };
+      let best = null;
+      try {
+        const bw = bestScoreWindow(nightHourSeries(shownDate, site.lat, site.lon, site.bortle));
+        if (bw && bw.mean != null) {
+          best = {
+            flat: !!bw.flat, mean: Math.round(bw.mean),
+            from: hourLabel(bw.fromAbs), to: hourLabel(bw.toAbs), hours: bw.len
+          };
+          /* 한 시간만 좋은 때는 「00시~00시」처럼 같은 시각을 두 번 적지 않습니다. */
+          best.single = (bw.len === 1 || bw.fromAbs === bw.toAbs);
+        }
+      } catch (e) { best = null; }
+      const nm = noMoonDarkHours(c);
+      const rain = (function (r) {
+        if (!r) return '';
+        const mm = Number(r.mm) || 0, prob = r.prob == null ? null : Math.round(r.prob);
+        if (mm < 0.05 && !(prob != null && prob >= 20)) return '';
+        return (prob != null ? prob + '%' : '') + (mm >= 0.05 ? (prob != null ? ' · ' : '') + nf(mm, 1) + 'mm' : '');
+      })(c.rain);
+      return {
+        region: site.name || '관측지',
+        bortle: site.bortle || null,
+        dateStr: shownDate,
+        dateLabel: Number(shownDate.slice(5, 7)) + '월 ' + Number(shownDate.slice(8, 10)) + '일 (' + weekdayKR(shownDate) + ')',
+        yearLabel: shownDate.slice(0, 4) + '년',
+        timeLabel: timeLabel,
+        score: c.score,
+        tierName: tier.name, tierKey: tier.key,
+        moon: { name: c.phase.name, illum: Math.round(c.phase.illum * 100), age: nf(c.phase.age, 1), waxing: !!c.phase.waxing },
+        dark: {
+          from: start ? A.fmtClock(start) : '—', to: end ? A.fmtClock(end) : '—',
+          hours: hoursToHM(c.darkHours),
+          moonless: nm >= 0.34 ? hoursToHM(nm) : '',
+          allNightMoon: !!(c.night && c.night.moonUpAllNight)
+        },
+        best: best,
+        cloud: c.cloud == null ? null : Math.round(c.cloud),
+        cloudBasis: bHour == null ? '밤 평균' : hh(bHour) + '시',
+        rain: rain,
+        top3: recommend(c, 1, 3).map(function (r) { return { name: r.obj.name, why: r.why }; })
+      };
+    },
     scoreBasisShort: function (sc) { return scoreBasisShort(sc); },
     scoreBasisLong: function (sc, label) { return scoreBasisLong(sc, label); },
     skyCal: function (month) {

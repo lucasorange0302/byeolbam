@@ -9,7 +9,7 @@
    배포할 때마다 아래 VERSION 을 올리세요. 올리면 install 에서 코어 캐시를 새로 받습니다.
    ========================================================================= */
 
-var VERSION = '2026-12-12.6';
+var VERSION = '2026-12-12.7';
 /* v3.118 — 캐시 이름도 서비스 이름(PARALLAX)으로 바꿨습니다. 예전 이름(byeolneoul-)으로
    만들어진 캐시는 activate 에서 함께 지웁니다(LEGACY_PREFIX). 이름만 바뀌고 담는 파일·전략은
    그대로라 오프라인 동작은 같고, 첫 방문에서 코어 파일을 한 번 더 받습니다. */
@@ -55,6 +55,7 @@ var CORE = [
   './dial.js',
   './deep.js',
   './app.js',
+  './night-card.js',
   './kr-map-data.js',
   './kr-map.js',
   './satellite.min.js',

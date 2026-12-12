@@ -104,9 +104,10 @@ COOKIE_READ = """() => { const el = document.getElementById('cookieFloat');
 # ------------------------------------------------------------------ A 소스
 def section_source():
     m = re.search(r"const APP_PATCH = '(\d*)'", _app)
-    ok('A1 app.js APP_PATCH = 54 → v3.144', bool(m) and m.group(1) == '54',
+    # v3.145 — 판 고정 검사는 「v3.144 이상」으로 봅니다(다음 판에서도 회귀만 보이게).
+    ok('A1 app.js APP_PATCH ≥ 54 → v3.144 이상', bool(m) and int(m.group(1) or 0) >= 54,
        {'patch': m.group(1) if m else None})
-    ok('A2 sw.js VERSION = 2026-12-12.6', SW_VER == '2026-12-12.6', {'ver': SW_VER})
+    ok('A2 sw.js VERSION ≥ 2026-12-12.6', SW_VER >= '2026-12-12.6', {'ver': SW_VER})
     pages = {}
     for n in ('index', 'mobile', 'desktop', '패럴랙스지도'):
         p = ROOT / (n + '.html')

@@ -145,8 +145,11 @@ def section_source():
     ok('A15 conart — 구면 접평면(단위벡터·pixelSky) · 옛 ra/dec 아핀 없음',
        'function pixelSky' in _art and 'var V0 = vecOf' not in _art and 'raFit' not in _art,
        {'pixelSky': 'function pixelSky' in _art})
-    ok('A16 drawConArt — 각거리 페이드(smoothstep · fov×0.28/0.58)',
-       'smoothstep' in _app and 'fovDeg * 0.28' in _app and 'fovDeg * 0.58' in _app, {})
+    # v3.145 — 페이드 기준이 그림 중심 각거리로 바뀌고 범위가 0.14/0.44 로 좁아졌습니다
+    #  (남현님 「페이드인 페이드 아웃이 안 되잖아」). 낡은 0.28/0.58 대신 새 계약을 봅니다.
+    ok('A16 drawConArt — 그림 중심 각거리 페이드(smoothstep · fov×0.14/0.44 · 감마 1.8)',
+       'smoothstep' in _app and 'fovDeg * 0.14' in _app and 'fovDeg * 0.44' in _app
+       and 'Math.pow(1 - smoothstep(' in _app, {})
     ok('A17 drawLabel — 상단 HUD 띠·아래 도크 띠 이름표 금지',
        'guard.top' in _app and 'guard.bottom' in _app and 'live.__guard' in _app, {})
 
@@ -429,8 +432,9 @@ def section_conart(br, base):
     ok('E5 북쪽 하늘에서 별자리 그림이 실제로 그려짐', len(info) >= 1, [x['abbr'] for x in info])
     ok('E6 모든 그림이 페이드 경계(0.58×fov=39.4°) 안', all(x['ang'] <= 68 * 0.58 + 0.5 for x in info),
        [(x['abbr'], x['ang']) for x in info])
-    ok('E7 중앙(0.28×fov=19°) 그림은 또렷(fade=1) · 가장자리 그림은 흐림(fade<1)',
-       any(x['fade'] == 1 for x in info) and any(x['fade'] < 1 for x in info),
+    # v3.145 — 또렷한 구간이 fov×0.14(9.5°), 완전히 사라지는 곳이 fov×0.44(30°)로 좁아졌습니다.
+    ok('E7 중앙(0.14×fov=9.5°)에 가까운 그림은 또렷(fade 0.8 이상) · 가장자리 그림은 흐림(fade<0.5)',
+       bool(info) and max(x['fade'] for x in info) >= 0.8 and min(x['fade'] for x in info) < 0.5,
        [(x['abbr'], x['ang'], x['fade']) for x in info])
     pg.screenshot(path=str(SHOT / 'p390_live_conart_north.png'))
     # ③ 줌인 — 시야가 좁아지면 그 별자리 하나가 또렷하게
@@ -441,8 +445,10 @@ def section_conart(br, base):
     pg.wait_for_timeout(1400)
     info2 = pg.evaluate("() => LiveSky.labelGuard().art")
     cep = [x for x in info2 if x['abbr'] == 'Cep']
-    ok('E8 세페우스로 줌인 — 그 그림이 fade 1 로 그려짐', bool(cep) and cep[0]['fade'] == 1,
-       [(x['abbr'], x['ang'], x['fade']) for x in info2])
+    # v3.145 — 시선은 별자리 '표 중심'으로 가므로 그림 중심과 6° 안팎 어긋납니다(그림이 또렷이 보이되
+    #  fade 1 은 아님). 그려지고 절반 이상 또렷한지만 봅니다.
+    ok('E8 세페우스로 줌인 — 그 그림이 그려지고 절반 이상 또렷(fade 0.5 이상)',
+       bool(cep) and cep[0]['fade'] >= 0.5, [(x['abbr'], x['ang'], x['fade']) for x in info2])
     ok('E9 줌인하면 그려지는 그림 수가 줄어듦(1~3개)', len(info2) <= 4, [x['abbr'] for x in info2])
     # ④ 실제로 캔버스에 칠해지는가 — 그림 ON/OFF 두 프레임의 픽셀 차이
     #    (2026-12-12 실측: transform 뒤에 clip 을 만들면 이 크로미움 계열에서 0px 이 그려집니다.
