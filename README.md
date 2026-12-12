@@ -32,8 +32,9 @@
 
 ### ⑤ 검증 — 93검사 + 회귀
 - 신규 **`tools/test_v3148.py` 93검사** — 판·문서 8 · 고도 곡선 값 15 · 그림 픽셀 12 · 두 창 21 · 한 곳 출처 4 · 별자리 별칭 11 · 컬러 사진 22 (모두 로컬 93/93).
-- 회귀(로컬): `test_v3147` 60/60(판 계약을 「v3.147 이상」으로 갱신) · `test_v3146` 50/50 · `test_v3145` 74/74 · `test_v3144` 60/60 · `test_v3143` 68/68 · `audit_v3145` 19화면 × 5기기 문제 0.
-- 스크린샷 `screenshots/v3148/` — `p390_curve_inspector.png` · `p390_curve_card.png` · `p360_curve.png` · `d1280_curve.png` · `p390_curve_red.png` · `p390_gallery_m42.png` · `p390_gallery_card.png` · `p390_con_search_tel.png`.
+- **실서버(Vercel)에서도 같은 93검사 93/93** — 컬러 탐사 사진을 실제로 받아 오는 검사까지 그대로 통과합니다.
+- 회귀(로컬): `test_v3147` 60/60(판 계약을 「v3.147 이상」으로 갱신) · `test_v3146` 50/50 · `test_v3145` 74/74 · `test_v3144` 60/60 · `test_v3143` 68/68 · `audit_v3145` 19화면 × 5기기 문제 0. 실서버: `test_v3147` 60/60 · `audit_v3145` 문제 0.
+- 스크린샷 `screenshots/v3148/` — `p390_curve_inspector.png`(인스펙터 곡선) · `p390_curve_card.png`(라이브 카드 곡선) · `p360_curve.png` · `d1280_curve.png` · `p390_curve_red.png`(레드라이트) · `p390_gallery_m42.png`(도감 컬러 갤러리) · `p390_gallery_card.png` · `p390_gallery_card_rigel.png` · `p390_gallery_2mass.png`(2MASS 근적외선 컬러) · `p390_con_search_tel.png`(「텔레스코피움」 검색).
 - 관측 명소 34곳 URL(2026-12-12 22시): **직접 HTTP 200 28곳 + 브라우저 확인 200 1곳 = 29곳**. 나머지 5곳은 이 실행 환경에서만 막힙니다 — 영양 반딧불이·영천 보현산은 방화벽이 **404로 위장한 차단**, 서산 2곳·김해천문대는 응답 없음/연결 끊김. 주소를 바꿀 근거는 없습니다. 게시판·사진첩 승인 대기 **0 / 0 / 0**.
 - `sw.js` 캐시 `2026-12-12.10` · 앱 표기 `v3.148` · `data-notices.js` 재생성.
 
