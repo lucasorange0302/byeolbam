@@ -33370,7 +33370,8 @@ window.KrMap = (function () {
   function nameOfBest(sc) {
     var i = (S.regScores || []).indexOf(sc);
     var r = REGIONS[i];
-    return r ? r.name + ' ' + r.city : '';
+    /* 「부산 부산」처럼 이름과 대표 도시가 같으면 한 번만 적습니다. */
+    return r ? (r.name === r.city ? r.name : r.name + ' ' + r.city) : '';
   }
 
   function paintProvince() {
