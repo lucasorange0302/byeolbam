@@ -5845,16 +5845,9 @@
 
   /* v3.122 — 별자리 그림 파일이 늦게 도착할 때 다시 그리기 위한 타이머 */
   let artRetry = 0, artRetryT = 0;
-  /* v3.145 — 별자리 그림을 한 번만 얹기 위한 임시 캔버스(화면 크기, 장치 픽셀)와
-     페이드 보간을 이어 그리는 타이머. 별자리 그림은 화면당 4~5장만 그려집니다. */
-  let artBuf = null, artFadeT2 = 0;
-  function artCanvas(w, h) {
-    try {
-      if (!artBuf) artBuf = document.createElement('canvas');
-      if (artBuf.width !== w || artBuf.height !== h) { artBuf.width = w; artBuf.height = h; }
-      return artBuf;
-    } catch (e) { return null; }
-  }
+  /* v3.146 — 별자리 그림 페이드 보간을 이어 그리는 타이머.
+     (v3.145 의 임시 캔버스 artCanvas 는 그림을 한 장으로 그리게 되면서 없앴습니다) */
+  let artFadeT2 = 0;
 
   function kickLive() {
     if (live.sensor) { trackStart(); return; }
@@ -7505,8 +7498,22 @@
       if (x <= -mm || x >= W + mm || y <= -mm || y >= H + mm) return null;
       return { x: x, y: y };
     }
+    /* v3.146 — 화면 밖으로 나간 점도 좌표를 돌려주는 투영(경계 클리핑 없음).
+       별자리 그림은 한 장이 화면보다 클 수 있어서, 네 모서리 좌표를 알아야 아핀 변환과
+       화면 범위를 계산할 수 있습니다. 카메라 뒤(den < 0.12)만 null 입니다. */
+    function projectVecRaw(e, nn, un) {
+      const dy = e * fwd[0] + nn * fwd[1] + un * fwd[2];
+      const den = 1 + dy;
+      if (den < 0.12) return null;
+      const k = kS / den;
+      return {
+        x: cx + (e * right[0] + nn * right[1] + un * right[2]) * k,
+        y: cy - (e * up[0] + nn * up[1] + un * up[2]) * k
+      };
+    }
     /* v3.145 — 검증용(LiveSky.screenOf)이 같은 투영 함수를 쓰도록 밖으로 내어 둡니다. */
     live.projectVec = projectVec;
+    live.projectVecRaw = projectVecRaw;
 
     function strokePts(pts, style, width, dash) {
       ctx.save();
@@ -7894,13 +7901,17 @@
     const HF = horFrame(jd, lat, lon);
     const SVv = starVecs();
 
-    /* ✨ 별자리 그림(실루엣) — v3.121
-       Stellarium 그림 85종을 별자리 선 '뒤'에 은은하게 얹습니다. 기준점 3개로 픽셀→하늘
-       아핀 변환을 풀어 네 모서리를 투영하므로, 확대·드래그·천정 통과에도 선과 함께 움직입니다.
+    /* ✨ 별자리 그림(실루엣) — v3.121 · **한 장 통째로** v3.146
+       Stellarium 그림 85종을 별자리 선 '뒤'에 은은하게 얹습니다. 그림 픽셀 → 하늘(적경·적위)
+       → 지평 단위벡터 → 화면 좌표를 그림마다 3점에서 풀어 **아핀 변환 하나**로 그림 한 장을
+       통째로 그립니다. 칸이 빠지거나 잘리는 조각이 없고, 삼각형 경계(대각선 이음매)도 없습니다.
        · 그림은 별보다 먼저(별 아래) 그려 밝은 별을 가리지 않습니다.
        · 아주 좁게 확대하면(FOV 20° 아래) 서서히 사라집니다. (v3.134 — 낮에도 그립니다)
        · 레드라이트에서는 따뜻한 붉은색으로 한 번만 물들여 그립니다. */
+    /* v3.146 — 이번 프레임에 그린 그림 수·내역은 조건과 상관없이 먼저 비웁니다.
+       (동양 모드·좁은 시야로 건너뛸 때 지난 프레임 내역이 남아 검증·이름표가 속지 않게) */
     live.artDrawn = 0;
+    live.artInfo = [];
     (function drawConArt() {
       if (!window.ConArt || !ConArt.on || !ConArt.ready()) return;
       /* v3.142 — 동양(천상열차) 모드에서는 서양 별자리 그림(실루엣)을 숨깁니다.
@@ -7910,8 +7921,6 @@
       if (artFade <= 0.02) return;
       const color = isRed() ? '#ff9a74' : '#cfe0ff';
       let pending = 0;                 // v3.122 — 아직 받는 중인 그림 수
-      const altR = live.alt * RAD, azR = live.az * RAD;
-      const fwd = [Math.cos(altR) * Math.sin(azR), Math.cos(altR) * Math.cos(azR), Math.sin(altR)];
       /* v3.145 — 2026-12-12 남현님 「페이드인 페이드 아웃이 안 되잖아」·「별자리가 이동하지 않게 해」:
          ① 페이드 기준을 **그림의 실제 중심**(픽셀 w/2,h/2 → 하늘)과 시선의 각거리로 잡습니다.
             예전에는 별자리 표 중심(con.raH/decD)이라 그림 중심과 몇 도씩 어긋나, 정작 눈앞의
@@ -7923,16 +7932,12 @@
       const fInner = Math.max(4, fovDeg * 0.14);
       const fOuter = Math.max(fInner + 2, fovDeg * 0.44);
       function smoothstep(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
-      const GRID = 4;                  // v3.145 — 화면 곡률에 따라 격자를 바꾸지 않습니다(고정)
       const FA = live.artFade || (live.artFade = {});
       const nowT = (window.performance && performance.now) ? performance.now() : Date.now();
       const dtMs = Math.min(140, Math.max(6, nowT - (live.artFadeT || (nowT - 16))));
       live.artFadeT = nowT;
       const ease = 1 - Math.exp(-dtMs / 190);
       const dpr = live.dpr || 1;
-      const buf = artCanvas(Math.round(W * dpr), Math.round(H * dpr));
-      const bc = buf ? buf.getContext('2d') : null;
-      live.artInfo = [];
       let moving = false;
       D.constellations.forEach(function (con) {
         const it = ConArt.item(con.abbr);
@@ -7958,98 +7963,89 @@
         if (Math.abs(target - fade) > 0.004) moving = true;
         if (fade <= 0.012) return;
 
-        /* ── ② 픽셀 → 화면 점 (구면 접평면 역변환) ───────────────────── */
-        function scr(px, py) {
-          const sk = ConArt.pixelSky(it, aff, px, py);
-          const hv = horOfRaDec(sk.ra, sk.dec, HF);
-          return projectVec(hv.e, hv.n, hv.u, Math.max(W, H));
-        }
-        const pts = [];
-        for (let j = 0; j <= GRID; j++) {
-          const row = [];
-          for (let i = 0; i <= GRID; i++) row.push(scr(w * i / GRID, h * j / GRID));
-          pts.push(row);
-        }
-        let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity, any = false;
-        for (let j = 0; j <= GRID; j++) {
-          for (let i = 0; i <= GRID; i++) {
-            const p = pts[j][i];
-            if (!p) continue;
-            any = true;
-            bx0 = Math.min(bx0, p.x); bx1 = Math.max(bx1, p.x);
-            by0 = Math.min(by0, p.y); by1 = Math.max(by1, p.y);
+        /* ── ② 그림 3점 → 화면 3점 (경계 클리핑 없는 투영) ─────────────
+           v3.146 — 2026-12-12 남현님 「그리고 너는 별자리를 조각내고 있어」·「그러지 마」:
+           v3.145 는 그림을 4×4 격자(16칸 = 32개 삼각형)로 쪼개 칸마다 따로 그렸습니다. 카메라
+           뒤로 넘어가거나 화면 밖으로 나간 칸은 통째로 빠져 **그림이 사각형·삼각형 조각으로
+           잘려 떠다녔습니다**(실기기 IMG_2929·IMG_2930, screenshots/v3145/p390_conart_e53.png).
+           이제 격자·삼각형 클립(tri)·임시 캔버스(artCanvas)를 모두 없애고, 그림 한 장을
+           **아핀 변환 하나**로 한 번에 그립니다 — 조각남 0%·이음매 0%·클립 버그 0%.
+           변환은 그림 위 3×3 격자점 9개의 **최소제곱 아핀**입니다. 3점 보간은 그 3점만 정확하고
+           먼 모서리에서 20~50px 어긋났습니다(실측). 9점 최소제곱은 오차를 그림 전체에 고르게
+           나누어, 70° 시야에서 그림 중심 2px·모서리 6px 안으로 들어옵니다. */
+        const FR = [0, 0.5, 1];
+        const fitU = [], fitV = [], fitX = [], fitY = [];
+        let sx = 0, sy = 0, sux = 0, svx = 0, suy = 0, svy = 0;
+        for (let jj = 0; jj < 3; jj++) {
+          for (let ii = 0; ii < 3; ii++) {
+            const u = FR[ii], v = FR[jj];
+            const sk = ConArt.pixelSky(it, aff, w * u, h * v);
+            const hv = horOfRaDec(sk.ra, sk.dec, HF);
+            const p = projectVecRaw(hv.e, hv.n, hv.u);
+            if (!p) return;                   // 카메라 뒤(den < 0.12)로 넘어간 그림은 건너뜀
+            fitU.push(u); fitV.push(v); fitX.push(p.x); fitY.push(p.y);
+            sx += p.x; sy += p.y; sux += u * p.x; svx += v * p.x; suy += u * p.y; svy += v * p.y;
           }
         }
-        if (!any) return;
-        const bx = Math.max(-4, Math.floor(bx0)), by = Math.max(-4, Math.floor(by0));
-        const bxe = Math.min(W + 4, Math.ceil(bx1)), bye = Math.min(H + 4, Math.ceil(by1));
-        const bw = bxe - bx, bh = bye - by;
-        if (bw < 3 || bh < 3) return;                 // 화면 밖·점만 한 크기
-        if (bw * bh > W * H * 1.7) return;            // 화면을 덮을 만큼 큰 그림은 건너뜀
-        if (!bc) return;
-
-        /* ── ③ 임시 캔버스에 알파 1로 **한 번만** 그리고, 화면에는 한 번만 얹습니다 ──
-           v3.145 — 예전에는 삼각형마다 화면에 globalAlpha(0.26)로 그려, 두 삼각형이 맞닿은
-           대각선에서 알파가 두 번 곱해져(0.26 → 0.45) **밝은 대각선 이음매**가 보였습니다
-           (IMG_2929·IMG_2930 실측). 임시 캔버스에 1.0 으로 그린 뒤 한 번만 얹으면 경계가
-           보이지 않고, 격자를 고정해도 시선을 돌릴 때 그림이 별에서 미끄러지지 않습니다. */
+        /* 정규방정식(Σu=Σv=4.5, Σu²=Σv²=3.75, Σuv=2.25)의 역행렬이 깔끔한 유리수라 그대로 씁니다.
+           [A, B, C] = [4/9, −1/3, −1/3; −1/3, 2/3, 0; −1/3, 0, 2/3] · [Σs, Σu·s, Σv·s]
+           → u·B/w = (px/w)·B/w = b·px ··· 이므로 b = B/w, c = C/h, tx = A. */
+        const Axx = (4 / 9) * sx - (1 / 3) * sux - (1 / 3) * svx;
+        const Bxx = -(1 / 3) * sx + (2 / 3) * sux;
+        const Cxx = -(1 / 3) * sx + (2 / 3) * svx;
+        const Ayy = (4 / 9) * sy - (1 / 3) * suy - (1 / 3) * svy;
+        const Byy = -(1 / 3) * sy + (2 / 3) * suy;
+        const Cyy = -(1 / 3) * sy + (2 / 3) * svy;
+        const b = Bxx / w, c = Cxx / h;
+        const e = Byy / w, f = Cyy / h;
+        const tx = Axx, ty = Ayy;
+        /* 뒤집히거나 납작해진 변환(면적 0)은 그리지 않습니다. */
+        if (Math.abs(b * f - c * e) < 1e-9) return;
+        /* 검증용 — 9점에서 아핀이 실제 투영과 얼마나 어긋나는지(px) */
+        let fitMax = 0;
+        for (let k = 0; k < 9; k++) {
+          const ex = Math.abs(tx + b * w * fitU[k] + c * h * fitV[k] - fitX[k]);
+          const ey = Math.abs(ty + e * w * fitU[k] + f * h * fitV[k] - fitY[k]);
+          fitMax = Math.max(fitMax, ex, ey);
+        }
+        /* ── ③ 화면에 걸치는 범위 확인 — 완전히 밖이거나 화면을 덮을 만큼 크면 건너뜀 ── */
+        const cxs = [0, w, w, 0], cys = [0, 0, h, h];
+        let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity;
+        for (let k = 0; k < 4; k++) {
+          const X = tx + b * cxs[k] + c * cys[k];
+          const Y = ty + e * cxs[k] + f * cys[k];
+          bx0 = Math.min(bx0, X); bx1 = Math.max(bx1, X);
+          by0 = Math.min(by0, Y); by1 = Math.max(by1, Y);
+        }
+        if (bx1 < -4 || by1 < -4 || bx0 > W + 4 || by0 > H + 4) return;   // 화면 밖
+        /* v3.146 — 확대하면 그림 한 장이 화면보다 커지는 것이 정상입니다(창문으로 큰 그림을 보는 것).
+           화면에 걸친 부분만 그리면 되므로 면적 제한은 두지 않고, 투영이 폭발한 경우만 건너뜁니다
+           (카메라 지평선에 걸친 그림은 아핀이 수만 px 로 벌어집니다). */
+        if (Math.max(bx1 - bx0, by1 - by0) > Math.max(W, H) * 60) return;
+        /* ── ④ 그림 한 장을 통째로 — 클립 없이 drawImage 한 번 ───────────── */
         const img = ConArt.tinted(con.abbr, image, color);
-        bc.setTransform(1, 0, 0, 1, 0, 0);
-        bc.clearRect(bx * dpr, by * dpr, bw * dpr, bh * dpr);
-        let drew = 0;
-        function tri(s0, s1, s2, p0, p1, p2) {
-          const det = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1]);
-          if (Math.abs(det) < 1e-6) return false;
-          const b = ((s1.x - s0.x) * (p2[1] - p0[1]) - (s2.x - s0.x) * (p1[1] - p0[1])) / det;
-          const c = ((s2.x - s0.x) * (p1[0] - p0[0]) - (s1.x - s0.x) * (p2[0] - p0[0])) / det;
-          const e = ((s1.y - s0.y) * (p2[1] - p0[1]) - (s2.y - s0.y) * (p1[1] - p0[1])) / det;
-          const f = ((s2.y - s0.y) * (p1[0] - p0[0]) - (s1.y - s0.y) * (p2[0] - p0[0])) / det;
-          /* ⚠ 순서가 중요합니다 — 변환을 **먼저** 놓고, 그림 픽셀 좌표로 클립을 만듭니다.
-             (클립을 먼저 만들고 setTransform 을 하면 이 크로미움 계열에서 아무것도 그려지지
-              않았습니다 — 2026-12-12 실측. 아이폰 사파리에서도 같은 순서가 안전합니다.) */
-          bc.save();                     // 삼각형마다 클립을 따로 — 겹쳐 교집합되지 않게
-          bc.setTransform(dpr * b, dpr * c, dpr * e, dpr * f,
-            dpr * (s0.x - b * p0[0] - c * p0[1]), dpr * (s0.y - e * p0[0] - f * p0[1]));
-          bc.beginPath();
-          bc.moveTo(p0[0], p0[1]); bc.lineTo(p1[0], p1[1]); bc.lineTo(p2[0], p2[1]); bc.closePath();
-          bc.clip();
-          bc.globalCompositeOperation = 'source-over';
-          bc.globalAlpha = 1;
-          bc.drawImage(img, 0, 0, w, h);
-          bc.restore();
-          drew += 1;
-          return true;
-        }
-        for (let j = 0; j < GRID; j++) {
-          for (let i = 0; i < GRID; i++) {
-            const s00 = pts[j][i], s10 = pts[j][i + 1], s11 = pts[j + 1][i + 1], s01 = pts[j + 1][i];
-            if (!s00 || !s10 || !s11 || !s01) continue;      // 카메라 뒤로 넘어간 칸은 건너뜀
-            const p00 = [w * i / GRID, h * j / GRID], p10 = [w * (i + 1) / GRID, h * j / GRID];
-            const p11 = [w * (i + 1) / GRID, h * (j + 1) / GRID], p01 = [w * i / GRID, h * (j + 1) / GRID];
-            tri(s00, s10, s11, p00, p10, p11);
-            tri(s00, s11, s01, p00, p11, p01);
-          }
-        }
-        if (!drew) return;
-        bc.setTransform(1, 0, 0, 1, 0, 0);
         ctx.save();
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.setTransform(dpr * b, dpr * c, dpr * e, dpr * f, dpr * tx, dpr * ty);
         ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = 0.26 * artFade * fade;
-        ctx.drawImage(buf, bx * dpr, by * dpr, bw * dpr, bh * dpr, bx, by, bw, bh);
+        ctx.drawImage(img, 0, 0, w, h);
         ctx.restore();
         live.artDrawn += 1;
+        const bx = Math.max(-4, Math.floor(bx0)), by = Math.max(-4, Math.floor(by0));
+        const bxe = Math.min(W + 8, Math.ceil(bx1)), bye = Math.min(H + 8, Math.ceil(by1));
+        const cxA = tx + b * (w / 2) + c * (h / 2), cyA = ty + e * (w / 2) + f * (h / 2);
         live.artInfo.push({
           abbr: con.abbr, ang: Math.round(ang * 10) / 10,
           fade: Math.round(fade * 1000) / 1000, target: Math.round(target * 1000) / 1000,
-          alpha: Math.round(0.26 * artFade * fade * 1000) / 1000, grid: GRID,
-          box: [bx, by, bw, bh],
-          center: pts[2] && pts[2][2] ? [Math.round(pts[2][2].x * 10) / 10, Math.round(pts[2][2].y * 10) / 10] : null,
-          corners: [pts[0][0], pts[0][GRID], pts[GRID][GRID], pts[GRID][0]].map(function (p) {
-            return p ? [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10] : null;
-          }),
-          gridPts: pts.map(function (row) {
-            return row.map(function (p) { return p ? [Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10] : null; });
+          alpha: Math.round(0.26 * artFade * fade * 1000) / 1000,
+          parts: 1,                                   // v3.146 — 그림은 언제나 한 장
+          affine: [b, c, e, f, tx, ty].map(function (v) { return Math.round(v * 1000) / 1000; }),
+          box: [bx, by, bxe - bx, bye - by],
+          center: [Math.round(cxA * 10) / 10, Math.round(cyA * 10) / 10],
+          fitMax: Math.round(fitMax * 100) / 100,
+          corners: [[0, 0], [w, 0], [w, h], [0, h]].map(function (q) {
+            return [Math.round((tx + b * q[0] + c * q[1]) * 10) / 10,
+                    Math.round((ty + e * q[0] + f * q[1]) * 10) / 10];
           })
         });
       });
@@ -9198,7 +9194,10 @@
   /* v3.145 — 18시 야간 대규모 업데이트: ① 🖼 「오늘 밤 카드」 — 10초 요약(점수·달·완전한 어둠·
      가장 좋은 때·구름·맨눈 추천 3)을 1080×1350 그림으로 그려 저장·공유(외부 요청 0, 레드라이트 팔레트)
      ② 요약 카드 발치 버튼 정돈(플랜 복사 · 카드 저장 한 줄) ③ 안내문 한 줄로 줄임. */
-  const APP_PATCH = '55';
+  /* v3.146 — 19시 긴급 수정(남현님 실기기 「너는 별자리를 조각내고 있어」·「그러지 마」):
+     ✨ 별자리 그림을 4×4 격자·삼각형 클립으로 쪼개던 것을 걷어 내고, 그림 3점에서 푼 아핀 변환
+     하나로 **한 장 통째로** 그립니다(조각남 0%·대각선 이음매 0%). 경계 클리핑 없는 projectVecRaw. */
+  const APP_PATCH = '56';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -11365,6 +11364,14 @@
       const HF = horFrame(c.jd, state.site.lat, state.site.lon);
       const hv = horOfRaDec(raH * 15, decD, HF);
       return (live.projectVec || function () { return null; })(hv.e, hv.n, hv.u, 1e6);
+    },
+    /* v3.146 — 화면 밖 좌표까지 그대로 돌려주는 투영(검증용). 별자리 그림의 모서리는
+       화면 밖에 있을 수 있어, 그림을 한 장으로 그릴 때 이 함수로 기준 좌표를 확인합니다. */
+    screenOfRaw: function (raH, decD) {
+      const c = state.last || computeNight();
+      const HF = horFrame(c.jd, state.site.lat, state.site.lon);
+      const hv = horOfRaDec(raH * 15, decD, HF);
+      return (live.projectVecRaw || function () { return null; })(hv.e, hv.n, hv.u);
     },
     /* -- 검증용 — 드래그·관성이 쓰는 고도 한계. */
     altRange: function () { return { min: ALT_MIN, max: ALT_MAX }; },

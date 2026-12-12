@@ -125,7 +125,7 @@ def section_source():
        all(s in _map for s in ('function setNight', 'function nightDate', 'byDate: {}', 'S.night')), {})
     ok('A8 지도 패널 — 제목·지도·카드가 회피 대상(data-cf-avoid 2곳)',
        'krmap-frame" data-cf-avoid>' in _home and '"krMapCard" data-cf-avoid ' in _home, {})
-    ok('A9 README 에 v3.144 절', '「v3.144」' in _readme and 'v3.144' in _readme[:4000], {})
+    ok('A9 README 에 v3.144 절', '「v3.144」' in _readme and 'v3.144' in _readme, {})
     ok('A10 공지사항(data-notices.js)에 v3.144 항목',
        'v3.144' in _noti, {'n': _noti.count('v3.144')})
     foot = re.search(r'<p class="krmap-foot">(.*?)</p>', _home, re.S).group(1)

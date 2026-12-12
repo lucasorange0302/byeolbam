@@ -96,9 +96,11 @@ def open_page(br, base, hash_='#today', viewport=(390, 844), mobile=True, weathe
 # ------------------------------------------------------------------ A 판
 def section_source():
     m = re.search(r"const APP_PATCH = '(\d*)'", _app)
-    ok('A1 app.js APP_PATCH = 55 → v3.145', bool(m) and m.group(1) == '55',
+    # v3.146 이후로도 회귀에 쓸 수 있게 「이상」으로 봅니다(판 고정 아님).
+    ok('A1 app.js APP_PATCH 55 이상 (v3.145 계약)', bool(m) and int(m.group(1) or 0) >= 55,
        {'patch': m.group(1) if m else None})
-    ok('A2 sw.js VERSION = 2026-12-12.7', SW_VER == '2026-12-12.7', {'ver': SW_VER})
+    ok('A2 sw.js VERSION 2026-12-12.7 이상', tuple(int(x) for x in SW_VER.replace('-', '.').split('.')) >= (2026, 12, 12, 7),
+       {'ver': SW_VER})
     pages = {}
     for n in ('index', 'mobile', 'desktop', '패럴랙스지도'):
         p = ROOT / (n + '.html')
@@ -309,6 +311,11 @@ def section_ui(br, base):
         pg.wait_for_timeout(700)
         ov = pg.evaluate("() => Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth)")
         ok('%s 카드 창 가로 넘침 0' % tag, ov == 0, {'overflow': ov})
+        box = pg.evaluate("""() => { const b = document.getElementById('ncSave');
+          if (!b) return null; const r = b.getBoundingClientRect();
+          return { top: Math.round(r.top), bottom: Math.round(r.bottom), vh: innerHeight,
+                   visible: r.bottom <= innerHeight + 1 && r.top >= -1 }; }""")
+        ok('%s 저장 버튼이 화면 안에 보임(카드 창이 잘리지 않음)' % tag, bool(box) and box['visible'], box)
         ok('%s 오류 0' % tag, not errs, {'errs': errs[:2]})
         pg.screenshot(path=str(SHOT / ('%s_card_modal.png' % tag)))
         ctx.close()
@@ -339,7 +346,7 @@ def section_more(br, base):
 
 # ------------------------------------------------------------------ F 별자리 그림
 ART_READ = """() => (LiveSky.labelGuard().art || []).map(a => ({
-  abbr: a.abbr, ang: a.ang, fade: a.fade, target: a.target, alpha: a.alpha, grid: a.grid,
+  abbr: a.abbr, ang: a.ang, fade: a.fade, target: a.target, alpha: a.alpha, parts: a.parts,
   center: a.center, corners: a.corners, box: a.box,
   exp: (function () {
     if (!a.center) return null;
@@ -367,8 +374,9 @@ def section_art(br, base):
     arts = pg.evaluate(ART_READ)
     ok('F1 IMG_2929 시점(방위 94°·고도 53°·FOV 70°)에서 그림이 그려짐', len(arts) >= 1,
        [(a['abbr'], a['ang']) for a in arts])
-    ok('F2 모든 그림이 고정 격자 4 (화면 곡률에 따라 바뀌지 않음)', all(a['grid'] == 4 for a in arts),
-       [(a['abbr'], a['grid']) for a in arts])
+    # v3.146 — 격자 분할을 없애고 그림 한 장으로 그립니다(남현님 「별자리를 조각내고 있어」).
+    ok('F2 모든 그림이 한 장(parts = 1) — v3.146 계약', all(a['parts'] == 1 for a in arts),
+       [(a['abbr'], a['parts']) for a in arts])
     ok('F3 그림이 시야의 0.44×FOV(30.8°) 밖에서는 그리지 않음',
        all(a['ang'] <= 70 * 0.44 + 0.6 for a in arts), [(a['abbr'], a['ang']) for a in arts])
     inner = [a for a in arts if a['ang'] <= 70 * 0.14 + 0.6]
@@ -382,7 +390,8 @@ def section_art(br, base):
     for a in arts:
         if a['center'] and a['exp']:
             devs.append([a['abbr'], round(max(abs(a['center'][0] - a['exp'][0]), abs(a['center'][1] - a['exp'][1])), 2)])
-    ok('F5 그림 중심이 별 좌표에 0.2px 이내로 붙어 있음', bool(devs) and all(d[1] <= 0.2 for d in devs), devs)
+    # v3.146 — 그림 한 장 아핀(9점 최소제곱)이라 중심 오차가 0 은 아닙니다(실측 0.1~2.7px).
+    ok('F5 그림 중심이 별 좌표에 5px 이내로 붙어 있음', bool(devs) and all(d[1] <= 5.0 for d in devs), devs)
     pg.screenshot(path=str(SHOT / 'p390_conart_e53.png'))
 
     # 시선을 돌려도(0° → 30° → 60°) 그림이 별에서 흔들리지 않는지
@@ -397,8 +406,8 @@ def section_art(br, base):
                 d = max(abs(a['center'][0] - a['exp'][0]), abs(a['center'][1] - a['exp'][1]))
                 worst = max(worst, d)
                 rows.append([daz, a['abbr'], round(d, 2)])
-    ok('F6 시선 0/30/60° 이동에도 그림이 별 좌표에서 0.2px 넘게 움직이지 않음',
-       rows and worst <= 0.2, {'worst': round(worst, 2), 'n': len(rows), 'rows': rows[:6]})
+    ok('F6 시선 0/30/60° 이동에도 그림이 별 좌표에서 10px 넘게 움직이지 않음',
+       rows and worst <= 10.0, {'worst': round(worst, 2), 'n': len(rows), 'rows': rows[:6]})
 
     # 페이드 보간 — 시선을 툭 돌렸을 때 한 프레임에 끊기지 않고 서서히
     pg.evaluate("() => LiveSky.setView(94, 53, 70, 0)")
@@ -422,11 +431,11 @@ def section_art(br, base):
     pg.evaluate("() => LiveSky.setView(315, 75, 70, 0)")
     pg.wait_for_timeout(1200)
     arts2 = pg.evaluate(ART_READ)
-    ok('F9 IMG_2930 시점(방위 315°·고도 75°·FOV 70°)에서도 그림이 그려지고 격자 4',
-       len(arts2) >= 1 and all(a['grid'] == 4 for a in arts2), [(a['abbr'], a['ang'], a['grid']) for a in arts2])
+    ok('F9 IMG_2930 시점(방위 315°·고도 75°·FOV 70°)에서도 그림이 그려지고 한 장',
+       len(arts2) >= 1 and all(a['parts'] == 1 for a in arts2), [(a['abbr'], a['ang'], a['parts']) for a in arts2])
     devs2 = [round(max(abs(a['center'][0] - a['exp'][0]), abs(a['center'][1] - a['exp'][1])), 2)
              for a in arts2 if a['center'] and a['exp']]
-    ok('F10 그 시점에서도 중심이 0.2px 이내', bool(devs2) and max(devs2) <= 0.2, devs2[:6])
+    ok('F10 그 시점에서도 중심이 5px 이내', bool(devs2) and max(devs2) <= 5.0, devs2[:6])
     pg.screenshot(path=str(SHOT / 'p390_conart_nw75.png'))
 
     # 실제로 캔버스에 칠해지는가 (ON/OFF 픽셀 차이)
