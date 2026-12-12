@@ -299,6 +299,40 @@ def section_anchor(br, base):
        rows and worstNear <= 5.0 and worst <= 10.0,
        {'worstNear': worstNear, 'worstAll': worst, 'n': len(rows), 'rows': rows[:6]})
     ok('C5 그림이 별자리 선과 함께 움직임(이동 뒤에도 그림이 그려짐)', len(rows) >= 2, {'rows': len(rows)})
+
+    # 실제 손 드래그(PointerEvent) 도중에도 그림이 별 위에 붙어 있는지 — 「손 드래그 때 그림만 회전」
+    drag = pg.evaluate("""async () => {
+      const st = document.getElementById('liveStage');
+      const fire = (type, x, y, buttons) => st.dispatchEvent(new PointerEvent(type, {
+        pointerId: 91, pointerType: 'touch', isPrimary: true, bubbles: true, cancelable: true,
+        clientX: x, clientY: y, button: 0, buttons: buttons }));
+      const wait = (ms) => new Promise(r => setTimeout(r, ms));
+      LiveSky.cancelInertia();
+      LiveSky.setView(94, 53, 70, 0);
+      await wait(600);
+      const before = LiveSky.state().az;
+      fire('pointerdown', 250, 420, 1);
+      for (let i = 1; i <= 12; i++) { await wait(16); fire('pointermove', 250 - i * 10, 420, 1); }
+      await wait(40);
+      const mid = LiveSky.state().az;
+      const arts = (LiveSky.labelGuard().art || []).map(a => {
+        const it = ConArt.item(a.abbr), w = it.w || 320, h = it.h || 320;
+        const sk = ConArt.pixelSky(it, ConArt.affine(it), w / 2, h / 2);
+        const p = LiveSky.screenOfRaw(sk.ra / 15, sk.dec);
+        const d = (p && a.center) ? Math.max(Math.abs(a.center[0] - p.x), Math.abs(a.center[1] - p.y)) : null;
+        return [a.abbr, a.ang, d === null ? null : Math.round(d * 10) / 10];
+      });
+      fire('pointermove', 130, 420, 1);
+      fire('pointerup', 130, 420, 0);
+      LiveSky.cancelInertia();
+      return { moved: Math.round((mid - before) * 10) / 10, arts: arts };
+    }""")
+    ds = [(a, ang, d) for (a, ang, d) in drag['arts'] if d is not None]
+    near_d = [d for (_, ang, d) in ds if ang <= 70 * 0.2]
+    ok('C6 손 드래그 도중에도 그림 중심이 별 좌표에 붙어 있음(5px·전체 10px 이내)',
+       bool(ds) and (not near_d or max(near_d) <= 5.0) and max(d for (_, _, d) in ds) <= 10.0,
+       drag)
+    ok('C6b 드래그로 시선이 실제로 움직였음(검사가 빈손이 아님)', abs(drag['moved']) >= 3, drag['moved'])
     ctx.close()
 
 
