@@ -6762,6 +6762,144 @@ html[data-layout="mobile"] .more-menu.is-typing .more-find { padding-bottom: 8px
   .skc-legend { margin-top: 12px; }
 }
 
+/* =========================================================================
+   🗺️ 전국 지역별 관측 지수 지도 (v3.143)
+   SVG 로 직접 그린 지도 — 색은 밤하늘 달력·D-Day·명소 카드와 같은 네 단계입니다.
+   ========================================================================= */
+.krmap-panel { margin-bottom: 18px; }
+.krmap-head { flex-wrap: wrap; row-gap: 4px; }
+.krmap-head .panel-note { color: var(--muted); }
+.krmap-tools {
+  display: flex; flex-wrap: wrap; gap: 8px 14px;
+  align-items: center; justify-content: space-between; margin: 6px 0 10px;
+}
+.krmap-legend { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: .68rem; color: var(--muted); }
+.krl-key { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.krl-key i { width: 9px; height: 9px; border-radius: 3px; background: currentColor; opacity: .9; display: inline-block; }
+.krl-key.kr-t4 { color: #8ef4d2; }
+.krl-key.kr-t3 { color: #accfff; }
+.krl-key.kr-t2 { color: #ffd98d; }
+.krl-key.kr-t1 { color: #a7b1c2; }
+.krl-key.kr-t0 { color: #5b6474; }
+.krmap-frame { max-width: 470px; margin: 0 auto; }
+.krmap-frame svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: manipulation; }
+.krmap-sea { fill: rgba(96, 140, 210, .07); }
+.kr-prov {
+  fill: rgba(150, 161, 180, .10); stroke: rgba(170, 196, 240, .32);
+  stroke-width: .8; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+  transition: fill .25s ease, stroke .2s ease;
+}
+.kr-prov.kr-t4 { fill: rgba(63, 214, 168, .34); stroke: rgba(94, 226, 184, .45); }
+.kr-prov.kr-t3 { fill: rgba(90, 168, 255, .30); stroke: rgba(110, 176, 255, .42); }
+.kr-prov.kr-t2 { fill: rgba(255, 194, 71, .26); stroke: rgba(255, 198, 84, .40); }
+.kr-prov.kr-t1 { fill: rgba(122, 134, 156, .20); stroke: rgba(150, 161, 180, .32); }
+.kr-prov.kr-t0 { fill: rgba(150, 161, 180, .08); }
+.kr-prov.is-sel { stroke: #ffd479; stroke-width: 1.8; }
+.kr-pt { cursor: pointer; }
+.kr-pt:focus { outline: none; }
+.kr-pt:focus-visible .kr-halo { stroke: #ffd479; stroke-width: 1.4; fill: rgba(255, 212, 121, .14); }
+.kr-halo { fill: transparent; stroke: transparent; }
+.kr-pt.is-sel .kr-halo { fill: rgba(255, 212, 121, .20); stroke: #ffd479; stroke-width: 1.2; }
+.kr-dot { stroke: rgba(6, 10, 18, .9); stroke-width: 1.1; transition: fill .25s ease; }
+.kr-pt.kr-t4 .kr-dot { fill: #8ef4d2; }
+.kr-pt.kr-t3 .kr-dot { fill: #accfff; }
+.kr-pt.kr-t2 .kr-dot { fill: #ffd98d; }
+.kr-pt.kr-t1 .kr-dot { fill: #a7b1c2; }
+.kr-pt.kr-t0 .kr-dot { fill: #5b6474; }
+.kr-site .kr-dot { stroke-width: .8; }
+.kr-num {
+  font-size: 8.6px; font-weight: 800; fill: #08101a; pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.kr-name {
+  font-size: 7.8px; font-weight: 700; fill: var(--text); pointer-events: none;
+  paint-order: stroke; stroke: rgba(5, 8, 14, .9); stroke-width: 2.6px; stroke-linejoin: round;
+}
+.kr-dokdo circle { fill: #8ef4d2; }
+.kr-dokdo text { font-size: 6.4px; fill: var(--faint); font-weight: 700; }
+body.red .kr-prov.kr-t4 { fill: rgba(255, 150, 105, .34); stroke: rgba(255, 168, 130, .46); }
+body.red .kr-prov.kr-t3 { fill: rgba(255, 122, 82, .30); stroke: rgba(255, 140, 105, .42); }
+body.red .kr-prov.kr-t2 { fill: rgba(214, 96, 64, .24); stroke: rgba(214, 110, 78, .38); }
+body.red .kr-prov.kr-t1 { fill: rgba(132, 88, 76, .18); stroke: rgba(164, 131, 122, .3); }
+body.red .kr-pt.kr-t4 .kr-dot { fill: #ffcbaa; }
+body.red .kr-pt.kr-t3 .kr-dot { fill: #ffb794; }
+body.red .kr-pt.kr-t2 .kr-dot { fill: #eda487; }
+body.red .kr-pt.kr-t1 .kr-dot { fill: #b2918a; }
+body.red .krl-key.kr-t4, body.red .krl-score.kr-t4 { color: #ffcbaa; }
+body.red .krl-key.kr-t3, body.red .krl-score.kr-t3 { color: #ffb794; }
+body.red .krl-key.kr-t2, body.red .krl-score.kr-t2 { color: #eda487; }
+body.red .krl-key.kr-t1, body.red .krl-score.kr-t1 { color: #b2918a; }
+body.red .krmap-sea { fill: rgba(150, 60, 40, .12); }
+body.red .kr-prov { stroke: rgba(255, 150, 120, .3); }
+
+.krmap-card {
+  margin-top: 10px; padding: 10px 12px; border-radius: 14px;
+  border: 1px solid var(--border); background: rgba(255, 255, 255, .025);
+}
+.krmap-card.is-hint { color: var(--muted); font-size: .78rem; line-height: 1.55; }
+.krmap-card.is-hint p { margin: 0; }
+.krc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.krc-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 7px; }
+.krc-title b { font-size: 1rem; }
+.krc-title span { font-size: .74rem; color: var(--muted); }
+.krc-kind {
+  font-size: .62rem; font-weight: 700; color: var(--muted);
+  border: 1px solid var(--border); border-radius: 999px; padding: 1px 7px;
+}
+.krc-x {
+  flex: 0 0 auto; width: 28px; height: 28px; border-radius: 8px; cursor: pointer;
+  background: rgba(255, 255, 255, .06); border: 1px solid var(--border); color: var(--muted);
+  font-size: .8rem; line-height: 1;
+}
+.krc-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 2px 16px; margin: 8px 0 4px;
+}
+.krc-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  font-size: .8rem; padding: 3px 0; border-bottom: 1px dashed rgba(255, 255, 255, .06);
+}
+.krc-row span { color: var(--muted); white-space: nowrap; }
+.krc-row b { font-weight: 700; text-align: right; }
+.krc-warn { grid-column: 1 / -1; margin: 4px 0 0; font-size: .72rem; color: #ffd98d; line-height: 1.5; }
+body.red .krc-warn { color: #ffb794; }
+.krc-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.krc-actions .btn { min-height: 38px; }
+.krmap-list { margin-top: 12px; }
+.krl-head { margin: 0 0 6px; font-size: .76rem; color: var(--muted); }
+.krl-head small { color: var(--faint); font-size: .68rem; }
+.krl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; }
+.krl-grid.is-region { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
+.krl-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  min-height: 38px; padding: 6px 9px; border-radius: 10px; cursor: pointer;
+  background: rgba(255, 255, 255, .03); border: 1px solid var(--border);
+  color: var(--text); font-size: .78rem; font-weight: 600; text-align: left;
+}
+.krl-item.is-sel { border-color: rgba(255, 212, 121, .7); background: rgba(255, 212, 121, .08); }
+.krl-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.krl-name em { font-style: normal; font-size: .68rem; color: var(--muted); font-weight: 500; }
+.krl-score { font-weight: 800; font-variant-numeric: tabular-nums; }
+.krl-score.kr-t4 { color: #8ef4d2; }
+.krl-score.kr-t3 { color: #accfff; }
+.krl-score.kr-t2 { color: #ffd98d; }
+.krl-score.kr-t1 { color: #a7b1c2; }
+.krl-score.kr-t0 { color: #5b6474; }
+.krmap-foot { margin: 10px 0 0; font-size: .7rem; line-height: 1.55; color: var(--faint); }
+.krmap-jump {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 34px;
+  padding: 5px 10px; text-decoration: none; color: var(--accent-2);
+  border-color: rgba(126, 224, 192, .4); background: rgba(126, 224, 192, .08);
+}
+.krmap-jump:hover { color: var(--text); border-color: rgba(126, 224, 192, .7); }
+body.red .krmap-jump { color: #ffb08a; border-color: rgba(255, 120, 80, .42); background: rgba(255, 106, 61, .1); }
+@media (max-width: 520px) {
+  .krmap-card { padding: 9px 10px; }
+  .krc-grid { grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+  .krc-row { font-size: .78rem; }
+  .krl-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+}
+
 </style>
 <!-- 홈 화면 설치(PWA) -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -7225,6 +7363,11 @@ html[data-layout="mobile"] .more-menu.is-typing .more-find { padding-bottom: 8px
               <span class="mi-ico" aria-hidden="true">🌌</span>
               <span class="mi-txt"><b>딥스카이 확장 <em id="deepMenuState">ON</em></b><small id="deepMenuNote">확장 성도 11.6만 + 12~15등 2,156만 + Gaia 실시간</small></span>
             </button>
+            <!-- v3.143 — 별자리 문화(서양 IAU ↔ 동양 천상열차) 스위치. 라이브·지도·도감·상세 창과 같은 상태 하나를 씁니다. -->
+            <button type="button" class="more-item" id="cultureMenuBtn" role="menuitem" aria-pressed="false">
+              <span class="mi-ico" aria-hidden="true">🌏</span>
+              <span class="mi-txt"><b>별자리 문화 <em id="cultureMenuState">서양</em></b><small>서양 IAU 88별자리 ↔ 동양 천상열차분야지도 312성좌</small></span>
+            </button>
           </div>
           <div class="more-group" role="group" aria-label="의견 보내기">
             <p class="more-title"><span aria-hidden="true">💬</span> 의견</p>
@@ -7248,7 +7391,7 @@ html[data-layout="mobile"] .more-menu.is-typing .more-find { padding-bottom: 8px
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.142</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.143</p>
         </div>
       </div>
     </div>
@@ -7325,6 +7468,8 @@ html[data-layout="mobile"] .more-menu.is-typing .more-find { padding-bottom: 8px
       </div>
       <div class="control-row control-row-sub">
         <button class="link-btn" id="btnCustom" aria-expanded="false">위경도 직접 입력</button>
+        <!-- v3.143 — 전국 지역별 관측 지수 지도로 바로 (관측지 고르는 자리 옆) -->
+        <a class="mini-btn krmap-jump" id="krMapJump" href="#sites" title="시·도 17곳과 관측 명소 34곳의 오늘 밤 관측 지수를 지도에서 한눈에 보고, 눌러서 관측지를 바꿉니다"><span aria-hidden="true">🗺️</span> 전국 관측 지수 지도</a>
         <span class="coord-note" id="coordNote">37.5665°N · 126.9780°E · Bortle 8</span>
         <span class="region-hint" id="regionHint">시·도 → 시·군·구 순서로 좁혀집니다 · 2026.7 행정구역 기준</span>
         <div class="custom-coords" id="customCoords" hidden>
@@ -8306,6 +8451,28 @@ html[data-layout="mobile"] .more-menu.is-typing .more-find { padding-bottom: 8px
       <p class="section-sub">수도권부터 제주까지 34곳. 하늘의 어둠(Bortle)·해발과 운영시간·요금·예약 방식, 주차·화장실·계절 요령을 공식 페이지로 확인해 정리했습니다. <b>Bortle은 추정값</b>입니다.</p>
     </div>
 
+    <!-- v3.143 — 🗺️ 전국 지역별 관측 지수 지도 (시·도 17 · 관측 명소 34) -->
+    <div class="panel krmap-panel" id="krMapPanel">
+      <div class="panel-head krmap-head">
+        <h2>🗺️ 전국 지역별 관측 지수 지도</h2>
+        <span class="panel-note" id="krMapNote">오늘 밤 · 계산 중…</span>
+      </div>
+      <div class="krmap-tools">
+        <div class="chip-row krmap-layers" id="krMapLayers" role="group" aria-label="지도 층 고르기">
+          <button class="chip is-active" type="button" data-kr-layer="region" aria-pressed="true">시·도 17</button>
+          <button class="chip" type="button" data-kr-layer="site" aria-pressed="false">관측 명소 34</button>
+          <button class="chip" type="button" data-kr-layer="both" aria-pressed="false">함께 보기</button>
+        </div>
+        <div class="krmap-legend" id="krMapLegend" aria-label="관측 지수 색 기준"></div>
+      </div>
+      <div class="krmap-frame">
+        <svg id="krMap" role="group" aria-label="대한민국 시·도별 오늘 밤 관측 지수 지도 — 지역을 누르면 아래에 자세히 나옵니다"></svg>
+      </div>
+      <div class="krmap-card is-hint" id="krMapCard" aria-live="polite"></div>
+      <div class="krmap-list" id="krMapList"></div>
+      <p class="krmap-foot">관측 지수는 <b>달 밝기 · Bortle(광공해) · 그 밤 어두운 시간 · 구름 · 강수</b>를 함께 세는 0~100 점입니다 — 「오늘 밤」·밤하늘 달력·명소 카드와 <b>같은 식</b>입니다. 구름은 Open-Meteo 예보(그 밤 평균)이고, 예보를 받지 못하면 <b>맑은 하늘로 셈한 값</b>이라고 카드에 적습니다. 지도는 좌표로 직접 그려 인터넷이 없어도 열립니다.</p>
+    </div>
+
     <div class="panel bortle-panel is-collapsed" id="bortlePanel">
       <div class="panel-head"><h2><span class="term" data-tip="관측지 하늘의 어두움을 1(가장 어두움)~9(도심)로 나눈 국제적 기준. 낮을수록 은하수와 흐린 은하까지 보입니다.">Bortle 광공해 등급</span>이란</h2><span class="panel-note">1에 가까울수록 어둡습니다</span><button type="button" class="mini-btn bortle-toggle" id="bortleToggle" aria-expanded="false" aria-controls="bortleGrid">등급 표 보기</button></div>
       <div class="bortle-grid" id="bortleGrid"></div>
@@ -8731,6 +8898,11 @@ html[data-layout="mobile"] .more-menu.is-typing .more-find { padding-bottom: 8px
           <a class="mn-row" href="#sites">
             <span class="mn-row-ico" aria-hidden="true">🏕️</span>
             <span class="mn-row-txt"><b>관측 명소 34곳</b><small>광공해 등급 · 공식 사이트 · 예약 안내</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
+          <a class="mn-row" href="#sites">
+            <span class="mn-row-ico" aria-hidden="true">🗺️</span>
+            <span class="mn-row-txt"><b>전국 지역별 관측 지수 지도</b><small>시·도 17 · 명소 34곳을 지도에서 한눈에 · 눌러서 관측지 변경</small></span>
             <span class="mn-row-go" aria-hidden="true">→</span>
           </a>
           <a class="mn-row" href="#plan">
@@ -14804,20 +14976,29 @@ window.Astro = (function () {
 <script>
 /* ===== conart.js ===== */
 /* =========================================================================
-   conart.js — ✨ 별자리 그림(실루엣) 88종 (v3.121)
+   conart.js — ✨ 별자리 그림(실루엣) 88종 (v3.121 · 투영 v3.143)
 
    · 출처: Stellarium 「modern」 skyculture 의 별자리 그림 85종
      (Free Art License 1.3 · hongming/starplot-art 가 PNG 로 배포)
      푸푸스·벨라·뱀자리 3종은 그림이 없어 앱이 별자리 선으로 은은한 실루엣을 대신 그립니다.
    · 그림 파일은 assets/data/conart/{약자}.png (320px, 흰색 + 알파) — 화면에 보일 때만 받습니다.
-   · index.json 의 기준점 3개(픽셀 ↔ HIP의 적경·적위)로 픽셀→하늘 아핀 변환을 풀어,
-     그림 네 모서리를 하늘에 투영한 뒤 캔버스 변환으로 그립니다. 그래서 확대·회전·천정을
-     지나도 그림이 별자리 선과 함께 움직입니다.
+   · index.json 의 기준점 3개(픽셀 ↔ HIP의 적경·적위)로 **구면 접평면(gnomonic)** 변환을
+     풀어, 그림 네 모서리를 하늘에 투영한 뒤 캔버스 변환으로 그립니다.
+
+   ## v3.143 — 북극 근처에서 그림이 찌그러지던 문제
+   v3.121~v3.142 는 기준점 3개의 (적경, 적위)를 **평면 아핀**으로 풀었습니다. 적경은
+   극으로 갈수록 좁아지는데(경선 수렴) 평면 아핀에는 그 규칙이 없어서, 용자리(Dra)·
+   작은곰자리(UMi)·세페우스(Cep)·카시오페이아(Cas)처럼 적위가 높은 별자리는 그림이
+   가로로 늘어나거나 비스듬히 찢어졌습니다(2026-12-12 남현님 제보 — 「비율이 이상해」).
+   이제 기준점을 **3차원 단위벡터**로 바꾸고, 세 벡터의 중심 방향 C 와 그 접평면 기저
+   E(동)·N(북)을 잡아 (픽셀) → (X, Y) 아핀을 풉니다. 픽셀 → 하늘은
+   v = normalize(C + X·E + Y·N) 로 되돌리므로 극점 특이점이 없습니다.
    ========================================================================= */
 (function () {
   'use strict';
   var BASE = 'assets/data/conart/';
   var STORE = 'bw.live.conArt';
+  var D2R = Math.PI / 180, R2D = 180 / Math.PI;
   var S = {
     on: false, index: null, loading: null, imgs: {}, tinted: {},
     onReady: null, missing: 0
@@ -14865,43 +15046,129 @@ window.Astro = (function () {
     return null;
   }
 
-  /* 그림의 픽셀 좌표 → 적경(도)·적위(도) 아핀 변환.
-     기준점 3개로 6개 계수를 최소제곱 없이 정확히 풉니다(3점 = 6방정식, 해 하나). */
+  /* ---------------------------------------------------------- 벡터 도우미 */
+  function vecOf(raDeg, decDeg) {
+    var ra = raDeg * D2R, dec = decDeg * D2R, cd = Math.cos(dec);
+    return [cd * Math.cos(ra), cd * Math.sin(ra), Math.sin(dec)];
+  }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cross(a, b) {
+    return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  }
+  function unit(a) { var l = Math.sqrt(dot(a, a)) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
+  function skyOf(v) {
+    var dec = Math.asin(Math.max(-1, Math.min(1, v[2]))) * R2D;
+    var ra = Math.atan2(v[1], v[0]) * R2D;
+    return { ra: ra < 0 ? ra + 360 : ra, dec: dec };
+  }
+  function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
+
+  /* 그림의 픽셀 좌표 → 적경(도)·적위(도) 변환 (v3.143 · 구면 접평면).
+     · 기준점 3개로 (px, py) → (X, Y) 평면 아핀 6계수를 정확히 풉니다(3점 = 6방정식).
+     · X·Y 는 중심 방향 C 에서 잰 접평면 좌표(= tan(각도))입니다. 극에서도 특이점이 없습니다.
+     · 픽셀 → 하늘은 pixelSky() 로 되돌립니다. */
   function affine(it) {
     if (it._aff !== undefined) return it._aff;
     var a = it.a || [];
     if (a.length < 3) { it._aff = null; return null; }
-    var p0 = a[0], p1 = a[1], p2 = a[2];
-    function solve(v0, v1, v2) {
-      var det = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1]);
-      if (Math.abs(det) < 1e-6) return null;
-      // v = A + B·(x−x0) + C·(y−y0)
-      var B = ((v1 - v0) * (p2[1] - p0[1]) - (v2 - v0) * (p1[1] - p0[1])) / det;
-      var C = ((v2 - v0) * (p1[0] - p0[0]) - (v1 - v0) * (p2[0] - p0[0])) / det;
-      return [v0 - B * p0[0] - C * p0[1], B, C];
+    /* 세 기준점의 3차원 방향 → 중심 C 와 접평면 기저 E(동)·N(북) */
+    var V = [vecOf(a[0][2], a[0][3]), vecOf(a[1][2], a[1][3]), vecOf(a[2][2], a[2][3])];
+    var C = unit([V[0][0] + V[1][0] + V[2][0], V[0][1] + V[1][1] + V[2][1], V[0][2] + V[1][2] + V[2][2]]);
+    /* 기준 방향 — 극에 가까운 그림(작은곰자리)에서도 기저가 무너지지 않게 고릅니다. */
+    var up = Math.abs(C[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1];
+    var E = unit(cross(up, C));
+    var N = cross(C, E);                       // 단위벡터끼리의 외적이라 이미 단위
+    /* 각 기준점의 접평면 좌표 */
+    var P = V.map(function (v) {
+      var d = dot(v, C);
+      if (Math.abs(d) < 1e-6) return null;
+      return [dot(v, E) / d, dot(v, N) / d];
+    });
+    if (!P[0] || !P[1] || !P[2]) { it._aff = null; return null; }
+
+    var p0 = a[0];
+    var det = (a[1][0] - p0[0]) * (a[2][1] - p0[1]) - (a[2][0] - p0[0]) * (a[1][1] - p0[1]);
+    if (Math.abs(det) < 1e-6) { it._aff = null; return null; }
+    function solve(f0, f1, f2) {
+      // f = A + B·(x−x0) + C·(y−y0)
+      var B = ((f1 - f0) * (a[2][1] - p0[1]) - (f2 - f0) * (a[1][1] - p0[1])) / det;
+      var Cc = ((f2 - f0) * (a[1][0] - p0[0]) - (f1 - f0) * (a[2][0] - p0[0])) / det;
+      return [f0, B, Cc];
     }
-    // 적경은 0°/360° 경계에서 이어지도록 기준점을 펴 줍니다.
-    var ra0 = p0[2];
-    function unwrap(r) {
-      while (r - ra0 > 180) r -= 360;
-      while (r - ra0 < -180) r += 360;
-      return r;
-    }
-    var raFit = solve(ra0, unwrap(p1[2]), unwrap(p2[2]));
-    var decFit = solve(p0[3], p1[3], p2[3]);
-    if (!raFit || !decFit) { it._aff = null; return null; }
-    it._aff = { ra: raFit, dec: decFit, ra0: ra0 };
+    it._aff = {
+      C: C, E: E, N: N, px0: p0[0], py0: p0[1],
+      x: solve(P[0][0], P[1][0], P[2][0]),
+      y: solve(P[0][1], P[1][1], P[2][1])
+    };
     return it._aff;
   }
 
-  /* 픽셀 네 모서리 → [{ra,dec}×4] (좌상·우상·우하·좌하) */
+  /** 그림 픽셀 (px, py) → 하늘 {ra, dec} */
+  function pixelSky(it, aff, px, py) {
+    var X = aff.x[0] + aff.x[1] * (px - aff.px0) + aff.x[2] * (py - aff.py0);
+    var Y = aff.y[0] + aff.y[1] * (px - aff.px0) + aff.y[2] * (py - aff.py0);
+    return skyOf(unit([
+      aff.C[0] + X * aff.E[0] + Y * aff.N[0],
+      aff.C[1] + X * aff.E[1] + Y * aff.N[1],
+      aff.C[2] + X * aff.E[2] + Y * aff.N[2]
+    ]));
+  }
+
+  /* 픽셀 네 모서리 → [{ra,dec}×4] (좌상·우상·우하·좌하) — app.js drawConArt 이 씁니다. */
   function corners(it, aff) {
     var w = it.w, h = it.h;
     return [[0, 0], [w, 0], [w, h], [0, h]].map(function (p) {
-      var ra = aff.ra[0] + aff.ra[1] * p[0] + aff.ra[2] * p[1];
-      var dec = aff.dec[0] + aff.dec[1] * p[0] + aff.dec[2] * p[1];
-      return { ra: ((ra % 360) + 360) % 360, dec: Math.max(-90, Math.min(90, dec)) };
+      return pixelSky(it, aff, p[0], p[1]);
     });
+  }
+
+  /* 그림이 하늘에서 차지하는 크기(도) — 넓은 그림(용자리)인지 작은 그림인지 재는 값.
+     캔버스 격자 분할 수를 정하는 데 씁니다. */
+  function spanDeg(it, aff) {
+    var w = it.w, h = it.h;
+    var a = pixelSky(it, aff, 0, 0), b = pixelSky(it, aff, w, h);
+    var v1 = vecOf(a.ra, a.dec), v2 = vecOf(b.ra, b.dec);
+    return Math.max(0, Math.min(180, Math.acos(clamp(dot(v1, v2), -1, 1)) * R2D));
+  }
+
+  /* 검증용 — 기준점 3개가 (픽셀→하늘→픽셀) 왕복에서 얼마나 어긋나는지,
+     그림의 가로·세로 배율이 서로 같은지(찌그러짐) 잽니다. */
+  function check(abbr) {
+    var it = S.index && S.index.items && S.index.items[abbr];
+    if (!it) return null;
+    var aff = affine(it);
+    if (!aff) return null;
+    /* 왕복 오차(픽셀) */
+    var back = (it.a || []).map(function (p) {
+      var s = pixelSky(it, aff, p[0], p[1]);
+      var v = vecOf(s.ra, s.dec);
+      var d = dot(v, aff.C);
+      var X = dot(v, aff.E) / d, Y = dot(v, aff.N) / d;
+      /* 역아핀 — 2×2 행렬 풀이 */
+      var m = [[aff.x[1], aff.x[2]], [aff.y[1], aff.y[2]]];
+      var det = m[0][0] * m[1][1] - m[0][1] * m[1][0];
+      var dx = X - aff.x[0], dy = Y - aff.y[0];
+      var px = (dx * m[1][1] - dy * m[0][1]) / det + aff.px0;
+      var py = (m[0][0] * dy - m[1][0] * dx) / det + aff.py0;
+      return Math.hypot(px - p[0], py - p[1]);
+    });
+    /* 가로·세로 배율 — 접평면 좌표계에서 1픽셀이 하늘에서 갖는 크기(도).
+       두 값이 다르면 그림이 한쪽으로 늘어나 보입니다. */
+    var c = [it.w / 2, it.h / 2];
+    var s0 = pixelSky(it, aff, c[0], c[1]);
+    var su = pixelSky(it, aff, c[0] + 20, c[1]);
+    var sv = pixelSky(it, aff, c[0], c[1] + 20);
+    var v0 = vecOf(s0.ra, s0.dec), vu = vecOf(su.ra, su.dec), vv = vecOf(sv.ra, sv.dec);
+    var angU = Math.acos(clamp(dot(v0, vu), -1, 1)) * R2D / 20;
+    var angV = Math.acos(clamp(dot(v0, vv), -1, 1)) * R2D / 20;
+    return {
+      anchorErrPx: back.map(function (x) { return Math.round(x * 1000) / 1000; }),
+      degPerPxU: Math.round(angU * 10000) / 10000,
+      degPerPxV: Math.round(angV * 10000) / 10000,
+      ratio: angV ? Math.round((angU / angV) * 10000) / 10000 : null,
+      span: Math.round(spanDeg(it, aff) * 10) / 10,
+      pole: Math.round(Math.asin(clamp(aff.C[2], -1, 1)) * R2D * 10) / 10
+    };
   }
 
   /* 캔버스에 색을 입힌 사본 — 레드라이트에서는 따뜻한 붉은색으로. 한 번만 만듭니다. */
@@ -14937,6 +15204,9 @@ window.Astro = (function () {
     image: img,
     affine: affine,
     corners: corners,
+    pixelSky: pixelSky,
+    spanDeg: spanDeg,
+    check: check,
     tinted: tinted,
     /* 그릴 수 있는 별자리 목록 — index 로드 뒤에만. */
     ready: function () { return !!S.index; }
@@ -25058,6 +25328,7 @@ window.SkyHist = (function () {
 
     // 라벨 충돌 방지용
     const labelBoxes = [];
+    live.labelBoxes = labelBoxes;   // v3.143 — 검증용(이번 프레임에 실제로 쓴 이름표 상자)
     live.__chipBoxes = null;   /* 검증용 — 이번 프레임에 피한 HUD 칩 사각형 */
     /* v3.126 — 상단 HUD 칩 줄(방위·고도·센서·확장)의 실제 사각형을 재 둡니다.
        v3.125 에 남긴 후보: 데스크톱 167°/53° 에서 「미라크…」가 「고도」 칩 아래에 깔렸습니다.
@@ -25088,6 +25359,23 @@ window.SkyHist = (function () {
         }
       }
       live.__chipBoxes = chipBoxes;
+      /* v3.143 — 이름표 금지 띠.
+         제보(IMG_2923·IMG_2928 — 「위쪽에 글씨가 겹쳐」): 칩 상자 하나하나는 피했지만
+         칩과 칩 **사이의 좁은 틈**, 칩 줄 아래 여백으로 별·별자리 이름이 비집고 들어와
+         상단 HUD 와 겹쳐 보였습니다. 그래서 상단은 칩 하나하나가 아니라 **HUD 띠 전체**를,
+         아래는 ⚙ 조작 줄(도크) 위쪽을 막습니다. 측정값이 0 이면(첫 프레임·숨김) 안전한
+         기본값을 씁니다 — 아이폰 상태바 여백 + 칩 두 줄이면 96px 안팎입니다. */
+      let bandTop = Math.max(live.hudBottom || 0, 88);
+      for (let i = 0; i < chipBoxes.length; i++) bandTop = Math.max(bandTop, chipBoxes[i].y + chipBoxes[i].h);
+      bandTop += 4;
+      let bandBottom = H - 56;
+      const quick = document.querySelector('#liveStage .live-quick');
+      if (quick) {
+        const qr = quick.getBoundingClientRect();
+        if (qr.height > 4 && qr.bottom > 0) bandBottom = Math.min(bandBottom, qr.top - c.top - 4);
+      }
+      live.__guard = { top: Math.round(bandTop), bottom: Math.round(bandBottom) };
+      live.chipsBelow = 0;
     })();
     function drawLabel(text, x, y, color, font, align, allowUnder) {
       const f = font || '600 11px system-ui, sans-serif';
@@ -25105,6 +25393,12 @@ window.SkyHist = (function () {
       if (tx + w > W - 62 && ty > H * 0.26 && ty < H * 0.94) return false;
       if (ty > H - 58) return false;
       const bx = align === 'center' ? { x: tx - w / 2, y: ty - 9, w: w, h: 13 } : { x: tx, y: ty - 9, w: w, h: 13 };
+      /* v3.143 — 상단 HUD 띠·아래 도크 띠에는 이름표를 놓지 않습니다(칩과 겹쳐 읽을 수 없음). */
+      const guard = live.__guard;
+      if (guard) {
+        if (bx.y < guard.top) { live.guardTopSkip = (live.guardTopSkip || 0) + 1; return false; }
+        if (bx.y + bx.h > guard.bottom) { live.guardBottomSkip = (live.guardBottomSkip || 0) + 1; return false; }
+      }
       if (cardBox && bx.x < cardBox.x + cardBox.w && bx.x + bx.w > cardBox.x &&
         bx.y < cardBox.y + cardBox.h && bx.y + bx.h > cardBox.y) return false;
       /* v3.126 — 상단 HUD 칩 뒤에 깔리는 이름표는 그리지 않습니다(읽을 수 없고 지저분합니다) */
@@ -25124,8 +25418,10 @@ window.SkyHist = (function () {
            같은 줄(세로 중심 차 6px 이내)일 때만 좌우 3px 여유를 두고 겹침을 봅니다 —
            위아래로 나뉜 이름표는 지금처럼 그대로 둡니다. */
         const mx = Math.abs((bx.y + bx.h / 2) - (b.y + b.h / 2)) < 6 ? 3 : 0;
+        /* v3.143 — 세로로 붙는 이름표(「라라와그」 위에 「전갈자리」)가 한 덩어리로 읽히던 것.
+           위·아래로 나뉜 이름표에도 2px 여유를 둡니다. */
         if (bx.x - mx < b.x + b.w && bx.x + bx.w + mx > b.x &&
-          bx.y < b.y + b.h && bx.y + bx.h > b.y) return false;
+          bx.y - 2 < b.y + b.h && bx.y + bx.h + 2 > b.y) return false;
       }
       labelBoxes.push(bx);
       /* v3.118 — 은하수·별이 빽빽한 곳에서도 이름이 묻히지 않게 이름표 뒤에 옅은 판을 깝니다.
@@ -25299,6 +25595,20 @@ window.SkyHist = (function () {
       if (artFade <= 0.02) return;
       const color = isRed() ? '#ff9a74' : '#cfe0ff';
       let pending = 0;                 // v3.122 — 아직 받는 중인 그림 수
+      /* v3.143 — 시선 정중앙 방향(단위벡터). 별자리 중심과의 **각거리**로 은은하게
+         페이드 인·아웃합니다(남현님 「각도에 따른 은은한 페이드 인 페이드 아웃」).
+           ang ≤ fov×0.28          → 1.0  (중앙 — 또렷하게)
+           fov×0.28 ~ fov×0.58     → smoothstep 으로 0까지
+           fov×0.58 초과           → 0    (화면 가장자리 — 그리지 않음)
+         예전에는 화면에 걸치기만 하면 최소 0.35 투명도로 전부 그려서, 넓은 시야에서
+         용·작은곰·세페우스·카시오페이아·헤르쿨레스가 한꺼번에 겹쳤습니다. */
+      const altR = live.alt * RAD, azR = live.az * RAD;
+      const fwd = [Math.cos(altR) * Math.sin(azR), Math.cos(altR) * Math.cos(azR), Math.sin(altR)];
+      const fInner = Math.max(6, fovDeg * 0.28);
+      const fOuter = Math.max(fInner + 1, fovDeg * 0.58);
+      function smoothstep(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+      /* 검증용 — 이번 프레임에 그린 별자리 그림의 각거리·투명도·격자 수 */
+      live.artInfo = [];
       D.constellations.forEach(function (con) {
         const it = ConArt.item(con.abbr);
         if (!it) return;
@@ -25306,31 +25616,124 @@ window.SkyHist = (function () {
         if (!image) { pending += 1; return; }
         const aff = ConArt.affine(it);
         if (!aff) return;
-        const cs = ConArt.corners(it, aff);
-        const q = [];
-        let behind = false;
-        for (let k = 0; k < 4; k++) {
-          const hv = horOfRaDec(cs[k].ra, cs[k].dec, HF);
-          const p = projectVec(hv.e, hv.n, hv.u, Math.max(W, H));
-          if (!p) { behind = true; break; }
-          q.push(p);
-        }
-        if (behind) return;
-        /* 네 모서리 중 셋으로 캔버스 아핀 변환을 만듭니다(좌상 → 우상 → 좌하). */
+
+        /* ── ① 각거리 페이드 ──────────────────────────────────────────── */
+        const hv0 = horOfRaDec(con.raH * 15, con.decD, HF);
+        const ang = Math.acos(clamp(hv0.e * fwd[0] + hv0.n * fwd[1] + hv0.u * fwd[2], -1, 1)) / RAD;
+        let fade = ang <= fInner ? 1 : (ang >= fOuter ? 0 : 1 - smoothstep((ang - fInner) / (fOuter - fInner)));
+        if (fade <= 0.01) return;
+
+        /* ── ② 픽셀 → 화면 점 (구면 접평면 역변환) ───────────────────── */
         const w = it.w || image.naturalWidth, h = it.h || image.naturalHeight;
-        const ax = (q[1].x - q[0].x) / w, ay = (q[1].y - q[0].y) / w;
-        const bx = (q[3].x - q[0].x) / h, by = (q[3].y - q[0].y) / h;
-        const area = Math.abs(ax * by - ay * bx) * w * h;
-        if (!(area > 400) || area > W * H * 26) return;   // 너무 작거나(점) 화면을 덮을 만큼 큰 그림은 건너뜀
-        const center = { x: (q[0].x + q[2].x) / 2, y: (q[0].y + q[2].y) / 2 };
-        const edge = clamp(Math.min(W, H) * 0.62 / Math.max(1, Math.hypot(center.x - cx, center.y - cy)), 0.35, 1);
-        ctx.save();
-        ctx.setTransform(live.dpr * ax, live.dpr * ay, live.dpr * bx, live.dpr * by, live.dpr * q[0].x, live.dpr * q[0].y);
-        ctx.globalAlpha = 0.19 * artFade * edge;
-        ctx.drawImage(ConArt.tinted(con.abbr, image, color), 0, 0, w, h);
-        ctx.restore();
-        ctx.setTransform(live.dpr, 0, 0, live.dpr, 0, 0);
+        function scr(px, py) {
+          const sk = ConArt.pixelSky(it, aff, px, py);
+          const hv = horOfRaDec(sk.ra, sk.dec, HF);
+          return projectVec(hv.e, hv.n, hv.u, Math.max(W, H));
+        }
+        const q0 = scr(0, 0), q1 = scr(w, 0), q2 = scr(w, h), q3 = scr(0, h);
+        if (!q0 || !q1 || !q2 || !q3) {
+          /* v3.143 — 큰 별자리(용자리 50°)는 넓은 시야에서 네 모서리 중 하나가 카메라 뒤로
+             넘어갑니다. 예전에는 그림을 통째로 건너뛰어, 용자리를 정면에 두고도 그림이
+             사라졌습니다. 이제 **칸 단위로** 앞쪽 칸만 그립니다(아래 pts 계산에서 null 칸 제외). */
+        }
+
+        /* ── ③ 그림이 화면에서 차지하는 크기·찌그러짐 재기 ───────────────
+           넓은 그림(용자리 등)은 사각형 한 장으로 그리면 입체투영 곡률 때문에
+           가장자리가 휘고 비율이 어긋납니다. 네 모서리와 가운데의 실제 위치가
+           평면 보간과 얼마나 벌어지는지(sag)로 격자 수를 정합니다. */
+        const mid = function (a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+        const sagOf = function (c, px, py) {
+          const p = scr(px, py);
+          if (!p || !c) return 999;
+          return Math.hypot(p.x - c.x, p.y - c.y);
+        };
+        let sag = 999;
+        if (q0 && q1 && q2 && q3) {
+          sag = Math.max(
+            sagOf(mid(q0, q2), w / 2, h / 2),
+            sagOf(mid(q0, q1), w / 2, 0),
+            sagOf(mid(q3, q2), w / 2, h),
+            sagOf(mid(q0, q3), 0, h / 2),
+            sagOf(mid(q1, q2), w, h / 2));
+        }
+        const span = (q0 && q1 && q3)
+          ? Math.max(Math.hypot(q0.x - q1.x, q0.y - q1.y), Math.hypot(q0.x - q3.x, q0.y - q3.y))
+          : Math.max(W, H);
+        let N = 1;
+        if (sag > 7 && span > 40) N = 3;
+        else if (sag > 2 && span > 24) N = 2;
+        if (!isFinite(span) || !isFinite(sag)) { span = Math.max(W, H); sag = 8; N = 3; }
+        if (N === 1 && (!q0 || !q1 || !q3)) { span = Math.max(W, H); sag = 8; N = 3; }   // 모서리가 뒤 → 칸 단위로
+
+        /* ── ④ 그리기 — 격자 칸마다 삼각형 두 개(클립 + 아핀) ─────────── */
+        if (N === 1) {
+          const area = Math.abs((q1.x - q0.x) * (q3.y - q0.y) - (q1.y - q0.y) * (q3.x - q0.x));
+          if (!(area > 400) || area > W * H * 26) return;   // 너무 작거나(점) 화면을 덮을 만큼 큰 그림은 건너뜀
+        }
+        const edgeFade = 1;                               // 각거리 페이드가 그 역할을 합니다
+        /* v3.143 — 중앙(fade=1)의 실루엣이 또렷하게 보이도록 0.26. 예전 값(0.19×0.35~1)과
+           비슷한 밝기이면서, 가장자리는 페이드가 0으로 만들어 겹침이 사라집니다. */
+        const alpha = 0.26 * artFade * fade * edgeFade;
+        const img = ConArt.tinted(con.abbr, image, color);
+        const pts = [];
+        for (let j = 0; j <= N; j++) {
+          const row = [];
+          for (let i = 0; i <= N; i++) row.push(scr(w * i / N, h * j / N));
+          pts.push(row);
+        }
+        /* 이미지 픽셀 (u,v) → 화면 (x,y) 아핀 — **삼각형** 단위로 풉니다.
+           v3.143 — 삼각형은 세 꼭짓점을 정확히 지나므로, 이웃 삼각형과 맞닿은 변의
+           그림 내용이 어긋나지 않습니다(사각형 한 장으로 그리면 변에서 최대 sag 만큼
+           어긋나 이음매가 보입니다). 격자는 그림이 화면에서 클 때만 씁니다. */
+        function tri(s0, s1, s2, p0, p1, p2) {
+          const det = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1]);
+          if (Math.abs(det) < 1e-6) return false;
+          const b = ((s1.x - s0.x) * (p2[1] - p0[1]) - (s2.x - s0.x) * (p1[1] - p0[1])) / det;
+          const c = ((s2.x - s0.x) * (p1[0] - p0[0]) - (s1.x - s0.x) * (p2[0] - p0[0])) / det;
+          const e = ((s1.y - s0.y) * (p2[1] - p0[1]) - (s2.y - s0.y) * (p1[1] - p0[1])) / det;
+          const f = ((s2.y - s0.y) * (p1[0] - p0[0]) - (s1.y - s0.y) * (p2[0] - p0[0])) / det;
+          ctx.save();
+          /* ⚠ 순서가 중요합니다 — 변환을 **먼저** 놓고, 그림 픽셀 좌표로 클립을 만듭니다.
+             (클립을 먼저 만들고 setTransform 을 하면 이 크로미움 계열에서 아무것도
+              그려지지 않았습니다 — 2026-12-12 실측: clip→setTransform 은 0px,
+              setTransform→clip 은 정상. 아이폰 사파리에서도 같은 순서가 안전합니다.) */
+          ctx.setTransform(live.dpr * b, live.dpr * c, live.dpr * e, live.dpr * f,
+            live.dpr * (s0.x - b * p0[0] - c * p0[1]), live.dpr * (s0.y - e * p0[0] - f * p0[1]));
+          ctx.beginPath();
+          ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.closePath();
+          ctx.clip();
+          /* 이전 겹에서 남은 합성 모드(lighter 등)에 영향받지 않게 명시합니다. */
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(img, 0, 0, w, h);
+          ctx.restore();
+          ctx.setTransform(live.dpr, 0, 0, live.dpr, 0, 0);
+          return true;
+        }
+        const PX = function (i, j) { return [w * i / N, h * j / N]; };
+        let drew = 0;
+        if (N === 1) {
+          if (!q0 || !q1 || !q2 || !q3) return;
+          tri(q0, q1, q2, PX(0, 0), PX(1, 0), PX(1, 1));
+          tri(q0, q2, q3, PX(0, 0), PX(1, 1), PX(0, 1));
+          drew = 1;
+        } else {
+          for (let j = 0; j < N; j++) {
+            for (let i = 0; i < N; i++) {
+              const s00 = pts[j][i], s10 = pts[j][i + 1], s11 = pts[j + 1][i + 1], s01 = pts[j + 1][i];
+              if (!s00 || !s10 || !s11 || !s01) continue;   // 카메라 뒤로 넘어간 칸은 건너뜀
+              const p00 = PX(i, j), p10 = PX(i + 1, j), p11 = PX(i + 1, j + 1), p01 = PX(i, j + 1);
+              tri(s00, s10, s11, p00, p10, p11);
+              tri(s00, s11, s01, p00, p11, p01);
+              drew += 1;
+            }
+          }
+          if (!drew) return;
+        }
         live.artDrawn += 1;
+        live.artInfo.push({ abbr: con.abbr, ang: Math.round(ang * 10) / 10, fade: Math.round(fade * 100) / 100,
+          alpha: Math.round(alpha * 1000) / 1000, grid: N, sag: Math.round(sag * 10) / 10,
+          span: Math.round(span) });
       });
       /* v3.122 — 그림 파일이 늦게 도착하거나 첫 프레임에 하나도 못 그렸으면 몇 번 더 그립니다.
          (네트워크가 느린 순간에 그림이 통째로 안 뜨던 문제) */
@@ -26468,7 +26871,7 @@ window.SkyHist = (function () {
         응답(401/403·session_not_found·invalid jwt)은 「메일 다시 받기」 버튼과 함께 안내합니다.
      ② #access_token 복구 경로에서 이메일이 「로그인됩니다.mangoyellow12@naver.com」처럼
         앞 문장에 붙던 것 → 이메일 자리를 늘 다음 줄 굵은 글씨로 두고, 값이 없으면 hidden. */
-  const APP_PATCH = '52';
+  const APP_PATCH = '53';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -28498,6 +28901,22 @@ window.SkyHist = (function () {
     /* -- 검증용 — v3.93: 이번 프레임에 캔버스에 **실제로 쓴** 별자리 이름(약자·이름·좌표·rank).
        화면 밖·겹침으로 건너뛴 이름은 들어가지 않습니다. */
     conLabels: function () { return (live.conLabels || []).map(function (o) { return { abbr: o.abbr, name: o.name, x: o.x, y: o.y, rank: o.rank }; }); },
+    /* v3.143 — 이름표 금지 띠와 이번 프레임에 실제로 쓴 이름표 상자(검증용).
+       상단 HUD 띠(top)보다 위, 아래 도크 띠(bottom)보다 아래에는 이름표가 없어야 합니다. */
+    labelGuard: function () {
+      return {
+        top: live.__guard ? live.__guard.top : 0,
+        bottom: live.__guard ? live.__guard.bottom : 0,
+        skippedTop: live.guardTopSkip || 0,
+        skippedBottom: live.guardBottomSkip || 0,
+        boxes: (live.labelBoxes || []).map(function (b) {
+          return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h) };
+        }),
+        stars: (live.starLabels || []).map(function (o) { return { name: o.name, x: Math.round(o.x), y: Math.round(o.y) }; }),
+        dso: (live.dsoLabels || []).map(function (o) { return { name: o.name, x: Math.round(o.x), y: Math.round(o.y) }; }),
+        art: (live.artInfo || []).slice()
+      };
+    },
     /* v3.142 — 라이브 하늘의 별자리 문화 상태(검증용): 동양 모드인지, 이번 프레임에 그린
        동양 성좌 수, 화면에 실제로 쓴 동양 성좌 이름. */
     east: function () {
@@ -30860,6 +31279,8 @@ window.SkyHist = (function () {
     renderCatalog(c);
     if (state.siteSortNear || state.siteSortWx) renderSites();
     ensureSiteWx();
+    /* v3.143 — 날짜·관측지를 바꾸면 지도 점수도 따라갑니다(지도가 보일 때만 계산). */
+    if (window.KrMap) { try { KrMap.ensure(); } catch (e1) { } }
     calcDeclination();
     $('#coordNote').textContent = nf(state.site.lat, 4) + '°N · ' + nf(state.site.lon, 4) + '°E · Bortle ' + (state.site.bortle || '?');
     $('#latInput').value = state.site.lat;
@@ -31873,7 +32294,8 @@ window.SkyHist = (function () {
         : '✨ 별자리 88 <span class="cat-tab-num">IAU 전체</span>';
     }
     /* v3.142 — 라이브 뷰(⚙ 조작)와 전천 지도(#skymap)의 문화 전환도 같은 상태 하나를 씁니다. */
-    [['#liveCultureBtn', '#liveCultureState'], ['#skyCultureBtn', '#skyCultureState']].forEach(function (sel) {
+    [['#liveCultureBtn', '#liveCultureState'], ['#skyCultureBtn', '#skyCultureState'],
+      ['#cultureMenuBtn', '#cultureMenuState']].forEach(function (sel) {
       const b = $(sel[0]);
       if (b) {
         b.setAttribute('aria-pressed', String(on));
@@ -31990,7 +32412,8 @@ window.SkyHist = (function () {
   /* v3.142 — 라이브 뷰(⚙ 조작)와 전천 지도(#skymap)의 문화 전환 버튼.
      상태는 도감·상세 창과 같은 Eastern(localStorage bw.culture.v1) 하나입니다. */
   function wireCultureButtons() {
-    ['#liveCultureBtn', '#skyCultureBtn'].forEach(function (sel) {
+    /* v3.143 — ☰ 더보기(#cultureMenuBtn)도 같은 스위치에 넣습니다 — 딥스카이 확장 스위치처럼. */
+    ['#liveCultureBtn', '#skyCultureBtn', '#cultureMenuBtn'].forEach(function (sel) {
       const b = $(sel);
       if (!b || b.dataset.wired) return;
       b.dataset.wired = '1';
@@ -32002,6 +32425,11 @@ window.SkyHist = (function () {
         }
         const on = Eastern.toggle();
         cultureApply();
+        /* 더보기 메뉴 안에서 눌렀으면 메뉴를 닫아, 바뀐 하늘·도감이 바로 보이게 */
+        if (sel === '#cultureMenuBtn') {
+          const menu = $('#moreMenu'), mb = $('#btnMore');
+          if (menu && !menu.hidden) { menu.hidden = true; if (mb) mb.setAttribute('aria-expanded', 'false'); }
+        }
         toast(on
           ? '🌏 동양 별자리 — 천상열차분야지도 삼원·28수 312성좌를 그립니다.'
           : '✨ 서양 별자리 — IAU 88별자리로 돌아왔습니다.');
@@ -32423,10 +32851,17 @@ window.SkyHist = (function () {
     initBortlePanel();
     calcDeclination();
     renderSites();
+    /* v3.143 — 🗺️ 전국 지역별 관측 지수 지도(#sites 맨 위). 지도 뼈대는 여기서 그리고,
+       점수·예보는 화면이 보일 때 채웁니다(첫 화면에서 51곳 예보를 미리 받지 않게). */
+    if (window.KrMap) { try { KrMap.init(); } catch (e1) { } }
     /* v3.128 — 관측 명소 화면을 열 때 그 밤의 구름 예보를 받아옵니다(첫 화면에서는
        명소가 보이지 않으므로 미리 받지 않습니다 — 호출 한도를 아깨기). */
     document.addEventListener('parallax:view', function (e) {
-      if (e && e.detail && e.detail.name === 'sites') { ensureSiteWx(); renderSites(); }
+      if (e && e.detail && e.detail.name === 'sites') {
+        ensureSiteWx(); renderSites();
+        /* v3.143 — 전국 관측 지수 지도도 명소 화면을 열 때 그 밤 예보를 받습니다. */
+        if (window.KrMap) { try { KrMap.ensure(); } catch (e1) { } }
+      }
       /* v3.134 — 달력 화면을 열 때도 칸을 다시 그립니다(관측지·예보가 바뀌었을 수 있음). */
       if (e && e.detail && e.detail.name === 'calendar') renderSkyCal();
     });
@@ -32576,6 +33011,14 @@ window.SkyHist = (function () {
       return nightScoreAt(state.site.lat, state.site.lon, state.site.bortle, dstr);
     },
     nightScoreAt: function (lat, lon, bortle, dstr) { return nightScoreAt(lat, lon, bortle, dstr); },
+    /* v3.143 — 🗺️ 전국 지도가 「이 지역으로 관측지 변경」을 누를 때 부릅니다.
+       applySite() 하나를 거치므로 「오늘 밤」·전천 지도·라이브·달력이 그 지역으로 함께 바뀝니다. */
+    setSite: function (site, note) {
+      if (!site || !isFinite(site.lat) || !isFinite(site.lon)) return false;
+      applySite({ name: site.name || '사용자 지정', lat: Number(site.lat), lon: Number(site.lon),
+        bortle: Number(site.bortle) || 6 }, note || null);
+      return true;
+    },
     /* v3.138 — 시각별 관측 지수(18~30시 13칸). 「시간별 구름양」차트가 쓰는 값 그대로입니다.
        · hourly() : 지금 고른 관측지·날짜의 13칸
        · hourScoreAt(lat, lon, bortle, 날짜, 시각) : 어느 관측지든 한 시각(0~23시, 0~06시는 그 밤 새벽) */
@@ -32636,6 +33079,552 @@ window.SkyHist = (function () {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
+})();
+
+</script>
+<script>
+/* ===== kr-map-data.js ===== */
+/* 자동 생성 — tools/gen_kr_map.py (직접 고치지 마세요)
+   전국 관측 지수 지도(v3.143)의 시·도 윤곽. 좌표는 (경도, 위도) 도 단위이고,
+   화면에서 메르카토르로 투영합니다 — 바깥 지도 타일을 쓰지 않습니다.
+   출처: 통계청 2013 시·도 경계(단순화 공개본) · 울릉도 포함 · 독도는 점으로 따로. */
+window.KR_MAP = {"provinces":[{"code":"39","name":"제주특별자치도","short":"제주","polys":[[[126.78,33.56],[126.83,33.56],[126.83,33.54],[126.86,33.52],[126.9,33.52],[126.92,33.5],[126.91,33.47],[126.94,33.46],[126.91,33.39],[126.85,33.32],[126.78,33.3],[126.75,33.27],[126.66,33.27],[126.6,33.23],[126.32,33.23],[126.27,33.19],[126.16,33.29],[126.17,33.34],[126.31,33.46],[126.5,33.52],[126.52,33.51],[126.54,33.53],[126.58,33.52],[126.65,33.55],[126.78,33.56]]]},{"code":"38","name":"경상남도","short":"경남","polys":[[[128.49,34.81],[128.5,34.78],[128.51,34.76],[128.49,34.75],[128.47,34.76],[128.48,34.77],[128.46,34.78],[128.49,34.81]],[[128.24,34.84],[128.27,34.82],[128.25,34.8],[128.22,34.8],[128.2,34.82],[128.22,34.84],[128.24,34.84]],[[128.04,34.92],[128.07,34.87],[128.07,34.83],[127.97,34.84],[127.96,34.87],[128.01,34.92],[128.04,34.92]],[[127.9,34.94],[127.92,34.94],[127.93,34.91],[127.9,34.87],[127.96,34.8],[127.99,34.83],[128.06,34.82],[128.06,34.74],[127.96,34.71],[127.95,34.77],[127.91,34.76],[127.91,34.73],[127.89,34.72],[127.84,34.75],[127.85,34.77],[127.81,34.85],[127.87,34.94],[127.9,34.94]],[[128.68,35.04],[128.72,35.02],[128.7,34.98],[128.73,34.91],[128.7,34.89],[128.72,34.87],[128.74,34.89],[128.75,34.86],[128.7,34.84],[128.74,34.79],[128.68,34.81],[128.68,34.78],[128.64,34.76],[128.69,34.73],[128.63,34.73],[128.64,34.72],[128.61,34.7],[128.58,34.71],[128.61,34.73],[128.54,34.79],[128.59,34.8],[128.58,34.85],[128.52,34.81],[128.47,34.87],[128.53,34.92],[128.61,34.9],[128.59,34.94],[128.65,34.96],[128.65,34.98],[128.62,34.98],[128.63,35.01],[128.65,35.02],[128.66,34.98],[128.68,35.04]],[[128.37,35.61],[128.38,35.6],[128.45,35.64],[128.49,35.63],[128.53,35.68],[128.54,35.62],[128.59,35.58],[128.69,35.59],[128.79,35.56],[128.8,35.59],[128.86,35.59],[128.87,35.62],[128.94,35.63],[128.98,35.6],[129.01,35.62],[129.03,35.6],[129.02,35.58],[128.97,35.56],[129.0,35.53],[129.11,35.49],[129.16,35.43],[129.2,35.44],[129.22,35.41],[129.2,35.36],[129.15,35.36],[129.08,35.29],[129.01,35.27],[129.0,35.23],[128.89,35.21],[128.87,35.2],[128.87,35.16],[128.8,35.15],[128.84,35.1],[128.71,35.1],[128.69,35.15],[128.67,35.13],[128.64,35.15],[128.62,35.14],[128.59,35.21],[128.57,35.18],[128.64,35.06],[128.58,35.05],[128.54,35.11],[128.52,35.09],[128.47,35.09],[128.43,35.05],[128.38,35.05],[128.39,35.03],[128.45,35.05],[128.45,35.07],[128.49,35.06],[128.47,35.04],[128.51,35.01],[128.47,34.98],[128.44,34.99],[128.42,34.89],[128.43,34.87],[128.45,34.91],[128.47,34.88],[128.43,34.83],[128.43,34.76],[128.41,34.76],[128.38,34.81],[128.34,34.83],[128.36,34.84],[128.38,34.82],[128.38,34.85],[128.4,34.86],[128.3,34.9],[128.36,34.91],[128.34,34.94],[128.3,34.93],[128.29,34.9],[128.24,34.94],[128.2,34.93],[128.2,34.89],[128.12,34.9],[128.03,34.95],[128.05,34.98],[128.03,35.03],[128.01,35.02],[128.02,34.99],[127.99,34.99],[127.98,34.97],[127.95,34.97],[127.93,35.01],[127.91,34.96],[127.88,34.94],[127.79,34.94],[127.77,34.97],[127.79,35.01],[127.77,35.05],[127.7,35.1],[127.7,35.13],[127.62,35.18],[127.62,35.23],[127.58,35.31],[127.62,35.33],[127.61,35.36],[127.66,35.41],[127.67,35.45],[127.64,35.46],[127.65,35.48],[127.63,35.53],[127.59,35.55],[127.63,35.62],[127.62,35.64],[127.66,35.71],[127.66,35.76],[127.72,35.79],[127.75,35.84],[127.84,35.86],[127.85,35.89],[127.89,35.91],[127.9,35.88],[127.93,35.88],[127.93,35.85],[127.95,35.86],[127.99,35.85],[128.0,35.83],[128.07,35.84],[128.13,35.82],[128.12,35.8],[128.19,35.75],[128.2,35.72],[128.2,35.68],[128.17,35.67],[128.17,35.65],[128.36,35.64],[128.37,35.61]]]},{"code":"37","name":"경상북도","short":"경북","polys":[[[129.45,35.65],[129.36,35.68],[129.31,35.65],[129.26,35.65],[129.26,35.7],[129.15,35.72],[129.07,35.68],[129.08,35.64],[129.05,35.65],[128.98,35.6],[128.91,35.63],[128.87,35.62],[128.86,35.59],[128.8,35.59],[128.79,35.56],[128.69,35.59],[128.59,35.58],[128.54,35.62],[128.53,35.68],[128.55,35.72],[128.58,35.74],[128.62,35.73],[128.61,35.72],[128.63,35.7],[128.69,35.72],[128.7,35.75],[128.68,35.79],[128.72,35.8],[128.71,35.82],[128.77,35.88],[128.74,35.93],[128.75,35.97],[128.73,36.0],[128.69,36.01],[128.53,35.97],[128.53,35.91],[128.49,35.89],[128.47,35.9],[128.48,35.93],[128.42,35.92],[128.39,35.85],[128.43,35.85],[128.48,35.82],[128.42,35.81],[128.39,35.76],[128.39,35.74],[128.44,35.7],[128.35,35.7],[128.38,35.65],[128.41,35.64],[128.39,35.61],[128.37,35.61],[128.36,35.64],[128.31,35.65],[128.17,35.65],[128.17,35.67],[128.2,35.68],[128.2,35.72],[128.19,35.75],[128.12,35.8],[128.13,35.82],[128.07,35.84],[128.0,35.83],[127.99,35.85],[127.95,35.86],[127.93,35.85],[127.93,35.88],[127.89,35.89],[127.88,35.92],[127.91,35.94],[127.88,36.02],[127.96,36.07],[127.97,36.12],[128.0,36.15],[127.98,36.19],[128.02,36.21],[128.04,36.19],[128.05,36.21],[128.03,36.24],[128.05,36.25],[128.01,36.27],[127.95,36.25],[127.93,36.28],[127.89,36.29],[127.88,36.27],[127.85,36.27],[127.85,36.33],[127.89,36.35],[127.88,36.48],[127.91,36.5],[127.86,36.57],[127.8,36.59],[127.85,36.61],[127.85,36.63],[127.88,36.65],[127.89,36.63],[127.93,36.62],[127.94,36.65],[127.89,36.69],[127.93,36.69],[127.96,36.73],[128.07,36.7],[128.07,36.72],[128.03,36.74],[128.06,36.81],[128.11,36.8],[128.11,36.82],[128.14,36.83],[128.22,36.81],[128.22,36.85],[128.24,36.84],[128.24,36.87],[128.32,36.81],[128.42,36.81],[128.45,36.85],[128.43,36.87],[128.44,36.93],[128.55,36.99],[128.59,37.04],[128.63,37.04],[128.65,37.06],[128.76,37.03],[128.75,37.05],[128.79,37.08],[128.83,37.08],[128.85,37.05],[128.9,37.04],[128.92,37.09],[129.07,37.06],[129.1,37.1],[129.2,37.04],[129.23,37.04],[129.23,37.07],[129.27,37.11],[129.37,37.14],[129.38,37.1],[129.43,37.06],[129.41,37.02],[129.42,36.89],[129.48,36.77],[129.48,36.7],[129.41,36.62],[129.45,36.5],[129.43,36.4],[129.38,36.33],[129.39,36.21],[129.37,36.2],[129.4,36.18],[129.4,36.13],[129.44,36.1],[129.38,36.05],[129.43,35.99],[129.45,35.99],[129.51,36.02],[129.55,36.08],[129.59,36.02],[129.52,35.92],[129.52,35.81],[129.49,35.78],[129.48,35.68],[129.45,35.65]],[[130.91,37.55],[130.92,37.48],[130.87,37.46],[130.8,37.48],[130.81,37.5],[130.79,37.51],[130.91,37.55]]]},{"code":"36","name":"전라남도","short":"전남","polys":[[[126.55,34.18],[126.59,34.17],[126.58,34.14],[126.55,34.12],[126.51,34.13],[126.52,34.17],[126.55,34.18]],[[126.66,34.19],[126.68,34.18],[126.67,34.11],[126.63,34.14],[126.65,34.16],[126.65,34.2],[126.66,34.19]],[[126.89,34.21],[126.93,34.17],[126.92,34.15],[126.89,34.15],[126.85,34.17],[126.87,34.21],[126.89,34.21]],[[126.57,34.23],[126.62,34.21],[126.62,34.18],[126.59,34.17],[126.55,34.19],[126.57,34.23]],[[126.04,34.32],[126.1,34.27],[126.03,34.28],[126.02,34.3],[126.04,34.32]],[[126.99,34.34],[127.02,34.33],[127.01,34.31],[126.97,34.3],[126.96,34.31],[126.96,34.33],[126.99,34.34]],[[126.84,34.35],[126.9,34.33],[126.89,34.31],[126.85,34.3],[126.83,34.32],[126.78,34.32],[126.79,34.34],[126.84,34.35]],[[127.04,34.37],[127.09,34.36],[127.1,34.33],[127.05,34.33],[127.01,34.36],[127.04,34.37]],[[126.69,34.4],[126.77,34.31],[126.76,34.29],[126.7,34.29],[126.65,34.33],[126.64,34.38],[126.69,34.4]],[[126.95,34.41],[126.92,34.35],[126.87,34.37],[126.87,34.39],[126.93,34.39],[126.95,34.41]],[[126.84,34.44],[126.87,34.39],[126.79,34.38],[126.78,34.35],[126.78,34.38],[126.76,34.38],[126.77,34.4],[126.79,34.43],[126.84,34.44]],[[127.05,34.45],[127.07,34.45],[127.08,34.43],[127.07,34.4],[127.04,34.42],[127.03,34.45],[127.05,34.45]],[[127.47,34.47],[127.51,34.47],[127.54,34.45],[127.54,34.43],[127.49,34.41],[127.49,34.43],[127.46,34.45],[127.47,34.47]],[[127.23,34.49],[127.24,34.47],[127.22,34.43],[127.13,34.43],[127.1,34.46],[127.13,34.49],[127.14,34.47],[127.23,34.49]],[[127.46,34.54],[127.48,34.53],[127.46,34.51],[127.5,34.49],[127.45,34.48],[127.46,34.5],[127.44,34.52],[127.46,34.54]],[[127.74,34.55],[127.76,34.55],[127.8,34.49],[127.77,34.48],[127.73,34.51],[127.72,34.54],[127.74,34.55]],[[126.25,34.59],[126.31,34.57],[126.31,34.55],[126.38,34.5],[126.37,34.44],[126.32,34.4],[126.29,34.41],[126.29,34.39],[126.18,34.35],[126.14,34.36],[126.09,34.42],[126.18,34.5],[126.26,34.53],[126.24,34.57],[126.25,34.59]],[[126.07,34.63],[126.11,34.59],[126.1,34.55],[126.05,34.53],[126.05,34.56],[126.08,34.58],[126.05,34.61],[126.05,34.63],[126.07,34.63]],[[126.05,34.66],[126.04,34.61],[126.07,34.58],[126.06,34.56],[126.02,34.56],[126.01,34.63],[126.05,34.66]],[[126.15,34.67],[126.19,34.66],[126.19,34.63],[126.16,34.61],[126.13,34.62],[126.11,34.64],[126.12,34.66],[126.15,34.67]],[[125.44,34.7],[125.47,34.69],[125.43,34.66],[125.42,34.62],[125.39,34.63],[125.41,34.7],[125.44,34.7]],[[127.75,34.73],[127.79,34.71],[127.79,34.61],[127.81,34.59],[127.79,34.58],[127.71,34.62],[127.76,34.69],[127.75,34.73]],[[125.97,34.73],[126.02,34.71],[125.97,34.65],[125.92,34.67],[125.92,34.71],[125.97,34.73]],[[126.08,34.78],[126.16,34.76],[126.2,34.72],[126.15,34.68],[126.12,34.68],[126.07,34.71],[126.08,34.78]],[[126.0,34.8],[126.0,34.76],[125.94,34.75],[125.95,34.73],[125.92,34.71],[125.9,34.72],[125.89,34.76],[126.0,34.8]],[[126.17,34.8],[126.18,34.76],[126.14,34.76],[126.13,34.78],[126.1,34.77],[126.1,34.79],[126.16,34.82],[126.17,34.8]],[[126.12,34.88],[126.15,34.84],[126.1,34.79],[126.06,34.85],[126.1,34.85],[126.12,34.88]],[[127.72,34.9],[127.75,34.89],[127.75,34.87],[127.72,34.86],[127.69,34.88],[127.72,34.9]],[[126.3,34.92],[126.34,34.91],[126.35,34.89],[126.33,34.89],[126.33,34.86],[126.36,34.86],[126.36,34.81],[126.33,34.82],[126.34,34.85],[126.23,34.85],[126.28,34.86],[126.3,34.89],[126.28,34.91],[126.3,34.92]],[[126.06,34.93],[126.11,34.9],[126.09,34.86],[126.05,34.85],[125.99,34.87],[126.06,34.93]],[[127.74,34.94],[127.79,34.91],[127.79,34.88],[127.71,34.91],[127.73,34.95],[127.74,34.94]],[[126.22,34.98],[126.23,34.98],[126.21,34.93],[126.2,34.91],[126.19,34.94],[126.2,34.97],[126.22,34.98]],[[126.14,35.02],[126.16,35.02],[126.19,34.98],[126.18,34.94],[126.16,34.93],[126.13,34.95],[126.14,35.0],[126.1,35.0],[126.14,35.02]],[[126.15,35.06],[126.17,35.05],[126.2,35.04],[126.2,35.02],[126.15,35.03],[126.14,35.05],[126.15,35.06]],[[126.16,35.14],[126.13,35.11],[126.12,35.06],[126.05,35.06],[126.05,35.1],[126.12,35.14],[126.16,35.14]],[[127.58,35.31],[127.62,35.23],[127.62,35.18],[127.7,35.13],[127.7,35.1],[127.74,35.08],[127.79,35.01],[127.76,34.96],[127.64,34.88],[127.59,34.92],[127.62,34.89],[127.59,34.87],[127.65,34.83],[127.7,34.86],[127.78,34.86],[127.76,34.76],[127.75,34.73],[127.71,34.72],[127.66,34.75],[127.63,34.7],[127.64,34.64],[127.57,34.64],[127.55,34.69],[127.59,34.75],[127.56,34.8],[127.53,34.81],[127.54,34.83],[127.52,34.88],[127.47,34.84],[127.4,34.82],[127.42,34.81],[127.39,34.78],[127.39,34.71],[127.45,34.69],[127.45,34.67],[127.48,34.67],[127.51,34.59],[127.45,34.57],[127.41,34.59],[127.41,34.56],[127.44,34.55],[127.4,34.5],[127.38,34.5],[127.38,34.48],[127.33,34.47],[127.34,34.44],[127.27,34.48],[127.29,34.49],[127.26,34.52],[127.14,34.52],[127.11,34.54],[127.17,34.59],[127.17,34.62],[127.23,34.64],[127.25,34.71],[127.28,34.72],[127.28,34.67],[127.32,34.66],[127.34,34.71],[127.33,34.75],[127.26,34.73],[127.24,34.76],[127.2,34.7],[127.13,34.7],[127.11,34.67],[127.0,34.61],[127.01,34.6],[126.98,34.57],[126.99,34.54],[126.96,34.53],[126.98,34.48],[126.94,34.44],[126.88,34.45],[126.89,34.43],[126.79,34.46],[126.79,34.57],[126.77,34.6],[126.76,34.49],[126.74,34.48],[126.75,34.47],[126.73,34.44],[126.62,34.4],[126.61,34.32],[126.56,34.32],[126.55,34.3],[126.52,34.3],[126.52,34.36],[126.48,34.36],[126.5,34.39],[126.49,34.4],[126.52,34.41],[126.49,34.43],[126.48,34.42],[126.46,34.45],[126.46,34.53],[126.34,34.57],[126.32,34.56],[126.31,34.59],[126.28,34.59],[126.29,34.63],[126.27,34.63],[126.26,34.69],[126.29,34.76],[126.34,34.74],[126.34,34.67],[126.38,34.62],[126.44,34.59],[126.35,34.68],[126.39,34.73],[126.37,34.73],[126.38,34.76],[126.45,34.78],[126.44,34.8],[126.4,34.78],[126.36,34.79],[126.41,34.85],[126.39,34.89],[126.41,34.91],[126.39,34.92],[126.4,34.96],[126.38,34.97],[126.37,34.92],[126.35,34.91],[126.3,34.96],[126.31,34.98],[126.36,34.98],[126.35,35.0],[126.39,35.02],[126.38,35.04],[126.35,35.04],[126.33,35.09],[126.3,35.04],[126.29,35.06],[126.26,35.05],[126.28,35.03],[126.26,35.01],[126.23,35.02],[126.24,35.04],[126.16,35.06],[126.17,35.1],[126.19,35.11],[126.23,35.1],[126.26,35.14],[126.33,35.13],[126.35,35.15],[126.34,35.09],[126.4,35.07],[126.4,35.03],[126.44,35.05],[126.44,35.08],[126.46,35.09],[126.42,35.1],[126.41,35.13],[126.34,35.19],[126.31,35.18],[126.3,35.22],[126.31,35.25],[126.33,35.25],[126.33,35.29],[126.38,35.3],[126.42,35.43],[126.49,35.41],[126.48,35.38],[126.52,35.35],[126.53,35.3],[126.59,35.3],[126.58,35.32],[126.65,35.32],[126.67,35.35],[126.72,35.36],[126.75,35.45],[126.83,35.48],[126.91,35.44],[126.9,35.43],[126.93,35.39],[126.97,35.39],[126.97,35.42],[127.04,35.46],[127.05,35.43],[127.03,35.39],[127.07,35.36],[127.07,35.33],[127.05,35.34],[127.06,35.31],[127.12,35.3],[127.17,35.33],[127.22,35.31],[127.22,35.33],[127.31,35.3],[127.36,35.32],[127.39,35.3],[127.43,35.36],[127.5,35.36],[127.58,35.31]]]},{"code":"35","name":"전북특별자치도","short":"전북","polys":[[[127.64,36.07],[127.66,36.04],[127.69,36.06],[127.71,36.03],[127.79,36.01],[127.86,36.04],[127.91,35.94],[127.85,35.89],[127.84,35.86],[127.75,35.84],[127.72,35.79],[127.66,35.76],[127.66,35.71],[127.59,35.55],[127.63,35.53],[127.65,35.48],[127.64,35.46],[127.67,35.45],[127.66,35.41],[127.61,35.36],[127.62,35.33],[127.59,35.31],[127.5,35.36],[127.43,35.36],[127.39,35.3],[127.36,35.32],[127.31,35.3],[127.22,35.33],[127.22,35.31],[127.17,35.33],[127.12,35.3],[127.06,35.31],[127.05,35.34],[127.07,35.33],[127.07,35.36],[127.03,35.39],[127.05,35.43],[127.04,35.46],[126.97,35.42],[126.97,35.39],[126.93,35.39],[126.9,35.43],[126.91,35.44],[126.83,35.48],[126.75,35.45],[126.72,35.36],[126.67,35.35],[126.65,35.32],[126.58,35.32],[126.59,35.3],[126.53,35.3],[126.52,35.35],[126.48,35.38],[126.49,35.41],[126.43,35.44],[126.49,35.52],[126.61,35.54],[126.62,35.57],[126.67,35.55],[126.67,35.58],[126.64,35.59],[126.49,35.58],[126.47,35.63],[126.63,35.75],[126.62,35.79],[126.7,35.8],[126.77,35.77],[126.78,35.8],[126.69,35.85],[126.8,35.87],[126.79,35.9],[126.73,35.88],[126.62,35.88],[126.62,35.94],[126.53,35.94],[126.52,35.97],[126.67,35.98],[126.68,36.0],[126.73,35.99],[126.75,36.02],[126.87,36.06],[126.89,36.14],[126.96,36.15],[127.01,36.15],[127.03,36.13],[127.05,36.14],[127.08,36.07],[127.2,36.08],[127.21,36.1],[127.25,36.09],[127.25,36.11],[127.28,36.1],[127.34,36.13],[127.36,36.11],[127.36,36.05],[127.4,36.0],[127.43,36.02],[127.46,35.98],[127.54,35.99],[127.54,36.03],[127.62,36.0],[127.64,36.07]]]},{"code":"34","name":"충청남도","short":"충남","polys":[[[126.36,36.61],[126.4,36.58],[126.39,36.55],[126.44,36.42],[126.42,36.4],[126.37,36.41],[126.33,36.46],[126.34,36.49],[126.31,36.58],[126.36,36.61]],[[126.91,36.9],[127.15,36.97],[127.27,36.91],[127.4,36.79],[127.4,36.74],[127.39,36.76],[127.34,36.75],[127.34,36.73],[127.29,36.69],[127.25,36.69],[127.17,36.73],[127.14,36.7],[127.17,36.68],[127.16,36.6],[127.2,36.58],[127.17,36.51],[127.21,36.46],[127.2,36.44],[127.28,36.41],[127.28,36.35],[127.25,36.28],[127.28,36.26],[127.28,36.23],[127.32,36.22],[127.34,36.19],[127.37,36.22],[127.37,36.27],[127.44,36.19],[127.49,36.24],[127.53,36.25],[127.6,36.21],[127.59,36.13],[127.64,36.07],[127.62,36.0],[127.54,36.03],[127.54,35.99],[127.51,35.98],[127.46,35.98],[127.43,36.02],[127.4,36.0],[127.36,36.05],[127.36,36.11],[127.34,36.13],[127.28,36.1],[127.25,36.11],[127.25,36.09],[127.21,36.1],[127.2,36.08],[127.08,36.07],[127.05,36.14],[127.03,36.13],[127.01,36.15],[126.89,36.14],[126.87,36.06],[126.75,36.02],[126.74,36.0],[126.66,36.01],[126.67,36.03],[126.63,36.05],[126.64,36.09],[126.58,36.14],[126.56,36.13],[126.51,36.15],[126.54,36.19],[126.53,36.24],[126.55,36.26],[126.5,36.32],[126.55,36.35],[126.48,36.38],[126.5,36.42],[126.48,36.45],[126.49,36.51],[126.45,36.58],[126.48,36.6],[126.46,36.62],[126.47,36.65],[126.44,36.66],[126.45,36.64],[126.43,36.6],[126.41,36.6],[126.4,36.62],[126.37,36.62],[126.36,36.67],[126.34,36.67],[126.36,36.62],[126.29,36.58],[126.3,36.63],[126.26,36.69],[126.27,36.72],[126.2,36.67],[126.13,36.67],[126.13,36.69],[126.15,36.68],[126.17,36.72],[126.21,36.7],[126.22,36.72],[126.2,36.72],[126.19,36.75],[126.15,36.75],[126.15,36.73],[126.12,36.72],[126.14,36.74],[126.1,36.77],[126.13,36.77],[126.16,36.82],[126.15,36.84],[126.18,36.83],[126.2,36.85],[126.19,36.87],[126.21,36.9],[126.25,36.91],[126.22,36.88],[126.24,36.86],[126.27,36.88],[126.3,36.93],[126.29,36.96],[126.31,36.97],[126.32,36.95],[126.3,36.92],[126.32,36.89],[126.3,36.84],[126.32,36.84],[126.28,36.82],[126.34,36.81],[126.32,36.83],[126.33,36.85],[126.37,36.85],[126.37,36.87],[126.41,36.9],[126.34,36.96],[126.33,36.99],[126.43,37.01],[126.48,36.97],[126.49,36.98],[126.46,37.02],[126.5,37.06],[126.6,37.01],[126.71,37.0],[126.78,36.97],[126.83,36.86],[126.91,36.9]]]},{"code":"33","name":"충청북도","short":"충북","polys":[[[128.65,37.06],[128.57,37.03],[128.55,36.99],[128.44,36.93],[128.43,36.87],[128.45,36.85],[128.42,36.81],[128.32,36.81],[128.24,36.87],[128.24,36.84],[128.22,36.85],[128.22,36.81],[128.14,36.83],[128.11,36.82],[128.11,36.8],[128.06,36.81],[128.03,36.74],[128.07,36.72],[128.07,36.7],[127.96,36.73],[127.93,36.69],[127.89,36.69],[127.94,36.65],[127.93,36.62],[127.89,36.63],[127.88,36.65],[127.85,36.63],[127.85,36.61],[127.8,36.59],[127.86,36.57],[127.91,36.5],[127.88,36.48],[127.89,36.35],[127.85,36.33],[127.85,36.27],[127.88,36.27],[127.89,36.29],[127.93,36.28],[127.95,36.25],[128.01,36.27],[128.05,36.25],[128.03,36.24],[128.05,36.21],[128.04,36.19],[128.02,36.21],[127.98,36.19],[128.0,36.15],[127.97,36.12],[127.96,36.07],[127.88,36.02],[127.86,36.04],[127.79,36.01],[127.71,36.03],[127.69,36.06],[127.66,36.04],[127.59,36.13],[127.6,36.21],[127.53,36.25],[127.49,36.24],[127.5,36.33],[127.56,36.4],[127.54,36.42],[127.5,36.41],[127.5,36.45],[127.4,36.45],[127.4,36.54],[127.31,36.58],[127.28,36.63],[127.31,36.68],[127.29,36.69],[127.34,36.73],[127.34,36.75],[127.41,36.75],[127.4,36.79],[127.29,36.89],[127.31,36.93],[127.4,36.96],[127.4,37.0],[127.43,37.0],[127.46,37.04],[127.5,37.04],[127.52,37.06],[127.57,37.04],[127.57,37.06],[127.63,37.09],[127.64,37.14],[127.69,37.13],[127.74,37.21],[127.77,37.15],[127.82,37.14],[127.92,37.16],[127.94,37.19],[127.92,37.22],[127.99,37.26],[128.02,37.24],[128.04,37.19],[128.08,37.19],[128.13,37.22],[128.16,37.21],[128.2,37.25],[128.27,37.21],[128.34,37.21],[128.27,37.16],[128.28,37.14],[128.34,37.16],[128.43,37.11],[128.49,37.12],[128.65,37.06]]]},{"code":"32","name":"강원특별자치도","short":"강원","polys":[[[129.37,37.14],[129.27,37.11],[129.23,37.07],[129.23,37.04],[129.2,37.04],[129.1,37.1],[129.07,37.06],[128.92,37.09],[128.9,37.04],[128.85,37.05],[128.83,37.08],[128.79,37.08],[128.75,37.05],[128.75,37.03],[128.49,37.12],[128.43,37.11],[128.34,37.16],[128.28,37.14],[128.27,37.16],[128.34,37.21],[128.27,37.21],[128.2,37.25],[128.16,37.21],[128.13,37.22],[128.08,37.19],[128.04,37.19],[128.02,37.24],[127.99,37.26],[127.92,37.22],[127.94,37.19],[127.92,37.16],[127.82,37.14],[127.77,37.15],[127.75,37.21],[127.77,37.3],[127.76,37.36],[127.81,37.43],[127.78,37.5],[127.85,37.55],[127.76,37.59],[127.71,37.58],[127.6,37.65],[127.58,37.63],[127.54,37.64],[127.56,37.72],[127.51,37.73],[127.55,37.76],[127.52,37.79],[127.54,37.81],[127.53,37.84],[127.6,37.87],[127.62,37.94],[127.55,37.97],[127.54,38.0],[127.47,38.0],[127.44,38.11],[127.32,38.09],[127.28,38.13],[127.29,38.17],[127.27,38.18],[127.23,38.14],[127.19,38.16],[127.15,38.24],[127.11,38.24],[127.11,38.29],[127.15,38.33],[127.18,38.31],[127.25,38.34],[127.31,38.31],[127.39,38.34],[127.45,38.31],[127.48,38.32],[127.49,38.3],[127.59,38.34],[127.69,38.33],[127.75,38.35],[127.78,38.35],[127.8,38.32],[127.89,38.34],[128.07,38.31],[128.22,38.38],[128.28,38.43],[128.32,38.56],[128.31,38.59],[128.32,38.61],[128.35,38.61],[128.43,38.52],[128.44,38.47],[128.47,38.45],[128.47,38.41],[128.52,38.37],[128.59,38.24],[128.61,38.15],[128.79,37.93],[128.84,37.9],[128.83,37.88],[129.06,37.67],[129.05,37.64],[129.12,37.57],[129.12,37.52],[129.36,37.23],[129.34,37.22],[129.34,37.17],[129.37,37.14]]]},{"code":"31","name":"경기도","short":"경기","polys":[[[126.61,37.31],[126.57,37.28],[126.65,37.21],[126.61,37.22],[126.61,37.2],[126.59,37.22],[126.55,37.2],[126.54,37.22],[126.57,37.25],[126.55,37.28],[126.61,37.31]],[[127.75,37.21],[127.69,37.13],[127.64,37.14],[127.63,37.09],[127.57,37.06],[127.57,37.04],[127.52,37.06],[127.5,37.04],[127.46,37.04],[127.46,37.02],[127.4,37.0],[127.4,36.96],[127.31,36.93],[127.29,36.89],[127.15,36.97],[126.91,36.9],[126.91,36.92],[126.87,36.93],[126.79,37.03],[126.75,37.03],[126.76,37.11],[126.81,37.15],[126.79,37.17],[126.75,37.16],[126.69,37.11],[126.68,37.15],[126.66,37.16],[126.69,37.26],[126.79,37.24],[126.79,37.26],[126.83,37.29],[126.73,37.3],[126.69,37.33],[126.69,37.35],[126.77,37.42],[126.78,37.45],[126.74,37.48],[126.77,37.55],[126.82,37.54],[126.82,37.47],[126.87,37.49],[126.9,37.43],[127.01,37.46],[127.07,37.43],[127.1,37.46],[127.15,37.47],[127.16,37.5],[127.14,37.51],[127.18,37.54],[127.18,37.58],[127.1,37.56],[127.12,37.6],[127.11,37.64],[127.09,37.65],[127.1,37.69],[127.02,37.7],[126.98,37.65],[126.99,37.63],[126.95,37.66],[126.91,37.64],[126.9,37.59],[126.85,37.57],[126.81,37.6],[126.8,37.58],[126.73,37.59],[126.66,37.64],[126.63,37.6],[126.57,37.58],[126.53,37.65],[126.52,37.76],[126.56,37.77],[126.57,37.75],[126.61,37.75],[126.66,37.79],[126.68,37.83],[126.66,37.84],[126.69,37.86],[126.67,37.88],[126.68,37.95],[126.72,37.94],[126.75,37.95],[126.74,37.97],[126.83,37.99],[126.83,38.03],[126.87,38.02],[126.9,38.07],[126.85,38.09],[126.8,38.08],[126.75,38.13],[126.83,38.2],[126.88,38.22],[126.9,38.2],[126.97,38.2],[126.99,38.21],[126.98,38.23],[127.11,38.29],[127.11,38.24],[127.15,38.24],[127.19,38.16],[127.23,38.14],[127.27,38.18],[127.29,38.17],[127.28,38.13],[127.32,38.09],[127.44,38.11],[127.47,38.0],[127.54,38.0],[127.55,37.97],[127.62,37.94],[127.6,37.87],[127.53,37.84],[127.54,37.81],[127.52,37.79],[127.55,37.76],[127.51,37.73],[127.56,37.72],[127.54,37.64],[127.58,37.63],[127.6,37.65],[127.71,37.58],[127.76,37.59],[127.85,37.55],[127.78,37.5],[127.81,37.43],[127.76,37.36],[127.77,37.3],[127.75,37.21]]]},{"code":"29","name":"세종특별자치시","short":"세종","polys":[[[127.29,36.69],[127.31,36.68],[127.28,36.63],[127.31,36.58],[127.4,36.54],[127.41,36.49],[127.38,36.5],[127.36,36.48],[127.36,36.44],[127.33,36.42],[127.26,36.41],[127.2,36.44],[127.21,36.46],[127.17,36.51],[127.2,36.58],[127.16,36.6],[127.17,36.68],[127.14,36.7],[127.17,36.73],[127.25,36.69],[127.29,36.69]]]},{"code":"26","name":"울산광역시","short":"울산","polys":[[[129.45,35.65],[129.44,35.63],[129.47,35.58],[129.44,35.48],[129.35,35.45],[129.37,35.44],[129.35,35.37],[129.36,35.35],[129.31,35.33],[129.28,35.34],[129.29,35.36],[129.27,35.38],[129.21,35.38],[129.22,35.41],[129.2,35.44],[129.16,35.43],[129.11,35.49],[129.0,35.53],[128.97,35.56],[129.02,35.58],[129.03,35.6],[129.01,35.62],[129.05,35.65],[129.08,35.64],[129.07,35.68],[129.09,35.7],[129.15,35.72],[129.26,35.7],[129.26,35.65],[129.31,35.65],[129.36,35.68],[129.45,35.65]]]},{"code":"25","name":"대전광역시","short":"대전","polys":[[[127.49,36.24],[127.44,36.19],[127.37,36.27],[127.37,36.22],[127.34,36.19],[127.32,36.22],[127.28,36.23],[127.28,36.26],[127.25,36.28],[127.28,36.35],[127.28,36.41],[127.36,36.44],[127.36,36.48],[127.38,36.5],[127.41,36.48],[127.4,36.45],[127.5,36.45],[127.5,36.41],[127.54,36.42],[127.56,36.4],[127.5,36.33],[127.49,36.24]]]},{"code":"24","name":"광주광역시","short":"광주","polys":[[[126.91,35.26],[126.98,35.18],[127.02,35.16],[126.99,35.09],[126.95,35.07],[126.92,35.09],[126.86,35.08],[126.82,35.05],[126.78,35.05],[126.76,35.09],[126.65,35.12],[126.67,35.17],[126.66,35.19],[126.72,35.21],[126.74,35.25],[126.81,35.22],[126.91,35.26]]]},{"code":"23","name":"인천광역시","short":"인천","polys":[[[126.11,37.27],[126.16,37.23],[126.14,37.21],[126.09,37.23],[126.11,37.27]],[[126.47,37.28],[126.49,37.28],[126.5,37.26],[126.48,37.25],[126.46,37.22],[126.43,37.23],[126.44,37.27],[126.47,37.28]],[[126.58,37.5],[126.59,37.49],[126.54,37.48],[126.44,37.42],[126.37,37.44],[126.36,37.46],[126.43,37.5],[126.49,37.5],[126.5,37.53],[126.58,37.5]],[[126.8,37.58],[126.74,37.48],[126.78,37.45],[126.77,37.42],[126.66,37.34],[126.62,37.34],[126.6,37.38],[126.61,37.55],[126.57,37.58],[126.63,37.6],[126.66,37.64],[126.73,37.59],[126.8,37.58]],[[126.33,37.75],[126.32,37.71],[126.38,37.67],[126.34,37.64],[126.32,37.68],[126.27,37.71],[126.29,37.71],[126.29,37.74],[126.33,37.75]],[[126.27,37.81],[126.34,37.8],[126.29,37.76],[126.27,37.77],[126.23,37.75],[126.21,37.77],[126.24,37.81],[126.27,37.81]],[[126.53,37.74],[126.52,37.71],[126.55,37.6],[126.48,37.58],[126.38,37.61],[126.37,37.63],[126.41,37.65],[126.39,37.69],[126.35,37.7],[126.35,37.79],[126.44,37.83],[126.51,37.78],[126.53,37.74]],[[124.69,37.98],[124.73,37.98],[124.7,37.91],[124.64,37.92],[124.61,37.96],[124.69,37.98]]]},{"code":"22","name":"대구광역시","short":"대구","polys":[[[128.53,35.68],[128.49,35.63],[128.45,35.64],[128.38,35.6],[128.37,35.61],[128.41,35.64],[128.38,35.65],[128.35,35.7],[128.44,35.7],[128.39,35.74],[128.39,35.76],[128.42,35.81],[128.48,35.82],[128.46,35.84],[128.39,35.85],[128.42,35.92],[128.48,35.93],[128.47,35.9],[128.49,35.89],[128.53,35.91],[128.53,35.97],[128.62,36.0],[128.73,36.0],[128.75,35.97],[128.74,35.93],[128.77,35.88],[128.71,35.82],[128.72,35.8],[128.68,35.79],[128.7,35.75],[128.69,35.72],[128.63,35.7],[128.61,35.72],[128.62,35.73],[128.58,35.74],[128.53,35.68]]]},{"code":"21","name":"부산광역시","short":"부산","polys":[[[129.31,35.33],[129.27,35.32],[129.25,35.26],[129.26,35.24],[129.23,35.18],[129.14,35.15],[129.12,35.1],[129.07,35.1],[129.07,35.12],[129.04,35.11],[129.1,35.06],[129.09,35.05],[129.04,35.08],[128.97,35.03],[128.95,35.07],[128.84,35.08],[128.84,35.01],[128.81,35.02],[128.8,35.05],[128.84,35.1],[128.8,35.15],[128.87,35.16],[128.87,35.2],[129.0,35.23],[129.01,35.27],[129.08,35.29],[129.15,35.36],[129.18,35.35],[129.21,35.38],[129.27,35.38],[129.29,35.36],[129.28,35.34],[129.31,35.33]]]},{"code":"11","name":"서울특별시","short":"서울","polys":[[[126.77,37.55],[126.81,37.6],[126.85,37.57],[126.9,37.59],[126.91,37.64],[126.95,37.66],[126.99,37.63],[126.98,37.65],[127.02,37.7],[127.1,37.69],[127.09,37.65],[127.11,37.64],[127.12,37.6],[127.1,37.56],[127.18,37.58],[127.18,37.54],[127.14,37.51],[127.16,37.5],[127.15,37.47],[127.1,37.46],[127.07,37.43],[127.01,37.46],[126.9,37.43],[126.87,37.49],[126.82,37.47],[126.82,37.54],[126.77,37.55]]]}]};
+
+</script>
+<script>
+/* ===== kr-map.js ===== */
+/* =========================================================================
+   kr-map.js — 🗺️ 전국 지역별 관측 지수 지도 (v3.143)
+
+   남현님 요청 「그 지역별로 관측 지수 어떤지 지도 만들어줘」.
+
+   · 지도는 **직접 그립니다** — 바깥 지도 타일(카카오·구글)을 부르지 않습니다.
+     시·도 윤곽은 kr-map-data.js 의 (경도, 위도) 좌표를 화면에서 메르카토르로 투영한
+     SVG 입니다. 그래서 레드라이트 모드·오프라인 PWA·단일 파일판에서도 똑같이 보입니다.
+   · 두 층 — ① 시·도 17(대표 도시 좌표) ② 관측 명소 34곳(D.sites 좌표). 「함께 보기」도 있습니다.
+   · 색은 앱의 다른 화면(밤하늘 달력·D-Day·명소 카드)과 **같은 네 단계**입니다
+       80+ 최상(청록) · 60~79 양호(하늘) · 40~59 보통(호박) · ~39 어려움(회청)
+     점수는 app.js 의 nightScoreAt() 하나에서 나옵니다(달·Bortle·어두운 시간·구름·강수).
+   · 날씨는 Open-Meteo 를 **한 번에 묶어서**(위·경도 쉼표 목록) 받습니다 — 17곳 1회,
+     34곳 1회. 이미 받아 둔 지점은 SkyWeather 캐시가 그대로 쓰므로 요청이 늘지 않습니다.
+     예보를 못 받으면 **맑은 하늘로 셈한 값**이라고 카드에 그대로 적습니다(가짜 예보 없음).
+   · 점을 누르면 지도 아래 카드에 지역·점수·구름·강수·달·Bortle 이 뜨고,
+     「이 지역으로 관측지 변경」을 누르면 앱 전체(오늘 밤·지도·라이브·달력)가 그 지역으로 바뀝니다.
+   ========================================================================= */
+window.KrMap = (function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ---------------------------------------------------------------- 17 시·도
+     좌표는 대표 도시(도청·시청)입니다. Bortle 은 regions-kr.js 의 그 시·군 값과 같습니다.
+     lx·ly·anc — 지도 이름표를 점에서 얼마나 띄울지(작은 화면에서 겹치지 않게 손으로 맞춤). */
+  var REGIONS = [
+    { id: 'seoul',   code: '11', name: '서울', city: '서울',      lat: 37.5665, lon: 126.9780, bortle: 8, lx: 0,   ly: -13, anc: 'middle' },
+    { id: 'incheon', code: '23', name: '인천', city: '인천',      lat: 37.4563, lon: 126.7052, bortle: 7, lx: -11, ly: 3,   anc: 'end' },
+    { id: 'gyeonggi', code: '31', name: '경기', city: '수원',     lat: 37.2858, lon: 127.0100, bortle: 7, lx: 11,  ly: 6,   anc: 'start' },
+    { id: 'gangwon', code: '32', name: '강원', city: '춘천',      lat: 37.8747, lon: 127.7342, bortle: 6, lx: 11,  ly: -2,  anc: 'start' },
+    { id: 'chungbuk', code: '33', name: '충북', city: '청주',     lat: 36.6372, lon: 127.4897, bortle: 7, lx: 11,  ly: 2,   anc: 'start' },
+    { id: 'chungnam', code: '34', name: '충남', city: '홍성',     lat: 36.5994, lon: 126.6628, bortle: 5, lx: -11, ly: 2,   anc: 'end' },
+    { id: 'sejong',  code: '29', name: '세종', city: '세종',      lat: 36.4800, lon: 127.2890, bortle: 6, lx: -13, ly: 3,   anc: 'end' },
+    { id: 'daejeon', code: '25', name: '대전', city: '대전',      lat: 36.3504, lon: 127.3845, bortle: 7, lx: 11,  ly: 8,   anc: 'start' },
+    { id: 'jeonbuk', code: '35', name: '전북', city: '전주',      lat: 35.8239, lon: 127.1475, bortle: 6, lx: -11, ly: 2,   anc: 'end' },
+    { id: 'gwangju', code: '24', name: '광주', city: '광주',      lat: 35.1500, lon: 126.9200, bortle: 6, lx: -11, ly: 2,   anc: 'end' },
+    { id: 'jeonnam', code: '36', name: '전남', city: '무안',      lat: 34.9564, lon: 126.4404, bortle: 4, lx: -11, ly: 6,   anc: 'end' },
+    { id: 'gyeongbuk', code: '37', name: '경북', city: '안동',    lat: 36.5656, lon: 128.7250, bortle: 5, lx: 11,  ly: 2,   anc: 'start' },
+    { id: 'daegu',   code: '22', name: '대구', city: '대구',      lat: 35.8714, lon: 128.6014, bortle: 7, lx: -11, ly: -2,  anc: 'end' },
+    { id: 'gyeongnam', code: '38', name: '경남', city: '창원',    lat: 35.2281, lon: 128.6811, bortle: 7, lx: -9,  ly: 18,  anc: 'end' },
+    { id: 'busan',   code: '21', name: '부산', city: '부산',      lat: 35.1796, lon: 129.0756, bortle: 7, lx: 12,  ly: 1,   anc: 'start' },
+    { id: 'ulsan',   code: '26', name: '울산', city: '울산',      lat: 35.5384, lon: 129.3114, bortle: 6, lx: 11,  ly: -4,  anc: 'start' },
+    { id: 'jeju',    code: '39', name: '제주', city: '제주',      lat: 33.5097, lon: 126.5219, bortle: 6, lx: 0,   ly: 15,  anc: 'middle' }
+  ];
+
+  /* 지도 틀 — 위도는 메르카토르, 경도는 선형. W/H 는 SVG viewBox 단위(화면 폭에 맞춰 늘어남). */
+  var LON0 = 124.35, LON1 = 131.15, LAT0 = 33.00, LAT1 = 38.85;
+  var W = 360;
+  function merc(lat) { return Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)); }
+  var H = W * (merc(LAT1) - merc(LAT0)) / ((LON1 - LON0) * Math.PI / 180);
+  var MY0 = merc(LAT0), MY1 = merc(LAT1);
+  function proj(lon, lat) {
+    return {
+      x: (lon - LON0) / (LON1 - LON0) * W,
+      y: (MY1 - merc(lat)) / (MY1 - MY0) * H
+    };
+  }
+  /* 독도 — 자료(2013 시·도 경계)에 너무 작아 빠져 있어 지도 오른쪽 위에 점으로 따로 표시합니다. */
+  var DOKDO = { lon: 131.8667, lat: 37.2425, x: W - 15, y: 26 };
+
+  var TIERS = [
+    { key: 't4', min: 80, name: '최상' },
+    { key: 't3', min: 60, name: '양호' },
+    { key: 't2', min: 40, name: '보통' },
+    { key: 't1', min: 0, name: '어려움' }
+  ];
+  function tierOf(score) {
+    for (var i = 0; i < TIERS.length; i++) if (score >= TIERS[i].min) return TIERS[i];
+    return TIERS[TIERS.length - 1];
+  }
+
+  var S = {
+    built: false, layer: 'region', sel: null,
+    date: '', loading: false, failed: false,
+    regSnaps: null, siteSnaps: null,
+    regScores: null, siteScores: null,
+    boxes: {}          // data-kr → 이름표 상자(검증용)
+  };
+
+  function D() { return window.SKY_DATA || { sites: [] }; }
+  function OB() { return window.OneulBam; }
+  function isRed() { return document.body.classList.contains('red'); }
+  function esc(x) {
+    return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function nf(v, n) {
+    if (v == null || !isFinite(v)) return '—';
+    return (Math.round(v * Math.pow(10, n)) / Math.pow(10, n)).toFixed(n);
+  }
+  function todayKST() {
+    var d = new Date(Date.now() + 9 * 3600000);
+    return d.toISOString().slice(0, 10);
+  }
+  function dateStr() {
+    var st = OB() && OB().state;
+    return (st && st.dateStr) || todayKST();
+  }
+  function nightLabel(ds) {
+    if (!ds) return '오늘 밤';
+    if (ds === todayKST()) return '오늘 밤';
+    var p = ds.split('-').map(Number);
+    return p[1] + '월 ' + p[2] + '일 밤';
+  }
+  function visible() {
+    var box = $('#krMapPanel');
+    if (!box) return false;
+    if (box.offsetParent === null) return false;
+    if (window.__VIEWS_MODE__) {
+      var sec = box.closest('section[data-view]');
+      if (sec && !sec.classList.contains('is-active')) return false;
+    }
+    return true;
+  }
+
+  /* ------------------------------------------------------------ 지도 뼈대 (한 번만) */
+  function build() {
+    var svg = $('#krMap');
+    if (!svg || S.built) return;
+    var Geo = window.KR_MAP || { provinces: [] };
+    var out = [];
+    /* 배경 — 바다 */
+    out.push('<rect class="krmap-sea" x="0" y="0" width="' + W + '" height="' + nf(H, 1) + '"/>');
+    /* 시·도 윤곽 */
+    Geo.provinces.forEach(function (p) {
+      var d = p.polys.map(function (ring) {
+        return ring.map(function (pt, i) {
+          var q = proj(pt[0], pt[1]);
+          return (i ? 'L' : 'M') + nf(q.x, 1) + ' ' + nf(q.y, 1);
+        }).join(' ') + 'Z';
+      }).join(' ');
+      out.push('<path class="kr-prov" data-krprov="' + p.code + '" d="' + d + '"/>');
+    });
+    /* 독도 — 점 + 이름표(자료에 없는 섬이라 따로) */
+    out.push('<g class="kr-dokdo"><circle cx="' + DOKDO.x + '" cy="' + DOKDO.y + '" r="1.8"/>' +
+      '<text x="' + (DOKDO.x - 5) + '" y="' + (DOKDO.y + 6) + '" text-anchor="end">독도</text></g>');
+    /* 점(지역·명소) — render 가 채웁니다 */
+    out.push('<g class="kr-sites" id="krMapSites"></g>');
+    out.push('<g class="kr-regions" id="krMapRegions"></g>');
+    svg.setAttribute('viewBox', '0 0 ' + W + ' ' + nf(H, 1));
+    svg.innerHTML = out.join('');
+
+    /* 지역 마커 (한 번 만들고 색·숫자만 바꿉니다) */
+    var rg = $('#krMapRegions');
+    rg.innerHTML = REGIONS.map(function (r) {
+      var q = proj(r.lon, r.lat);
+      return '<g class="kr-pt kr-reg" data-kr="r:' + r.code + '" tabindex="0" role="button" ' +
+        'aria-label="' + esc(r.name + ' ' + r.city) + '">' +
+        '<circle class="kr-halo" cx="' + nf(q.x, 1) + '" cy="' + nf(q.y, 1) + '" r="12"/>' +
+        '<circle class="kr-dot" cx="' + nf(q.x, 1) + '" cy="' + nf(q.y, 1) + '" r="8"/>' +
+        '<text class="kr-num" x="' + nf(q.x, 1) + '" y="' + nf(q.y + 3.2, 1) + '" text-anchor="middle">–</text>' +
+        '<text class="kr-name" x="' + nf(q.x + r.lx, 1) + '" y="' + nf(q.y + r.ly, 1) + '" ' +
+        'text-anchor="' + r.anc + '">' + esc(r.name) + '</text>' +
+        '</g>';
+    }).join('');
+
+    /* 명소 마커 */
+    var sg = $('#krMapSites');
+    sg.innerHTML = D().sites.map(function (s, i) {
+      var q = proj(s.lon, s.lat);
+      return '<g class="kr-pt kr-site" data-kr="s:' + i + '" tabindex="0" role="button" ' +
+        'aria-label="' + esc(s.name) + '">' +
+        '<circle class="kr-halo" cx="' + nf(q.x, 1) + '" cy="' + nf(q.y, 1) + '" r="7"/>' +
+        '<circle class="kr-dot" cx="' + nf(q.x, 1) + '" cy="' + nf(q.y, 1) + '" r="3.1"/>' +
+        '</g>';
+    }).join('');
+
+    svg.addEventListener('click', onPick);
+    svg.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        var g = e.target.closest && e.target.closest('[data-kr]');
+        if (g) { e.preventDefault(); pick(g.getAttribute('data-kr')); }
+      }
+    });
+    S.built = true;
+  }
+
+  function onPick(e) {
+    var g = e.target.closest && e.target.closest('[data-kr]');
+    if (g) { pick(g.getAttribute('data-kr')); return; }
+    var pv = e.target.closest && e.target.closest('[data-krprov]');
+    if (pv) pick('r:' + pv.getAttribute('data-krprov'));
+  }
+
+  function pick(key) {
+    S.sel = key;
+    paintSelection();
+    paintCard();
+  }
+
+  /* ------------------------------------------------------------ 점수·날씨 */
+  function ensure() {
+    if (!window.SkyWeather || !SkyWeather.fetchMany) return;
+    /* 첫 화면(오늘 밤)에서는 51곳 예보를 미리 받지 않습니다 — 지도가 보일 때만 받습니다.
+       (화면을 열 때 app.js 의 parallax:view 가 다시 부르고, 날짜를 바꾸면 renderAll 이 부릅니다) */
+    if (!visible()) return;
+    var ds = dateStr();
+    if (S.date === ds && (S.loading || S.regSnaps || S.siteSnaps)) return;
+    S.date = ds;
+    S.loading = true;
+    S.failed = false;
+    S.regSnaps = null; S.siteSnaps = null;
+    S.regScores = null; S.siteScores = null;
+    /* 예보를 기다리지 않고 달·Bortle 기준으로 먼저 칠합니다(값이 0 으로 비어 보이지 않게). */
+    compute();
+    paint();
+    var regions = REGIONS.map(function (r) { return { lat: r.lat, lon: r.lon }; });
+    var sites = D().sites.map(function (s) { return { lat: s.lat, lon: s.lon }; });
+    /* 17곳 1회 + 34곳 1회 — 묶어 보내고, 이미 받아 둔 지점은 캐시에서 바로 씁니다. */
+    SkyWeather.fetchMany(regions, ds, function (out) {
+      S.regSnaps = out || [];
+      afterFetch();
+    });
+    SkyWeather.fetchMany(sites, ds, function (out) {
+      S.siteSnaps = out || [];
+      afterFetch();
+    });
+  }
+  function afterFetch() {
+    var ok = ((S.regSnaps || []).filter(function (x) { return x && x.status === 'ok'; }).length) +
+             ((S.siteSnaps || []).filter(function (x) { return x && x.status === 'ok'; }).length);
+    S.failed = !ok;
+    S.loading = !(S.regSnaps && S.siteSnaps);
+    compute();
+    paint();
+  }
+
+  function compute() {
+    var ob = OB();
+    if (!ob || !ob.nightScoreAt) return;
+    var ds = S.date || dateStr();
+    S.regScores = REGIONS.map(function (r) {
+      try { return ob.nightScoreAt(r.lat, r.lon, r.bortle, ds); } catch (e) { return null; }
+    });
+    S.siteScores = D().sites.map(function (s) {
+      try { return ob.nightScoreAt(s.lat, s.lon, Number(s.bortle) || 6, ds); } catch (e) { return null; }
+    });
+  }
+
+  function regionScore(code) {
+    for (var i = 0; i < REGIONS.length; i++) if (REGIONS[i].code === code) return S.regScores ? S.regScores[i] : null;
+    return null;
+  }
+  function siteScore(i) { return S.siteScores ? S.siteScores[i] : null; }
+
+  /* ------------------------------------------------------------ 그리기 */
+  function paint() {
+    build();
+    paintProvince();
+    paintMarkers();
+    paintSelection();
+    paintCard();
+    paintList();
+    paintHead();
+  }
+
+  function paintHead() {
+    var note = $('#krMapNote');
+    if (!note) return;
+    var scored = (S.regScores || []).filter(Boolean);
+    var good = scored.filter(function (s) { return s.score >= 60; }).length;
+    var when = nightLabel(S.date || dateStr());
+    if (S.loading) { note.textContent = when + ' · 구름 예보를 받는 중…'; return; }
+    if (!scored.length) { note.textContent = when + ' · 계산 중…'; return; }
+    var best = scored.slice().sort(function (a, b) { return b.score - a.score; })[0];
+    note.innerHTML = when + ' · 시·도 <b>' + good + '/' + scored.length + '</b>곳이 「관측 좋음」' +
+      (S.failed ? '' : ' · 가장 좋은 곳 <b>' + esc(nameOfBest(best)) + ' ' + best.score + '점</b>');
+    note.title = S.failed
+      ? '구름 예보를 받지 못했습니다 — 달과 Bortle(광공해)만으로 셈한 값입니다.'
+      : '관측 지수는 달·Bortle·어두운 시간·구름·강수를 함께 세는 0~100 점입니다(60점 이상 「관측 좋음」).';
+  }
+  function nameOfBest(sc) {
+    var i = (S.regScores || []).indexOf(sc);
+    var r = REGIONS[i];
+    return r ? r.name + ' ' + r.city : '';
+  }
+
+  function paintProvince() {
+    $$('#krMap .kr-prov').forEach(function (p) {
+      var sc = regionScore(p.getAttribute('data-krprov'));
+      var t = sc ? tierOf(sc.score).key : 't0';
+      p.setAttribute('class', 'kr-prov ' + (sc ? 'kr-' + t : 'kr-t0'));
+      p.setAttribute('data-tier', t);
+      if (sc) {
+        var r = REGIONS.filter(function (x) { return x.code === p.getAttribute('data-krprov'); })[0];
+        p.setAttribute('aria-label', (r ? r.name + ' ' + r.city + ' — ' : '') + '관측 지수 ' + sc.score + '점(' + sc.tierName + ')');
+      }
+    });
+  }
+
+  function paintMarkers() {
+    var showRegion = S.layer !== 'site';
+    var showSite = S.layer !== 'region';
+    var rg = $('#krMapRegions'), sg = $('#krMapSites');
+    if (rg) rg.style.display = showRegion ? '' : 'none';
+    if (sg) sg.style.display = showSite ? '' : 'none';
+    REGIONS.forEach(function (r, i) {
+      var g = $('#krMap [data-kr="r:' + r.code + '"]');
+      if (!g) return;
+      var sc = S.regScores ? S.regScores[i] : null;
+      g.setAttribute('class', 'kr-pt kr-reg ' + (sc ? 'kr-' + tierOf(sc.score).key : 'kr-t0'));
+      var num = g.querySelector('.kr-num');
+      if (num) num.textContent = sc ? String(sc.score) : '–';
+      g.setAttribute('aria-label', r.name + ' ' + r.city + (sc ? ' — 관측 지수 ' + sc.score + '점(' + sc.tierName + ')' : ''));
+    });
+    D().sites.forEach(function (s, i) {
+      var g = $('#krMap [data-kr="s:' + i + '"]');
+      if (!g) return;
+      var sc = S.siteScores ? S.siteScores[i] : null;
+      g.setAttribute('class', 'kr-pt kr-site ' + (sc ? 'kr-' + tierOf(sc.score).key : 'kr-t0'));
+      g.setAttribute('aria-label', s.name + (sc ? ' — 관측 지수 ' + sc.score + '점(' + sc.tierName + ')' : ''));
+    });
+  }
+
+  function paintSelection() {
+    $$('#krMap .kr-pt').forEach(function (g) { g.classList.toggle('is-sel', g.getAttribute('data-kr') === S.sel); });
+    $$('#krMap .kr-prov').forEach(function (p) {
+      var on = S.sel && S.sel.indexOf('r:') === 0 && S.sel.slice(2) === p.getAttribute('data-krprov');
+      p.classList.toggle('is-sel', !!on);
+    });
+  }
+
+  function currentEntry() {
+    if (!S.sel) return null;
+    var kind = S.sel.slice(0, 1), key = S.sel.slice(2);
+    if (kind === 'r') {
+      var i = REGIONS.map(function (r) { return r.code; }).indexOf(key);
+      if (i < 0) return null;
+      var r = REGIONS[i];
+      return { kind: 'region', name: r.name, sub: r.city, lat: r.lat, lon: r.lon, bortle: r.bortle,
+        score: S.regScores ? S.regScores[i] : null, region: r };
+    }
+    var si = Number(key);
+    var s = D().sites[si];
+    if (!s) return null;
+    return { kind: 'site', name: s.name, sub: s.region, lat: s.lat, lon: s.lon, bortle: Number(s.bortle) || 6,
+      score: S.siteScores ? S.siteScores[si] : null, site: s };
+  }
+
+  function paintCard() {
+    var box = $('#krMapCard');
+    if (!box) return;
+    var e = currentEntry();
+    if (!e) {
+      /* 아직 고르지 않았으면 「가장 좋은 곳」을 안내만 합니다(카드는 비우지 않고 안내문). */
+      box.className = 'krmap-card is-hint';
+      box.innerHTML = '<p class="krc-hint">지도에서 지역이나 명소를 누르면 <b>오늘 밤 관측 지수·구름·달</b>이 여기 나오고, ' +
+        '그 지역으로 관측지를 바로 바꿀 수 있어요.</p>';
+      return;
+    }
+    var sc = e.score;
+    var t = sc ? tierOf(sc.score) : null;
+    box.className = 'krmap-card is-on' + (isRed() ? ' is-red' : '');
+    var rows = [];
+    function row(k, v, title) {
+      rows.push('<div class="krc-row"' + (title ? ' title="' + esc(title) + '"' : '') + '><span>' + k + '</span><b>' + v + '</b></div>');
+    }
+    if (sc) {
+      row('관측 지수', '<span class="score-tier ' + t.key + '">' + sc.score + '점 · ' + sc.tierName + '</span>',
+        PARSEBasisLong(sc, (e.kind === 'region' ? e.name + ' ' + e.sub : e.name) + ' · ' + nightLabel(S.date)));
+      /* v3.143 — 예보를 아예 받지 못한 판이면(오프라인 등) 「확인 중」이 아니라 「예보 없음」으로
+         정직하게 적습니다(가짜 예보 금지). */
+      const wxa = (sc.wxa !== 'ok' && S.failed) ? 'none' : sc.wxa;
+      row('구름', wxa === 'ok' ? Math.round(sc.cloud) + '%' : (wxa === 'none' ? '예보 없음' : '확인 중'),
+        '그 밤(어두운 시간) 평균 구름 — Open-Meteo 예보');
+      if (sc.rain) {
+        var mm = Number(sc.rain.mm) || 0, prob = sc.rain.prob;
+        row('강수', (prob == null ? '' : Math.round(prob) + '% · ') + (mm > 0 ? nf(mm, 1) + 'mm' : '없음'),
+          '그 밤 강수확률 평균 · 강수량 합계');
+      } else row('강수', '—', '예보를 받지 못했습니다');
+      if (sc.illum != null) {
+        row('달', Math.round(sc.illum * 100) + '%' + (sc.moonlessH != null
+          ? ' · ' + (sc.moonlessH >= sc.darkH - 0.34 ? '밤새 떠 있음'
+            : sc.moonlessH <= 0.34 ? '달 없는 시간 거의 없음'
+              : '달 없는 ' + Math.round(sc.moonlessH * 10) / 10 + '시간')
+          : ''), '22:00 기준 달 조명률 · 그 밤 달이 지평선 아래에 있던 시간');
+      }
+      row('Bortle', String(sc.bortle), '광공해 등급(1=가장 어두움, 9=도심) — 추정값');
+      if (wxa !== 'ok') {
+        rows.push('<p class="krc-warn">☁️ 이 지역 구름 예보를 받지 못해 <b>맑은 하늘로 셈한 값</b>입니다(달·Bortle 기준).</p>');
+      }
+    } else {
+      row('관측 지수', '계산 중…', '');
+    }
+    box.innerHTML =
+      '<div class="krc-head">' +
+        '<div class="krc-title"><b>' + esc(e.name) + '</b>' + (e.sub ? '<span>' + esc(e.sub) + '</span>' : '') +
+          '<span class="krc-kind">' + (e.kind === 'region' ? '시·도' : '관측 명소') + '</span></div>' +
+        '<button type="button" class="krc-x" id="krMapCardX" aria-label="카드 닫기">✕</button>' +
+      '</div>' +
+      '<div class="krc-grid">' + rows.join('') + '</div>' +
+      '<div class="krc-actions">' +
+        '<button type="button" class="btn btn-sm btn-primary" id="krMapGo">📍 이 ' + (e.kind === 'region' ? '지역' : '명소') + '으로 관측지 변경</button>' +
+        (e.kind === 'site' && e.site.siteUrl
+          ? '<a class="mini-btn" href="' + esc(e.site.siteUrl) + '" target="_blank" rel="noopener noreferrer">공식 안내 ↗</a>' : '') +
+      '</div>';
+    var go = $('#krMapGo');
+    if (go) go.addEventListener('click', function () { applyHere(e); });
+    var x = $('#krMapCardX');
+    if (x) x.addEventListener('click', function () { S.sel = null; paintSelection(); paintCard(); });
+  }
+  function PARSEBasisLong(sc, label) {
+    try { return OB().scoreBasisLong(sc, label); } catch (e) { return ''; }
+  }
+
+  function applyHere(e) {
+    var ob = OB();
+    if (!ob || !ob.setSite) return;
+    var site;
+    if (e.kind === 'region') {
+      site = { name: e.name + ' ' + e.sub, lat: e.lat, lon: e.lon, bortle: e.bortle };
+    } else {
+      var s = e.site;
+      site = { name: s.name, lat: s.lat, lon: s.lon, bortle: Number(s.bortle) || 6 };
+    }
+    ob.setSite(site, (e.kind === 'region' ? e.name + ' ' + e.sub : e.name) + ' 기준으로 계산합니다.');
+    /* 앱의 다른 화면이 새 관측지로 다시 그려진 뒤, 지도 카드도 같은 값으로 */
+    setTimeout(function () { S.date = ''; ensure(); }, 60);
+  }
+
+  function paintList() {
+    var box = $('#krMapList');
+    if (!box) return;
+    if (S.layer === 'site') {
+      var rows = D().sites.map(function (s, i) { return { s: s, i: i, sc: S.siteScores ? S.siteScores[i] : null }; })
+        .sort(function (a, b) { return ((b.sc && b.sc.score) || -1) - ((a.sc && a.sc.score) || -1); });
+      box.innerHTML = '<p class="krl-head">관측 명소 34곳 — 관측 지수 높은 순</p>' +
+        '<div class="krl-grid">' + rows.map(function (r) {
+          var t = r.sc ? tierOf(r.sc.score) : null;
+          return '<button type="button" class="krl-item' + (S.sel === 's:' + r.i ? ' is-sel' : '') + '" data-krl="s:' + r.i + '">' +
+            '<span class="krl-name">' + esc(r.s.name) + '</span>' +
+            '<span class="krl-score ' + (t ? 'kr-' + t.key : 'kr-t0') + '">' + (r.sc ? r.sc.score : '–') + '</span>' +
+            '</button>';
+        }).join('') + '</div>';
+    } else {
+      var rws = REGIONS.map(function (r, i) { return { r: r, sc: S.regScores ? S.regScores[i] : null }; })
+        .sort(function (a, b) { return ((b.sc && b.sc.score) || -1) - ((a.sc && a.sc.score) || -1); });
+      box.innerHTML = '<p class="krl-head">시·도 17 — 관측 지수 높은 순 <small>눌 러도 지도에서 골라집니다</small></p>' +
+        '<div class="krl-grid is-region">' + rws.map(function (x) {
+          var t = x.sc ? tierOf(x.sc.score) : null;
+          return '<button type="button" class="krl-item' + (S.sel === 'r:' + x.r.code ? ' is-sel' : '') + '" data-krl="r:' + x.r.code + '">' +
+            '<span class="krl-name">' + esc(x.r.name) + ' <em>' + esc(x.r.city) + '</em></span>' +
+            '<span class="krl-score ' + (t ? 'kr-' + t.key : 'kr-t0') + '">' + (x.sc ? x.sc.score : '–') + '</span>' +
+            '</button>';
+        }).join('') + '</div>';
+    }
+    $$('#krMapList [data-krl]').forEach(function (b) {
+      b.addEventListener('click', function () { pick(b.getAttribute('data-krl')); scrollCard(); });
+    });
+  }
+  function scrollCard() {
+    var c = $('#krMapCard');
+    if (c && c.scrollIntoView) { try { c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { } }
+  }
+
+  function legend() {
+    var box = $('#krMapLegend');
+    if (!box) return;
+    box.innerHTML = TIERS.slice().reverse().map(function (t) {
+      var label = t.key === 't4' ? '80+ 최상' : t.key === 't3' ? '60~79 양호' : t.key === 't2' ? '40~59 보통' : '~39 어려움';
+      return '<span class="krl-key kr-' + t.key + '"><i></i>' + label + '</span>';
+    }).join('') + '<span class="krl-key is-none kr-t0"><i></i>정보 없음</span>';
+  }
+
+  /* ------------------------------------------------------------ 밖에서 부르는 것 */
+  function setLayer(name) {
+    S.layer = (name === 'site' || name === 'both') ? name : 'region';
+    $$('#krMapLayers [data-kr-layer]').forEach(function (b) {
+      var on = b.getAttribute('data-kr-layer') === S.layer;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    paintMarkers();
+    paintList();
+    if (S.sel && S.sel.indexOf('s:') === 0 && S.layer === 'region') { S.sel = null; paintSelection(); paintCard(); }
+    if (S.sel && S.sel.indexOf('r:') === 0 && S.layer === 'site') { S.sel = null; paintSelection(); paintCard(); }
+  }
+
+  function init() {
+    build();
+    legend();
+    $$('#krMapLayers [data-kr-layer]').forEach(function (b) {
+      b.addEventListener('click', function () { setLayer(b.getAttribute('data-kr-layer')); });
+    });
+    setLayer(S.layer);
+    /* views.js 가 화면을 정리한 뒤(같은 틱 다음)에 지금 보이는지 보고 받습니다. */
+    setTimeout(function () { try { ensure(); paint(); } catch (e) { } }, 60);
+    paint();
+    /* 레드라이트가 바뀌면 카드 색 클래스도 */
+    var red = $('#btnRed');
+    if (red && !red.dataset.krmap) {
+      red.dataset.krmap = '1';
+      red.addEventListener('click', function () { setTimeout(function () { paintCard(); }, 0); });
+    }
+  }
+
+  function state() {
+    return {
+      date: S.date, layer: S.layer, sel: S.sel, loading: S.loading, failed: S.failed,
+      regions: REGIONS.length, sites: D().sites.length,
+      scored: (S.regScores || []).filter(Boolean).length,
+      siteScored: (S.siteScores || []).filter(Boolean).length,
+      regionScores: REGIONS.map(function (r, i) {
+        var sc = S.regScores && S.regScores[i];
+        return { code: r.code, name: r.name, city: r.city, score: sc ? sc.score : null,
+          tier: sc ? tierOf(sc.score).key : null, tierName: sc ? sc.tierName : null,
+          cloud: sc ? sc.cloud : null, rain: sc ? sc.rain : null, wxa: sc ? sc.wxa : null,
+          moonlessH: sc ? sc.moonlessH : null, bortle: r.bortle };
+      }),
+      siteScores: D().sites.map(function (s, i) {
+        var sc = S.siteScores && S.siteScores[i];
+        return { name: s.name, score: sc ? sc.score : null, tier: sc ? tierOf(sc.score).key : null, cloud: sc ? sc.cloud : null };
+      }),
+      box: (function () {
+        var svg = $('#krMap'); if (!svg) return null;
+        var r = svg.getBoundingClientRect();
+        return { w: Math.round(r.width), h: Math.round(r.height) };
+      })(),
+      provinces: $$('#krMap .kr-prov').length,
+      markers: $$('#krMap .kr-reg').length,
+      siteMarkers: $$('#krMap .kr-site').length
+    };
+  }
+
+  return {
+    init: init, ensure: ensure, paint: paint, compute: compute,
+    state: state, select: pick, setLayer: setLayer, regions: REGIONS, tiers: TIERS,
+    dateStr: dateStr
+  };
 })();
 
 </script>
@@ -50844,10 +51833,24 @@ window.LabSims = (function () {
 <script>
 /* ===== data-notices.js ===== */
 /* data-notices.js — README.md 에서 자동 생성(tools/make_notices.py).
-   「공지사항 · 업데이트 기록」 화면이 읽습니다. 생성 2026-12-12 · 114개 */
+   「공지사항 · 업데이트 기록」 화면이 읽습니다. 생성 2026-12-12 · 115개 */
 window.PARALLAX_NOTICES = {
  "generated": "2026-12-12",
  "items": [
+  {
+   "date": "2026-12-12",
+   "v": "3.143",
+   "n": "43.3",
+   "title": "🗺️ 전국 지역별 관측 지수 지도 · 라이브 상단 이름표 겹침 · ✨ 별자리 그림 비율과 페이드",
+   "points": [
+    "🗺️ 전국 지역별 관측 지수 지도",
+    "🏷️ 라이브 하늘 · 상단 HUD 와 이름표가 겹치던 것",
+    "✨ 별자리 그림 · 비율이 찌그러지던 것과 각도 페이드",
+    "☰ 더보기 · 🌏 별자리 문화 스위치"
+   ],
+   "head": "2026-12-12 13시 관리자 요청 내 건 (43.3) — 🗺️ 전국 지역별 관측 지수 지도 · 라이브 상단 이름표 겹침 · ✨ 별자리 그림 비율과 페이드 · 「v3.143」",
+   "i": 0
+  },
   {
    "date": "2026-12-12",
    "v": "3.142",
@@ -50860,7 +51863,7 @@ window.PARALLAX_NOTICES = {
     "🌏 라이브 뷰(#live)·전천 지도(#skymap)에서도 동양 별자리"
    ],
    "head": "2026-12-12 13시 관리자 요청 세 건 (43.2) — 📜 별자리 유래 100% · 🌌 실사처럼 넓고 부드러운 은하수 · 🌏 라이브 뷰·전천 지도도 동양 별자리 · 「v3.142」",
-   "i": 0
+   "i": 1
   },
   {
    "date": "2026-12-12",
@@ -50872,7 +51875,7 @@ window.PARALLAX_NOTICES = {
     "✉️ 이메일은 늘 다음 줄에 굵게"
    ],
    "head": "2026-12-12 12시 낮 점검 (43.1) — 🔐 비밀번호 재설정 화면: 같은 비밀번호는 그렇게 안내하고, 이메일은 다음 줄에 · 「v3.141」",
-   "i": 1
+   "i": 2
   },
   {
    "date": "2026-12-12",
@@ -50886,7 +51889,7 @@ window.PARALLAX_NOTICES = {
     "🔢 절대등급·크기 빈칸 수정"
    ],
    "head": "2026-12-12 05시 야간 대규모 업데이트 (43.0) — 🌏 도감 「별자리」 탭에 서양(IAU) ↔ 동양(천상열차) 토글 · 상세 창 「별자리의 유래」도 함께 전환 · 절대등급·크기 빈칸 수정 · 「v3.140」",
-   "i": 2
+   "i": 3
   },
   {
    "date": "2026-12-12",
@@ -50899,7 +51902,7 @@ window.PARALLAX_NOTICES = {
     "📋 복사하는 플랜에 「가장 좋은 시간」"
    ],
    "head": "2026-12-12 02시 야간 대규모 업데이트 (42.9) — 🎯 「시각별 관측 지수」를 누르면 그 시각으로 · 새벽 시각은 그 밤의 다음 날 새벽 · 복사 플랜에 「가장 좋은 시간」 · 「v3.139」",
-   "i": 3
+   "i": 4
   },
   {
    "date": "2026-12-12",
@@ -50912,7 +51915,7 @@ window.PARALLAX_NOTICES = {
     "🎯 추천 한 줄도 지수로 · 「가장 좋은 관측 시간」"
    ],
    "head": "2026-12-12 00시 야간 대규모 업데이트 (42.8) — ⏰ 「오늘 밤 몇 시에 나갈까」에 차트가 답한다 · 시간별 구름 아래 시각별 관측 지수 · 달까지 시각 단위로 · 「v3.138」",
-   "i": 4
+   "i": 5
   },
   {
    "date": "2026-12-11",
@@ -50925,7 +51928,7 @@ window.PARALLAX_NOTICES = {
     "🧾 제보 수정 · 「오늘 밤」의 구름·강수·지수 수치를 한 값으로"
    ],
    "head": "2026-12-11 21시 야간 대규모 업데이트 (42.7) — 🌙 「관측 지수」를 앱 전체에 잇는다 · D-Day 카드와 관측 명소 34곳이 그 밤 점수를 말하고 · 「v3.137」",
-   "i": 5
+   "i": 6
   },
   {
    "date": "2026-12-11",
@@ -50937,7 +51940,7 @@ window.PARALLAX_NOTICES = {
     "📷 관측 로그에 사진"
    ],
    "head": "2026-12-11 19시 관리자 요청 세 건 (42.6) — 🎚️ 시상·투명도에 1~5 눈금을 세우고 · 📷 관측 로그에 사진을 붙이고 · 「v3.136」",
-   "i": 6
+   "i": 7
   },
   {
    "date": "2026-12-11",
@@ -50949,7 +51952,7 @@ window.PARALLAX_NOTICES = {
     "🌡️ 오늘 밤 카드에도 달력과 같은 네 단계 칩"
    ],
    "head": "2026-12-11 17시 야간 대규모 업데이트 (42.5) — 🌘 관측 지수가 「달이 밤 중 떠 있던 시간」을 세도록 · 달빛 반만, 어두운 만큼만 · 오늘 밤 카드에도 달력과 같은 네 단계 칩 · 「v3.135」",
-   "i": 7
+   "i": 8
   },
   {
    "date": "2026-12-11",
@@ -50961,7 +51964,7 @@ window.PARALLAX_NOTICES = {
     "🌇 라이브뷰·전천 지도 · 낮에도 밤하늘 팔레트 그대로"
    ],
    "head": "2026-12-11 저녁 관리자 요청 두 건 (42.4) — 🌈 v3.134 밤하늘 달력은 「어두운 밤」 대신 그 밤의 관측 지수를 네 단계 색으로 · 라이브뷰·전천 지도는 낮도 밤하늘 그대로 · 「v3.134」",
-   "i": 8
+   "i": 9
   },
   {
    "date": "2026-12-11",
@@ -50974,7 +51977,7 @@ window.PARALLAX_NOTICES = {
     "전천 지도 낮 원판 · 희뿌연 하늘색 → 짙은 청색"
    ],
    "head": "2026-12-11 16시 현장 제보 (42.3) — 🌇 v3.133 낮 라이브뷰 하늘·지평선 아래를 한 단계 어둡고 투명하게 · 전천 지도 낮 원판을 짙은 청색으로 · 「v3.133」",
-   "i": 9
+   "i": 10
   },
   {
    "date": "2026-12-11",
@@ -50986,7 +51989,7 @@ window.PARALLAX_NOTICES = {
     "어두운 밤의 기준을 \"달빛이 없는 밤\"으로"
    ],
    "head": "2026-12-11 낮 12시 점검 (42.2) — 🌗 v3.132 밤하늘 달력은 「달이 진 밤」을 달이 뜬 밤으로 보여 주고 있었습니다 · 12/14 유성우 밤도 어두운 밤으로 · 「v3.132」",
-   "i": 10
+   "i": 11
   },
   {
    "date": "2026-12-11",
@@ -50998,7 +52001,7 @@ window.PARALLAX_NOTICES = {
     "폰에서 ☰ 더보기 기능 찾기 · 키보드가 결과를 가리지 않게"
    ],
    "head": "2026-12-11 03시 야간 대규모 업데이트 (42.1) — 🌙 v3.131 밤하늘 달력(한 달 달 밝기·일정·날짜를 눌러 그 밤으로) · 폰 기능 찾기의 키보드 대응 · 퀴즈·달력 문구 · 「v3.131」",
-   "i": 11
+   "i": 12
   },
   {
    "date": "2026-12-11",
@@ -51012,7 +52015,7 @@ window.PARALLAX_NOTICES = {
     "디자인 다듬기 · 공지사항 카드 · 버튼"
    ],
    "head": "2026-12-11 02시 야간 대규모 업데이트 (42.0) — 🔎 v3.130 기능 찾기(☰ 더보기 맨 위) · 공지사항 요점의 내부 제보 번호 정리 · 조작 사전 문구 2건 · 「v3.130」",
-   "i": 12
+   "i": 13
   },
   {
    "date": "2026-12-11",
@@ -51025,7 +52028,7 @@ window.PARALLAX_NOTICES = {
     "넓은 화면의 라이브 하늘 · 빈 검은 판"
    ],
    "head": "2026-12-11 00시 야간 대규모 업데이트 (41.9) — 📢 v3.129 공지사항 · 업데이트 기록 창(100회 전부 버전별) · 라이브 하늘 「지금 볼 수 있는 것」 원터치 · 넓은 화면의 빈 검은 도크 판 · 「v3.129」",
-   "i": 13
+   "i": 14
   },
   {
    "date": "2026-12-10",
@@ -51039,7 +52042,7 @@ window.PARALLAX_NOTICES = {
     "「일몰부터」 = 실제 일몰"
    ],
    "head": "2026-12-10 22시 야간 대규모 업데이트 (41.8) — 🔭 v3.128 관측 명소 「오늘 밤 구름」·「오늘 밤 맑은 순」 · 전천 지도 시간 다이얼 24시간(한 바퀴 넘겨 계속·날짜 표시) · 재생이 일출·다음 날까지 · Bortle 표 접기 · 「v3.128」",
-   "i": 14
+   "i": 15
   },
   {
    "date": "2026-12-10",
@@ -51052,7 +52055,7 @@ window.PARALLAX_NOTICES = {
     "우주 뉴스 상세 · 바로 번역/원문 + 「같은 곳의 다른 소식」"
    ],
    "head": "2026-12-10 20시 야간 대규모 업데이트 (41.7) — 🌙 v3.127 떠다니는 쿠키가 화면 제목을 가리던 것 · 실험실 「별 점상 노출」 노출 미리보기(별이 늘어나는 그림) · 뉴스 상세 번역·같은 곳의 다른 소식 · 「v3.127」",
-   "i": 15
+   "i": 16
   },
   {
    "date": "2026-12-10",
@@ -51066,7 +52069,7 @@ window.PARALLAX_NOTICES = {
     "라이브 상단 HUD 칩 뒤로 별자리·별 이름표가 깔리던 것"
    ],
    "head": "2026-12-10 19시 야간 대규모 업데이트 (41.6) — 🚀 v3.126 지도 재생 중 시간 칩이 속도 다이얼과 겹치던 것 · 도감 「관측 쉬운 순」 장비 배지 · 데스크톱 레일 「준비 · 기록」 · HUD 칩 뒤 이름표 · 「v3.126」",
-   "i": 16
+   "i": 17
   },
   {
    "date": "2026-12-10",
@@ -51080,7 +52083,7 @@ window.PARALLAX_NOTICES = {
     "사진이 없을 때 사진 갤러리 좌상단에 「0/0」 배지가 남던 것"
    ],
    "head": "2026-12-10 오후 5시 전체 점검 (41.5) — 🔧 v3.125 서비스 전체를 뜯어 고침: 「시야 중앙」 카드 아래로 이름표가 깔리던 것 · 로그인 창 제목 · 조사 오류 · 「0/0」 배지 · 꼬리표 중복 · 더보기 「준비·기록」 · 「v3.125」",
-   "i": 17
+   "i": 18
   },
   {
    "date": "2026-12-10",
@@ -51094,7 +52097,7 @@ window.PARALLAX_NOTICES = {
     "도감 서브탭이 3+1 로 놓이던 것 → 2×2 격자"
    ],
    "head": "2026-12-10 저녁 (41.4) — 🌇 v3.124 낮 라이브뷰: 지평선 아래가 밤하늘처럼 새까맣던 것 · 이름표 뒤 검은 네모 판 · 도감 서브탭 2×2 · 「v3.124」",
-   "i": 18
+   "i": 19
   },
   {
    "date": "2026-12-10",
@@ -51108,7 +52111,7 @@ window.PARALLAX_NOTICES = {
     "폰을 가로로 돌리면 한 쪽 장수가 24 ↔ 60 으로 바뀌는데 목록이 그대로이던 것"
    ],
    "head": "2026-12-10 낮 12시 점검 (41.3) — 🌗 v3.123 계절 칩이 하늘의 3분의 1을 빠뜨리던 것 · 확장 도감 2만 6백 종의 적경 · 쪽 넘김 다듬기 · 「v3.123」",
-   "i": 19
+   "i": 20
   },
   {
    "date": "2026-12-10",
@@ -51121,7 +52124,7 @@ window.PARALLAX_NOTICES = {
     "확장 색인에 적경(ra) 한 칸 추가 · 「지금 높은 순」·계절·지평선 위"
    ],
    "head": "2026-12-10 업데이트 (41.2) — 🌌 v3.122 「일반도감 · 전체도감」 통합: 검색창 하나로 13만 5천여 종 · 「v3.122」",
-   "i": 20
+   "i": 21
   },
   {
    "date": "2026-12-10",
@@ -51135,7 +52138,7 @@ window.PARALLAX_NOTICES = {
     "별자리 자체 검색 + 88종 별칭"
    ],
    "head": "2026-12-10 업데이트 (41.1) — ✨ v3.121 종합 업그레이드: 별자리 그림 85종 · HYG 11만 6천 도감 · 100문항 Q&A · 실험실 3종 수정 · 탭 스와이프 · 「v3.121」",
-   "i": 21
+   "i": 22
   },
   {
    "date": "2026-12-09",
@@ -51149,7 +52152,7 @@ window.PARALLAX_NOTICES = {
     "추천 배지 · 구름이 많으면 「고도 좋음 · 흐림」"
    ],
    "head": "2026-12-09 업데이트 (41.0) — 📱 v3.120 홈 화면 앱 상단 여백·상태바 정리 · 「중앙까지 N°」 · 구름·비를 반영한 추천 배지 · 「v3.120」",
-   "i": 22
+   "i": 23
   },
   {
    "date": "2026-12-09",
@@ -51163,7 +52166,7 @@ window.PARALLAX_NOTICES = {
     "관측 명소 34곳 URL 전수 점검 (tools/check_sites_urls_1201.py)"
    ],
    "head": "2026-12-09 업데이트 (40.9) — 🌙 v3.119 「밤 사이 보이는 시간」 띠 · 추천 배지 줄바꿈 · 화면 전환 슬라이드 · 「v3.119」",
-   "i": 23
+   "i": 24
   },
   {
    "date": "2026-12-09",
@@ -51177,7 +52180,7 @@ window.PARALLAX_NOTICES = {
     "검사 표본(probe-*)이 통계를 흐리지 않게 · 기록·표시·정리 3단"
    ],
    "head": "2026-12-09 업데이트 (40.8) — 🧹 v3.118 대청소 + 업그레이드: DR4 우선 조회 한 길로 · 캐시 이름 PARALLAX · 검사 표본 걸러 보기 · 설명서·툴팁·이름표 다듬기 · 「v3.118」",
-   "i": 24
+   "i": 25
   },
   {
    "date": "2026-12-09",
@@ -51189,7 +52192,7 @@ window.PARALLAX_NOTICES = {
     "비밀번호 찾기 → 재설정 메일 → 새 비밀번호 설정"
    ],
    "head": "2026-12-09 업데이트 (40.7) — 🔑 로그인·회원가입·개발자 로그인 창의 비밀번호 「보기/숨기기」 눈 버튼 · 「비밀번호 찾기」 재설정 메일 → 새 비밀번호 설정 · 「v3.117」",
-   "i": 25
+   "i": 26
   },
   {
    "date": "2026-12-09",
@@ -51202,7 +52205,7 @@ window.PARALLAX_NOTICES = {
     "검사 도구 정합성 (사이트 결함 아님)"
    ],
    "head": "2026-12-09 업데이트 (40.6) — 📈 개발자 창 「일별 접속」 그래프의 날짜가 하루 밀리던 것 · 요일별 집계도 하루 전 요일에 잡히던 것 · 「v3.116」",
-   "i": 26
+   "i": 27
   },
   {
    "date": "2026-12-09",
@@ -51216,7 +52219,7 @@ window.PARALLAX_NOTICES = {
     "로그인·가입 회원 명단"
    ],
    "head": "2026-12-09 업데이트 (40.5) — 🛡️ 개발자 전용 창(승인 · 접속 통계 · 회원 명단 · 상태·디버그) · 「v3.115」",
-   "i": 27
+   "i": 28
   },
   {
    "date": "2026-12-09",
@@ -51230,7 +52233,7 @@ window.PARALLAX_NOTICES = {
     "검사 도구 정합성 (사이트 결함 아님 · 3건)"
    ],
    "head": "2026-12-09 업데이트 (40.4) — 🏷 이름표가 맞닿아 한 낱말로 읽히던 라이브 하늘 · 「곧 뜸」→「뜨기 전」 · 더보기 메뉴 아이콘 중복 · 「v3.114」",
-   "i": 28
+   "i": 29
   },
   {
    "date": "2026-12-09",
@@ -51242,7 +52245,7 @@ window.PARALLAX_NOTICES = {
     "같은 오늘 밤 화면에서 금성 등급이 −4.6과 −4.2로 달랐습니다"
    ],
    "head": "2026-12-09 업데이트 (40.3) — 🎯 지평선 아래 대상 찾기 안내 · 같은 화면에서 금성 등급이 -4.6과 -4.2로 갈리던 것 · 「v3.113」",
-   "i": 29
+   "i": 30
   },
   {
    "date": "2026-12-09",
@@ -51255,7 +52258,7 @@ window.PARALLAX_NOTICES = {
     "360~375px 폰에서 시각 입력칸의 「AM」 이 잘렸습니다"
    ],
    "head": "2026-12-09 업데이트 (40.2) — 🖥️ 폰에서 「데스크톱판」을 눌러도 아무 일이 없던 것 · 도감 상세 창 「🎯 라이브뷰에서 찾기」 · 시각칸 「AM」 잘림 · 「v3.112」",
-   "i": 30
+   "i": 31
   },
   {
    "date": "2026-12-08",
@@ -51266,7 +52269,7 @@ window.PARALLAX_NOTICES = {
     "왜 그랬나 · 아이패드는 폰판(mobile.html)으로 갑니다"
    ],
    "head": "2026-12-08 업데이트 (40.1) — 📱 태블릿에서 반쪽만 쓰이던 화면 — 560px 한 열을 900px 두 단으로 · 「정렬」이 세로로 쪼개지던 것 · 「v3.111」",
-   "i": 31
+   "i": 32
   },
   {
    "date": "2026-12-08",
@@ -51280,7 +52283,7 @@ window.PARALLAX_NOTICES = {
     "검색 · 대표 52종과 전체 도감을 한 목록으로"
    ],
    "head": "2026-12-08 업데이트 (40.0) — 🔭 도감 메시에 110종·유명 천체 전수 보강 · 검색 하나로 · 라이브뷰 천체 찾기 · 「v3.110」",
-   "i": 32
+   "i": 33
   },
   {
    "date": "2026-12-08",
@@ -51292,7 +52295,7 @@ window.PARALLAX_NOTICES = {
     "도구 고침"
    ],
    "head": "2026-12-08 업데이트 (39.20) — 🌙 신월 무렵 「오늘 밤」 카드의 「달 출/몰」이 다음 날 낮 시각이었습니다 · 「v3.109」",
-   "i": 33
+   "i": 34
   },
   {
    "date": "2026-12-07",
@@ -51304,7 +52307,7 @@ window.PARALLAX_NOTICES = {
     "도구 고침"
    ],
    "head": "2026-12-07 업데이트 (39.19) — 🔗 주소를 「https://parallax-kr.vercel.app」 로 — 공유 카드·QR·og:url",
-   "i": 34
+   "i": 35
   },
   {
    "date": "2026-12-07",
@@ -51317,7 +52320,7 @@ window.PARALLAX_NOTICES = {
     "바꾼 파일 (표시 문구)"
    ],
    "head": "2026-12-07 업데이트 (39.18) — 🔭 「별너울」 → 「패럴랙스 / PARALLAX」 이름과 주소 · 「v3.108」",
-   "i": 35
+   "i": 36
   },
   {
    "date": "2026-12-07",
@@ -51329,7 +52332,7 @@ window.PARALLAX_NOTICES = {
     "같은 판에 고친 문구 · 라이브 타임랩스 눈금 양 끝"
    ],
    "head": "2026-12-07 업데이트 (39.17) — 🌌 「Gaia ID」 조회가 14등보다 밝은 별을 모두 \"없다\"고 답하던 것 · 「v3.107」",
-   "i": 36
+   "i": 37
   },
   {
    "date": "2026-12-06",
@@ -51340,7 +52343,7 @@ window.PARALLAX_NOTICES = {
     "원인·고침"
    ],
    "head": "2026-12-06 업데이트 (39.16) — ☁️ AI 문맥에 「구름·비」 줄 추가 · 「v3.106」",
-   "i": 37
+   "i": 38
   },
   {
    "date": "2026-12-06",
@@ -51351,7 +52354,7 @@ window.PARALLAX_NOTICES = {
     "증상과 원인"
    ],
    "head": "2026-12-06 업데이트 (39.15) — 🧭 AI 서랍 「지금 상태」 관측지수가 멈춰 있던 것 · 「v3.105」",
-   "i": 38
+   "i": 39
   },
   {
    "date": "2026-12-06",
@@ -51363,7 +52366,7 @@ window.PARALLAX_NOTICES = {
     "AI 도우미가 문맥의 수치를 다른 숫자로 옮겨 적던 것"
    ],
    "head": "2026-12-06 업데이트 (39.14) — 🗄️ DR3 폴백 응답이 하루 굳던 것 · 🤖 AI 수치 인용 규칙 · 「v3.104」",
-   "i": 39
+   "i": 40
   },
   {
    "date": "2026-12-05",
@@ -51376,7 +52379,7 @@ window.PARALLAX_NOTICES = {
     "검사 도구 · 흐름 감사(도감 검색)가 정상 동작을 실패로 찍던 것"
    ],
    "head": "2026-12-05 업데이트 (39.13) — 📘 설명서 「📍 내 위치」 · 🤖 AI 도우미가 지평선 아래 행성도 알게 · 「v3.103」",
-   "i": 40
+   "i": 41
   },
   {
    "date": "2026-12-04",
@@ -51390,7 +52393,7 @@ window.PARALLAX_NOTICES = {
     "함께 확인한 것 · 클라이언트 직접 TAP 경로는 지금도 죽어 있습니다 (고치지 않음)"
    ],
    "head": "2026-12-04 업데이트 (39.11) — 🔤 딥스카이 패널 문구를 실제 동작(DR4)에 맞춤 · 수정판 표기 자동 동기화 · 「v3.101」",
-   "i": 41
+   "i": 42
   },
   {
    "date": "2026-12-03",
@@ -51404,7 +52407,7 @@ window.PARALLAX_NOTICES = {
     "실서버 검증 (2026-12-03 23:5x KST · 커밋 6577627)"
    ],
    "head": "2026-12-03 업데이트 (39.10) — 📍 위치 한 번 허용하면 계속 · 「내 위치 · 자동」 · 「v3.100」",
-   "i": 42
+   "i": 43
   },
   {
    "date": "2026-12-03",
@@ -51418,7 +52421,7 @@ window.PARALLAX_NOTICES = {
     "화면·버전"
    ],
    "head": "2026-12-03 업데이트 (39.9) — 🌌 12~15등 전천 타일을 Gaia DR4 로 다시 추출 · 「v3.99」",
-   "i": 43
+   "i": 44
   },
   {
    "date": "2026-12-03",
@@ -51432,7 +52435,7 @@ window.PARALLAX_NOTICES = {
     "⚠️ 남은 것 / 확인이 필요한 것"
    ],
    "head": "2026-12-03 업데이트 (39.8) — 🌌 Gaia DR4 실시간 조회 · DR3 자동 폴백 · 「v3.98」",
-   "i": 44
+   "i": 45
   },
   {
    "date": "2026-12-03",
@@ -51446,7 +52449,7 @@ window.PARALLAX_NOTICES = {
     "요청서와 다르게 적은 값 · 코드에 맞춤"
    ],
    "head": "2026-12-03 업데이트 (39.7) — 🎮 버튼 & 제스처 조작 사전 · 라이브 12 · 지도 6 · 공통 6 · 「v3.97」",
-   "i": 45
+   "i": 46
   },
   {
    "date": "2026-12-02",
@@ -51460,7 +52463,7 @@ window.PARALLAX_NOTICES = {
     "회귀 · 두 검사 도구의 시각 의존을 걷어냄"
    ],
    "head": "2026-12-02 업데이트 (39.6) — 📘 별너울 사용 설명서 「30초면 시작」 · ☰ 더보기 맨 위 첫 항목 · 「v3.96」",
-   "i": 46
+   "i": 47
   },
   {
    "date": "2026-12-02",
@@ -51474,7 +52477,7 @@ window.PARALLAX_NOTICES = {
     "바뀐 파일"
    ],
    "head": "2026-12-02 업데이트 (39.5) — ✨ 라이브 하늘에 주요 별·성운·성단 이름 · 시야 최대 180° · 「v3.95」",
-   "i": 47
+   "i": 48
   },
   {
    "date": "2026-12-02",
@@ -51487,7 +52490,7 @@ window.PARALLAX_NOTICES = {
     "바뀐 파일"
    ],
    "head": "2026-12-02 업데이트 (39.4) — 🔍 320px 검색 돋보기 아이콘이 사라지던 문제 · 검사 도구 정리 · 「v3.94」",
-   "i": 48
+   "i": 49
   },
   {
    "date": "2026-12-02",
@@ -51501,7 +52504,7 @@ window.PARALLAX_NOTICES = {
     "바뀐 파일"
    ],
    "head": "2026-12-02 업데이트 (39.3) — 🌌 별자리 선을 스텔라리움 기본 서양식으로 · 라이브 하늘 별자리 이름 표시 · 「v3.93」",
-   "i": 49
+   "i": 50
   },
   {
    "date": "2026-12-02",
@@ -51514,7 +52517,7 @@ window.PARALLAX_NOTICES = {
     "바뀐 파일"
    ],
    "head": "2026-12-02 업데이트 (39.2) — 🌐 지역별 자북 편각 자동 보정 · 🧭 나침반 정확도 낮음 자동 안내(8자) · 「v3.92」",
-   "i": 50
+   "i": 51
   },
   {
    "date": "2026-12-02",
@@ -51528,7 +52531,7 @@ window.PARALLAX_NOTICES = {
     "바뀐 파일"
    ],
    "head": "2026-12-02 업데이트 (39.1) — 🧭 스텔라리움식 자이로 추적 · 추적 중 좌우 드래그로 방위 맞추기 · 센서 원시값 · 「v3.91」",
-   "i": 51
+   "i": 52
   },
   {
    "date": "2026-12-02",
@@ -51542,7 +52545,7 @@ window.PARALLAX_NOTICES = {
     "바뀐 파일"
    ],
    "head": "2026-12-02 업데이트 (39.0) — 🧭 나침반 180° 반전 긴급 복구(v3.89 보정 되돌림) · iOS 미보정 나침반 값 차단 · 「v3.90」",
-   "i": 52
+   "i": 53
   },
   {
    "date": "2026-12-01",
@@ -51556,7 +52559,7 @@ window.PARALLAX_NOTICES = {
     "바뀐 파일"
    ],
    "head": "2026-12-01 업데이트 (38.9) — ⏪ 시간 역재생(라이브·전천 지도) · 🧭 iOS 나침반 180° 반전 보정 · 🍪 떠다니는 쿠키 클릭 통과·떨림 제거 · 「v3.89」",
-   "i": 53
+   "i": 54
   },
   {
    "date": "2026-12-01",
@@ -51570,7 +52573,7 @@ window.PARALLAX_NOTICES = {
     "🤖 함께 다듬은 것"
    ],
    "head": "2026-12-01 업데이트 (38.8) — ⭐ 라이브 하늘 즐겨찾기 목록·원터치 조준 · ⬅️ 브라우저 「이전(뒤로 가기)」이 사이트 전체에서 창을 먼저 닫음 · 「v3.88」",
-   "i": 54
+   "i": 55
   },
   {
    "date": "2026-12-01",
@@ -51584,7 +52587,7 @@ window.PARALLAX_NOTICES = {
     "⭐ 천체 즐겨찾기 (favorites.js 신설)"
    ],
    "head": "2026-12-01 업데이트 (38.7) — 🛡️ 개발자 입구를 ☰ 더보기 버전 글자로 · 👤 마이페이지 & 내 계정 · ⭐ 천체 즐겨찾기 · 🍪 떠다니는 쿠키 새 단장 · 확장 성도 밝기 위계 · 「v3.87」",
-   "i": 55
+   "i": 56
   },
   {
    "date": "2026-12-01",
@@ -51598,7 +52601,7 @@ window.PARALLAX_NOTICES = {
     "바뀐 파일"
    ],
    "head": "2026-12-01 업데이트 (38.6) — 🛡️ 개발자 입구 「2초 안에 15번」이 빠른 연타에서 안 열리던 문제 · 🍪 떠다니는 쿠키가 버튼을 가리던 문제 · 「v3.86」",
-   "i": 56
+   "i": 57
   },
   {
    "date": "2026-12-01",
@@ -51612,7 +52615,7 @@ window.PARALLAX_NOTICES = {
     "사전 검토(status) · 올리면 바로 공개되지 않습니다"
    ],
    "head": "2026-12-01 업데이트 (38.5) — 🔐 로그인(글쓰기만) · 본인 글·댓글·사진 수정/삭제 · 개발자(관리자) 모드 · 사전 검토 · 「v3.85」",
-   "i": 57
+   "i": 58
   },
   {
    "date": "2026-12-01",
@@ -51624,7 +52627,7 @@ window.PARALLAX_NOTICES = {
     "(space-ui.js)"
    ],
    "head": "2026-12-01 업데이트 (38.4) — 🍪 우주 쿠키 서랍을 다시 열면 새 쿠키 · 「v3.84」",
-   "i": 58
+   "i": 59
   },
   {
    "date": "2026-12-01",
@@ -51638,7 +52641,7 @@ window.PARALLAX_NOTICES = {
     "💬 이용자 공유 게시판 신설 (board.js, #board, views.js)"
    ],
    "head": "2026-12-01 업데이트 (38.3) — 🛰️ 자료관 1만 장 · 🏆 기록관 28종 · 💬 공유 게시판 · 📸 사진 공유 · 🔭 난이도 기준표 · 「v3.83」",
-   "i": 59
+   "i": 60
   },
   {
    "date": "2026-12-01",
@@ -51652,7 +52655,7 @@ window.PARALLAX_NOTICES = {
     "🕒 「지금」 버튼 정렬 · 🌌 전천 지도 은하수"
    ],
    "head": "2026-12-01 업데이트 (38.2) — 🌐 수동 드래그 천정·천저 통과 · 화면 전환 스크롤 · 기본 지역 서울 · 「v3.82」",
-   "i": 60
+   "i": 61
   },
   {
    "date": "2026-11-30",
@@ -51666,7 +52669,7 @@ window.PARALLAX_NOTICES = {
     "🌊 스크롤·관성"
    ],
    "head": "2026-11-30 업데이트 (38.1) — 📱 iOS 화면 고정 · 손끝 터치·조작감 전면 다듬기 · 「v3.81」",
-   "i": 61
+   "i": 62
   },
   {
    "date": "2026-11-30",
@@ -51680,7 +52683,7 @@ window.PARALLAX_NOTICES = {
     "🧪 학습관 인터랙티브 시뮬레이션 실험실 (lab-sims.js)"
    ],
    "head": "2026-11-30 업데이트 (38) — 🛰️ 실시간 인공위성 · 🔭 장비 화각 · 🌗 D-Day 타임머신 · 🧪 인터랙티브 실험실 · 📸 「내가 찍은 하늘」 · 「v3.8」",
-   "i": 62
+   "i": 63
   },
   {
    "date": "2026-11-30",
@@ -51692,7 +52695,7 @@ window.PARALLAX_NOTICES = {
     "🔧 고침"
    ],
    "head": "2026-11-30 업데이트 (37.4) — 🏕️ 관측 명소 34곳 공식 사이트 전수 점검 · 합천 황매산 링크 복구 · 수정판 「v3.74」",
-   "i": 63
+   "i": 64
   },
   {
    "date": "2026-11-30",
@@ -51706,7 +52709,7 @@ window.PARALLAX_NOTICES = {
     "🧭 센서 권한 · 크롬 계열 'prompt' 대응 (enableSensor)"
    ],
    "head": "2026-11-30 업데이트 (37.3) — 🧹 전 사이트 전수 점검 · 구조 조정 · 수정판 「v3.73」",
-   "i": 64
+   "i": 65
   },
   {
    "date": "2026-11-29",
@@ -51720,7 +52723,7 @@ window.PARALLAX_NOTICES = {
     "하늘 시각 카드 · 지금 을 고르면 일몰 도 같이 켜지던 것"
    ],
    "head": "2026-11-29 업데이트 (37.2) — 🤖 AI 천문 도우미 실제 무료 AI 연결 · 라이브 자전이 며칠이고 이어짐 · 자료관·시각·학습관 다듬기 · 수정판 「v3.72」",
-   "i": 65
+   "i": 66
   },
   {
    "date": "2026-11-29",
@@ -51733,7 +52736,7 @@ window.PARALLAX_NOTICES = {
     "🔖 버전·파일"
    ],
    "head": "2026-11-29 업데이트 (37.1) — 🧭 스텔라리움식 3D 쿼터니언 직접 투영 · 천정·천저에서 빙빙 돌던 화면 해결 · 수정판 「v3.71」",
-   "i": 66
+   "i": 67
   },
   {
    "date": "2026-11-29",
@@ -51746,7 +52749,7 @@ window.PARALLAX_NOTICES = {
     "🔖 버전·파일"
    ],
    "head": "2026-11-29 업데이트 (37) — 🌐 관측 명소 34곳 공식 사이트 연결 · 카드마다 🌐 공식 사이트 / 📅 예약·안내 · 🗺️ 지도 버튼 · 수정판 「v3.7」",
-   "i": 67
+   "i": 68
   },
   {
    "date": "2026-11-29",
@@ -51760,7 +52763,7 @@ window.PARALLAX_NOTICES = {
     "프레임이 끊기던 원인 제거 (프로파일 실측)"
    ],
    "head": "2026-11-29 업데이트 (36.3) — 🌐 라이브 뷰 고도 ±90° 완전 해제 · 걸림 없는 전환 · 프레임 균일성 · 시간 연속 흐름 · 수정판 「v3.63」",
-   "i": 68
+   "i": 69
   },
   {
    "date": "2026-11-29",
@@ -51773,7 +52776,7 @@ window.PARALLAX_NOTICES = {
     "🔖 버전·파일"
    ],
    "head": "2026-11-29 업데이트 (36.2) — 🎯 시야 중앙 별자리 별 인식 · 수정판 「v3.62」",
-   "i": 69
+   "i": 70
   },
   {
    "date": "2026-11-29",
@@ -51787,7 +52790,7 @@ window.PARALLAX_NOTICES = {
     "🔖 버전·파일"
    ],
    "head": "2026-11-29 업데이트 (36.1) — ✨ 확장 성도 6.6등급 부드러운 페이드인 · 수정판 「v3.61」",
-   "i": 70
+   "i": 71
   },
   {
    "date": "2026-11-29",
@@ -51800,7 +52803,7 @@ window.PARALLAX_NOTICES = {
     "🔖 버전·파일"
    ],
    "head": "2026-11-29 업데이트 (36) — 🤔 학습관 「왜 그럴까? 천문 Q&A」 30문항 · 올베르스의 역설 · 수정판 「v3.6」",
-   "i": 71
+   "i": 72
   },
   {
    "date": "2026-11-29",
@@ -51813,7 +52816,7 @@ window.PARALLAX_NOTICES = {
     "🔒 확장 OFF · 요청 0건"
    ],
    "head": "2026-11-29 업데이트 (35) — 🌌 14~15등 Gaia DR3 타일 2,006만 별(Hugging Face) 연결 · 12~14등→14~15등→15등 이상 3단 사다리 · 수정판 「v3.5」",
-   "i": 72
+   "i": 73
   },
   {
    "date": "2026-11-29",
@@ -51827,7 +52830,7 @@ window.PARALLAX_NOTICES = {
     "🧩 서비스 워커 · /api/* 는 가로채지 않음 (sw.js)"
    ],
    "head": "2026-11-29 새벽 업데이트 (34) — ⚡ Gaia 초고배율 체감 0초 · /api/gaia Edge 캐시 · 시선 중앙 선로딩 · 영구 캐시 · 수정판 「v3.4」",
-   "i": 73
+   "i": 74
   },
   {
    "date": "2026-11-29",
@@ -51841,7 +52844,7 @@ window.PARALLAX_NOTICES = {
     "✅ 실서버 검증 · 배포"
    ],
    "head": "2026-11-29 새벽 업데이트 (33) — 🎓 학습관 심화 11단원 · 직접 그린 도해 18종 · 수정판 「v3.3」",
-   "i": 74
+   "i": 75
   },
   {
    "date": "2026-11-29",
@@ -51855,7 +52858,7 @@ window.PARALLAX_NOTICES = {
     "🧭 가로↔세로 전환·트래킹 중 롤 (app.js screenAngleDeg · syncScreenAngle · trackApply)"
    ],
    "head": "2026-11-29 새벽 업데이트 (32) — 🌌 12~14등 Gaia 전천 타일(150만) · 2°~12° 대기 0초 · 가로모드 각도 · 중앙 천체 인식 · 수정판 「v3.2」",
-   "i": 75
+   "i": 76
   },
   {
    "date": "2026-11-29",
@@ -51869,7 +52872,7 @@ window.PARALLAX_NOTICES = {
     "🔢 수정판 표기"
    ],
    "head": "2026-11-29 새벽 업데이트 (31) — 🏆 퀴즈 온라인 랭킹(Supabase) · 폰을 기울여도 지평선 고정 · 전천 지도 은하수 텍스처 · 수정판 「v3.1」",
-   "i": 76
+   "i": 77
   },
   {
    "date": "2026-11-29",
@@ -51883,7 +52886,7 @@ window.PARALLAX_NOTICES = {
     "🏷️ 지금 보고 있는 수정판 표기 · 별너울"
    ],
    "head": "2026-11-29 새벽 업데이트 (30) — 🌌 Gaia 축소 빈 공간·가운데 섬 · 조회 속도(포괄 캐시·미러 경쟁·예열) · 별빛 순차 표시 · 수정판 표기 「v3.0」",
-   "i": 77
+   "i": 78
   },
   {
    "date": "2026-11-29",
@@ -51897,7 +52900,7 @@ window.PARALLAX_NOTICES = {
     "🎯 '시야 중앙' 판정 반경이 중앙 초록 원보다 훨씬 넓던 문제 (app.js)"
    ],
    "head": "2026-11-29 새벽 업데이트 (29) — 🗺️ 전천 지도 초록 딥스카이 제거 · Gaia 별 크기 위계 · 추적 OFF 2건 · 시야 중앙 반경",
-   "i": 78
+   "i": 79
   },
   {
    "date": "2026-11-29",
@@ -51911,7 +52914,7 @@ window.PARALLAX_NOTICES = {
     "🌦 00:00~09:00 KST 마다 뜨던 날씨 HTTP 400 (sky-weather.js)"
    ],
    "head": "2026-11-29 새벽 업데이트 (28) — 🌌 은하수 파노라마 텍스처(줄무늬 제거) · 별 실제 색·원근감 · 달/행성 비율 · QR 공유 · 날씨 400",
-   "i": 79
+   "i": 80
   },
   {
    "date": "2026-11-28",
@@ -51925,7 +52928,7 @@ window.PARALLAX_NOTICES = {
     "⏱ Gaia 조회 제한 9초 → 15초 (deep.js)"
    ],
    "head": "2026-11-28 밤 업데이트 (27) — 🔭 Gaia DR3 원뿔 조회 반경 단위 버그(-c.rs→-c.rd) · 확장 타일 판 번호 · 실기기 제보 3건 수정",
-   "i": 80
+   "i": 81
   },
   {
    "date": "2026-11-28",
@@ -51939,7 +52942,7 @@ window.PARALLAX_NOTICES = {
     "✨ 팽대부·별구름·미세 알갱이 (app.js)"
    ],
    "head": "2026-11-28 밤 업데이트 (26) — 🌌 은하수 실사화 · 미세 별 구름 4,600개 · 먼지 띠(암흑대) · 전천 지도 은하수",
-   "i": 81
+   "i": 82
   },
   {
    "date": "2026-11-28",
@@ -51953,7 +52956,7 @@ window.PARALLAX_NOTICES = {
     "🔭 확장 성도의 별 이름 · 확장 성도 별 대신 실제 카탈로그 번호 (tools/gen_deep.py, deep.js, assets/data/deep/)"
    ],
    "head": "2026-11-28 밤 업데이트 (25) — 📐 라이브 상단 안전영역 · 시야 중앙 천체 버튼 · 1′ 확대 · 확장 성도의 실제 카탈로그 번호 · 전천 지도 확장 제거",
-   "i": 82
+   "i": 83
   },
   {
    "date": "2026-11-28",
@@ -51967,7 +52970,7 @@ window.PARALLAX_NOTICES = {
     "2단계 · Gaia DR3(약 18억 개) 실시간 조회 (deep.js)"
    ],
    "head": "2026-11-28 밤 업데이트 (24) — 🌌 딥스카이 확장 ON/OFF · 하이브리드 카탈로그(로컬 11.6만 + Gaia DR3) · 시야에 따라 단계적으로 깊어지는 성도",
-   "i": 83
+   "i": 84
   },
   {
    "date": "2026-11-28",
@@ -51979,7 +52982,7 @@ window.PARALLAX_NOTICES = {
     "🔭 라이브 하늘 · 전천 지도 · 별·별자리·딥스카이 (app.js)"
    ],
    "head": "2026-11-28 밤 업데이트 (23) — 🌟 퀴즈 문제 수 · 라이브 확장(별자리·마커·클리핑·확대 딥스카이)",
-   "i": 84
+   "i": 85
   },
   {
    "date": "2026-11-28",
@@ -51991,7 +52994,7 @@ window.PARALLAX_NOTICES = {
     "🎯 「하늘 탐험」 → 「퀴즈」 (index.html, quiz.js, styles.css)"
    ],
    "head": "2026-11-28 밤 업데이트 (22) — 🎯 도감 검색 순위(달 → 달) · 태양·달·북극성 도감 추가 · 퀴즈 탭 이름",
-   "i": 85
+   "i": 86
   },
   {
    "date": "2026-11-28",
@@ -52004,7 +53007,7 @@ window.PARALLAX_NOTICES = {
     "🌀 라이브 뷰 관성 · 손을 떼는 순간의 1프레임 걸림 제거 (app.js)"
    ],
    "head": "2026-11-28 밤 업데이트 (21) — 📅 이번 주말 금·토·일 자동 선택 · 🌟 별 보기 좋은 날 · 관성 손 떼는 순간 0프레임",
-   "i": 86
+   "i": 87
   },
   {
    "date": "2026-11-28",
@@ -52015,7 +53018,7 @@ window.PARALLAX_NOTICES = {
     "관성 감쇠를 크게 늘렸습니다 (app.js · INERT)"
    ],
    "head": "2026-11-28 저녁 업데이트 (20) — 🌀 라이브 뷰 관성 — 「더 굴러가게」 길고 부드럽게",
-   "i": 87
+   "i": 88
   },
   {
    "date": "2026-11-28",
@@ -52027,7 +53030,7 @@ window.PARALLAX_NOTICES = {
     "라이브 뷰에서 「🌙 밤 22시」 빠른 버튼을 뺐습니다 (index.html, app.js, styles.css, layout-mobile.css)"
    ],
    "head": "2026-11-28 오후 업데이트 (19) — 🌀 라이브 뷰 관성 드래그 회전 · 「🌙 밤 22시」 빠른 버튼 정리",
-   "i": 88
+   "i": 89
   },
   {
    "date": "2026-11-28",
@@ -52041,7 +53044,7 @@ window.PARALLAX_NOTICES = {
     "⚙ 조작 밖 · 「🧭 추적」 버튼으로 실시간 트래킹 바로 켜기/끄기 (index.html, app.js, styles.css, layout-mobile.css)"
    ],
    "head": "2026-11-28 오후 업데이트 (18) — 🎯 라이브 뷰 조준 유도: 방향 화살표·유도등 · 조준 링 · 도착 강조",
-   "i": 89
+   "i": 90
   },
   {
    "date": "2026-11-28",
@@ -52054,7 +53057,7 @@ window.PARALLAX_NOTICES = {
     "남은 것"
    ],
    "head": "2026-11-28 오후 업데이트 (17) — 🧭 라이브 하늘: 창 복귀 시 각도 재정렬 · 천정(+88°) 각도 급변 수정",
-   "i": 90
+   "i": 91
   },
   {
    "date": "2026-11-28",
@@ -52068,7 +53071,7 @@ window.PARALLAX_NOTICES = {
     "정확성 안전장치 (기존 것 유지 + 보강)"
    ],
    "head": "2026-11-28 오후 업데이트 (16) — 🎯 퀴즈 「문제 범위 × 문제 난이도」 분리 · 색다른 유형 8종",
-   "i": 91
+   "i": 92
   },
   {
    "date": "2026-11-28",
@@ -52082,7 +53085,7 @@ window.PARALLAX_NOTICES = {
     "🔢 수치의 출처와 '논쟁 중' 표기"
    ],
    "head": "2026-11-28 오후 업데이트 (15) — 🏆 우주 최고 기록관 신설 (어린이용 카드 15장 · 직접 그린 축척 도해 4종)",
-   "i": 92
+   "i": 93
   },
   {
    "date": "2026-11-28",
@@ -52094,7 +53097,7 @@ window.PARALLAX_NOTICES = {
     "🧭 첫 방문 환영 안내의 '하늘 보러 가기'가 아무 일도 하지 않던 문제 (splash.js)"
    ],
    "head": "2026-11-28 낮 업데이트 (14) — 도전 난이도 '전체 도감' 문제도 카드·조준 연결 · 첫 방문 안내 CTA 수리",
-   "i": 93
+   "i": 94
   },
   {
    "date": "2026-11-28",
@@ -52108,7 +53111,7 @@ window.PARALLAX_NOTICES = {
     "👥 가상 사용자 5인(A~E) 점검에서 나온 것과 반영"
    ],
    "head": "2026-11-28 오전 업데이트 (13) — 도감 퀴즈 '하늘 탐험' 신설 · 모바일 레드라이트 진입 · 5인 가상 사용자 전수 점검",
-   "i": 94
+   "i": 95
   },
   {
    "date": "2026-11-28",
@@ -52122,7 +53125,7 @@ window.PARALLAX_NOTICES = {
     "🌤 낮에도 지평선 아래가 뚜렷하게 · 땅을 두 겹으로"
    ],
    "head": "2026-11-28 아침 업데이트 (12) — 학습관 3단원 마저 · 라이브 태양 · 지평선 아래 −85° · 낮 땅 투명도",
-   "i": 95
+   "i": 96
   },
   {
    "date": "2026-11-28",
@@ -52133,7 +53136,7 @@ window.PARALLAX_NOTICES = {
     "🧭 폰을 돌리는 동안 화면이 되돌아가고 출렁이던 문제"
    ],
    "head": "2026-11-28 새벽 업데이트 (11) — 움직이는 중 재조정 방지 · 나침반 정렬 방향 수정",
-   "i": 96
+   "i": 97
   },
   {
    "date": "2026-11-28",
@@ -52147,7 +53150,7 @@ window.PARALLAX_NOTICES = {
     "📚 새 단원 4개 + 모든 단원에 한 줄 정의·관측 연결·난이도"
    ],
    "head": "2026-11-28 새벽 업데이트 (10) — 학습관 실험실 전수 점검 · 개념 도해 · 우주배경복사",
-   "i": 97
+   "i": 98
   },
   {
    "date": "2026-11-28",
@@ -52161,7 +53164,7 @@ window.PARALLAX_NOTICES = {
     "🧭 북쪽 지평선 끊김"
    ],
    "head": "2026-11-28 새벽 업데이트 (9) — 라이브 센서 고도·상단 파란 선·낮 반투명 땅",
-   "i": 98
+   "i": 99
   },
   {
    "date": "2026-11-27",
@@ -52175,7 +53178,7 @@ window.PARALLAX_NOTICES = {
     "🌐 격자 보이기/숨기기 + 진하기 슬라이더"
    ],
    "head": "2026-11-27 밤 업데이트 (8) — 라이브 투명도·원근·핀치확대·뉴스번역·격자",
-   "i": 99
+   "i": 100
   },
   {
    "date": "2026-11-27",
@@ -52186,7 +53189,7 @@ window.PARALLAX_NOTICES = {
     "🕒 「지금」을 눌러도 시각 칸이 비어 보이던 문제"
    ],
    "head": "2026-11-27 밤 업데이트 (7) — 오늘 밤 화면 「지금」 시각이 칸에 보이게",
-   "i": 100
+   "i": 101
   },
   {
    "date": "2026-11-27",
@@ -52197,7 +53200,7 @@ window.PARALLAX_NOTICES = {
     "🌌 전천 지도 · 지도에 그려진 모든 별을 눌러 정보 보기"
    ],
    "head": "2026-11-27 밤 업데이트 (6) — 전천 지도 모든 별 터치 정보",
-   "i": 101
+   "i": 102
   },
   {
    "date": "2026-11-27",
@@ -52209,7 +53212,7 @@ window.PARALLAX_NOTICES = {
     "🔗 더보기 메뉴 · 별너울 공유하기"
    ],
    "head": "2026-11-27 밤 업데이트 (5) — 라이브 하늘 모든 별 터치 정보 · 더보기 앱 공유",
-   "i": 102
+   "i": 103
   },
   {
    "date": "2026-11-27",
@@ -52223,7 +53226,7 @@ window.PARALLAX_NOTICES = {
     "🔧 점검 중 찾아 고친 오류"
    ],
    "head": "2026-11-27 밤 업데이트 (4) — 2시간 보안 점검 · 15대 발전 (전 버튼 실클릭 · 교과 심화 · 자료관 자동 로드)",
-   "i": 103
+   "i": 104
   },
   {
    "date": "2026-11-27",
@@ -52234,7 +53237,7 @@ window.PARALLAX_NOTICES = {
     "🔭 라이브 하늘 · 상단 여백 없이 화면 맨 위(y=0)부터"
    ],
    "head": "2026-11-27 밤 업데이트 (3) — 라이브 하늘 상단 여백 제거 (화면 맨 위부터 꽉 차게)",
-   "i": 104
+   "i": 105
   },
   {
    "date": "2026-11-27",
@@ -52246,7 +53249,7 @@ window.PARALLAX_NOTICES = {
     "📱 라이브 하늘 · 하단 조작 버튼이 탭 바 위로 나오게"
    ],
    "head": "2026-11-27 밤 업데이트 (2) — 도입화면 별똥별 꼬리 방향 · 라이브 하늘 하단 조작 버튼",
-   "i": 105
+   "i": 106
   },
   {
    "date": "2026-11-27",
@@ -52260,7 +53263,7 @@ window.PARALLAX_NOTICES = {
     "🎓 고등 공통과학(통합과학) 천문 4단원"
    ],
    "head": "2026-11-27 밤 업데이트 — 도입화면 · 순환 다이얼 · 자료관 확장 · 고등 공통과학 · 화면 문구 정리",
-   "i": 106
+   "i": 107
   },
   {
    "date": "2026-11-27",
@@ -52274,7 +53277,7 @@ window.PARALLAX_NOTICES = {
     "도감 → 별자리 88 · 카드를 누르면 실제 사진 5~8장"
    ],
    "head": "2026-11-27 오후 업데이트 — 라이브 하늘 시간 조정 카드 · 명소 광공해 필터 · 별자리 사진 · 이전 버튼 · 아이폰 상단 여백",
-   "i": 107
+   "i": 108
   },
   {
    "date": "2026-11-27",
@@ -52288,7 +53291,7 @@ window.PARALLAX_NOTICES = {
     "🍪 오늘의 우주 쿠키 2,000개 (지연 로딩)"
    ],
    "head": "2026-11-27 저녁 업데이트 — 🎓 학습관 · 📰 뉴스 · 🌌 도감 2.3만 종 · 🍪 쿠키 2,000개 · 💬 피드백",
-   "i": 108
+   "i": 109
   },
   {
    "date": "2026-11-27",
@@ -52300,7 +53303,7 @@ window.PARALLAX_NOTICES = {
     "사실과 맞지 않던 문구"
    ],
    "head": "2026-11-27 업데이트 — 낮에 열었을 때의 혼동 정리 · 문구·접근성 다듬기",
-   "i": 109
+   "i": 110
   },
   {
    "date": "2026-11-27",
@@ -52313,7 +53316,7 @@ window.PARALLAX_NOTICES = {
     "설치 안내 · ☰ 더보기 › 📲 앱"
    ],
    "head": "2026-11-27 업데이트 — 홈 화면 설치(PWA) · 오프라인",
-   "i": 110
+   "i": 111
   },
   {
    "date": "2026-11-27",
@@ -52327,7 +53330,7 @@ window.PARALLAX_NOTICES = {
     "강수량 · 시간별 구름양 차트와 관측 지수"
    ],
    "head": "2026-11-27 업데이트 — 2단계 지역 선택 · 사진 5~8장 갤러리 · 모바일 상단 바 제거 · 강수량",
-   "i": 111
+   "i": 112
   },
   {
    "date": "2026-11-26",
@@ -52341,7 +53344,7 @@ window.PARALLAX_NOTICES = {
     "밤하늘 타임랩스 (하늘 뷰 밀착형)"
    ],
    "head": "2026-11-26 업데이트 — 검증본 반영 · 라이브 하늘 뷰 · 단일 파일",
-   "i": 112
+   "i": 113
   },
   {
    "date": "2026-11-26",
@@ -52355,7 +53358,7 @@ window.PARALLAX_NOTICES = {
     "🤖 AI 천문 도우미"
    ],
    "head": "2026-11-26 추가 — 🍪 우주 쿠키 · 🛰️ 관측 자료관 · 🌌 전체 도감 · 🤖 AI 도우미",
-   "i": 113
+   "i": 114
   }
  ]
 };
@@ -52601,6 +53604,8 @@ window.SkyFind = (function () {
       k: '일정 달력 캘린더 달 밝기 관측 지수 점수 좋은 날 어두운 밤 보름달 삭 망 유성우 일식 월식 dday 디데이 행사 월별' },
     { i: '🏕', t: '관측 명소 34곳', s: '광공해 등급 · 오늘 밤 구름 · 예약 안내', h: '#sites',
       k: '명소 관측지 어디서 볼까 광공해 보틀 bortle 캠핑 예약 떠나기 근처' },
+    { i: '🗺️', t: '전국 관측 지수 지도', s: '시·도 17 · 명소 34곳 오늘 밤 관측 지수를 지도에서', h: '#sites',
+      k: '지도 전국 지역 시도 지역별 관측 지수 점수 한눈에 비교 색 지도로 보기 어디가 맑아 내 지역' },
     { i: '✅', t: '준비 · 기록', s: '22항목 체크리스트 · 관측 로그', h: '#plan',
       k: '준비 준비물 체크리스트 로그 기록 일지 장비 챙길' },
     { i: '🧮', t: '촬영 · 광학 계산기', s: '노출 · NPF · 화각 · 배율 · 한계등급', h: '#lab',

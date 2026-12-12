@@ -7631,6 +7631,7 @@
 
     // 라벨 충돌 방지용
     const labelBoxes = [];
+    live.labelBoxes = labelBoxes;   // v3.143 — 검증용(이번 프레임에 실제로 쓴 이름표 상자)
     live.__chipBoxes = null;   /* 검증용 — 이번 프레임에 피한 HUD 칩 사각형 */
     /* v3.126 — 상단 HUD 칩 줄(방위·고도·센서·확장)의 실제 사각형을 재 둡니다.
        v3.125 에 남긴 후보: 데스크톱 167°/53° 에서 「미라크…」가 「고도」 칩 아래에 깔렸습니다.
@@ -7661,6 +7662,23 @@
         }
       }
       live.__chipBoxes = chipBoxes;
+      /* v3.143 — 이름표 금지 띠.
+         제보(IMG_2923·IMG_2928 — 「위쪽에 글씨가 겹쳐」): 칩 상자 하나하나는 피했지만
+         칩과 칩 **사이의 좁은 틈**, 칩 줄 아래 여백으로 별·별자리 이름이 비집고 들어와
+         상단 HUD 와 겹쳐 보였습니다. 그래서 상단은 칩 하나하나가 아니라 **HUD 띠 전체**를,
+         아래는 ⚙ 조작 줄(도크) 위쪽을 막습니다. 측정값이 0 이면(첫 프레임·숨김) 안전한
+         기본값을 씁니다 — 아이폰 상태바 여백 + 칩 두 줄이면 96px 안팎입니다. */
+      let bandTop = Math.max(live.hudBottom || 0, 88);
+      for (let i = 0; i < chipBoxes.length; i++) bandTop = Math.max(bandTop, chipBoxes[i].y + chipBoxes[i].h);
+      bandTop += 4;
+      let bandBottom = H - 56;
+      const quick = document.querySelector('#liveStage .live-quick');
+      if (quick) {
+        const qr = quick.getBoundingClientRect();
+        if (qr.height > 4 && qr.bottom > 0) bandBottom = Math.min(bandBottom, qr.top - c.top - 4);
+      }
+      live.__guard = { top: Math.round(bandTop), bottom: Math.round(bandBottom) };
+      live.chipsBelow = 0;
     })();
     function drawLabel(text, x, y, color, font, align, allowUnder) {
       const f = font || '600 11px system-ui, sans-serif';
@@ -7678,6 +7696,12 @@
       if (tx + w > W - 62 && ty > H * 0.26 && ty < H * 0.94) return false;
       if (ty > H - 58) return false;
       const bx = align === 'center' ? { x: tx - w / 2, y: ty - 9, w: w, h: 13 } : { x: tx, y: ty - 9, w: w, h: 13 };
+      /* v3.143 — 상단 HUD 띠·아래 도크 띠에는 이름표를 놓지 않습니다(칩과 겹쳐 읽을 수 없음). */
+      const guard = live.__guard;
+      if (guard) {
+        if (bx.y < guard.top) { live.guardTopSkip = (live.guardTopSkip || 0) + 1; return false; }
+        if (bx.y + bx.h > guard.bottom) { live.guardBottomSkip = (live.guardBottomSkip || 0) + 1; return false; }
+      }
       if (cardBox && bx.x < cardBox.x + cardBox.w && bx.x + bx.w > cardBox.x &&
         bx.y < cardBox.y + cardBox.h && bx.y + bx.h > cardBox.y) return false;
       /* v3.126 — 상단 HUD 칩 뒤에 깔리는 이름표는 그리지 않습니다(읽을 수 없고 지저분합니다) */
@@ -7697,8 +7721,10 @@
            같은 줄(세로 중심 차 6px 이내)일 때만 좌우 3px 여유를 두고 겹침을 봅니다 —
            위아래로 나뉜 이름표는 지금처럼 그대로 둡니다. */
         const mx = Math.abs((bx.y + bx.h / 2) - (b.y + b.h / 2)) < 6 ? 3 : 0;
+        /* v3.143 — 세로로 붙는 이름표(「라라와그」 위에 「전갈자리」)가 한 덩어리로 읽히던 것.
+           위·아래로 나뉜 이름표에도 2px 여유를 둡니다. */
         if (bx.x - mx < b.x + b.w && bx.x + bx.w + mx > b.x &&
-          bx.y < b.y + b.h && bx.y + bx.h > b.y) return false;
+          bx.y - 2 < b.y + b.h && bx.y + bx.h + 2 > b.y) return false;
       }
       labelBoxes.push(bx);
       /* v3.118 — 은하수·별이 빽빽한 곳에서도 이름이 묻히지 않게 이름표 뒤에 옅은 판을 깝니다.
@@ -7872,6 +7898,20 @@
       if (artFade <= 0.02) return;
       const color = isRed() ? '#ff9a74' : '#cfe0ff';
       let pending = 0;                 // v3.122 — 아직 받는 중인 그림 수
+      /* v3.143 — 시선 정중앙 방향(단위벡터). 별자리 중심과의 **각거리**로 은은하게
+         페이드 인·아웃합니다(남현님 「각도에 따른 은은한 페이드 인 페이드 아웃」).
+           ang ≤ fov×0.28          → 1.0  (중앙 — 또렷하게)
+           fov×0.28 ~ fov×0.58     → smoothstep 으로 0까지
+           fov×0.58 초과           → 0    (화면 가장자리 — 그리지 않음)
+         예전에는 화면에 걸치기만 하면 최소 0.35 투명도로 전부 그려서, 넓은 시야에서
+         용·작은곰·세페우스·카시오페이아·헤르쿨레스가 한꺼번에 겹쳤습니다. */
+      const altR = live.alt * RAD, azR = live.az * RAD;
+      const fwd = [Math.cos(altR) * Math.sin(azR), Math.cos(altR) * Math.cos(azR), Math.sin(altR)];
+      const fInner = Math.max(6, fovDeg * 0.28);
+      const fOuter = Math.max(fInner + 1, fovDeg * 0.58);
+      function smoothstep(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+      /* 검증용 — 이번 프레임에 그린 별자리 그림의 각거리·투명도·격자 수 */
+      live.artInfo = [];
       D.constellations.forEach(function (con) {
         const it = ConArt.item(con.abbr);
         if (!it) return;
@@ -7879,31 +7919,124 @@
         if (!image) { pending += 1; return; }
         const aff = ConArt.affine(it);
         if (!aff) return;
-        const cs = ConArt.corners(it, aff);
-        const q = [];
-        let behind = false;
-        for (let k = 0; k < 4; k++) {
-          const hv = horOfRaDec(cs[k].ra, cs[k].dec, HF);
-          const p = projectVec(hv.e, hv.n, hv.u, Math.max(W, H));
-          if (!p) { behind = true; break; }
-          q.push(p);
-        }
-        if (behind) return;
-        /* 네 모서리 중 셋으로 캔버스 아핀 변환을 만듭니다(좌상 → 우상 → 좌하). */
+
+        /* ── ① 각거리 페이드 ──────────────────────────────────────────── */
+        const hv0 = horOfRaDec(con.raH * 15, con.decD, HF);
+        const ang = Math.acos(clamp(hv0.e * fwd[0] + hv0.n * fwd[1] + hv0.u * fwd[2], -1, 1)) / RAD;
+        let fade = ang <= fInner ? 1 : (ang >= fOuter ? 0 : 1 - smoothstep((ang - fInner) / (fOuter - fInner)));
+        if (fade <= 0.01) return;
+
+        /* ── ② 픽셀 → 화면 점 (구면 접평면 역변환) ───────────────────── */
         const w = it.w || image.naturalWidth, h = it.h || image.naturalHeight;
-        const ax = (q[1].x - q[0].x) / w, ay = (q[1].y - q[0].y) / w;
-        const bx = (q[3].x - q[0].x) / h, by = (q[3].y - q[0].y) / h;
-        const area = Math.abs(ax * by - ay * bx) * w * h;
-        if (!(area > 400) || area > W * H * 26) return;   // 너무 작거나(점) 화면을 덮을 만큼 큰 그림은 건너뜀
-        const center = { x: (q[0].x + q[2].x) / 2, y: (q[0].y + q[2].y) / 2 };
-        const edge = clamp(Math.min(W, H) * 0.62 / Math.max(1, Math.hypot(center.x - cx, center.y - cy)), 0.35, 1);
-        ctx.save();
-        ctx.setTransform(live.dpr * ax, live.dpr * ay, live.dpr * bx, live.dpr * by, live.dpr * q[0].x, live.dpr * q[0].y);
-        ctx.globalAlpha = 0.19 * artFade * edge;
-        ctx.drawImage(ConArt.tinted(con.abbr, image, color), 0, 0, w, h);
-        ctx.restore();
-        ctx.setTransform(live.dpr, 0, 0, live.dpr, 0, 0);
+        function scr(px, py) {
+          const sk = ConArt.pixelSky(it, aff, px, py);
+          const hv = horOfRaDec(sk.ra, sk.dec, HF);
+          return projectVec(hv.e, hv.n, hv.u, Math.max(W, H));
+        }
+        const q0 = scr(0, 0), q1 = scr(w, 0), q2 = scr(w, h), q3 = scr(0, h);
+        if (!q0 || !q1 || !q2 || !q3) {
+          /* v3.143 — 큰 별자리(용자리 50°)는 넓은 시야에서 네 모서리 중 하나가 카메라 뒤로
+             넘어갑니다. 예전에는 그림을 통째로 건너뛰어, 용자리를 정면에 두고도 그림이
+             사라졌습니다. 이제 **칸 단위로** 앞쪽 칸만 그립니다(아래 pts 계산에서 null 칸 제외). */
+        }
+
+        /* ── ③ 그림이 화면에서 차지하는 크기·찌그러짐 재기 ───────────────
+           넓은 그림(용자리 등)은 사각형 한 장으로 그리면 입체투영 곡률 때문에
+           가장자리가 휘고 비율이 어긋납니다. 네 모서리와 가운데의 실제 위치가
+           평면 보간과 얼마나 벌어지는지(sag)로 격자 수를 정합니다. */
+        const mid = function (a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+        const sagOf = function (c, px, py) {
+          const p = scr(px, py);
+          if (!p || !c) return 999;
+          return Math.hypot(p.x - c.x, p.y - c.y);
+        };
+        let sag = 999;
+        if (q0 && q1 && q2 && q3) {
+          sag = Math.max(
+            sagOf(mid(q0, q2), w / 2, h / 2),
+            sagOf(mid(q0, q1), w / 2, 0),
+            sagOf(mid(q3, q2), w / 2, h),
+            sagOf(mid(q0, q3), 0, h / 2),
+            sagOf(mid(q1, q2), w, h / 2));
+        }
+        const span = (q0 && q1 && q3)
+          ? Math.max(Math.hypot(q0.x - q1.x, q0.y - q1.y), Math.hypot(q0.x - q3.x, q0.y - q3.y))
+          : Math.max(W, H);
+        let N = 1;
+        if (sag > 7 && span > 40) N = 3;
+        else if (sag > 2 && span > 24) N = 2;
+        if (!isFinite(span) || !isFinite(sag)) { span = Math.max(W, H); sag = 8; N = 3; }
+        if (N === 1 && (!q0 || !q1 || !q3)) { span = Math.max(W, H); sag = 8; N = 3; }   // 모서리가 뒤 → 칸 단위로
+
+        /* ── ④ 그리기 — 격자 칸마다 삼각형 두 개(클립 + 아핀) ─────────── */
+        if (N === 1) {
+          const area = Math.abs((q1.x - q0.x) * (q3.y - q0.y) - (q1.y - q0.y) * (q3.x - q0.x));
+          if (!(area > 400) || area > W * H * 26) return;   // 너무 작거나(점) 화면을 덮을 만큼 큰 그림은 건너뜀
+        }
+        const edgeFade = 1;                               // 각거리 페이드가 그 역할을 합니다
+        /* v3.143 — 중앙(fade=1)의 실루엣이 또렷하게 보이도록 0.26. 예전 값(0.19×0.35~1)과
+           비슷한 밝기이면서, 가장자리는 페이드가 0으로 만들어 겹침이 사라집니다. */
+        const alpha = 0.26 * artFade * fade * edgeFade;
+        const img = ConArt.tinted(con.abbr, image, color);
+        const pts = [];
+        for (let j = 0; j <= N; j++) {
+          const row = [];
+          for (let i = 0; i <= N; i++) row.push(scr(w * i / N, h * j / N));
+          pts.push(row);
+        }
+        /* 이미지 픽셀 (u,v) → 화면 (x,y) 아핀 — **삼각형** 단위로 풉니다.
+           v3.143 — 삼각형은 세 꼭짓점을 정확히 지나므로, 이웃 삼각형과 맞닿은 변의
+           그림 내용이 어긋나지 않습니다(사각형 한 장으로 그리면 변에서 최대 sag 만큼
+           어긋나 이음매가 보입니다). 격자는 그림이 화면에서 클 때만 씁니다. */
+        function tri(s0, s1, s2, p0, p1, p2) {
+          const det = (p1[0] - p0[0]) * (p2[1] - p0[1]) - (p2[0] - p0[0]) * (p1[1] - p0[1]);
+          if (Math.abs(det) < 1e-6) return false;
+          const b = ((s1.x - s0.x) * (p2[1] - p0[1]) - (s2.x - s0.x) * (p1[1] - p0[1])) / det;
+          const c = ((s2.x - s0.x) * (p1[0] - p0[0]) - (s1.x - s0.x) * (p2[0] - p0[0])) / det;
+          const e = ((s1.y - s0.y) * (p2[1] - p0[1]) - (s2.y - s0.y) * (p1[1] - p0[1])) / det;
+          const f = ((s2.y - s0.y) * (p1[0] - p0[0]) - (s1.y - s0.y) * (p2[0] - p0[0])) / det;
+          ctx.save();
+          /* ⚠ 순서가 중요합니다 — 변환을 **먼저** 놓고, 그림 픽셀 좌표로 클립을 만듭니다.
+             (클립을 먼저 만들고 setTransform 을 하면 이 크로미움 계열에서 아무것도
+              그려지지 않았습니다 — 2026-12-12 실측: clip→setTransform 은 0px,
+              setTransform→clip 은 정상. 아이폰 사파리에서도 같은 순서가 안전합니다.) */
+          ctx.setTransform(live.dpr * b, live.dpr * c, live.dpr * e, live.dpr * f,
+            live.dpr * (s0.x - b * p0[0] - c * p0[1]), live.dpr * (s0.y - e * p0[0] - f * p0[1]));
+          ctx.beginPath();
+          ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.closePath();
+          ctx.clip();
+          /* 이전 겹에서 남은 합성 모드(lighter 등)에 영향받지 않게 명시합니다. */
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(img, 0, 0, w, h);
+          ctx.restore();
+          ctx.setTransform(live.dpr, 0, 0, live.dpr, 0, 0);
+          return true;
+        }
+        const PX = function (i, j) { return [w * i / N, h * j / N]; };
+        let drew = 0;
+        if (N === 1) {
+          if (!q0 || !q1 || !q2 || !q3) return;
+          tri(q0, q1, q2, PX(0, 0), PX(1, 0), PX(1, 1));
+          tri(q0, q2, q3, PX(0, 0), PX(1, 1), PX(0, 1));
+          drew = 1;
+        } else {
+          for (let j = 0; j < N; j++) {
+            for (let i = 0; i < N; i++) {
+              const s00 = pts[j][i], s10 = pts[j][i + 1], s11 = pts[j + 1][i + 1], s01 = pts[j + 1][i];
+              if (!s00 || !s10 || !s11 || !s01) continue;   // 카메라 뒤로 넘어간 칸은 건너뜀
+              const p00 = PX(i, j), p10 = PX(i + 1, j), p11 = PX(i + 1, j + 1), p01 = PX(i, j + 1);
+              tri(s00, s10, s11, p00, p10, p11);
+              tri(s00, s11, s01, p00, p11, p01);
+              drew += 1;
+            }
+          }
+          if (!drew) return;
+        }
         live.artDrawn += 1;
+        live.artInfo.push({ abbr: con.abbr, ang: Math.round(ang * 10) / 10, fade: Math.round(fade * 100) / 100,
+          alpha: Math.round(alpha * 1000) / 1000, grid: N, sag: Math.round(sag * 10) / 10,
+          span: Math.round(span) });
       });
       /* v3.122 — 그림 파일이 늦게 도착하거나 첫 프레임에 하나도 못 그렸으면 몇 번 더 그립니다.
          (네트워크가 느린 순간에 그림이 통째로 안 뜨던 문제) */
@@ -9041,7 +9174,7 @@
         응답(401/403·session_not_found·invalid jwt)은 「메일 다시 받기」 버튼과 함께 안내합니다.
      ② #access_token 복구 경로에서 이메일이 「로그인됩니다.mangoyellow12@naver.com」처럼
         앞 문장에 붙던 것 → 이메일 자리를 늘 다음 줄 굵은 글씨로 두고, 값이 없으면 hidden. */
-  const APP_PATCH = '52';
+  const APP_PATCH = '53';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -11071,6 +11204,22 @@
     /* -- 검증용 — v3.93: 이번 프레임에 캔버스에 **실제로 쓴** 별자리 이름(약자·이름·좌표·rank).
        화면 밖·겹침으로 건너뛴 이름은 들어가지 않습니다. */
     conLabels: function () { return (live.conLabels || []).map(function (o) { return { abbr: o.abbr, name: o.name, x: o.x, y: o.y, rank: o.rank }; }); },
+    /* v3.143 — 이름표 금지 띠와 이번 프레임에 실제로 쓴 이름표 상자(검증용).
+       상단 HUD 띠(top)보다 위, 아래 도크 띠(bottom)보다 아래에는 이름표가 없어야 합니다. */
+    labelGuard: function () {
+      return {
+        top: live.__guard ? live.__guard.top : 0,
+        bottom: live.__guard ? live.__guard.bottom : 0,
+        skippedTop: live.guardTopSkip || 0,
+        skippedBottom: live.guardBottomSkip || 0,
+        boxes: (live.labelBoxes || []).map(function (b) {
+          return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h) };
+        }),
+        stars: (live.starLabels || []).map(function (o) { return { name: o.name, x: Math.round(o.x), y: Math.round(o.y) }; }),
+        dso: (live.dsoLabels || []).map(function (o) { return { name: o.name, x: Math.round(o.x), y: Math.round(o.y) }; }),
+        art: (live.artInfo || []).slice()
+      };
+    },
     /* v3.142 — 라이브 하늘의 별자리 문화 상태(검증용): 동양 모드인지, 이번 프레임에 그린
        동양 성좌 수, 화면에 실제로 쓴 동양 성좌 이름. */
     east: function () {
@@ -13433,6 +13582,8 @@
     renderCatalog(c);
     if (state.siteSortNear || state.siteSortWx) renderSites();
     ensureSiteWx();
+    /* v3.143 — 날짜·관측지를 바꾸면 지도 점수도 따라갑니다(지도가 보일 때만 계산). */
+    if (window.KrMap) { try { KrMap.ensure(); } catch (e1) { } }
     calcDeclination();
     $('#coordNote').textContent = nf(state.site.lat, 4) + '°N · ' + nf(state.site.lon, 4) + '°E · Bortle ' + (state.site.bortle || '?');
     $('#latInput').value = state.site.lat;
@@ -14446,7 +14597,8 @@
         : '✨ 별자리 88 <span class="cat-tab-num">IAU 전체</span>';
     }
     /* v3.142 — 라이브 뷰(⚙ 조작)와 전천 지도(#skymap)의 문화 전환도 같은 상태 하나를 씁니다. */
-    [['#liveCultureBtn', '#liveCultureState'], ['#skyCultureBtn', '#skyCultureState']].forEach(function (sel) {
+    [['#liveCultureBtn', '#liveCultureState'], ['#skyCultureBtn', '#skyCultureState'],
+      ['#cultureMenuBtn', '#cultureMenuState']].forEach(function (sel) {
       const b = $(sel[0]);
       if (b) {
         b.setAttribute('aria-pressed', String(on));
@@ -14563,7 +14715,8 @@
   /* v3.142 — 라이브 뷰(⚙ 조작)와 전천 지도(#skymap)의 문화 전환 버튼.
      상태는 도감·상세 창과 같은 Eastern(localStorage bw.culture.v1) 하나입니다. */
   function wireCultureButtons() {
-    ['#liveCultureBtn', '#skyCultureBtn'].forEach(function (sel) {
+    /* v3.143 — ☰ 더보기(#cultureMenuBtn)도 같은 스위치에 넣습니다 — 딥스카이 확장 스위치처럼. */
+    ['#liveCultureBtn', '#skyCultureBtn', '#cultureMenuBtn'].forEach(function (sel) {
       const b = $(sel);
       if (!b || b.dataset.wired) return;
       b.dataset.wired = '1';
@@ -14575,6 +14728,11 @@
         }
         const on = Eastern.toggle();
         cultureApply();
+        /* 더보기 메뉴 안에서 눌렀으면 메뉴를 닫아, 바뀐 하늘·도감이 바로 보이게 */
+        if (sel === '#cultureMenuBtn') {
+          const menu = $('#moreMenu'), mb = $('#btnMore');
+          if (menu && !menu.hidden) { menu.hidden = true; if (mb) mb.setAttribute('aria-expanded', 'false'); }
+        }
         toast(on
           ? '🌏 동양 별자리 — 천상열차분야지도 삼원·28수 312성좌를 그립니다.'
           : '✨ 서양 별자리 — IAU 88별자리로 돌아왔습니다.');
@@ -14996,10 +15154,17 @@
     initBortlePanel();
     calcDeclination();
     renderSites();
+    /* v3.143 — 🗺️ 전국 지역별 관측 지수 지도(#sites 맨 위). 지도 뼈대는 여기서 그리고,
+       점수·예보는 화면이 보일 때 채웁니다(첫 화면에서 51곳 예보를 미리 받지 않게). */
+    if (window.KrMap) { try { KrMap.init(); } catch (e1) { } }
     /* v3.128 — 관측 명소 화면을 열 때 그 밤의 구름 예보를 받아옵니다(첫 화면에서는
        명소가 보이지 않으므로 미리 받지 않습니다 — 호출 한도를 아깨기). */
     document.addEventListener('parallax:view', function (e) {
-      if (e && e.detail && e.detail.name === 'sites') { ensureSiteWx(); renderSites(); }
+      if (e && e.detail && e.detail.name === 'sites') {
+        ensureSiteWx(); renderSites();
+        /* v3.143 — 전국 관측 지수 지도도 명소 화면을 열 때 그 밤 예보를 받습니다. */
+        if (window.KrMap) { try { KrMap.ensure(); } catch (e1) { } }
+      }
       /* v3.134 — 달력 화면을 열 때도 칸을 다시 그립니다(관측지·예보가 바뀌었을 수 있음). */
       if (e && e.detail && e.detail.name === 'calendar') renderSkyCal();
     });
@@ -15149,6 +15314,14 @@
       return nightScoreAt(state.site.lat, state.site.lon, state.site.bortle, dstr);
     },
     nightScoreAt: function (lat, lon, bortle, dstr) { return nightScoreAt(lat, lon, bortle, dstr); },
+    /* v3.143 — 🗺️ 전국 지도가 「이 지역으로 관측지 변경」을 누를 때 부릅니다.
+       applySite() 하나를 거치므로 「오늘 밤」·전천 지도·라이브·달력이 그 지역으로 함께 바뀝니다. */
+    setSite: function (site, note) {
+      if (!site || !isFinite(site.lat) || !isFinite(site.lon)) return false;
+      applySite({ name: site.name || '사용자 지정', lat: Number(site.lat), lon: Number(site.lon),
+        bortle: Number(site.bortle) || 6 }, note || null);
+      return true;
+    },
     /* v3.138 — 시각별 관측 지수(18~30시 13칸). 「시간별 구름양」차트가 쓰는 값 그대로입니다.
        · hourly() : 지금 고른 관측지·날짜의 13칸
        · hourScoreAt(lat, lon, bortle, 날짜, 시각) : 어느 관측지든 한 시각(0~23시, 0~06시는 그 밤 새벽) */

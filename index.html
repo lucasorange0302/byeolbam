@@ -286,6 +286,11 @@
               <span class="mi-ico" aria-hidden="true">🌌</span>
               <span class="mi-txt"><b>딥스카이 확장 <em id="deepMenuState">ON</em></b><small id="deepMenuNote">확장 성도 11.6만 + 12~15등 2,156만 + Gaia 실시간</small></span>
             </button>
+            <!-- v3.143 — 별자리 문화(서양 IAU ↔ 동양 천상열차) 스위치. 라이브·지도·도감·상세 창과 같은 상태 하나를 씁니다. -->
+            <button type="button" class="more-item" id="cultureMenuBtn" role="menuitem" aria-pressed="false">
+              <span class="mi-ico" aria-hidden="true">🌏</span>
+              <span class="mi-txt"><b>별자리 문화 <em id="cultureMenuState">서양</em></b><small>서양 IAU 88별자리 ↔ 동양 천상열차분야지도 312성좌</small></span>
+            </button>
           </div>
           <div class="more-group" role="group" aria-label="의견 보내기">
             <p class="more-title"><span aria-hidden="true">💬</span> 의견</p>
@@ -309,7 +314,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.142</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.143</p>
         </div>
       </div>
     </div>
@@ -386,6 +391,8 @@
       </div>
       <div class="control-row control-row-sub">
         <button class="link-btn" id="btnCustom" aria-expanded="false">위경도 직접 입력</button>
+        <!-- v3.143 — 전국 지역별 관측 지수 지도로 바로 (관측지 고르는 자리 옆) -->
+        <a class="mini-btn krmap-jump" id="krMapJump" href="#sites" title="시·도 17곳과 관측 명소 34곳의 오늘 밤 관측 지수를 지도에서 한눈에 보고, 눌러서 관측지를 바꿉니다"><span aria-hidden="true">🗺️</span> 전국 관측 지수 지도</a>
         <span class="coord-note" id="coordNote">37.5665°N · 126.9780°E · Bortle 8</span>
         <span class="region-hint" id="regionHint">시·도 → 시·군·구 순서로 좁혀집니다 · 2026.7 행정구역 기준</span>
         <div class="custom-coords" id="customCoords" hidden>
@@ -1367,6 +1374,28 @@
       <p class="section-sub">수도권부터 제주까지 34곳. 하늘의 어둠(Bortle)·해발과 운영시간·요금·예약 방식, 주차·화장실·계절 요령을 공식 페이지로 확인해 정리했습니다. <b>Bortle은 추정값</b>입니다.</p>
     </div>
 
+    <!-- v3.143 — 🗺️ 전국 지역별 관측 지수 지도 (시·도 17 · 관측 명소 34) -->
+    <div class="panel krmap-panel" id="krMapPanel">
+      <div class="panel-head krmap-head">
+        <h2>🗺️ 전국 지역별 관측 지수 지도</h2>
+        <span class="panel-note" id="krMapNote">오늘 밤 · 계산 중…</span>
+      </div>
+      <div class="krmap-tools">
+        <div class="chip-row krmap-layers" id="krMapLayers" role="group" aria-label="지도 층 고르기">
+          <button class="chip is-active" type="button" data-kr-layer="region" aria-pressed="true">시·도 17</button>
+          <button class="chip" type="button" data-kr-layer="site" aria-pressed="false">관측 명소 34</button>
+          <button class="chip" type="button" data-kr-layer="both" aria-pressed="false">함께 보기</button>
+        </div>
+        <div class="krmap-legend" id="krMapLegend" aria-label="관측 지수 색 기준"></div>
+      </div>
+      <div class="krmap-frame">
+        <svg id="krMap" role="group" aria-label="대한민국 시·도별 오늘 밤 관측 지수 지도 — 지역을 누르면 아래에 자세히 나옵니다"></svg>
+      </div>
+      <div class="krmap-card is-hint" id="krMapCard" aria-live="polite"></div>
+      <div class="krmap-list" id="krMapList"></div>
+      <p class="krmap-foot">관측 지수는 <b>달 밝기 · Bortle(광공해) · 그 밤 어두운 시간 · 구름 · 강수</b>를 함께 세는 0~100 점입니다 — 「오늘 밤」·밤하늘 달력·명소 카드와 <b>같은 식</b>입니다. 구름은 Open-Meteo 예보(그 밤 평균)이고, 예보를 받지 못하면 <b>맑은 하늘로 셈한 값</b>이라고 카드에 적습니다. 지도는 좌표로 직접 그려 인터넷이 없어도 열립니다.</p>
+    </div>
+
     <div class="panel bortle-panel is-collapsed" id="bortlePanel">
       <div class="panel-head"><h2><span class="term" data-tip="관측지 하늘의 어두움을 1(가장 어두움)~9(도심)로 나눈 국제적 기준. 낮을수록 은하수와 흐린 은하까지 보입니다.">Bortle 광공해 등급</span>이란</h2><span class="panel-note">1에 가까울수록 어둡습니다</span><button type="button" class="mini-btn bortle-toggle" id="bortleToggle" aria-expanded="false" aria-controls="bortleGrid">등급 표 보기</button></div>
       <div class="bortle-grid" id="bortleGrid"></div>
@@ -1794,6 +1823,11 @@
             <span class="mn-row-txt"><b>관측 명소 34곳</b><small>광공해 등급 · 공식 사이트 · 예약 안내</small></span>
             <span class="mn-row-go" aria-hidden="true">→</span>
           </a>
+          <a class="mn-row" href="#sites">
+            <span class="mn-row-ico" aria-hidden="true">🗺️</span>
+            <span class="mn-row-txt"><b>전국 지역별 관측 지수 지도</b><small>시·도 17 · 명소 34곳을 지도에서 한눈에 · 눌러서 관측지 변경</small></span>
+            <span class="mn-row-go" aria-hidden="true">→</span>
+          </a>
           <a class="mn-row" href="#plan">
             <span class="mn-row-ico" aria-hidden="true">✅</span>
             <span class="mn-row-txt"><b>준비 · 기록</b><small>22항목 체크리스트 · 관측 로그(사진)</small></span>
@@ -2144,6 +2178,8 @@
 <script src="deep.js"></script>
 <script src="hist.js"></script>
 <script src="app.js"></script>
+<script src="kr-map-data.js"></script>
+<script src="kr-map.js"></script>
 <script src="satellite.min.js"></script>
 <script src="data-sat.js"></script>
 <script src="sat.js"></script>

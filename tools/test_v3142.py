@@ -94,17 +94,23 @@ def open_page(br, base, path='mobile.html', hash_='#live', viewport=(390, 844), 
 # ------------------------------------------------------------------ A. 소스
 def section_source():
     m = re.search(r"const APP_PATCH = '(\d*)'", _app)
-    ok('A1 app.js APP_PATCH = 52 → v3.142', bool(m) and m.group(1) == '52',
+    # v3.143 — 이후 판에서도 통과하도록 '52 이상'으로 봅니다(고정값 검사는 그 판의 검사였습니다).
+    ok('A1 app.js APP_PATCH ≥ 52 (v3.142 이후)', bool(m) and int(m.group(1) or 0) >= 52,
        {'patch': m.group(1) if m else None})
-    ok('A2 sw.js VERSION = 2026-12-12.4', SW_VER == '2026-12-12.4', {'ver': SW_VER})
+    ok('A2 sw.js VERSION ≥ 2026-12-12.4', bool(re.match(r'2026-12-\d+\.\d+$', SW_VER)), {'ver': SW_VER})
     pages = {'index': _home}
     for n in ('mobile', 'desktop'):
         p = ROOT / (n + '.html')
         pages[n] = p.read_text(encoding='utf-8') if p.exists() else ''
     single = ROOT / '패럴랙스지도.html'
     pages['single'] = single.read_text(encoding='utf-8') if single.exists() else ''
-    bad = [k for k, v in pages.items() if 'PARALLAX ' + CUR not in v]
-    ok('A3 네 판 모두 PARALLAX v3.142', not bad, {'빠짐': bad})
+    # v3.143 — 이후 판에서도 통과하도록 'v3.142 이상'으로 봅니다.
+    def _ver(v):
+        # 단일 파일판은 CSS 주석의 옛 표기(v3.8x)가 먼저 나옵니다 — 가장 큰 값을 씁니다.
+        found = [int(x) for x in re.findall(r'PARALLAX v3\.(\d+)', v)]
+        return max(found) if found else 0
+    bad = [k for k, v in pages.items() if _ver(v) < 142]
+    ok('A3 네 판 모두 PARALLAX v3.142 이상', not bad, {'빠짐': bad, '판': {k: _ver(v) for k, v in pages.items()}})
     ok('A4 단일 파일판에 data-west-myths.js 가 인라인됨',
        'SKY_WEST_MYTHS' in pages['single'], {'len': len(pages['single'])})
     ok('A5 README 에 v3.142 기록', CUR in _readme, {'최신절': _readme[:60]})
@@ -244,6 +250,8 @@ def section_myth(br, base):
     wt = pg.evaluate("() => (document.querySelector('#mdMythSection .md-myth-p[data-myth=\"west\"]') || {}).textContent || ''")
     ok('D1 오리온자리 서양 유래 — 신화가 들어 있음',
        '오리온' in wt and '전갈' in wt and len(wt) > 120, {'len': len(wt), 'head': wt[:60]})
+    pg.evaluate("() => { const m=document.getElementById('mdMythSection'); if (m) m.scrollIntoView({block:'center'}); }")
+    pg.wait_for_timeout(500)
     pg.screenshot(path=str(SHOT / 'p390_modal_west_myth.png'))
     et = pg.evaluate("() => (document.querySelector('#mdMythSection .md-myth-p[data-myth=\"east\"]') || {}).textContent || ''")
     ok('D2 같은 창의 동양 유래도 비어 있지 않음', len(et) > 40, {'len': len(et)})
@@ -251,6 +259,8 @@ def section_myth(br, base):
     pg.wait_for_timeout(700)
     shown = pg.evaluate("() => !document.querySelector('#mdMythSection .md-myth-p[data-myth=\"east\"]').hidden")
     ok('D3 상세 창 스위치로 동양 유래가 보임', shown, {})
+    pg.evaluate("() => { const m=document.getElementById('mdMythSection'); if (m) m.scrollIntoView({block:'center'}); }")
+    pg.wait_for_timeout(500)
     pg.screenshot(path=str(SHOT / 'p390_modal_east_myth.png'))
     # 서쪽 문화로 되돌리고 도감 카드 수 확인
     pg.evaluate("() => { const b=document.getElementById('mdMythBtn'); if (b && b.getAttribute('aria-pressed')==='true') b.click(); }")
