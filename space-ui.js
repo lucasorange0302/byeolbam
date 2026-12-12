@@ -2562,8 +2562,17 @@
      · 위치를 강제로 밀어내는 방식은 쓰지 않았습니다 — 제목이 화면 폭을 거의 다 써서
        위/아래 띠로 갇히고(실측: 이동 31px/12초·계속 흐림) 오히려 「멈춘 쿠키」처럼 보였습니다.
      · 화면의 「머리 제목」은 h1(첫 화면)과 `.section-head h2`(다른 화면의 큰 제목)뿐이라
-       이 둘만 봅니다 — 카드 제목·문단까지 보면 쿠키가 거의 늘 투명해집니다(실측). */
-  var CF_TEXT_SEL = 'h1, .section-head h2';
+       이 둘만 봤습니다 — 카드 제목·문단까지 보면 쿠키가 거의 늘 투명해집니다(실측).
+     v3.144 — v3.127의 목록이 너무 좁아 **패널 제목**(`.panel-head h2`, 예: 「🗺️ 전국 지역별
+       관측 지수 지도」)과 **지도·카드 같은 그림/값 상자**가 빠져 있었습니다(실측: 그 위에서
+       불투명도 1로 그대로 덮음). 이제 ① 화면 제목(h1·`.section-head h2`)과 **패널 머리**
+       ② 화면이 직접 `data-cf-avoid` 로 표시한 상자(지도 SVG·지도 카드)를 함께 봅니다.
+     · 카드 안의 작은 제목(h3)까지 넣으면 카드가 화면을 채우는 화면(#sites·#catalog)에서
+       쿠키가 거의 늘 투명해집니다(v3.127 실측). 그래서 **화면·패널 머리까지만** 봅니다.
+     · 라이브 하늘(#live)은 이름표가 캔버스에 그려져 DOM 상자로는 피할 수 없습니다.
+       그 화면에서는 떠다니는 쿠키를 아예 숨깁니다(styles.css `html[data-screen="live"]`).
+       쿠키는 ☰ 더보기 → 빠른 실행 → 「오늘의 우주 쿠키」로 그대로 열립니다. */
+  var CF_TEXT_SEL = 'h1, .section-head h2, .panel-head, [data-cf-avoid]';
 
   function cfHidden() { try { return localStorage.getItem(CF_KEY) === '1'; } catch (e) { return false; } }
   function cfSetHidden(hide, quiet) {

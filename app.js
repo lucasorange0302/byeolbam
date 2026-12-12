@@ -9174,7 +9174,10 @@
         응답(401/403·session_not_found·invalid jwt)은 「메일 다시 받기」 버튼과 함께 안내합니다.
      ② #access_token 복구 경로에서 이메일이 「로그인됩니다.mangoyellow12@naver.com」처럼
         앞 문장에 붙던 것 → 이메일 자리를 늘 다음 줄 굵은 글씨로 두고, 값이 없으면 hidden. */
-  const APP_PATCH = '53';
+  /* v3.144 — 17시 야간 대규모 업데이트: ① 떠다니는 🍪 쿠키가 지도 제목·지도·카드·라이브 이름표를
+     가리던 것(회피 대상 확대 + 하늘 화면에서 숨김) ② 🗺️ 지역 지도에 「오늘 밤 / 내일 밤」 전환과
+     「가장 맑은 곳」 세 칩 ③ 지도 머리말·카드 숫자 정렬과 문구 다듬기(설명 3문장 → 짧게). */
+  const APP_PATCH = '54';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;

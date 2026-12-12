@@ -107,15 +107,19 @@ def open_page(br, base, hash_='#sites', viewport=(390, 844), mobile=True, weathe
 # ------------------------------------------------------------------ A 소스
 def section_source():
     m = re.search(r"const APP_PATCH = '(\d*)'", _app)
-    ok('A1 app.js APP_PATCH = 53 → v3.143', bool(m) and m.group(1) == '53',
+    ok('A1 app.js APP_PATCH ≥ 53 (v3.143 이후)', bool(m) and int(m.group(1) or 0) >= 53,
        {'patch': m.group(1) if m else None})
-    ok('A2 sw.js VERSION = 2026-12-12.5', SW_VER == '2026-12-12.5', {'ver': SW_VER})
+    ok('A2 sw.js VERSION ≥ 2026-12-12.5', bool(re.match(r'2026-12-\d+\.[5-9]$', SW_VER)), {'ver': SW_VER})
     pages = {}
     for n in ('index', 'mobile', 'desktop', '패럴랙스지도'):
         p = ROOT / (n + '.html')
         pages[n] = p.read_text(encoding='utf-8') if p.exists() else ''
-    bad = [k for k, v in pages.items() if CUR not in v]
-    ok('A3 네 판 모두 PARALLAX v3.143', not bad, {'빠짐': bad})
+    # v3.144 — 이후 판에서도 통과하도록 'v3.143 이상'으로 봅니다.
+    def _ver(t):
+        found = [(int(a), int(b)) for a, b in re.findall(r'PARALLAX v(\d+)\.(\d+)', t)]
+        return max(found) if found else (0, 0)
+    bad = [k for k, v in pages.items() if _ver(v) < (3, 143)]
+    ok('A3 네 판 모두 PARALLAX v3.143 이상', not bad, {'빠짐': bad, '판': {k: _ver(v) for k, v in pages.items()}})
     ok('A4 단일 파일판에 지도 자료·모듈이 인라인됨',
        'window.KR_MAP' in pages['패럴랙스지도'] and 'window.KrMap' in pages['패럴랙스지도'],
        {'len': len(pages['패럴랙스지도'])})

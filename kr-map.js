@@ -1,5 +1,5 @@
 /* =========================================================================
-   kr-map.js — 🗺️ 전국 지역별 관측 지수 지도 (v3.143)
+   kr-map.js — 🗺️ 전국 지역별 관측 지수 지도 (v3.143 → v3.144)
 
    남현님 요청 「그 지역별로 관측 지수 어떤지 지도 만들어줘」.
 
@@ -15,6 +15,9 @@
      예보를 못 받으면 **맑은 하늘로 셈한 값**이라고 카드에 그대로 적습니다(가짜 예보 없음).
    · 점을 누르면 지도 아래 카드에 지역·점수·구름·강수·달·Bortle 이 뜨고,
      「이 지역으로 관측지 변경」을 누르면 앱 전체(오늘 밤·지도·라이브·달력)가 그 지역으로 바뀝니다.
+   · v3.144 — 「오늘 밤 / 내일 밤」을 지도 안에서 바로 바꿔 봅니다(앱의 날짜는 건드리지 않습니다).
+     밤마다 예보·점수를 따로 담아 두어(byDate) 오갈 때 다시 받지 않고, 지도 위에는
+     「가장 맑은 곳」 세 곳을 칩으로 먼저 보여 줍니다 — 지도를 읽지 않아도 한눈에.
    ========================================================================= */
 window.KrMap = (function () {
   'use strict';
@@ -24,7 +27,9 @@ window.KrMap = (function () {
 
   /* ---------------------------------------------------------------- 17 시·도
      좌표는 대표 도시(도청·시청)입니다. Bortle 은 regions-kr.js 의 그 시·군 값과 같습니다.
-     lx·ly·anc — 지도 이름표를 점에서 얼마나 띄울지(작은 화면에서 겹치지 않게 손으로 맞춤). */
+     lx·ly·anc — 지도 이름표를 점에서 얼마나 띄울지(작은 화면에서 겹치지 않게 손으로 맞춤).
+     v3.144 — 세종은 충남·충북·대전 점에 둘러싸여 이름표가 충남 점을 2px 덮었습니다(390 실측).
+       그래서 이름표만 점 아래로 내렸습니다(ly 3 → 13) — 점 하나도 옮기지 않고 겹침만 없앴습니다. */
   var REGIONS = [
     { id: 'seoul',   code: '11', name: '서울', city: '서울',      lat: 37.5665, lon: 126.9780, bortle: 8, lx: 0,   ly: -13, anc: 'middle' },
     { id: 'incheon', code: '23', name: '인천', city: '인천',      lat: 37.4563, lon: 126.7052, bortle: 7, lx: -11, ly: 3,   anc: 'end' },
@@ -32,7 +37,7 @@ window.KrMap = (function () {
     { id: 'gangwon', code: '32', name: '강원', city: '춘천',      lat: 37.8747, lon: 127.7342, bortle: 6, lx: 11,  ly: -2,  anc: 'start' },
     { id: 'chungbuk', code: '33', name: '충북', city: '청주',     lat: 36.6372, lon: 127.4897, bortle: 7, lx: 11,  ly: 2,   anc: 'start' },
     { id: 'chungnam', code: '34', name: '충남', city: '홍성',     lat: 36.5994, lon: 126.6628, bortle: 5, lx: -11, ly: 2,   anc: 'end' },
-    { id: 'sejong',  code: '29', name: '세종', city: '세종',      lat: 36.4800, lon: 127.2890, bortle: 6, lx: -13, ly: 3,   anc: 'end' },
+    { id: 'sejong',  code: '29', name: '세종', city: '세종',      lat: 36.4800, lon: 127.2890, bortle: 6, lx: -13, ly: 13,  anc: 'end' },
     { id: 'daejeon', code: '25', name: '대전', city: '대전',      lat: 36.3504, lon: 127.3845, bortle: 7, lx: 11,  ly: 8,   anc: 'start' },
     { id: 'jeonbuk', code: '35', name: '전북', city: '전주',      lat: 35.8239, lon: 127.1475, bortle: 6, lx: -11, ly: 2,   anc: 'end' },
     { id: 'gwangju', code: '24', name: '광주', city: '광주',      lat: 35.1500, lon: 126.9200, bortle: 6, lx: -11, ly: 2,   anc: 'end' },
@@ -73,9 +78,8 @@ window.KrMap = (function () {
 
   var S = {
     built: false, layer: 'region', sel: null,
-    date: '', loading: false, failed: false,
-    regSnaps: null, siteSnaps: null,
-    regScores: null, siteScores: null,
+    night: 0,          // 0 = 앱이 고른 밤 · 1 = 그 다음 밤 (v3.144 「오늘 밤/내일 밤」)
+    byDate: {},        // 날짜별 { regSnaps, siteSnaps, regScores, siteScores, loading, failed }
     boxes: {}          // data-kr → 이름표 상자(검증용)
   };
 
@@ -99,12 +103,30 @@ window.KrMap = (function () {
     var st = OB() && OB().state;
     return (st && st.dateStr) || todayKST();
   }
+  function addDays(ds, n) {
+    var p = String(ds).split('-').map(Number);
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  }
   function nightLabel(ds) {
     if (!ds) return '오늘 밤';
-    if (ds === todayKST()) return '오늘 밤';
+    var t = todayKST();
+    if (ds === t) return '오늘 밤';
+    if (ds === addDays(t, 1)) return '내일 밤';
     var p = ds.split('-').map(Number);
     return p[1] + '월 ' + p[2] + '일 밤';
   }
+  /* 앱의 「오늘 밤」이 고른 날(baseDate)에서 S.night 만큼 뒤의 밤이 지도에 그려집니다.
+     앱의 날짜(dateStr)는 건드리지 않습니다 — 지도는 「내일 밤 어디가 맑은지」만 미리 보는 창입니다. */
+  function baseDate() { return dateStr(); }
+  function nightDate() { return addDays(baseDate(), S.night); }
+  function slot(ds) {
+    var sl = S.byDate[ds];
+    if (!sl) sl = S.byDate[ds] = { regSnaps: null, siteSnaps: null, regScores: null, siteScores: null, loading: false, failed: false };
+    return sl;
+  }
+  function cur() { return slot(nightDate()); }
   function visible() {
     var box = $('#krMapPanel');
     if (!box) return false;
@@ -189,6 +211,7 @@ window.KrMap = (function () {
     S.sel = key;
     paintSelection();
     paintCard();
+    paintTop();      /* v3.144 — 「가장 맑은 곳」 칩에도 지금 고른 곳 표시(is-sel) */
   }
 
   /* ------------------------------------------------------------ 점수·날씨 */
@@ -197,33 +220,35 @@ window.KrMap = (function () {
     /* 첫 화면(오늘 밤)에서는 51곳 예보를 미리 받지 않습니다 — 지도가 보일 때만 받습니다.
        (화면을 열 때 app.js 의 parallax:view 가 다시 부르고, 날짜를 바꾸면 renderAll 이 부릅니다) */
     if (!visible()) return;
-    var ds = dateStr();
-    if (S.date === ds && (S.loading || S.regSnaps || S.siteSnaps)) return;
-    S.date = ds;
-    S.loading = true;
-    S.failed = false;
-    S.regSnaps = null; S.siteSnaps = null;
-    S.regScores = null; S.siteScores = null;
+    var ds = nightDate(), sl = slot(ds);
+    paintNights();
+    if (sl.regSnaps && sl.siteSnaps) { compute(); paint(); return; }   // 이미 받은 밤 — 다시 묻지 않습니다
+    if (sl.loading) { compute(); paint(); return; }
+    sl.loading = true;
+    sl.failed = false;
     /* 예보를 기다리지 않고 달·Bortle 기준으로 먼저 칠합니다(값이 0 으로 비어 보이지 않게). */
     compute();
     paint();
     var regions = REGIONS.map(function (r) { return { lat: r.lat, lon: r.lon }; });
     var sites = D().sites.map(function (s) { return { lat: s.lat, lon: s.lon }; });
-    /* 17곳 1회 + 34곳 1회 — 묶어 보내고, 이미 받아 둔 지점은 캐시에서 바로 씁니다. */
+    /* 17곳 1회 + 34곳 1회 — 묶어 보내고, 이미 받아 둔 지점은 캐시에서 바로 씁니다.
+       v3.144 — 밤(날짜)마다 따로 담습니다. 「내일 밤」을 눌렀을 때만 그 날짜를 더 받습니다. */
     SkyWeather.fetchMany(regions, ds, function (out) {
-      S.regSnaps = out || [];
-      afterFetch();
+      sl.regSnaps = out || [];
+      afterFetch(ds);
     });
     SkyWeather.fetchMany(sites, ds, function (out) {
-      S.siteSnaps = out || [];
-      afterFetch();
+      sl.siteSnaps = out || [];
+      afterFetch(ds);
     });
   }
-  function afterFetch() {
-    var ok = ((S.regSnaps || []).filter(function (x) { return x && x.status === 'ok'; }).length) +
-             ((S.siteSnaps || []).filter(function (x) { return x && x.status === 'ok'; }).length);
-    S.failed = !ok;
-    S.loading = !(S.regSnaps && S.siteSnaps);
+  function afterFetch(ds) {
+    var sl = slot(ds);
+    var got = ((sl.regSnaps || []).filter(function (x) { return x && x.status === 'ok'; }).length) +
+              ((sl.siteSnaps || []).filter(function (x) { return x && x.status === 'ok'; }).length);
+    sl.failed = !got;
+    sl.loading = !(sl.regSnaps && sl.siteSnaps);
+    if (ds !== nightDate()) return;      /* 그 사이 다른 밤으로 넘어갔으면 그 밤이 그려질 때 씁니다 */
     compute();
     paint();
   }
@@ -231,52 +256,107 @@ window.KrMap = (function () {
   function compute() {
     var ob = OB();
     if (!ob || !ob.nightScoreAt) return;
-    var ds = S.date || dateStr();
-    S.regScores = REGIONS.map(function (r) {
+    var ds = nightDate(), sl = slot(ds);
+    sl.regScores = REGIONS.map(function (r) {
       try { return ob.nightScoreAt(r.lat, r.lon, r.bortle, ds); } catch (e) { return null; }
     });
-    S.siteScores = D().sites.map(function (s) {
+    sl.siteScores = D().sites.map(function (s) {
       try { return ob.nightScoreAt(s.lat, s.lon, Number(s.bortle) || 6, ds); } catch (e) { return null; }
     });
   }
 
   function regionScore(code) {
-    for (var i = 0; i < REGIONS.length; i++) if (REGIONS[i].code === code) return S.regScores ? S.regScores[i] : null;
+    var sc = cur().regScores;
+    for (var i = 0; i < REGIONS.length; i++) if (REGIONS[i].code === code) return sc ? sc[i] : null;
     return null;
   }
-  function siteScore(i) { return S.siteScores ? S.siteScores[i] : null; }
+  function siteScore(i) { var sc = cur().siteScores; return sc ? sc[i] : null; }
+
+  /* ------------------------------------------------------------ 오늘 밤 / 내일 밤 */
+  function paintNights() {
+    var box = $('#krMapNights');
+    if (!box) return;
+    var base = baseDate(), t = todayKST();
+    var lbl = (base === t) ? ['오늘 밤', '내일 밤'] : [nightLabel(base), nightLabel(addDays(base, 1))];
+    $$('#krMapNights [data-kr-night]').forEach(function (b) {
+      var i = Number(b.getAttribute('data-kr-night')) || 0;
+      var on = i === S.night;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+      b.textContent = lbl[i];
+    });
+    box.setAttribute('aria-label', '지도에서 볼 밤 — ' + lbl[0] + ' / ' + lbl[1]);
+  }
+  function setNight(n) {
+    n = n ? 1 : 0;
+    if (n === S.night) return;
+    S.night = n;
+    paintNights();
+    compute();       /* 아직 안 받은 밤이면 달·Bortle 로 먼저 칠합니다 */
+    paint();
+    ensure();        /* 그 밤 예보는 그때 받습니다 */
+  }
 
   /* ------------------------------------------------------------ 그리기 */
   function paint() {
     build();
+    paintNights();
     paintProvince();
     paintMarkers();
     paintSelection();
     paintCard();
     paintList();
+    paintTop();
     paintHead();
   }
 
   function paintHead() {
     var note = $('#krMapNote');
     if (!note) return;
-    var scored = (S.regScores || []).filter(Boolean);
+    var sl = cur();
+    var scored = (sl.regScores || []).filter(Boolean);
     var good = scored.filter(function (s) { return s.score >= 60; }).length;
-    var when = nightLabel(S.date || dateStr());
-    if (S.loading) { note.textContent = when + ' · 구름 예보를 받는 중…'; return; }
+    var when = nightLabel(nightDate());
+    if (sl.loading && !sl.regSnaps) { note.textContent = when + ' · 구름 예보를 받는 중…'; return; }
     if (!scored.length) { note.textContent = when + ' · 계산 중…'; return; }
     var best = scored.slice().sort(function (a, b) { return b.score - a.score; })[0];
-    note.innerHTML = when + ' · 시·도 <b>' + good + '/' + scored.length + '</b>곳이 「관측 좋음」' +
-      (S.failed ? '' : ' · 가장 좋은 곳 <b>' + esc(nameOfBest(best)) + ' ' + best.score + '점</b>');
-    note.title = S.failed
+    note.innerHTML = when + ' · <b>' + good + '/' + scored.length + '</b>곳 관측 좋음' +
+      (sl.failed ? '' : ' · 최고 <b>' + esc(nameOfBest(sl, best)) + ' ' + best.score + '점</b>');
+    note.title = sl.failed
       ? '구름 예보를 받지 못했습니다 — 달과 Bortle(광공해)만으로 셈한 값입니다.'
       : '관측 지수는 달·Bortle·어두운 시간·구름·강수를 함께 세는 0~100 점입니다(60점 이상 「관측 좋음」).';
   }
-  function nameOfBest(sc) {
-    var i = (S.regScores || []).indexOf(sc);
+  function nameOfBest(sl, sc) {
+    var i = (sl.regScores || []).indexOf(sc);
     var r = REGIONS[i];
     /* 「부산 부산」처럼 이름과 대표 도시가 같으면 한 번만 적습니다. */
     return r ? (r.name === r.city ? r.name : r.name + ' ' + r.city) : '';
+  }
+
+  /* ------------------------------------------------------------ 가장 맑은 곳 TOP 3 (v3.144)
+     지도를 읽지 않아도 「오늘 밤 어디가 맑은지」가 한눈에 보이게, 점수 높은 시·도 세 곳을
+     칩으로 먼저 보여 줍니다. 칩을 누르면 그 지역이 골라지고 카드가 열립니다. */
+  function paintTop() {
+    var box = $('#krMapTop');
+    if (!box) return;
+    var sl = cur();
+    var arr = (sl.regScores || []).map(function (sc, i) { return { sc: sc, i: i }; })
+      .filter(function (x) { return x.sc; })
+      .sort(function (a, b) { return b.sc.score - a.sc.score; })
+      .slice(0, 3);
+    if (!arr.length || (sl.loading && !sl.regSnaps)) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<span class="krmap-top-lb">가장 맑은 곳</span>' + arr.map(function (x) {
+      var r = REGIONS[x.i], t = tierOf(x.sc.score);
+      return '<button type="button" class="kr-top' + (S.sel === 'r:' + r.code ? ' is-sel' : '') + '"' +
+        ' data-krtop="r:' + r.code + '" aria-label="' + esc(r.name + (r.city && r.city !== r.name ? ' ' + r.city : '') +
+          ' — 관측 지수 ' + x.sc.score + '점, 지도에서 보기') + '">' +
+        '<span class="kr-top-name">' + esc(r.name) + '</span>' +
+        '<span class="krl-score kr-' + t.key + '">' + x.sc.score + '</span></button>';
+    }).join('');
+    $$('#krMapTop [data-krtop]').forEach(function (b) {
+      b.addEventListener('click', function () { pick(b.getAttribute('data-krtop')); scrollCard(); });
+    });
   }
 
   function paintProvince() {
@@ -301,7 +381,7 @@ window.KrMap = (function () {
     REGIONS.forEach(function (r, i) {
       var g = $('#krMap [data-kr="r:' + r.code + '"]');
       if (!g) return;
-      var sc = S.regScores ? S.regScores[i] : null;
+      var sc = cur().regScores ? cur().regScores[i] : null;
       g.setAttribute('class', 'kr-pt kr-reg ' + (sc ? 'kr-' + tierOf(sc.score).key : 'kr-t0'));
       var num = g.querySelector('.kr-num');
       if (num) num.textContent = sc ? String(sc.score) : '–';
@@ -310,7 +390,7 @@ window.KrMap = (function () {
     D().sites.forEach(function (s, i) {
       var g = $('#krMap [data-kr="s:' + i + '"]');
       if (!g) return;
-      var sc = S.siteScores ? S.siteScores[i] : null;
+      var sc = cur().siteScores ? cur().siteScores[i] : null;
       g.setAttribute('class', 'kr-pt kr-site ' + (sc ? 'kr-' + tierOf(sc.score).key : 'kr-t0'));
       g.setAttribute('aria-label', s.name + (sc ? ' — 관측 지수 ' + sc.score + '점(' + sc.tierName + ')' : ''));
     });
@@ -332,13 +412,13 @@ window.KrMap = (function () {
       if (i < 0) return null;
       var r = REGIONS[i];
       return { kind: 'region', name: r.name, sub: r.city, lat: r.lat, lon: r.lon, bortle: r.bortle,
-        score: S.regScores ? S.regScores[i] : null, region: r };
+        score: cur().regScores ? cur().regScores[i] : null, region: r };
     }
     var si = Number(key);
     var s = D().sites[si];
     if (!s) return null;
     return { kind: 'site', name: s.name, sub: s.region, lat: s.lat, lon: s.lon, bortle: Number(s.bortle) || 6,
-      score: S.siteScores ? S.siteScores[si] : null, site: s };
+      score: cur().siteScores ? cur().siteScores[si] : null, site: s };
   }
 
   function paintCard() {
@@ -348,8 +428,8 @@ window.KrMap = (function () {
     if (!e) {
       /* 아직 고르지 않았으면 「가장 좋은 곳」을 안내만 합니다(카드는 비우지 않고 안내문). */
       box.className = 'krmap-card is-hint';
-      box.innerHTML = '<p class="krc-hint">지도에서 지역이나 명소를 누르면 <b>오늘 밤 관측 지수·구름·달</b>이 여기 나오고, ' +
-        '그 지역으로 관측지를 바로 바꿀 수 있어요.</p>';
+      box.innerHTML = '<p class="krc-hint">지역이나 명소를 누르면 <b>' + esc(nightLabel(nightDate())) +
+        ' 관측 지수·구름·달</b>이 여기 나오고, 그 지역으로 관측지를 바꿀 수 있어요.</p>';
       return;
     }
     var sc = e.score;
@@ -361,10 +441,10 @@ window.KrMap = (function () {
     }
     if (sc) {
       row('관측 지수', '<span class="score-tier ' + t.key + '">' + sc.score + '점 · ' + sc.tierName + '</span>',
-        PARSEBasisLong(sc, (e.kind === 'region' ? e.name + ' ' + e.sub : e.name) + ' · ' + nightLabel(S.date)));
+        PARSEBasisLong(sc, (e.kind === 'region' ? e.name + ' ' + e.sub : e.name) + ' · ' + nightLabel(nightDate())));
       /* v3.143 — 예보를 아예 받지 못한 판이면(오프라인 등) 「확인 중」이 아니라 「예보 없음」으로
          정직하게 적습니다(가짜 예보 금지). */
-      const wxa = (sc.wxa !== 'ok' && S.failed) ? 'none' : sc.wxa;
+      const wxa = (sc.wxa !== 'ok' && cur().failed) ? 'none' : sc.wxa;
       row('구름', wxa === 'ok' ? Math.round(sc.cloud) + '%' : (wxa === 'none' ? '예보 없음' : '확인 중'),
         '그 밤(어두운 시간) 평균 구름 — Open-Meteo 예보');
       if (sc.rain) {
@@ -419,16 +499,16 @@ window.KrMap = (function () {
     }
     ob.setSite(site, (e.kind === 'region' ? e.name + ' ' + e.sub : e.name) + ' 기준으로 계산합니다.');
     /* 앱의 다른 화면이 새 관측지로 다시 그려진 뒤, 지도 카드도 같은 값으로 */
-    setTimeout(function () { S.date = ''; ensure(); }, 60);
+    setTimeout(function () { ensure(); }, 60);
   }
 
   function paintList() {
     var box = $('#krMapList');
     if (!box) return;
     if (S.layer === 'site') {
-      var rows = D().sites.map(function (s, i) { return { s: s, i: i, sc: S.siteScores ? S.siteScores[i] : null }; })
+      var rows = D().sites.map(function (s, i) { return { s: s, i: i, sc: cur().siteScores ? cur().siteScores[i] : null }; })
         .sort(function (a, b) { return ((b.sc && b.sc.score) || -1) - ((a.sc && a.sc.score) || -1); });
-      box.innerHTML = '<p class="krl-head">관측 명소 34곳 — 관측 지수 높은 순</p>' +
+      box.innerHTML = '<p class="krl-head">관측 명소 34곳 — ' + esc(nightLabel(nightDate())) + ' 높은 순</p>' +
         '<div class="krl-grid">' + rows.map(function (r) {
           var t = r.sc ? tierOf(r.sc.score) : null;
           return '<button type="button" class="krl-item' + (S.sel === 's:' + r.i ? ' is-sel' : '') + '" data-krl="s:' + r.i + '">' +
@@ -437,9 +517,9 @@ window.KrMap = (function () {
             '</button>';
         }).join('') + '</div>';
     } else {
-      var rws = REGIONS.map(function (r, i) { return { r: r, sc: S.regScores ? S.regScores[i] : null }; })
+      var rws = REGIONS.map(function (r, i) { return { r: r, sc: cur().regScores ? cur().regScores[i] : null }; })
         .sort(function (a, b) { return ((b.sc && b.sc.score) || -1) - ((a.sc && a.sc.score) || -1); });
-      box.innerHTML = '<p class="krl-head">시·도 17 — 관측 지수 높은 순 <small>눌 러도 지도에서 골라집니다</small></p>' +
+      box.innerHTML = '<p class="krl-head">시·도 17 — ' + esc(nightLabel(nightDate())) + ' 높은 순 <small>눌러도 지도에서 골라집니다</small></p>' +
         '<div class="krl-grid is-region">' + rws.map(function (x) {
           var t = x.sc ? tierOf(x.sc.score) : null;
           return '<button type="button" class="krl-item' + (S.sel === 'r:' + x.r.code ? ' is-sel' : '') + '" data-krl="r:' + x.r.code + '">' +
@@ -486,7 +566,11 @@ window.KrMap = (function () {
     $$('#krMapLayers [data-kr-layer]').forEach(function (b) {
       b.addEventListener('click', function () { setLayer(b.getAttribute('data-kr-layer')); });
     });
+    $$('#krMapNights [data-kr-night]').forEach(function (b) {
+      b.addEventListener('click', function () { setNight(Number(b.getAttribute('data-kr-night')) || 0); });
+    });
     setLayer(S.layer);
+    paintNights();
     /* views.js 가 화면을 정리한 뒤(같은 틱 다음)에 지금 보이는지 보고 받습니다. */
     setTimeout(function () { try { ensure(); paint(); } catch (e) { } }, 60);
     paint();
@@ -499,20 +583,31 @@ window.KrMap = (function () {
   }
 
   function state() {
+    var ds = nightDate(), sl = cur();
+    /* date 는 「지도가 실제로 예보를 받아 그린 밤」입니다 — 지도가 안 보이면(오늘 밤 화면)
+       비어 있고, 그래서 아직 예보를 받지 않았다는 것을 검사가 알 수 있습니다. */
+    var drawn = sl.regSnaps && sl.siteSnaps;
     return {
-      date: S.date, layer: S.layer, sel: S.sel, loading: S.loading, failed: S.failed,
+      date: drawn ? ds : '', night: S.night, nightDate: ds, baseDate: baseDate(),
+      nightLabel: nightLabel(ds), layer: S.layer, sel: S.sel, loading: sl.loading, failed: sl.failed,
       regions: REGIONS.length, sites: D().sites.length,
-      scored: (S.regScores || []).filter(Boolean).length,
-      siteScored: (S.siteScores || []).filter(Boolean).length,
+      scored: (sl.regScores || []).filter(Boolean).length,
+      siteScored: (sl.siteScores || []).filter(Boolean).length,
+      top: (function () {
+        var arr = (sl.regScores || []).map(function (sc, i) { return { sc: sc, i: i }; })
+          .filter(function (x) { return x.sc; })
+          .sort(function (a, b) { return b.sc.score - a.sc.score; }).slice(0, 3);
+        return arr.map(function (x) { return { name: REGIONS[x.i].name, code: REGIONS[x.i].code, score: x.sc.score }; });
+      })(),
       regionScores: REGIONS.map(function (r, i) {
-        var sc = S.regScores && S.regScores[i];
+        var sc = sl.regScores && sl.regScores[i];
         return { code: r.code, name: r.name, city: r.city, score: sc ? sc.score : null,
           tier: sc ? tierOf(sc.score).key : null, tierName: sc ? sc.tierName : null,
           cloud: sc ? sc.cloud : null, rain: sc ? sc.rain : null, wxa: sc ? sc.wxa : null,
           moonlessH: sc ? sc.moonlessH : null, bortle: r.bortle };
       }),
       siteScores: D().sites.map(function (s, i) {
-        var sc = S.siteScores && S.siteScores[i];
+        var sc = sl.siteScores && sl.siteScores[i];
         return { name: s.name, score: sc ? sc.score : null, tier: sc ? tierOf(sc.score).key : null, cloud: sc ? sc.cloud : null };
       }),
       box: (function () {
@@ -528,7 +623,7 @@ window.KrMap = (function () {
 
   return {
     init: init, ensure: ensure, paint: paint, compute: compute,
-    state: state, select: pick, setLayer: setLayer, regions: REGIONS, tiers: TIERS,
+    state: state, select: pick, setLayer: setLayer, setNight: setNight, regions: REGIONS, tiers: TIERS,
     dateStr: dateStr
   };
 })();

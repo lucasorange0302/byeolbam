@@ -258,7 +258,7 @@
             </button>
             <button type="button" class="more-item" id="cookieFloatToggle" role="menuitemcheckbox" aria-checked="true">
               <span class="mi-ico" aria-hidden="true">🍪</span>
-              <span class="mi-txt"><b>떠다니는 우주 쿠키 <em id="cookieFloatState">켜짐</em></b><small>화면을 떠다니는 쿠키를 보이거나 숨깁니다</small></span>
+              <span class="mi-txt"><b>떠다니는 우주 쿠키 <em id="cookieFloatState">켜짐</em></b><small>화면을 떠다니는 쿠키를 보이거나 숨깁니다 · 하늘 화면에서는 숨김</small></span>
             </button>
           </div>
           <div class="more-group" role="group" aria-label="딥스카이 확장">
@@ -295,7 +295,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.143</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.144</p>
         </div>
       </div>
     </div>
@@ -1355,11 +1355,17 @@
       <p class="section-sub">수도권부터 제주까지 34곳. 하늘의 어둠(Bortle)·해발과 운영시간·요금·예약 방식, 주차·화장실·계절 요령을 공식 페이지로 확인해 정리했습니다. <b>Bortle은 추정값</b>입니다.</p>
     </div>
 
-    <!-- v3.143 — 🗺️ 전국 지역별 관측 지수 지도 (시·도 17 · 관측 명소 34) -->
+    <!-- v3.143 — 🗺️ 전국 지역별 관측 지수 지도 (시·도 17 · 관측 명소 34) / v3.144 — 오늘 밤 ↔ 내일 밤 -->
     <div class="panel krmap-panel" id="krMapPanel">
       <div class="panel-head krmap-head">
         <h2>🗺️ 전국 지역별 관측 지수 지도</h2>
-        <span class="panel-note" id="krMapNote">오늘 밤 · 계산 중…</span>
+        <div class="krmap-headside">
+          <div class="krmap-nights" id="krMapNights" role="group" aria-label="지도에서 볼 밤 — 오늘 밤 / 내일 밤">
+            <button type="button" class="chip is-active" data-kr-night="0" aria-pressed="true">오늘 밤</button>
+            <button type="button" class="chip" data-kr-night="1" aria-pressed="false">내일 밤</button>
+          </div>
+          <span class="panel-note" id="krMapNote">오늘 밤 · 계산 중…</span>
+        </div>
       </div>
       <div class="krmap-tools">
         <div class="chip-row krmap-layers" id="krMapLayers" role="group" aria-label="지도 층 고르기">
@@ -1369,12 +1375,15 @@
         </div>
         <div class="krmap-legend" id="krMapLegend" aria-label="관측 지수 색 기준"></div>
       </div>
-      <div class="krmap-frame">
+      <!-- v3.144 — 「가장 맑은 곳」 세 곳을 지도 위에 먼저 (지도를 읽지 않아도 한눈에) -->
+      <div class="krmap-top" id="krMapTop" hidden></div>
+      <!-- data-cf-avoid — 떠다니는 🍪 쿠키가 지도·카드 위를 지날 때 흐려져 값을 가리지 않습니다(v3.144) -->
+      <div class="krmap-frame" data-cf-avoid>
         <svg id="krMap" role="group" aria-label="대한민국 시·도별 오늘 밤 관측 지수 지도 — 지역을 누르면 아래에 자세히 나옵니다"></svg>
       </div>
-      <div class="krmap-card is-hint" id="krMapCard" aria-live="polite"></div>
+      <div class="krmap-card is-hint" id="krMapCard" data-cf-avoid aria-live="polite"></div>
       <div class="krmap-list" id="krMapList"></div>
-      <p class="krmap-foot">관측 지수는 <b>달 밝기 · Bortle(광공해) · 그 밤 어두운 시간 · 구름 · 강수</b>를 함께 세는 0~100 점입니다 — 「오늘 밤」·밤하늘 달력·명소 카드와 <b>같은 식</b>입니다. 구름은 Open-Meteo 예보(그 밤 평균)이고, 예보를 받지 못하면 <b>맑은 하늘로 셈한 값</b>이라고 카드에 적습니다. 지도는 좌표로 직접 그려 인터넷이 없어도 열립니다.</p>
+      <p class="krmap-foot">관측 지수는 달 밝기 · Bortle · 어두운 시간 · 구름 · 강수로 내는 <b>0~100 점</b>입니다 — 「오늘 밤」·달력·명소 카드와 같은 식. 구름 예보를 못 받으면 <b>맑은 하늘로 셈</b>하고 카드에 그렇게 적습니다. 지도는 좌표로 직접 그립니다(인터넷 없이도 열림).</p>
     </div>
 
     <div class="panel bortle-panel is-collapsed" id="bortlePanel">
@@ -2038,7 +2047,7 @@
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>🍪 쿠키</kbd></span>
-              <span class="op-txt"><b>우주 쿠키</b><span>화면을 튕기는 쿠키를 누르면 오늘의 우주 상식. 거슬리면 더보기 → 빠른 실행에서 숨깁니다.</span></span>
+              <span class="op-txt"><b>우주 쿠키</b><span>화면을 떠다니는 쿠키를 누르면 오늘의 우주 상식. 라이브 하늘 화면에서는 숨겨지고, 거슬리면 더보기 → 빠른 실행에서 끕니다.</span></span>
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>☰ 더보기</kbd></span>
