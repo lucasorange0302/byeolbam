@@ -107,7 +107,10 @@ window.Eastern = (function () {
       if (['jami', 'taemi', 'cheonsi'].indexOf(g) >= 0 && c.g !== g) return false;
       if (['qinglong', 'xuanwu', 'baihu', 'zhuque'].indexOf(g) >= 0 && DIR_CODE[c.dir] !== g) return false;
       if (!nq) return true;
-      var hay = [c.name, c.hanja, c.en, c.gname, c.ghanja, c.groupLabel, c.westKo, c.west, c.dir, c.note, c.id]
+      /* v3.142 — 유래 글(note)은 검색 대상에서 뺐습니다. 유래가 길어지면서 다른 성좌의
+         설명에 나오는 말(예: 문창의 「북두」)까지 걸려, 「북두」를 찾으면 북두가 아닌 카드가
+         먼저 나왔습니다. 이름·한자·소속·서양 별자리로만 찾습니다. */
+      var hay = [c.name, c.hanja, c.en, c.gname, c.ghanja, c.groupLabel, c.westKo, c.west, c.dir, c.id]
         .join(' ').toLowerCase();
       return hay.indexOf(nq) >= 0;
     });

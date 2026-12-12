@@ -113,10 +113,14 @@ def run(base):
 
         # B2 방위·고도가 같은 시각 하늘과 일치
         bad = []
-        for i, r in enumerate(v['rows']):
+        # v3.142 — 후보 rows 가 칩 수(최대 4)보다 많을 수 있어, 실제로 그려진 칩만 봅니다.
+        for i, c in enumerate(chips):
+            if i >= len(v['rows']):
+                bad.append({'chip': c['text'], 'row': None})
+                continue
+            r = v['rows'][i]
             if r['group'] == 'meteor':
                 continue          # 유성우 칩은 방위 대신 「극대 D-n」을 적습니다
-            c = chips[i]
             want_txt = dir_of(r['az']) + ' ' + str(int(round(r['alt']))) + '°'
             if want_txt not in c['text']:
                 bad.append({'id': r['id'], 'want': want_txt, 'chip': c['text']})
@@ -223,9 +227,13 @@ def run(base):
 
         # ------------------------------------------------------- D 설명서
         # v3.131 — 머리표에 「달력 2」가 더해져 정확한 문자열 대신 항목별로 봅니다.
-        ok('D1 조작 사전 — 「라이브 15」 · 새 항목',
-           all(x in src for x in ('라이브 15', '지도 6', '공통 9')) and '지금 볼 수 있는 것' in src
-           and '<span class="op-cat-n">15</span>' in src, '')
+        # v3.142 — 라이브에 「🌏 별자리 문화」, 지도에 같은 토글이 들어가 16 · 7 이 됐습니다.
+        #   판마다 숫자가 바뀌므로 「머리표 숫자 == 그 묶음의 항목 수」로 검사합니다.
+        heads = re.findall(r'op-cat-head.*?op-cat-n">(\d+)</span></p>\s*<ul class="op-list">(.*?)</ul>', src, re.S)
+        counted = all(int(n) == c.count('class="op-item"') for n, c in heads)
+        ok('D1 조작 사전 — 머리표 숫자 = 항목 수 · 새 항목',
+           '지금 볼 수 있는 것' in src and '🌏 별자리 문화' in src
+           and len(heads) == 4 and counted, [(n, c.count('class="op-item"')) for n, c in heads])
 
         # ------------------------------------------------- E 넘침·콘솔 오류
         for (w, h, path, mob, tag) in [(360, 800, 'mobile.html', True, 'p360'),

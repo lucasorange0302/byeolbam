@@ -127,12 +127,15 @@ def test_a():
        and 'if (again) again.hidden = false;' in _auth, '')
     ok('A5 이메일 자리는 늘 <br> 다음 줄 굵게', '<br><b id="auRecMail"' in _auth, _auth.count('auRecMail'))
     ok('A6 paintRecMail 이 hidden 까지 맞춤', 'el.hidden = !m;' in _auth, '')
-    pat = re.search(r"const APP_PATCH = '(\d+)';", _app).group(1)
-    ok('A7 앱 판 = v3.141 (APP_PATCH 51)', pat == '51' and CUR in _html, [pat, SW_VER])
-    ok('A8 sw 캐시 2026-12-12.3', SW_VER == '2026-12-12.3', SW_VER)
-    ok('A9 네 판 모두 v3.141', all(CUR in (ROOT / p).read_text(encoding='utf-8')
-       for p in ('index.html', 'mobile.html', 'desktop.html', '패럴랙스지도.html')), CUR)
-    ok('A10 README 맨 위 절에 v3.141', _readme.lstrip().startswith('## ') and 'v3.141' in _readme[:900],
+    pat = int(re.search(r"const APP_PATCH = '(\d+)';", _app).group(1))
+    # v3.142 — 판 고정 검사는 「v3.141 이상」으로 읽습니다(이후 판에서도 이 회귀 검사가 살아 있게).
+    ok('A7 앱 판 v3.141 이상 (APP_PATCH ≥ 51)', pat >= 51, [pat, SW_VER])
+    ok('A8 sw 캐시 2026-12-12.3 이상', SW_VER >= '2026-12-12.3', SW_VER)
+    rel = int(re.search(r"const APP_RELEASE = '(\d+)';", _app).group(1))
+    cur_now = 'v%d.%d' % (rel // 10, (rel % 10) * 10 + pat)
+    ok('A9 네 판 모두 지금 판(v3.141 이상) 표기', all(cur_now in (ROOT / p).read_text(encoding='utf-8')
+       for p in ('index.html', 'mobile.html', 'desktop.html', '패럴랙스지도.html')), cur_now)
+    ok('A10 README 맨 위 절이 v3.141 이상', _readme.lstrip().startswith('## ') and cur_now in _readme[:1200],
        _readme[:80])
     ok('A11 공지사항 맨 위가 v3.141', 0 < _noti.find('3.141') < _noti.find('3.140'), _noti[:100])
 

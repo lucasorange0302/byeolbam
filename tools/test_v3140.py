@@ -439,7 +439,7 @@ def test_j(br, base):
     before = pg.evaluate("""() => ({
       sky: document.querySelectorAll('#skyMap [data-sky^=\\'con:\\']').length,
       live: (window.LiveSky ? LiveSky.hits().filter(h => h.kind === 'con').length : -1),
-      sw: !!document.querySelector('#skymap #conCultureBtn, #live #conCultureBtn, #skymap .culture-bar, #live .culture-bar')
+      sw: !!document.getElementById('skyCultureBtn') && !!document.getElementById('liveCultureBtn')
     })""")
     pg.evaluate("document.querySelector('[data-cat-tab=\"const\"]').click()")
     pg.wait_for_timeout(300)
@@ -449,13 +449,19 @@ def test_j(br, base):
       sky: document.querySelectorAll('#skyMap [data-sky^=\\'con:\\']').length,
       live: (window.LiveSky ? LiveSky.hits().filter(h => h.kind === 'con').length : -1),
       east: Eastern.on,
+      eastMap: [...document.querySelectorAll("#skyMap [data-sky]")].filter(e => e.getAttribute("data-sky").indexOf("eastcon:") === 0).length,
+      eastMode: (window.LiveSky ? LiveSky.east().on : null),
       liveN: (window.LiveSky ? LiveSky.hits().filter(h => h.kind === 'eastcon').length : -1)
     })""")
-    ok('J1 지도·라이브에 문화 토글 없음', before['sw'] is False, before['sw'])
-    ok('J2 전천 지도 IAU 별자리 그대로', before['sky'] > 0 and before['sky'] == after['sky'],
-       {'before': before['sky'], 'after': after['sky']})
-    ok('J3 라이브 IAU 별자리 히트 그대로', after['east'] and before['live'] == after['live'] and after['liveN'] == 0,
-       {'before': before['live'], 'after': after['live'], 'eastHits': after['liveN']})
+    # v3.142 — 남현님 「그것도 해줘 · 전천지도도」: 전천 지도·라이브에도 문화 전환이 붙었습니다.
+    # v3.140 당시의 「지도·라이브는 서양 그대로」 검사를 새 계약으로 바꿉니다.
+    ok('J1 지도·라이브에 문화 토글이 있음', before['sw'] is True and
+       pg.evaluate("() => !!document.getElementById('skyCultureBtn') && !!document.getElementById('liveCultureBtn')"),
+       before['sw'])
+    ok('J2 도감 스위치를 켜면 전천 지도도 동양으로', after['east'] and after['eastMap'] > 0 and after['sky'] == 0,
+       {'before': before['sky'], 'after': after['sky'], 'eastMap': after['eastMap']})
+    ok('J3 라이브도 동양 모드로 바뀜', after['east'] and after['eastMode'] is True,
+       {'east': after['east'], 'liveMode': after['eastMode'], 'eastHits': after['liveN']})
     ok('J4 콘솔 오류 없음', not errs, errs[:3])
     ctx.close()
 

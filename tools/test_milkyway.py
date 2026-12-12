@@ -246,7 +246,9 @@ def section_day(br, root):
     st = pg.evaluate("() => JSON.stringify(LiveSky.mw().last)")
     import json
     st = json.loads(st)
-    check('E-1 낮에는 은하수를 그리지 않음', st['band'] == 0 and st['tex'] == 0 and st['fine'] == 0, st)
+    # v3.134 — 남현님 「그냥 낮이랑 구분하지 말아줘」: 낮에도 밤하늘 팔레트 그대로 그립니다.
+    # 예전(v3.118) 검사는 「낮에는 은하수를 그리지 않음」이었으나, 그 판단을 앱에서 걷어 냈습니다.
+    check('E-1 낮에도 은하수를 그대로 그음 (v3.134 이후)', st['band'] > 0 and st['tex'] > 0 and st['fine'] > 0, st)
     ctx.close()
     return errs
 

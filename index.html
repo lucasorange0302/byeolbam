@@ -309,7 +309,7 @@
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.141</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.142</p>
         </div>
       </div>
     </div>
@@ -781,6 +781,9 @@
         <div class="live-actions">
           <button class="btn btn-primary btn-sm" id="liveSensorBtn" type="button" aria-pressed="false">🧭 센서로 하늘 비추기</button>
           <button class="mini-btn" id="liveLabelsBtn" type="button" aria-pressed="true">🏷 이름 표시</button>
+          <!-- v3.142 — 라이브 하늘의 별자리를 서양 IAU 88 ↔ 동양 천상열차 312성좌로 (도감 스위치와 같은 상태) -->
+          <button class="mini-btn culture-mini" id="liveCultureBtn" type="button" aria-pressed="false"
+                  title="지금은 서양 IAU 88별자리입니다 — 누르면 동양 천상열차분야지도 312성좌로 바꿉니다.">🌏 별자리 문화 · <b id="liveCultureState">서양</b></button>
           <button class="mini-btn" id="liveDeepBtn" type="button" aria-pressed="true">✨ 딥스카이</button>
           <div class="live-grid-ctl" role="group" aria-label="격자 표시">
             <button class="mini-btn" id="liveGridBtn" type="button" aria-pressed="true" title="고도·방위 격자를 보이거나 숨깁니다">🌐 격자 숨기기</button>
@@ -823,6 +826,12 @@
         <div class="panel-head">
           <h2>지금 하늘 (전천 지도)</h2>
           <span class="panel-note" id="skyMapNote">—</span>
+        </div>
+        <div class="skymap-culture">
+          <!-- v3.142 — 전천 지도의 별자리 문화 전환(도감·라이브와 같은 상태) -->
+          <button class="mini-btn culture-mini" id="skyCultureBtn" type="button" aria-pressed="false"
+                  title="지금은 서양 IAU 88별자리입니다 — 누르면 동양 천상열차분야지도 312성좌로 바꿉니다.">🌏 별자리 문화 · <b id="skyCultureState">서양</b></button>
+          <span class="skymap-culture-note" id="skyCultureNote">서양 IAU 88별자리</span>
         </div>
         <div class="skymap-wrap">
           <svg id="skyMap" viewBox="0 0 420 420" role="img" aria-label="현재 시각 전천 지도 — 별을 누르면 그 별의 정보가 열립니다"></svg>
@@ -1869,7 +1878,7 @@
     </div>
 
     <div class="mn-block">
-      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">4</span>버튼 &amp; 제스처 조작 사전 <small>라이브 15 · 지도 6 · 달력 2 · 공통 9</small></h3>
+      <h3 class="mn-h"><span class="mn-h-no" aria-hidden="true">4</span>버튼 &amp; 제스처 조작 사전 <small>라이브 16 · 지도 7 · 달력 2 · 공통 9</small></h3>
 
       <div class="op-legend" role="list" aria-label="제스처 한눈에">
         <span class="op-legend-item" role="listitem"><span class="op-g" aria-hidden="true">👆</span><b>한 손가락</b> 둘러보기 · 방위 보정</span>
@@ -1942,6 +1951,10 @@
               <span class="op-keys"><kbd>민감 · 보통 · 부드럽게</kbd></span>
               <span class="op-txt"><b>센서 따라오는 정도</b><span>화면이 손을 놓치거나 거꾸로 흔들리면 이 세 단계로 맞춥니다.</span></span>
             </li>
+            <li class="op-item">
+              <span class="op-keys"><kbd>🌏 별자리 문화</kbd></span>
+              <span class="op-txt"><b>서양 IAU 88 ↔ 동양 312성좌</b><span>⚙ 조작의 「🌏 별자리 문화 · 서양/동양」을 누르면 라이브 하늘의 별자리 선과 이름이 조선 천상열차분야지도(삼원·28수 312성좌)로 바뀝니다. 전천 지도·도감과 같은 스위치입니다.</span></span>
+            </li>
           </ul>
         </div>
 
@@ -1959,6 +1972,10 @@
             <li class="op-item">
               <span class="op-keys"><kbd>1× · 원래대로</kbd></span>
               <span class="op-txt"><b>확대 초기화</b><span>확대·이동한 지도를 한 번에 원래 크기·위치로.</span></span>
+            </li>
+            <li class="op-item">
+              <span class="op-keys"><kbd>🌏 별자리 문화</kbd></span>
+              <span class="op-txt"><b>지도의 별자리도 동양으로</b><span>지도 위 「🌏 별자리 문화 · 서양/동양」으로 IAU 88별자리와 천상열차분야지도 312성좌를 바꿉니다. 선을 누르면 그 성좌의 정보가 열립니다.</span></span>
             </li>
             <li class="op-item">
               <span class="op-keys"><kbd>별 터치</kbd></span>
@@ -2109,6 +2126,7 @@
 <script src="data.js"></script>
 <script src="data-extra.js"></script>
 <script src="data-conalias.js"></script>
+<script src="data-west-myths.js"></script>
 <script src="regions-kr.js"></script>
 <script src="data-catalog.js"></script>
 <script src="space-data.js"></script>

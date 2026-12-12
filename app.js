@@ -1561,6 +1561,8 @@
     window.addEventListener('pointercancel', up);
   }
 
+  /* v3.142 — 전천 지도가 이번에 그린 별자리 문화(서양/동양)와 그린 동양 성좌 수(검증용). */
+  let mapEast = { on: false, drawn: 0 };
   function renderSkyMap(c) {
     const svg = $('#skyMap');
     const lat = state.site.lat, lon = state.site.lon, jd = c.jd;
@@ -1678,6 +1680,46 @@
 
     // 별자리 선 88종 — 보이는 비율·중요도(rank)에 따라 진하기와 굵기를 조절
     const conCand = [];
+    /* v3.142 — 2026-12-12 남현님 「전천지도도」: 도감·라이브와 같은 스위치로 전천 지도의
+       별자리를 서양 IAU 88 ↔ 동양 천상열차분야지도 312성좌로 바꿉니다. 켜져 있으면
+       서양 별자리 선은 그리지 않고, 동양 성좌의 연결선·한글 이름을 그 자리에 그립니다. */
+    const eastMode = !!(window.Eastern && Eastern.on && Eastern.ready());
+    mapEast = { on: eastMode, drawn: 0 };
+    if (eastMode) {
+      const _est = (Eastern.data().stars || []);
+      const epos = new Array(_est.length);
+      for (let i = 0; i < _est.length; i++) {
+        const st0 = _est[i];
+        const h = A.equatorialToHorizontal(st0[1] / 15, st0[2], lat, lon, jd);
+        if (h.alt > 0) epos[i] = proj(h.alt, h.az);
+      }
+      Eastern.list().forEach(function (ec) {
+        let d = '', total = 0, shown = 0, sx = 0, sy = 0, n = 0;
+        (ec.polylines || []).forEach(function (line) {
+          for (let k = 0; k + 1 < line.length; k++) {
+            total++;
+            const a = epos[line[k]], b = epos[line[k + 1]];
+            if (!a || !b) continue;
+            shown++;
+            d += 'M' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) + 'L' + b.x.toFixed(1) + ' ' + b.y.toFixed(1);
+            sx += a.x + b.x; sy += a.y + b.y; n += 2;
+          }
+        });
+        if (!shown || !total) return;
+        const frac = shown / total;
+        const op = (0.16 + 0.16 * frac) * (ec.rank === 1 ? 1.4 : ec.rank === 2 ? 1.12 : 0.92);
+        s += '<g data-sky="eastcon:' + esc(ec.id) + '" style="cursor:pointer">' +
+          '<path d="' + d + '" fill="none" stroke="' +
+          (red ? RC.con + Math.min(0.55, op * 1.05).toFixed(2) + ')' : 'rgba(150,226,196,' + Math.min(0.52, op).toFixed(2) + ')') +
+          '" stroke-width="' + (ec.rank === 1 ? 1.35 : 1.0) + '" stroke-linecap="round"/>' +
+          '<path d="' + d + '" fill="none" stroke="transparent" stroke-width="9"/></g>';
+        const hor = A.equatorialToHorizontal(ec.ra / 15, ec.decD, lat, lon, jd);
+        let lx = n ? sx / n : cx, ly = n ? sy / n : cy, lalt = hor.alt;
+        if (hor.alt > 6) { const lp = proj(hor.alt, hor.az); lx = lp.x; ly = lp.y; }
+        mapEast.drawn++;
+        conCand.push({ con: { name: ec.name, rank: ec.rank }, x: lx, y: ly, alt: lalt, frac: frac });
+      });
+    } else {
     D.constellations.forEach(function (con) {
       let d = '', total = 0, shown = 0, sx = 0, sy = 0, n = 0;
       con.lines.forEach(function (pair) {
@@ -1700,6 +1742,7 @@
       if (hor.alt > 6) { const lp = proj(hor.alt, hor.az); lx = lp.x; ly = lp.y; }
       conCand.push({ con: con, x: lx, y: ly, alt: lalt, frac: frac });
     });
+    }
 
     // 이름은 겹치지 않게 — 중요도(rank) → 하늘에 보이는 비율 → 고도 순으로 자리를 잡는다
     const boxes = [];
@@ -6447,14 +6490,20 @@
              0.42 * g(288, 22) + 0.30 * g(320, 17) + 0.26 * g(45, 14) + 0.14 * g(180, 45);
     }
     function lonHalf(L) {              // 띠의 세로 반두께(도) — 중심부가 더 두껍습니다
-      return 3.3 + 2.6 * Math.exp(-Math.pow(dAng(L, 0) / 26, 2));
+      /* v3.142 — 2026-12-12 남현님 「너무 얇고 대비가 강해 · 부드럽게 · 실사처럼」:
+         빛덩이가 붙는 폭을 3.3+2.6° → 4.8+3.4° 로 넓혔습니다. */
+      return 4.8 + 3.4 * Math.exp(-Math.pow(dAng(L, 0) / 26, 2));
     }
-    /* 띠의 세로 밝기 곡선 — 실제 사진처럼 '좁고 밝은 핵 + 넓게 번지는 날개' 두 항.
-       핵: 중심 0.62 → 6.2°에서 1/e · 날개: 중심 0.13 → 15°에서 1/e → 20° 0.03 */
+    /* 띠의 세로 밝기 곡선 — 실제 사진처럼 '넓고 부드러운 핵 + 아주 넓게 번지는 날개' 세 항.
+       v3.142 — 밝은 핵과 바로 옆 어두운 하늘 사이의 기울기가 너무 가팔라 띠가 얇은 리본처럼
+       보였습니다. 핵을 6.2°→7.4° 로 넓혀 1/e 지점을 밀어내고, 16.5° 날개와 30° 옅은 헤일로를
+       더해 어디서 끊기는지 보이지 않게 했습니다(중심 밝기는 예전과 비슷하게 유지).
+       핵: 0.50 → 7.4°에서 1/e · 날개: 0.20 → 16.5° · 헤일로: 0.045 → 30° */
     function PROFILE(bd) {
       const a = Math.abs(bd);
-      return 0.62 * Math.exp(-Math.pow(a / 6.2, 1.45)) +
-             0.13 * Math.exp(-Math.pow(a / 15, 1.6)) + 0.0035;
+      return 0.52 * Math.exp(-Math.pow(a / 10.5, 1.6)) +
+             0.22 * Math.exp(-Math.pow(a / 21, 1.7)) +
+             0.055 * Math.exp(-Math.pow(a / 36, 1.7)) + 0.004;
     }
     function nowMs() {
       return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
@@ -6603,23 +6652,28 @@
         }
         return { v: out, w: width, a: a };
       }
-      lanes.push(laneOf(RIFT, 3.4, 0.52, 1.2));            // 넓은 틈 — 은하수를 가르는 어둠
-      lanes.push(laneOf(RIFT, 1.5, 0.55, 2.1));            // 그 안의 좁고 진한 먼지 줄기
-      lanes.push(laneOf(RIFT, 0.7, 0.5, 3.7));
-      lanes.push(laneOf([[84, 3.0], [78, 4.0], [73, 4.6], [68, 5.0]], 0.9, 0.45, 3.4));
-      lanes.push(laneOf([[34, 0.2], [29, 0.6], [24, 1.0], [20, 1.6]], 0.8, 0.42, 5.1));
-      lanes.push(laneOf([[56, 1.4], [49, 2.2], [43, 2.6], [37, 3.2], [32, 3.6]], 0.7, 0.40, 2.2));
-      lanes.push(laneOf([[96, 2.6], [90, 4.2], [86, 5.4], [82, 6.2]], 0.8, 0.38, 4.4));
-      lanes.push(laneOf([[9, 1.4], [5, 2.4], [1, 3.2], [357, 4.0]], 0.7, 0.42, 0.7));
-      /* 개별 암흑성운 — 석탄자루·뱀주인자리·파이프 */
+      /* v3.142 — 남현님 「대비가 강해 · 부드럽게」: 먼지 띠를 좁고 진하게 긋던 것을
+         폭은 1.5~2배로 넓히고 진하기는 0.52→0.30 안쪽으로 낮췄습니다. 그래서 큰 틈은
+         남아도 경계가 '칼로 자른' 검은 띠가 아니라 흐릿하게 스며드는 먼지가 됩니다. */
+      lanes.push(laneOf(RIFT, 5.0, 0.30, 1.2));            // 넓은 틈 — 은하수를 가르는 어둠
+      lanes.push(laneOf(RIFT, 2.6, 0.30, 2.1));            // 그 안의 먼지 줄기
+      lanes.push(laneOf(RIFT, 1.5, 0.26, 3.7));
+      lanes.push(laneOf([[84, 3.0], [78, 4.0], [73, 4.6], [68, 5.0]], 1.6, 0.26, 3.4));
+      lanes.push(laneOf([[34, 0.2], [29, 0.6], [24, 1.0], [20, 1.6]], 1.4, 0.24, 5.1));
+      lanes.push(laneOf([[56, 1.4], [49, 2.2], [43, 2.6], [37, 3.2], [32, 3.6]], 1.3, 0.22, 2.2));
+      lanes.push(laneOf([[96, 2.6], [90, 4.2], [86, 5.4], [82, 6.2]], 1.4, 0.22, 4.4));
+      lanes.push(laneOf([[9, 1.4], [5, 2.4], [1, 3.2], [357, 4.0]], 1.3, 0.24, 0.7));
+      /* 개별 암흑성운 — 석탄자루·뱀주인자리·파이프
+         v3.142 — 반지름을 키우고 진하기는 낮춰, 하얀 별구름 옆에서도 검은 구멍처럼
+         파이지 않고 부드럽게 어두워지게 했습니다. */
       [
-        [300.0, -1.0, 2.6, 0.42],   // 석탄자루(Coalsack)
-        [353.0, 16.0, 4.6, 0.15],   // 뱀주인자리 ρ Oph 암흑복합체
-        [356.0, 7.0, 2.2, 0.30],    // 파이프 성운
-        [12.0, -6.0, 1.6, 0.16],
-        [70.0, -1.6, 1.8, 0.16],
-        [280.0, 1.2, 2.0, 0.14],
-        [318.0, -3.4, 2.0, 0.14]
+        [300.0, -1.0, 3.6, 0.26],   // 석탄자루(Coalsack)
+        [353.0, 16.0, 6.0, 0.11],   // 뱀주인자리 ρ Oph 암흑복합체
+        [356.0, 7.0, 3.0, 0.19],    // 파이프 성운
+        [12.0, -6.0, 2.2, 0.11],
+        [70.0, -1.6, 2.5, 0.11],
+        [280.0, 1.2, 2.8, 0.10],
+        [318.0, -3.4, 2.8, 0.10]
       ].forEach(function (d) {
         dark.push({ v: galVec(d[0], d[1]), r: d[2], a: d[3] });
       });
@@ -6643,7 +6697,8 @@
           const hb = lonHalf(L) * (1.25 + 0.85 * rnd());
           const u1 = Math.max(1e-6, rnd()), u2 = rnd();
           b = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2) * hb;
-          if (Math.abs(b) > 26) continue;
+          /* v3.142 — 띠의 빛이 넓어진 만큼 잔별도 ±32°까지 퍼뜨립니다. */
+          if (Math.abs(b) > 32) continue;
         }
         const v = galVec(L, b);
         const big = rnd() < 0.07;
@@ -6720,9 +6775,11 @@
         cv.width = cv.height = S;
         const q = cv.getContext('2d');
         const rg = q.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-        rg.addColorStop(0, 'rgba(6,6,8,0.94)');
-        rg.addColorStop(0.45, 'rgba(6,6,8,0.66)');
-        rg.addColorStop(0.75, 'rgba(6,6,8,0.24)');
+        /* v3.142 — 중심은 조금 옅게, 가장자리는 훨씬 길게 늘여 그립니다(부드러운 번짐). */
+        rg.addColorStop(0, 'rgba(6,6,8,0.80)');
+        rg.addColorStop(0.35, 'rgba(6,6,8,0.52)');
+        rg.addColorStop(0.62, 'rgba(6,6,8,0.24)');
+        rg.addColorStop(0.84, 'rgba(6,6,8,0.07)');
         rg.addColorStop(1, 'rgba(6,6,8,0)');
         q.fillStyle = rg;
         q.fillRect(0, 0, S, S);
@@ -6756,7 +6813,8 @@
       for (let j = 0; j < BH; j++) {
         const b = 90 - (j + 0.5) * 180 / BH;
         const prof = PROFILE(b);
-        const eb = Math.exp(-Math.pow(b / 9, 2));
+        /* v3.142 — 팽대부도 b/9° → b/13° 로 넓혀, 중심이 좁고 세게 튀지 않게 했습니다. */
+        const eb = Math.exp(-Math.pow(b / 13, 2));
         const v = (b + 90) / 180;
         for (let i = 0; i < BW; i++) {
           const l = (i + 0.5) * 360 / BW;
@@ -6765,10 +6823,11 @@
           const ca = fbm(nA, u * 8, v * 24, 3);
           const cb = fbm(nB, u * 16, v * 48, 2);
           /* 결은 '띠를 끊지 않을 만큼'만 — 얼룩은 ±35% 안쪽으로 둡니다. */
-          const cloud = clamp(0.90 + 0.46 * (ca - 0.5) + 0.26 * (cb - 0.5), 0.45, 1.32);
+          /* v3.142 — 띠 전체 대비는 낮추되, 띠 '안'의 별구름 얼룩은 조금 더 살렸습니다(실사 사진의 결). */
+          const cloud = clamp(0.90 + 0.54 * (ca - 0.5) + 0.30 * (cb - 0.5), 0.42, 1.40);
           const bulge = BUL[i] * eb;
           /* 넓은 날개 — 띠 양옆 13°까지 은은하게 번지는 원반의 빛 */
-          const I = prof * (0.66 + 0.94 * LON[i]) * cloud + 0.30 * bulge * (0.55 + 0.9 * cb);
+          const I = prof * (0.66 + 0.94 * LON[i]) * cloud + 0.22 * bulge * (0.55 + 0.9 * cb);
           const warm = clamp(bulge * 1.05 + 0.22 * LON[i], 0, 1);
           const k = I * BASE_K;
           const o = (j * BW + i) * 4;
@@ -6823,9 +6882,11 @@
         }
         g.lineCap = 'round';
         g.lineJoin = 'round';
+        /* v3.142 — 세 겹의 가장자리를 바깥으로 더 넓게(1.35·2.9·5.4배), 진하기는 0.6→0.42배로.
+           가장 안쪽만 조금 진하고 바깥 겹이 넓게 스며들어 먼지 띠의 경계가 사라집니다. */
         for (let w2 = 0; w2 < 3; w2++) {
-          g.lineWidth = Math.max(1, ln.w * [1, 2.1, 3.8][w2] * PX_B * 2);
-          g.strokeStyle = 'rgba(20,20,24,' + clamp(ln.a * [1, 0.62, 0.3][w2] * 0.6, 0, 1).toFixed(3) + ')';
+          g.lineWidth = Math.max(1, ln.w * [1.35, 2.9, 5.4][w2] * PX_B * 2);
+          g.strokeStyle = 'rgba(24,23,28,' + clamp(ln.a * [1, 0.68, 0.36][w2] * 0.48, 0, 1).toFixed(3) + ')';
           g.stroke();
         }
       }
@@ -6834,7 +6895,7 @@
         const p = vecToLB(bl.v);
         const x = p.l * PX_L, y = (90 - p.b) * PX_B;
         const rx = bl.r * PX_L * 1.6, ry = bl.r * PX_B;
-        g.globalAlpha = clamp(bl.a * 0.8, 0, 1);
+        g.globalAlpha = clamp(bl.a * 0.55, 0, 1);
         g.drawImage(darkSprite(), x - rx, y - ry, rx * 2, ry * 2);
       }
       g.globalAlpha = 1;
@@ -7804,6 +7865,9 @@
     live.artDrawn = 0;
     (function drawConArt() {
       if (!window.ConArt || !ConArt.on || !ConArt.ready()) return;
+      /* v3.142 — 동양(천상열차) 모드에서는 서양 별자리 그림(실루엣)을 숨깁니다.
+         그림은 IAU 88별자리 모양이라, 동양 성좌 선 위에 겹치면 서로 맞지 않습니다. */
+      if (window.Eastern && Eastern.on) return;
       const artFade = clamp((fovDeg - 6) / 14, 0, 1);
       if (artFade <= 0.02) return;
       const color = isRed() ? '#ff9a74' : '#cfe0ff';
@@ -7966,6 +8030,77 @@
     };
     live.conLabels = [];                 // 검증용 — 이번 프레임에 캔버스에 실제로 쓴 별자리 이름
     ctx.save();
+    /* v3.142 — 2026-12-12 남현님 「동양별자리는 라이브뷰에 표시 못해준다고? · 그것도 해줘」:
+       도감과 같은 스위치(Eastern.on · localStorage bw.culture.v1)로 라이브 하늘의 별자리를
+       서양 IAU 88 ↔ 동양 천상열차분야지도 312성좌로 바꿉니다. 켜져 있으면 아래 서양 별자리
+       그리기는 통째로 건너뜁니다(둘이 겹쳐 그려지지 않게). */
+    const eastMode = !!(window.Eastern && Eastern.on && Eastern.ready());
+    live.eastMode = eastMode;
+    live.eastDrawn = 0;
+    const eastEd = eastMode ? Eastern.data() : null;
+    const eastSt = eastMode ? (eastEd.stars || []) : null;
+    const eastPts = eastMode ? new Array(eastSt.length) : null;
+    const eastCam = eastMode ? new Array(eastSt.length) : null;
+    if (eastMode) {
+      for (let i = 0; i < eastSt.length; i++) {
+        const s = eastSt[i];
+        const lh = horOfRaDec(s[1], s[2], HF);
+        eastPts[i] = projectVec(lh.e, lh.n, lh.u, 10);
+        const dx = lh.e * right[0] + lh.n * right[1] + lh.u * right[2];
+        const dy = lh.e * fwd[0] + lh.n * fwd[1] + lh.u * fwd[2];
+        const dz = lh.e * up[0] + lh.n * up[1] + lh.u * up[2];
+        eastCam[i] = { dx: dx, dy: dy, dz: dz, den: 1 + dy };
+      }
+    }
+    if (eastMode) {
+      /* 동양 성좌 — 연결선 1,339구간을 서양과 같은 방식(화면 밖은 가장자리로 잘라 잇기)으로
+         그리고, 이름은 아래 공통 이름표 단계에서 같은 겹침 회피로 답니다.
+         색은 서양(푸른 선)과 구별되는 옥빛 민트로, 레드라이트에서는 붉은 팔레트를 씁니다. */
+      Eastern.list().forEach(function (ec) {
+        let total = 0, shown = 0, sx = 0, sy = 0, n = 0;
+        const acc = function (px, py) {
+          if (px < 0 || px > W || py < 0 || py > H) return;
+          sx += px; sy += py; n++;
+        };
+        ctx.beginPath();
+        (ec.polylines || []).forEach(function (line) {
+          for (let k = 0; k + 1 < line.length; k++) {
+            total++;
+            const ia = line[k], ib = line[k + 1];
+            const a = eastPts[ia], b = eastPts[ib];
+            if (a && b) {
+              if (Math.hypot(a.x - b.x, a.y - b.y) > Math.max(W, H) * 1.4) continue;
+              shown++;
+              acc(a.x, a.y); acc(b.x, b.y);
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              continue;
+            }
+            const ca = eastCam[ia], cb = eastCam[ib];
+            if (!ca || !cb) continue;
+            const vis = clipLine(ca, cb);
+            if (!vis) continue;
+            const v0 = vis[0], v1 = vis[vis.length - 1];
+            shown++;
+            acc(v0.x, v0.y); acc(v1.x, v1.y);
+          }
+        });
+        if (!shown || !total) return;
+        const frac = shown / total;
+        const conA = Math.min(0.72, (0.26 + 0.24 * frac) * (ec.rank === 1 ? 1.25 : ec.rank === 2 ? 1.05 : 0.9));
+        ctx.strokeStyle = isRed() ? pal.con : 'rgba(150,226,196,' + conA.toFixed(3) + ')';
+        ctx.lineWidth = ec.rank === 1 ? 1.6 : 1.25;
+        ctx.stroke();
+        live.eastDrawn++;
+        const lh = horOfRaDec(ec.ra, ec.decD, HF);
+        const lp = projectVec(lh.e, lh.n, lh.u, 0);
+        const mx = n ? sx / n : cx, my = n ? sy / n : cy;
+        if (!lp && !n) return;
+        const hx = lp ? lp.x : mx, hy = lp ? lp.y : my;
+        live.hits.push({ x: hx, y: hy, kind: 'eastcon', key: ec.id, name: ec.name });
+        conCand.push({ con: { name: ec.name, rank: ec.rank, abbr: ec.id }, x: hx, y: hy, frac: frac });
+      });
+    } else {
     D.constellations.forEach(function (con) {
       let total = 0, shown = 0, sx = 0, sy = 0, n = 0;
       /* 이름 자리 폴백용 — 화면 **안**에 있는 선분 끝점만 모읍니다.
@@ -8020,6 +8155,7 @@
       live.hits.push({ x: hx, y: hy, kind: 'con', key: con.abbr, name: con.name });
       conCand.push({ con: con, x: hx, y: hy, frac: frac });
     });
+    }
     ctx.restore();
 
     /* 별자리 이름 — 중요도 → 보이는 비율 → 화면 중앙에 가까운 순.
@@ -8905,7 +9041,7 @@
         응답(401/403·session_not_found·invalid jwt)은 「메일 다시 받기」 버튼과 함께 안내합니다.
      ② #access_token 복구 경로에서 이메일이 「로그인됩니다.mangoyellow12@naver.com」처럼
         앞 문장에 붙던 것 → 이메일 자리를 늘 다음 줄 굵은 글씨로 두고, 값이 없으면 hidden. */
-  const APP_PATCH = '51';
+  const APP_PATCH = '52';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -10935,6 +11071,16 @@
     /* -- 검증용 — v3.93: 이번 프레임에 캔버스에 **실제로 쓴** 별자리 이름(약자·이름·좌표·rank).
        화면 밖·겹침으로 건너뛴 이름은 들어가지 않습니다. */
     conLabels: function () { return (live.conLabels || []).map(function (o) { return { abbr: o.abbr, name: o.name, x: o.x, y: o.y, rank: o.rank }; }); },
+    /* v3.142 — 라이브 하늘의 별자리 문화 상태(검증용): 동양 모드인지, 이번 프레임에 그린
+       동양 성좌 수, 화면에 실제로 쓴 동양 성좌 이름. */
+    east: function () {
+      return {
+        on: !!(window.Eastern && Eastern.on), ready: !!(window.Eastern && Eastern.ready()),
+        mode: !!live.eastMode, drawn: live.eastDrawn || 0,
+        names: (live.conLabels || []).filter(function (o) { return /^\d|^[PSH]/.test(o.abbr); }).map(function (o) { return o.name; })
+      };
+    },
+    map: function () { return { on: !!mapEast.on, drawn: mapEast.drawn || 0 }; },
     /* -- 검증용 — v3.95: 이번 프레임에 캔버스에 실제로 쓴 별 이름(고정 20개 + 추가 후보). */
     starLabels: function () { return (live.starLabels || []).map(function (o) { return { name: o.name, mag: o.mag, x: o.x, y: o.y, fixed: !!o.fixed }; }); },
     /* v3.126 — HUD 칩과 겹쳐 이번 프레임까지 접힌 이름표 수(검증용) */
@@ -14131,6 +14277,12 @@
     return Math.min(22, Math.max(8, Math.sqrt(con.area || 300) * 1.4));
   }
 
+  /* v3.142 — 서양 별자리 신화·명명 유래 (data-west-myths.js) */
+  function westMyth(abbr) {
+    const M = window.SKY_WEST_MYTHS;
+    return (M && M[abbr]) ? String(M[abbr]) : '';
+  }
+
   function openConstellation(abbr) {
     const con = D.constellations.find(function (x) { return x.abbr === abbr; });
     if (!con) return;
@@ -14169,8 +14321,11 @@
       '<span>오늘 밤 최고: ' + (ni.neverUp ? '지평선 위로 안 오름' : nf(ni.maxAlt, 0) + '° (' + A.fmtClock(ni.maxJd) + ')') + '</span>' +
       '<span>출/몰: ' + A.fmtClock(ni.riseJd) + ' / ' + A.fmtClock(ni.setJd) + '</span></div>' +
       (function () {
-        /* v3.140 — 서양 IAU 별자리 ↔ 동양 천상열차 유래 (같은 토글 상태를 공유) */
-        const west = 'IAU 88별자리는 1922년 국제천문연맹이 하늘을 88구역으로 나눠 정한 것입니다. ' + con.desc;
+        /* v3.140 — 서양 IAU 별자리 ↔ 동양 천상열차 유래 (같은 토글 상태를 공유)
+           v3.142 — 88별자리 모두에 그리스·로마 신화와 이름 붙인 유래(data-west-myths.js)를 붙였습니다. */
+        const wm = westMyth(con.abbr);
+        const west = 'IAU 88별자리는 1922년 국제천문연맹이 하늘을 88구역으로 나눠 정한 것입니다. ' + con.desc +
+          (wm ? ' ' + wm : '');
         const east = (window.Eastern && Eastern.ready())
           ? Eastern.originForWest(con.abbr, con.raH * 15, con.decD) : '';
         return mythSection(west, east);
@@ -14290,7 +14445,32 @@
         ? '🌏 동양 별자리 <span class="cat-tab-num">312성좌</span>'
         : '✨ 별자리 88 <span class="cat-tab-num">IAU 전체</span>';
     }
+    /* v3.142 — 라이브 뷰(⚙ 조작)와 전천 지도(#skymap)의 문화 전환도 같은 상태 하나를 씁니다. */
+    [['#liveCultureBtn', '#liveCultureState'], ['#skyCultureBtn', '#skyCultureState']].forEach(function (sel) {
+      const b = $(sel[0]);
+      if (b) {
+        b.setAttribute('aria-pressed', String(on));
+        b.title = on
+          ? '지금은 동양(천상열차분야지도) 312성좌입니다 — 누르면 서양 IAU 88별자리로 돌아갑니다.'
+          : '지금은 서양 IAU 88별자리입니다 — 누르면 동양 천상열차분야지도 312성좌로 바꿉니다.';
+      }
+      const st = $(sel[1]);
+      if (st) st.textContent = on ? '동양' : '서양';
+    });
+    const sn = $('#skyCultureNote');
+    if (sn) sn.textContent = on ? '동양 천상열차분야지도 · 312성좌' : '서양 IAU 88별자리';
     paintConFilterRow();
+  }
+
+  /* 문화를 바꾼 뒤 화면 전부(도감·상세·라이브·전천 지도)를 같은 상태로 다시 그립니다.
+     세 곳(도감 스위치·상세 창 스위치·라이브·지도)이 모두 이 하나를 거칩니다. */
+  function cultureApply() {
+    conCulturePaint();
+    paintMythSection();
+    renderConGrid();
+    liveDirty = true;
+    try { kickLive(); } catch (e) {}
+    try { if ($('#skyMap')) renderSkyMap(state.last || computeNight()); } catch (e) {}
   }
 
   function eastMag(c) {
@@ -14356,9 +14536,7 @@
       ev.preventDefault(); ev.stopPropagation();
       if (!window.Eastern) return;
       const on = Eastern.toggle();
-      paintMythSection();
-      conCulturePaint();
-      renderConGrid();
+      cultureApply();
       toast(on ? '🌏 동양 유래 — 천상열차분야지도·삼원·28수로 읽습니다.'
         : '✨ 서양 유래 — 그리스·로마 신화와 IAU 별자리로 읽습니다.');
     });
@@ -14375,13 +14553,34 @@
         return;
       }
       const on = Eastern.toggle();
-      conCulturePaint();
-      renderConGrid();
-      paintMythSection();
+      cultureApply();
       toast(on
         ? '🌏 동양 ON — 천상열차분야지도 삼원·28수 312성좌. 카드를 누르면 유래가 열립니다.'
         : '✨ 서양 ON — IAU 88별자리와 그리스·로마 신화로 돌아왔습니다.');
     });
+  }
+
+  /* v3.142 — 라이브 뷰(⚙ 조작)와 전천 지도(#skymap)의 문화 전환 버튼.
+     상태는 도감·상세 창과 같은 Eastern(localStorage bw.culture.v1) 하나입니다. */
+  function wireCultureButtons() {
+    ['#liveCultureBtn', '#skyCultureBtn'].forEach(function (sel) {
+      const b = $(sel);
+      if (!b || b.dataset.wired) return;
+      b.dataset.wired = '1';
+      b.addEventListener('click', function (ev) {
+        ev.preventDefault(); ev.stopPropagation();
+        if (!window.Eastern || !Eastern.ready()) {
+          toast('동양 별자리 자료를 불러오지 못했습니다 — 잠시 뒤 다시 눌러 주세요.');
+          return;
+        }
+        const on = Eastern.toggle();
+        cultureApply();
+        toast(on
+          ? '🌏 동양 별자리 — 천상열차분야지도 삼원·28수 312성좌를 그립니다.'
+          : '✨ 서양 별자리 — IAU 88별자리로 돌아왔습니다.');
+      });
+    });
+    conCulturePaint();
   }
 
   function openEastern(id) {
@@ -14394,7 +14593,8 @@
     const altTxt = hor.alt > 0 ? dirName(hor.az) + ' ' + nf(hor.alt, 0) + '°' : '지평선 아래 (' + nf(hor.alt, 0) + '°)';
     const wcon = c.west ? D.constellations.find(function (x) { return x.abbr === c.west; }) : null;
     const westText = wcon
-      ? '서양 IAU 별자리로는 ' + wcon.name + '(' + wcon.abbr + ') 구역에 놓입니다. ' + wcon.desc
+      ? '서양 IAU 별자리로는 ' + wcon.name + '(' + wcon.abbr + ') 구역에 놓입니다. ' + wcon.desc +
+        (westMyth(wcon.abbr) ? ' ' + westMyth(wcon.abbr) : '')
       : '서양 IAU 별자리 경계와 겹치지 않는 이름 자리 성좌입니다.';
     const eastText = Eastern.describe(c) +
       ' 천상열차분야지도(1396)는 하늘을 삼원과 28수로 나눠 그린 조선의 대표 성도로, 이 성좌는 ' + c.groupLabel + '에 속합니다.';
@@ -14493,6 +14693,7 @@
     });
     conCulturePaint();
     wireConCulture();
+    wireCultureButtons();
     renderConGrid();
   }
 

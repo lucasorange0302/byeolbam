@@ -464,6 +464,21 @@ body.red #btnNow[aria-pressed="true"] { background: rgba(255, 106, 61, .18); col
 .dot-dark { background: #02040a; border: 1px solid #333; } .dot-moon { background: rgba(255, 236, 180, .5); }
 
 /* ------------------------------------------------------------- 전천 지도 */
+/* v3.142 — 전천 지도·라이브의 별자리 문화 전환 버튼 */
+.skymap-culture {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin: 2px 0 8px;
+}
+.skymap-culture-note { font-size: 12px; color: var(--muted); }
+.culture-mini { display: inline-flex; align-items: center; gap: 4px; }
+.culture-mini b { font-weight: 700; }
+.culture-mini[aria-pressed="true"] {
+  color: #0d1a16; background: linear-gradient(135deg, #8fe6c4, #5fc9a6);
+  border-color: rgba(150, 226, 196, .75);
+}
+body.red .culture-mini[aria-pressed="true"] {
+  color: #1a0b06; background: linear-gradient(135deg, #ffb59a, #e0866a); border-color: rgba(255,150,116,.7);
+}
 .skymap-wrap { position: relative; display: grid; place-items: center; touch-action: pan-y; overflow: hidden; border-radius: 12px; }
 #skyMap {
   width: 100%; max-width: 430px; height: auto; display: block;
