@@ -82,22 +82,38 @@
   /* v3.121 — 🌈 컬러 우선.
      예전에는 DSS2 Blue/Red(단색)만 썼습니다. 이제 ① CDS hips2fits 의 DSS2 **컬러** 합성
      (전천, 실제 색) → ② NASA SkyView DSS2 단색 순으로 시도합니다. 컬러 서비스가
-     잠시 안 되면 예전처럼 단색으로 내려가므로 사진이 비지 않습니다. */
+     잠시 안 되면 예전처럼 단색으로 내려가므로 사진이 비지 않습니다.
+     v3.148 — 컬러를 여러 파장으로 늘립니다(DSS2/color · PanSTARRS1 · 2MASS/color · unWISE/color).
+     컬러가 먼저고, 모두 실패하면 단색 DSS2 로 내려갑니다. */
+  var COLOR_SURVEYS = [
+    ['DSS2/color', 'DSS2 컬러 (Digitized Sky Survey 2 · Space Telescope Science Institute)', null, ''],
+    ['PanSTARRS/DR1/color-z-zg-g', 'Pan-STARRS1 컬러 (IfA · GPC1)', -30, ''],
+    /* v3.148 — 2MASS·unWISE 는 기본 스케일에서 거의 까맣게 나와 asinh 로 살립니다. */
+    ['2MASS/color', '2MASS 근적외선 컬러 (UMass/IPAC)', null, '&stretch=asinh'],
+    ['unWISE/color', 'unWISE 중적외선 컬러 (NASA/JPL)', null, '&stretch=asinh']
+  ];
+
+  function hipsFits(hips, ra, dec, fov, px, extra) {
+    return 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits' +
+      '?hips=' + encodeURIComponent(hips) +
+      '&width=' + (px || 480) + '&height=' + (px || 480) + '&fov=' + fov.toFixed(3) +
+      '&ra=' + ra.toFixed(4) + '&dec=' + dec.toFixed(4) +
+      '&projection=TAN&coordsys=icrs&format=jpg' + (extra || '');
+  }
+
   function surveySources(d) {
     if (d.ra == null || d.dec == null || !isFinite(d.ra) || !isFinite(d.dec)) return [];
     var ra = ((d.ra % 360) + 360) % 360;
     var fov = fovFor(d);
     var out = [];
-    out.push({
-      url: 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits' +
-        '?hips=' + encodeURIComponent('CDS/P/DSS2/color') +
-        '&width=480&height=480&fov=' + fov.toFixed(3) +
-        '&ra=' + ra.toFixed(4) + '&dec=' + d.dec.toFixed(4) +
-        '&projection=TAN&coordsys=icrs&format=jpg',
-      color: true,
-      credit: 'DSS2 컬러 (Digitized Sky Survey 2 · Space Telescope Science Institute) · CDS hips2fits',
-      link: 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=' + encodeURIComponent('CDS/P/DSS2/color') +
-        '&width=1024&height=1024&fov=' + fov.toFixed(3) + '&ra=' + ra.toFixed(4) + '&dec=' + d.dec.toFixed(4) + '&projection=TAN&coordsys=icrs&format=jpg'
+    COLOR_SURVEYS.forEach(function (c) {
+      if (c[2] != null && d.dec < c[2]) return;        /* PanSTARRS 는 적위 -30° 이상 */
+      out.push({
+        url: hipsFits(c[0], ra, d.dec, fov, 480, c[3]),
+        color: true,
+        credit: c[1] + ' · CDS hips2fits',
+        link: hipsFits(c[0], ra, d.dec, fov, 1024, c[3])
+      });
     });
     var survey = isBlueType(d.type) ? 'DSS2%20Blue' : 'DSS2%20Red';
     out.push({

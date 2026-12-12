@@ -1134,6 +1134,9 @@ body.red .modal-card { background: linear-gradient(170deg, #1f0603, #0c0100); }
 .md-section { margin-top: 14px; }
 .md-section h3 { font-size: .82rem; color: var(--accent-2); letter-spacing: .04em; margin-bottom: 4px; }
 .md-section p { font-size: .86rem; color: var(--muted); margin: 0; }
+/* v3.148 — 라이브 하늘 카드의 사진 갤러리 자리(단색 1장 → 컬러 5~8장) */
+.md-gallery-slot { margin: 12px 0 4px; }
+.md-gallery-slot:empty { display: none; }
 .md-tip { background: var(--accent-soft); border-radius: 12px; padding: 10px 14px; font-size: .84rem; color: var(--accent); }
 .md-now { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); background: rgba(126, 224, 192, .07); border-radius: 10px; padding: 8px 12px; }
 
@@ -1933,12 +1936,39 @@ body.red .live-comp-hint { border-color: rgba(255, 138, 92, .45); }
 .si-name { font-size: .98rem; font-weight: 800; }
 .si-sub { font-size: .7rem; color: var(--faint); font-family: var(--mono); }
 .si-close { width: 26px; height: 26px; border-radius: 50%; border: none; background: rgba(255, 255, 255, .08); color: var(--muted); cursor: pointer; }
-.si-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin: 10px 0 8px; }
-.si-cell { background: rgba(255, 255, 255, .035); border-radius: 10px; padding: 7px 9px; }
+.si-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 8px; margin: 10px 0 8px; }
+.si-cell { background: rgba(255, 255, 255, .035); border-radius: 10px; padding: 7px 9px; min-width: 0; }
 .si-cell span { display: block; font-size: .64rem; color: var(--faint); letter-spacing: .03em; }
-.si-cell strong { font-size: .86rem; font-variant-numeric: tabular-nums; }
+.si-cell strong { display: block; font-size: .86rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .si-note { font-size: .78rem; color: var(--muted); margin: 0 0 10px; }
 .si-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ------------------------------------------- 🌙 오늘 밤 고도 곡선 (v3.148) */
+/* 그 밤(일몰 → 일출) 그 천체의 고도를 한 장으로 — 완전한 어둠 띠 · 20° 선 ·
+   가장 높은 때(금색 점) · 지금(세로 점선). 그림은 캔버스, 숫자는 .ac-peak/.ac-line. */
+.alt-curve {
+  margin: 10px 0 8px; padding: 10px 12px 7px;
+  border: 1px solid var(--border); border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015));
+}
+.ac-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 2px; }
+.ac-title { font-size: .72rem; font-weight: 800; color: var(--muted); letter-spacing: .02em; }
+.ac-peak { font-size: .72rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ac-cv { display: block; width: 100%; height: 104px; }
+.ac-line { margin: 4px 0 0; font-size: .69rem; color: var(--faint); line-height: 1.45; font-variant-numeric: tabular-nums; }
+@media (min-width: 720px) {
+  /* 넓은 화면에서는 곡선을 조금 더 높게 — 가로로 늘어진 납작한 선이 되지 않게 */
+  .ac-cv { height: 124px; }
+}
+body.red .alt-curve {
+  background: linear-gradient(180deg, rgba(255, 96, 52, .08), rgba(255, 96, 52, .02));
+  border-color: rgba(255, 120, 80, .22);
+}
+body.red .ac-peak { color: #ffd2c2; }
+@media (max-width: 380px) {
+  .alt-curve { padding: 9px 10px 6px; }
+  .ac-cv { height: 96px; }
+}
 
 /* ------------------------------------------------------- 실패원인 · 박명 */
 .failure-table { min-width: 560px; }

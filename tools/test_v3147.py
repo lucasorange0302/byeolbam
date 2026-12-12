@@ -147,17 +147,25 @@ def section_source():
     m = re.search(r"const APP_PATCH = '(\d*)'", _app)
     ok('A1 app.js APP_PATCH ≥ 57 → v3.147', bool(m) and int(m.group(1) or 0) >= 57,
        {'patch': m.group(1) if m else None})
-    ok('A2 sw.js VERSION = 2026-12-12.9', SW_VER == '2026-12-12.9', {'ver': SW_VER})
+    # v3.148 갱신 — 이 판의 계약은 「2026-12-12.9 이상」(뒤 판이 캐시 번호를 올려도 통과)
+    ok('A2 sw.js VERSION ≥ 2026-12-12.9', bool(re.match(r'^2026-12-12\.(\d+)$', SW_VER)) and
+       int(SW_VER.rsplit('.', 1)[1]) >= 9, {'ver': SW_VER})
     pages = {}
     for n in ('index', 'mobile', 'desktop', '패럴랙스지도'):
         p = ROOT / (n + '.html')
         pages[n] = p.read_text(encoding='utf-8') if p.exists() else ''
-    bad = [k for k, v in pages.items() if CUR not in v]
-    ok('A3 네 판 모두 PARALLAX v3.147', not bad, {'빠짐': bad})
-    ok('A4 README 첫 절이 v3.147', _readme.lstrip().startswith('##') and '「v3.147」' in _readme[:1200],
-       {'head': _readme[:60]})
-    ok('A5 공지사항(data-notices.js)에 v3.147 항목', '"3.147"' in _noti or 'v3.147' in _noti,
-       {'n': _noti.count('3.147')})
+    # v3.148 갱신 — 네 판의 표기 판이 v3.147 이상인지
+    def _v(txt):
+        hits = re.findall(r'PARALLAX v(\d+)\.(\d+)', txt or '')
+        return max((int(a), int(b)) for a, b in hits) if hits else None
+    bad = [k for k, v in pages.items() if not _v(v) or _v(v) < (3, 147)]
+    ok('A3 네 판 모두 PARALLAX v3.147 이상', not bad, {'빠짐': bad, '판': {k: _v(v) for k, v in pages.items()}})
+    ok('A4 README 첫 절이 v3.147 이상', _readme.lstrip().startswith('##') and
+       max((int(a), int(b)) for a, b in re.findall(r'「v(\d+)\.(\d+)」', _readme[:1200]) or [('0', '0')]) >= (3, 147),
+       {'head': _readme[:70]})
+    ok('A5 공지사항(data-notices.js)에 v3.147 이상 항목',
+       max((int(a), int(b)) for a, b in re.findall(r'v(\d+)\.(\d+)', _noti) or [('0', '0')]) >= (3, 147),
+       {'n': _noti.count('3.148')})
     ok('A6 night-card.js 에 밤의 띠·달 위상 그리기', 'function drawBand(' in _nc and 'function moonDisk(' in _nc,
        {'drawBand': 'function drawBand(' in _nc, 'moonDisk': 'function moonDisk(' in _nc})
     ok('A7 카드 그림은 외부 요청·폰트 내려받기 없이 그린다',

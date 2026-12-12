@@ -109,7 +109,7 @@ def section_source():
     m = re.search(r"const APP_PATCH = '(\d*)'", _app)
     ok('A1 app.js APP_PATCH ≥ 53 (v3.143 이후)', bool(m) and int(m.group(1) or 0) >= 53,
        {'patch': m.group(1) if m else None})
-    ok('A2 sw.js VERSION ≥ 2026-12-12.5', bool(re.match(r'2026-12-\d+\.[5-9]$', SW_VER)), {'ver': SW_VER})
+    ok('A2 sw.js VERSION >= 2026-12-12.5', SW_VER.rsplit('.', 1)[0] == '2026-12-12' and int(SW_VER.rsplit('.', 1)[1]) >= 5, {'ver': SW_VER})
     pages = {}
     for n in ('index', 'mobile', 'desktop', '패럴랙스지도'):
         p = ROOT / (n + '.html')

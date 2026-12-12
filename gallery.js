@@ -217,14 +217,14 @@
   /* ---------------------------------- 광시야 실제 하늘 (CDS HiPS) — 별자리용 */
   // DSS2 컬러·Mellinger 광시야·DSS2 적색 판을 좌표로 잘라 옵니다.
   // NASA SkyView 가 "Too Many Processes" 로 막혀도 별자리 사진이 나오도록 하는 두 번째 경로입니다.
-  function hipsUrl(d, hips, size, w, h) {
+  function hipsUrl(d, hips, size, w, h, extra) {
     if (d.ra == null || d.dec == null || !isFinite(d.ra) || !isFinite(d.dec)) return null;
     var ra = ((d.ra % 360) + 360) % 360;
     return 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits' +
       '?hips=' + encodeURIComponent(hips) +
       '&width=' + (w || 480) + '&height=' + (h || 480) +
       '&fov=' + Number(size).toFixed(2) + '&projection=TAN&coordsys=icrs' +
-      '&ra=' + ra.toFixed(4) + '&dec=' + Number(d.dec).toFixed(4) + '&format=jpg';
+      '&ra=' + ra.toFixed(4) + '&dec=' + Number(d.dec).toFixed(4) + '&format=jpg' + (extra || '');
   }
 
   var HIPS = [
@@ -256,19 +256,40 @@
   }
 
   /* v3.121 — 🌈 컬러 우선 후보. 별·은하·성운 모두 DSS2 **컬러** 합성을 SkyView 단색보다
-     먼저 시도합니다. 실패하면 기존 단색 후보들이 이어서 채웁니다. */
+     먼저 시도합니다. 실패하면 기존 단색 후보들이 이어서 채웁니다.
+     v3.148 — 🔭 「아직 컬러사진이 너무 부족해 · 모든 천체가」: 컬러를 **한 장(DSS2/color)에서
+     다저지 파장으로 늘립니다**. 2026-12-12 alasky hips2fits 로 실제로 받아 본 소스만 넣었습니다
+     (M42 기준 표준편차/밝은 화소 비율 — DSS2 80.5/0.985 · PanSTARRS 73.4/0.772 ·
+      2MASS/color 57.1/0.767 · unWISE/color 54.1/0.994 · Mellinger 88.1/0.997).
+     SDSS9(리겔 sd 0)·DECaLS·allWISE(리겔 0.032)·GALEX는 하늘 구역이 좁거나 거의 비어 뺐습니다. */
+  var COLOR_HIPS = [
+    /* [HiPS ID, 이름, 출처, 넣을 적위 하한, 필요한 최소 시야(°), 스케일 ] */
+    ['DSS2/color', '가시광 컬러 · DSS2', 'Digitized Sky Survey 2 컬러 합성 (STScI)', null, null, ''],
+    ['PanSTARRS/DR1/color-z-zg-g', '가시광 컬러 · Pan-STARRS1', 'Pan-STARRS1 DR1 (IfA, GPC1)', -30, null, ''],
+    /* 2MASS·unWISE 는 기본 스케일에서 거의 까맣게(리겔 밝은 화소 34%) 나와서 asinh 로 살립니다(91%). */
+    ['2MASS/color', '근적외선 컬러 · 2MASS', '2MASS (UMass/IPAC)', null, null, '&stretch=asinh'],
+    ['unWISE/color', '중적외선 컬러 · unWISE', 'unWISE (NASA/JPL)', null, null, '&stretch=asinh'],
+    ['Mellinger/color', '광시야 컬러 · Mellinger', 'Mellinger All-Sky Panorama', null, 1.5, '']
+  ];
+
   function colorCandidates(d) {
     if (isSolarSystem(d) || d.ra == null || d.dec == null) return [];
     var size = fovFor(d);
-    var u = hipsUrl(d, 'DSS2/color', size, 480, 480);
-    if (!u) return [];
-    return [{
-      src: u, thumb: u,
-      title: d.label + ' · 실제 하늘 (가시광 컬러 · DSS2)',
-      credit: 'CDS HiPS · Digitized Sky Survey 2 컬러 합성 (STScI) · 좌표 기반 실제 촬영',
-      link: hipsUrl(d, 'DSS2/color', size, 1024, 1024),
-      rank: 150, hips: true, to: 16000
-    }];
+    var out = [];
+    COLOR_HIPS.forEach(function (h) {
+      if (h[4] != null && size < h[4]) return;        /* Mellinger 는 해상도가 거칠어 넓은 시야에서만 */
+      if (h[3] != null && d.dec < h[3]) return;       /* PanSTARRS 는 적위 -30° 이상만 찍습니다 */
+      var u = hipsUrl(d, h[0], size, 480, 480, h[5]);
+      if (!u) return;
+      out.push({
+        src: u, thumb: u,
+        title: d.label + ' · 실제 하늘 (' + h[1] + ')',
+        credit: 'CDS HiPS · ' + h[2] + ' · 좌표 기반 실제 촬영',
+        link: hipsUrl(d, h[0], size, 1024, 1024, h[5]),
+        rank: 150 + out.length, hips: true, color: true, to: 16000
+      });
+    });
+    return out;
   }
 
   function surveyCandidates(d) {
@@ -788,10 +809,9 @@
         return null;
       }).then(function () {
         if (stop()) return null;
-        /* v3.121 — 컬러 사진을 단색 SkyView보다 먼저 (카드·상세 창의 첫 사진이 컬러가 되게) */
+        /* v3.148 — 컬러 후보는 저마다 rank(150~154)를 가지고 그 순서대로 들어갑니다. */
         var cc = colorCandidates(d);
-        cc.forEach(function (c) { c.rank = 150; });
-        return runQueue(cc, 2, stop, addItem);
+        return runQueue(cc, 3, stop, addItem);
       }).then(function () {
         if (stop()) return null;
         // 별자리는 이미 5장 이상이면 SkyView(느리고 가끔 막힘)를 건너뜁니다.
@@ -845,6 +865,8 @@
     prefetch: prefetch,
     describe: describe,
     nasaQueries: nasaQueries,
-    surveyCandidates: surveyCandidates
+    surveyCandidates: surveyCandidates,
+    /* v3.148 — 컬러 후보 목록(검증용) — 실제로 받아 본 CDS HiPS 컬러 소스만 돌려줍니다. */
+    colorCandidates: colorCandidates
   };
 })();

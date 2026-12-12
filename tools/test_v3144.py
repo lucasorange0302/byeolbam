@@ -107,7 +107,10 @@ def section_source():
     # v3.145 — 판 고정 검사는 「v3.144 이상」으로 봅니다(다음 판에서도 회귀만 보이게).
     ok('A1 app.js APP_PATCH ≥ 54 → v3.144 이상', bool(m) and int(m.group(1) or 0) >= 54,
        {'patch': m.group(1) if m else None})
-    ok('A2 sw.js VERSION ≥ 2026-12-12.6', SW_VER >= '2026-12-12.6', {'ver': SW_VER})
+    # v3.148 갱신 — 날짜.번호는 문자열 비교가 안 되므로 숫자로 비교
+    _swm = re.match(r'^(\d{4}-\d{2}-\d{2})\.(\d+)$', SW_VER)
+    ok('A2 sw.js VERSION ≥ 2026-12-12.6',
+       bool(_swm) and (_swm.group(1), int(_swm.group(2))) >= ('2026-12-12', 6), {'ver': SW_VER})
     pages = {}
     for n in ('index', 'mobile', 'desktop', '패럴랙스지도'):
         p = ROOT / (n + '.html')

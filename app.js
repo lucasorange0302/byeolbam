@@ -3174,10 +3174,14 @@
     const wide = info.wideId ? { i: info.wideId } : wideMatch(info.raH, info.decD, info.name);
     const hor = A.equatorialToHorizontal(info.raH, info.decD, state.site.lat, state.site.lon, c.jd);
     const ni = A.objectNight(info.raH, info.decD, state.site.lat, state.site.lon, state.dateStr);
-    const img = skyviewUrl(info.raH, info.decD, 'DSS2 Red', 0.6, 600);
+    /* v3.148 — 🌙 오늘 밤 고도 곡선 — 달은 그 시각 실제 위치로, 행성은 이름으로 키를 찾아 셉니다. */
+    const curve = info.name === '태양' ? null
+      : nightAltCurve(info.raH, info.decD, state.dateStr, info.dynamic || planetKeyOf(info.name));
     $('#modalBody').innerHTML =
       '<div class="md-head"><h2 id="modalTitle">' + esc(info.name) + '</h2>' +
       '<div class="md-sub">' + esc(info.sub || '하늘의 별') + '</div></div>' +
+      /* v3.148 — 단색 DSS2 1장 → 컬러 갤러리(5~8장). 라이브 하늘에서 누른 별·천체도 컬러 사진이 나옵니다. */
+      '<div class="md-gallery-slot" id="skyCardGallery"></div>' +
       '<div class="md-stats">' +
       stat('지금', dirName(hor.az) + ' ' + nf(hor.alt, 0) + '°', '선택한 관측지·시각 기준입니다.') +
       stat('오늘 밤 최고', ni.neverUp ? '한국에서 안 보임' : nf(ni.maxAlt, 0) + '° (' + A.fmtClock(ni.maxJd) + ')') +
@@ -3187,10 +3191,7 @@
       (typeof info.mag === 'number' ? stat('겉보기 등급', (info.mag > 0 ? '+' : '') + nf(info.mag, 2) + '등') : '') +
       (info.facts || []).map(function (f) { return stat(f[0], f[1]); }).join('') +
       '</div>' +
-      '<div class="md-section"><h3>이 자리의 실제 하늘 사진</h3>' +
-      '<img src="' + esc(img) + '" alt="' + esc(info.name) + ' 주변 하늘" loading="lazy" decoding="async"' +
-      ' style="width:100%;border-radius:12px;display:block;background:#0a1020">' +
-      '<p class="small muted">NASA SkyView(DSS2)가 이 좌표의 실제 하늘을 찍은 사진입니다. 3~20초 걸릴 수 있습니다.</p></div>' +
+      (curve ? altCurveHtml('card') : '') +
       (info.note ? '<div class="md-section"><h3>참고</h3><p>' + esc(info.note) + '</p></div>' : '') +
       '<div class="con-actions">' +
       '<button class="btn btn-primary btn-sm" type="button" data-card-aim="' + info.raH + ',' + info.decD + '" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button>' +
@@ -3202,6 +3203,15 @@
       (wide ? '<button class="mini-btn" type="button" data-card-wide="' + esc(wide.i) + '">전체 도감에서 보기</button>' : '') +
       '<button class="mini-btn" type="button" data-close="1">닫기</button></div>';
     openModalEl();          /* v3.88 — 뒤로 가기로 닫히도록 기록에 쌓습니다 */
+    if (curve) mountAltCurve($('#modalBody [data-alt-curve]'), curve);
+    (function () {
+      const slot = $('#skyCardGallery');
+      if (!slot || !window.SkyGallery) return;
+      slot.appendChild(SkyGallery.create({
+        kind: info.kind || 'star', name: info.name, sub: info.sub || '', objId: info.objId,
+        raH: info.raH, decD: info.decD, mag: info.mag, size: info.size
+      }, { variant: 'modal' }));
+    })();
     $('#modalClose').focus();
     const aimBtn = $('#modalBody [data-card-aim]');
     if (aimBtn) aimBtn.addEventListener('click', function () {
@@ -4717,10 +4727,10 @@
       const con = D.constellations.find(function (x) { return x.abbr === key; });
       if (!con) return null;
       raH = con.raH; decD = con.decD; name = con.name;
-      sub = '별자리 · ' + con.en + ' (' + con.abbr + ') · IAU 88별자리 · 면적 ' + con.areaRank + '위';
+      sub = '별자리 · ' + con.en + ' (' + con.abbr + ') · 면적 ' + con.areaRank + '위';
       note = con.desc + (con.bestMonth ? ' 가장 잘 보이는 때는 ' + con.bestMonth + '월(' + con.season + ')입니다.' : '');
       cells = [
-        ['가장 밝은 별', con.bright ? con.bright + ' (' + (con.brightMag > 0 ? '+' : '') + nf(con.brightMag, 2) + '등)' : '—'],
+        ['가장 밝은 별', con.bright ? con.bright + ' ' + (con.brightMag > 0 ? '+' : '') + nf(con.brightMag, 2) + '등' : '—'],
         ['면적', con.area.toLocaleString('en-US') + ' deg² · ' + con.areaRank + '위'],
         ['잘 보이는 때', con.bestMonth + '월 · ' + con.season],
         ['연결선 별', con.lines.length + '구간']
@@ -4776,6 +4786,251 @@
     return starConMap[name] || null;
   }
 
+  /* ======================================================================
+     v3.148 — 🌙 「오늘 밤 고도 곡선」 — 천체 상세 창(전천 지도 · 라이브 하늘 카드)
+     ----------------------------------------------------------------------
+     그 밤(일몰 → 일출) 그 천체가 얼마나 높이 떠 있는지를 한 장으로 그립니다.
+       · 5분 간격 표본(한 밤 145점). 별·성운·별자리는 적경/적위 고정,
+         달·행성은 그 시각의 실제 위치(Astro.altitudeOf)로 셉니다.
+       · 고도 20° 선 — 도감 상세의 「오늘 밤 보이는 시간」 막대와 **같은 기준**입니다.
+       · 완전한 어둠(천문 박명 끝 → 시작) 띠 · 가장 높은 때(금색 점) · 지금(세로 점선).
+     숫자는 화면과 같은 출처입니다 — 일몰·일출은 astro.scanDay(「오늘 밤」이 이미 구한 값이
+     있으면 그대로), 고도는 Astro.equatorialToHorizontal / altitudeOf.
+     ====================================================================== */
+  const AC_GOOD = 20;          /* 「보기 좋은 고도」 — 도감 상세 막대와 같은 20° */
+  let lastAltCurve = null;
+
+  /** 한글 행성 이름 → Astro 키 (달은 'moon') — 곡선을 그 시각 실제 위치로 셀 때 씀니다. */
+  function planetKeyOf(name) {
+    if (name === '달') return 'moon';
+    const keys = Object.keys(A.PLANET_KR || {});
+    for (let i = 0; i < keys.length; i++) if (A.PLANET_KR[keys[i]] === name) return keys[i];
+    return null;
+  }
+
+  function nightAltCurve(raH, decD, dateStr, body) {
+    const lat = state.site.lat, lon = state.site.lon;
+    const ds = dateStr || state.dateStr;
+    /* 「오늘 밤」이 이미 스캔해 둔 밤(일몰·일출·박명)이 있으면 그대로 씁니다 — 틱마다 다시 훑지 않게. */
+    const cached = (ds === state.dateStr && state.last && state.last.night) ? state.last.night : null;
+    const night = cached || A.scanDay(lat, lon, ds);
+    if (night.sunset == null || night.sunrise == null || !(night.sunrise > night.sunset)) return null;
+    const a = night.sunset, b = night.sunrise;
+    const n = 144;                       /* 5분 간격 ≈ 한 밤 144칸 */
+    const samples = [];
+    let maxAlt = -99, maxJd = a;
+    for (let k = 0; k <= n; k++) {
+      const jd = a + (b - a) * k / n;
+      const alt = body ? A.altitudeOf(body, jd, lat, lon)
+        : A.equatorialToHorizontal(raH, decD, lat, lon, jd).alt;
+      samples.push({ jd: jd, alt: alt });
+      if (alt > maxAlt) { maxAlt = alt; maxJd = jd; }
+    }
+    /* 고도 20° 이상이 가장 오래 이어진 구간(도감 상세 막대와 같은 셈) */
+    let runA = null, runB = null, bestA = null, bestB = null;
+    for (let k = 0; k <= n; k++) {
+      const s = samples[k];
+      if (s.alt >= AC_GOOD) {
+        if (runA == null) runA = s.jd;
+        runB = s.jd;
+        if (bestA == null || (runB - runA) > (bestB - bestA)) { bestA = runA; bestB = runB; }
+      } else { runA = null; runB = null; }
+    }
+    const nowJd = A.jdFromDate(new Date());
+    const isTonight = ds === todayKST();
+    return {
+      startJd: a, endJd: b, samples: samples,
+      maxAlt: maxAlt, maxJd: maxJd,
+      goodFrom: bestA, goodTo: bestB,
+      neverUp: maxAlt <= 0,
+      darkFrom: night.astro ? night.astro.dusk : null,
+      darkTo: night.astro ? night.astro.dawn : null,
+      nowJd: (isTonight && nowJd > a && nowJd < b) ? nowJd : null
+    };
+  }
+
+  /** 곡선 위 한 점의 고도(표본 사이는 선형 보간) */
+  function altAt(cv, jd) {
+    const n = cv.samples.length - 1;
+    if (!n) return cv.samples[0].alt;
+    const f = (jd - cv.startJd) / (cv.endJd - cv.startJd) * n;
+    const i = clamp(Math.floor(f), 0, n - 1);
+    const t = clamp(f - i, 0, 1);
+    return cv.samples[i].alt + (cv.samples[i + 1].alt - cv.samples[i].alt) * t;
+  }
+
+  function altCurveSummary(cv) {
+    if (!cv) return { peak: '', line: '' };
+    const peakTxt = '최고 ' + Math.round(Math.max(0, cv.maxAlt)) + '° (' + A.fmtClock(cv.maxJd) + ')';
+    const legend = '짙은 띠 = 완전한 어둠';
+    if (cv.neverUp) {
+      return { peak: '이 밤엔 지평선 아래',
+        line: '가장 높아도 ' + Math.round(cv.maxAlt) + '° (' + A.fmtClock(cv.maxJd) + ') · ' + legend };
+    }
+    if (cv.goodFrom != null) {
+      const mins = Math.round((cv.goodTo - cv.goodFrom) * 1440);
+      const win = A.fmtClock(cv.goodFrom) + '–' + A.fmtClock(cv.goodTo);
+      /* 30분도 안 되는 짧은 구간은 「–」로 적으면 오해하기 쉬워 「잠깐」으로 — 달이 곧 지는 밤 등 */
+      if (mins < 30) return { peak: peakTxt, line: '고도 ' + AC_GOOD + '°를 넘는 때는 ' + win + ' 잠깐뿐 · ' + legend };
+      return { peak: peakTxt, line: '고도 ' + AC_GOOD + '° 이상 ' + win + ' · ' + legend };
+    }
+    return { peak: peakTxt, line: '고도 ' + AC_GOOD + '°에는 못 미칩니다 · ' + legend };
+  }
+
+  function altCurveHtml(place) {
+    return '<div class="alt-curve" data-alt-curve="' + esc(place) + '">' +
+      '<p class="ac-head"><span class="ac-title">🌙 오늘 밤 고도 곡선</span>' +
+      '<span class="ac-peak" data-ac-peak="1"></span></p>' +
+      '<canvas class="ac-cv" data-ac-cv="1" role="img"></canvas>' +
+      '<p class="ac-line" data-ac-line="1"></p></div>';
+  }
+
+  /** 상세 창에 곡선을 붙이고 그립니다 — 글(요약)과 그림이 같은 값에서 나옵니다. */
+  function mountAltCurve(root, cv) {
+    if (!root || !cv) return null;
+    const sum = altCurveSummary(cv);
+    const peakEl = root.querySelector('[data-ac-peak]');
+    const lineEl = root.querySelector('[data-ac-line]');
+    if (peakEl) peakEl.textContent = sum.peak;
+    if (lineEl) lineEl.textContent = sum.line;
+    const canvasEl = root.querySelector('[data-ac-cv]');
+    if (canvasEl) {
+      const label = '오늘 밤 고도 곡선 — ' + (sum.line ? sum.line.replace(' · 짙은 띠 = 완전한 어둠', '') + ' · ' : '') + sum.peak;
+      canvasEl.setAttribute('aria-label', label);
+      canvasEl.setAttribute('role', 'img');
+      paintAltCurve(canvasEl, cv);
+    }
+    lastAltCurve = cv;
+    return cv;
+  }
+
+  /* 곡선 그리기 — 캔버스 2D 만 씁니다(외부 이미지·폰트 요청 0).
+     data-* 에 그린 자리(픽셀)와 값을 남겨, 검증이 「값이 그 자리에 칠해졌는지」를 픽셀로 볼 수 있게 합니다. */
+  function paintAltCurve(canvasEl, cv) {
+    if (!canvasEl || !cv) return;
+    const red = !!(document.body && document.body.classList.contains('red'));
+    const W = Math.max(200, Math.round(canvasEl.clientWidth || 300));
+    const H = Math.max(80, Math.round(canvasEl.clientHeight) || 104);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvasEl.width = Math.round(W * dpr);
+    canvasEl.height = Math.round(H * dpr);
+    const ctx = canvasEl.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const L = 30, R = 10, T = 22, B = 18;
+    const x0 = L, x1 = W - R, yTop = T, yBot = H - B;
+    const yMax = Math.min(90, Math.max(30, Math.ceil((Math.max(0, cv.maxAlt) + 8) / 15) * 15));
+    const span = cv.endJd - cv.startJd;
+    const a = cv.startJd, b = cv.endJd;
+    const X = function (jd) { return x0 + (jd - cv.startJd) / span * (x1 - x0); };
+    const Y = function (alt) {
+      const v = Math.max(-3, Math.min(yMax, alt));
+      return yBot - (v / yMax) * (yBot - yTop);
+    };
+    const C = red
+      ? { grid: 'rgba(255,150,110,.16)', axis: 'rgba(255,205,180,.62)', dark: 'rgba(150,50,25,.28)',
+          area0: 'rgba(255,140,90,.34)', area1: 'rgba(255,140,90,0)', curve: '#ff9d6e',
+          under: 'rgba(255,170,140,.35)', peak: '#ffc197', now: 'rgba(255,220,200,.9)',
+          txt: 'rgba(255,205,185,.9)', thresh: 'rgba(255,150,110,.36)' }
+      : { grid: 'rgba(150,175,220,.14)', axis: 'rgba(176,196,230,.66)', dark: 'rgba(64,92,168,.22)',
+          area0: 'rgba(255,203,120,.34)', area1: 'rgba(255,203,120,0)', curve: '#ffd07a',
+          under: 'rgba(140,155,190,.40)', peak: '#ffe2ad', now: 'rgba(226,240,255,.92)',
+          txt: 'rgba(184,200,230,.9)', thresh: 'rgba(255,203,120,.36)' };
+
+    /* ① 완전한 어둠 띠 — 그 밤 가장 어두운 시간 */
+    if (cv.darkFrom != null && cv.darkTo != null && cv.darkTo > cv.darkFrom) {
+      const dx0 = Math.max(x0, X(cv.darkFrom)), dx1 = Math.min(x1, X(cv.darkTo));
+      if (dx1 > dx0) { ctx.fillStyle = C.dark; ctx.fillRect(dx0, yTop, dx1 - dx0, yBot - yTop); }
+    }
+    /* ② 눈금 — 지평선 0°(실선) · 고도 20°(점선) */
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = C.grid;
+    ctx.beginPath(); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.stroke();
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = C.thresh;
+    ctx.beginPath(); ctx.moveTo(x0, Y(AC_GOOD)); ctx.lineTo(x1, Y(AC_GOOD)); ctx.stroke();
+    ctx.restore();
+    ctx.font = '9px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.axis;
+    ctx.fillText('0°', x0 - 4, Y(0));
+    if (Y(AC_GOOD) > yTop + 6) ctx.fillText(AC_GOOD + '°', x0 - 4, Y(AC_GOOD));
+    /* ③ 지평선 위 넓이 */
+    ctx.beginPath();
+    ctx.moveTo(x0, Y(0));
+    for (let k = 0; k < cv.samples.length; k++) ctx.lineTo(X(cv.samples[k].jd), Y(Math.max(0, cv.samples[k].alt)));
+    ctx.lineTo(x1, Y(0));
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, yTop, 0, Y(0));
+    grad.addColorStop(0, C.area0); grad.addColorStop(1, C.area1);
+    ctx.fillStyle = grad; ctx.fill();
+    /* ④ 곡선 — 지평선 위는 금색, 아래는 옅은 회색 */
+    ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    for (let k = 1; k < cv.samples.length; k++) {
+      const p0 = cv.samples[k - 1], p1 = cv.samples[k];
+      ctx.strokeStyle = (p0.alt >= 0 && p1.alt >= 0) ? C.curve : C.under;
+      ctx.beginPath();
+      ctx.moveTo(X(p0.jd), Y(p0.alt));
+      ctx.lineTo(X(p1.jd), Y(p1.alt));
+      ctx.stroke();
+    }
+    /* ⑤ 가장 높은 때 — 금색 점 + 시각·고도 */
+    const px = X(cv.maxJd), py = Y(cv.maxAlt);
+    ctx.fillStyle = C.peak;
+    ctx.beginPath(); ctx.arc(px, py, 3, 0, 6.2832); ctx.fill();
+    ctx.font = '600 10px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = C.txt;
+    const peakLabel = A.fmtClock(cv.maxJd) + ' · ' + Math.round(cv.maxAlt) + '°';
+    const lx = clamp(px, x0 + 30, x1 - 30);
+    ctx.fillText(peakLabel, lx, Math.max(11, py - 8));
+    /* ⑥ 지금 — 세로 점선 + 곡선 위 점 */
+    if (cv.nowJd != null) {
+      const nx = X(cv.nowJd), na = altAt(cv, cv.nowJd);
+      ctx.save(); ctx.setLineDash([2, 2]); ctx.strokeStyle = C.now; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(nx, yTop); ctx.lineTo(nx, yBot); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = C.now;
+      ctx.beginPath(); ctx.arc(nx, Y(na), 2.4, 0, 6.2832); ctx.fill();
+      ctx.font = '9px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText('지금', nx, yBot + 12);
+    }
+    /* ⑦ 두 시간마다 시각 (겹치면 건너뜀) */
+    const hm = A.fmtClock(a).split(':');
+    const aH = Number(hm[0]) + Number(hm[1]) / 60;
+    let lastX = -99;
+    ctx.fillStyle = C.axis; ctx.textAlign = 'center';
+    for (let t = Math.ceil(aH / 2) * 2; ; t += 2) {
+      let d = t - aH; if (d < 0) d += 24;
+      const jd = a + d / 24;
+      if (jd >= b - 1e-6) break;
+      const x = X(jd);
+      if (x - lastX < 22) continue;
+      if (cv.nowJd != null && Math.abs(x - X(cv.nowJd)) < 14) continue;
+      ctx.fillText((t % 24 < 10 ? '0' : '') + (t % 24), x, yBot + 12);
+      lastX = x;
+    }
+
+    canvasEl.setAttribute('data-peak-alt', String(Math.round(cv.maxAlt)));
+    canvasEl.setAttribute('data-peak-time', A.fmtClock(cv.maxJd));
+    canvasEl.setAttribute('data-peak-x', String(Math.round(px)));
+    canvasEl.setAttribute('data-peak-y', String(Math.round(py)));
+    canvasEl.setAttribute('data-horizon-y', String(Math.round(Y(0))));
+    canvasEl.setAttribute('data-thresh-y', String(Math.round(Y(AC_GOOD))));
+    canvasEl.setAttribute('data-good-from', cv.goodFrom == null ? '' : A.fmtClock(cv.goodFrom));
+    canvasEl.setAttribute('data-good-to', cv.goodTo == null ? '' : A.fmtClock(cv.goodTo));
+    canvasEl.setAttribute('data-never-up', cv.neverUp ? '1' : '0');
+    canvasEl.setAttribute('data-dark-from', cv.darkFrom == null ? '' : A.fmtClock(cv.darkFrom));
+    canvasEl.setAttribute('data-dark-to', cv.darkTo == null ? '' : A.fmtClock(cv.darkTo));
+    canvasEl.setAttribute('data-now-x', cv.nowJd == null ? '' : String(Math.round(X(cv.nowJd))));
+    canvasEl.setAttribute('data-now-alt', cv.nowJd == null ? '' : String(Math.round(altAt(cv, cv.nowJd))));
+    canvasEl.setAttribute('data-start', A.fmtClock(cv.startJd));
+    canvasEl.setAttribute('data-end', A.fmtClock(cv.endJd));
+    canvasEl.setAttribute('data-w', String(W));
+  }
+
   let inspectorRef = null, inspectorTs = 0;
 
   function showInspector(kind, key) {
@@ -4786,21 +5041,34 @@
     if (!info) return;
     inspectorRef = { kind: kind, key: key };
     inspectorTs = Date.now();
-    const altTxt = info.alt > 0 ? nf(info.alt, 0) + '°' : '지평선 아래 (' + nf(info.alt, 0) + '°)';
+    const altTxt = info.alt > 0 ? nf(info.alt, 0) + '°' : '지평선 아래 ' + Math.abs(Math.round(info.alt)) + '°';
     const cells = (info.cells || [
       ['지금 고도', altTxt],
       ['지금 방위', nf(info.az, 0) + '° ' + dirName(info.az)],
       ['겉보기 등급', info.mag == null ? '—' : (info.mag > 0 ? '+' : '') + nf(info.mag, 1)],
-      ['출 / 남중 / 몰', A.fmtClock(info.ni.riseJd) + ' / ' + A.fmtClock(info.ni.maxJd) + ' / ' + A.fmtClock(info.ni.setJd)],
-      ['오늘 밤 최고', info.ni.neverUp ? '지평선 위로 안 오름' : nf(info.ni.maxAlt, 0) + '° (' + A.fmtClock(info.ni.maxJd) + ')']
-    ]).concat(kind === 'con' ? [['지금 하늘', altTxt + ' · ' + dirName(info.az) + ' ' + nf(info.az, 0) + '°']] : []);
+      /* v3.148 — 「출 / 남중 / 몰」 한 칸에 세 시각을 넣으면 좀은 폰에서 잘립니다.
+         세 칸으로 나누고, 처음 오는 사람이 읽을 수 있게 「떠오름 · 남중 · 지는 때」로 적습니다. */
+      ['떠오름', A.fmtClock(info.ni.riseJd)],
+      ['남중', A.fmtClock(info.ni.maxJd)],
+      ['지는 때', A.fmtClock(info.ni.setJd)],
+      ['오늘 밤 최고', info.ni.neverUp ? '지평선 위로 안 오름' : nf(info.ni.maxAlt, 0) + '°']
+    ]).concat(kind === 'con' ? [
+      ['지금 고도', altTxt],
+      ['지금 방위', nf(info.az, 0) + '° ' + dirName(info.az)]
+    ] : []);
+    /* v3.148 — 🌙 오늘 밤 고도 곡선(그 밤 그 천체의 고도) — 달·행성은 그 시각 실제 위치로
+       (태양은 밤에 늘 지평선 아래라 그리지 않습니다). */
+    const curve = kind === 'sun' ? null
+      : nightAltCurve(info.raH, info.decD, state.dateStr,
+        kind === 'moon' ? 'moon' : (kind === 'planet' ? key : null));
     box.innerHTML =
       '<div class="si-head"><div><div class="si-name">' + esc(info.name) + '</div>' +
       '<div class="si-sub">' + esc(info.sub) + '</div></div>' +
       '<button class="si-close" type="button" data-si-close="1" aria-label="닫기">×</button></div>' +
       '<div class="si-grid">' + cells.map(function (x) {
-        return '<div class="si-cell"><span>' + esc(x[0]) + '</span><strong>' + esc(x[1]) + '</strong></div>';
+        return '<div class="si-cell"><span>' + esc(x[0]) + '</span><strong title="' + esc(x[1]) + '">' + esc(x[1]) + '</strong></div>';
       }).join('') + '</div>' +
+      (curve ? altCurveHtml('inspector') : '') +
       (info.note ? '<p class="si-note">' + esc(info.note) + '</p>' : '') +
       '<div class="si-actions">' +
       '<button class="aim-btn" type="button" data-si-aim="1" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button>' +
@@ -4815,6 +5083,7 @@
       (info.wideId ? '<button class="mini-btn" type="button" data-si-wide="' + esc(info.wideId) + '">도감 상세 보기</button>' : '') +
       (info.conAbbr ? '<button class="mini-btn" type="button" data-si-con="' + esc(info.conAbbr) + '">📷 사진 · 상세</button>' : '') +
       '<button class="mini-btn" type="button" data-si-close="1">닫기</button></div>';
+    if (curve) mountAltCurve(box.querySelector('[data-alt-curve]'), curve);
     if (window.SkyHist) SkyHist.open('skyInspector', closeInspector);
   }
 
@@ -9269,7 +9538,12 @@
      어둠·달·시간별 지수를 한 줄로)와 **달 위상 그림** ② 카드 부제에 고른 관측지의 성격
      (관측 명소·도시 기준·내 관측지)과 밤의 띠를 적고, 값 줄은 세 줄로 정돈
      ③ 그림이 말하지 않아도 읽히도록 띠 안에 눈금·범례·「가장 좋은 때」 금색 줄·고른 시각 표시. */
-  const APP_PATCH = '57';
+  /* v3.148 — 22시 야간 대규모 업데이트: ① 🌙 천체 상세 창(전천 지도 인스펙터·라이브 하늘 카드)에
+     **「오늘 밤 고도 곡선」** — 그 밤(일몰 → 일출) 그 천체의 고도를 5분 간격 145점으로 한 장에
+     (완전한 어둠 띠 · 고도 20° 선 · 가장 높은 때 · 지금). 달·행성은 그 시각 실제 위치로 셉니다.
+     ② 인스펙터 값 칸을 한 줄로(넘침·줄바꿈 뒤틀림 정리) · 「지금 하늘」 셀을 고도·방위 두 칸으로 ·
+     별자리 값의 괄호·중복 표기(IAU 88별자리·방위 도수)를 덜어 냄. */
+  const APP_PATCH = '58';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -15555,6 +15829,10 @@
     },
     /* 검증용 — 수동 시선 값을 바꾼 뒤 화면·HUD 를 한 번 다시 그립니다. */
     redrawLive: function () { liveDirty = true; kickLive(); },
+    altCurve: function (raH, decD, dateStr, body) {
+      return nightAltCurve(raH, decD, dateStr, body);
+    },
+    altCurveLast: function () { return lastAltCurve; },
     version: D.meta.version,
     release: APP_RELEASE,
     /* v3.122 — 통합 도감 상태(검증용). 목록을 한 번 만들고 그 수를 돌려줍니다. */

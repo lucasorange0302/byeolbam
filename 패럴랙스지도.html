@@ -1205,6 +1205,9 @@ body.red .modal-card { background: linear-gradient(170deg, #1f0603, #0c0100); }
 .md-section { margin-top: 14px; }
 .md-section h3 { font-size: .82rem; color: var(--accent-2); letter-spacing: .04em; margin-bottom: 4px; }
 .md-section p { font-size: .86rem; color: var(--muted); margin: 0; }
+/* v3.148 — 라이브 하늘 카드의 사진 갤러리 자리(단색 1장 → 컬러 5~8장) */
+.md-gallery-slot { margin: 12px 0 4px; }
+.md-gallery-slot:empty { display: none; }
 .md-tip { background: var(--accent-soft); border-radius: 12px; padding: 10px 14px; font-size: .84rem; color: var(--accent); }
 .md-now { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); background: rgba(126, 224, 192, .07); border-radius: 10px; padding: 8px 12px; }
 
@@ -2004,12 +2007,39 @@ body.red .live-comp-hint { border-color: rgba(255, 138, 92, .45); }
 .si-name { font-size: .98rem; font-weight: 800; }
 .si-sub { font-size: .7rem; color: var(--faint); font-family: var(--mono); }
 .si-close { width: 26px; height: 26px; border-radius: 50%; border: none; background: rgba(255, 255, 255, .08); color: var(--muted); cursor: pointer; }
-.si-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin: 10px 0 8px; }
-.si-cell { background: rgba(255, 255, 255, .035); border-radius: 10px; padding: 7px 9px; }
+.si-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 8px; margin: 10px 0 8px; }
+.si-cell { background: rgba(255, 255, 255, .035); border-radius: 10px; padding: 7px 9px; min-width: 0; }
 .si-cell span { display: block; font-size: .64rem; color: var(--faint); letter-spacing: .03em; }
-.si-cell strong { font-size: .86rem; font-variant-numeric: tabular-nums; }
+.si-cell strong { display: block; font-size: .86rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .si-note { font-size: .78rem; color: var(--muted); margin: 0 0 10px; }
 .si-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ------------------------------------------- 🌙 오늘 밤 고도 곡선 (v3.148) */
+/* 그 밤(일몰 → 일출) 그 천체의 고도를 한 장으로 — 완전한 어둠 띠 · 20° 선 ·
+   가장 높은 때(금색 점) · 지금(세로 점선). 그림은 캔버스, 숫자는 .ac-peak/.ac-line. */
+.alt-curve {
+  margin: 10px 0 8px; padding: 10px 12px 7px;
+  border: 1px solid var(--border); border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015));
+}
+.ac-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 2px; }
+.ac-title { font-size: .72rem; font-weight: 800; color: var(--muted); letter-spacing: .02em; }
+.ac-peak { font-size: .72rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ac-cv { display: block; width: 100%; height: 104px; }
+.ac-line { margin: 4px 0 0; font-size: .69rem; color: var(--faint); line-height: 1.45; font-variant-numeric: tabular-nums; }
+@media (min-width: 720px) {
+  /* 넓은 화면에서는 곡선을 조금 더 높게 — 가로로 늘어진 납작한 선이 되지 않게 */
+  .ac-cv { height: 124px; }
+}
+body.red .alt-curve {
+  background: linear-gradient(180deg, rgba(255, 96, 52, .08), rgba(255, 96, 52, .02));
+  border-color: rgba(255, 120, 80, .22);
+}
+body.red .ac-peak { color: #ffd2c2; }
+@media (max-width: 380px) {
+  .alt-curve { padding: 9px 10px 6px; }
+  .ac-cv { height: 96px; }
+}
 
 /* ------------------------------------------------------- 실패원인 · 박명 */
 .failure-table { min-width: 560px; }
@@ -7477,7 +7507,7 @@ body.red .nc-frame { box-shadow: 0 18px 40px rgba(60, 0, 0, .5), inset 0 0 0 1px
             </a>
             <div class="more-account-body" id="moreAccount"></div>
           </div>
-          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.147</p>
+          <p class="more-ver" id="appVer" data-app-version title="지금 보고 있는 수정판">PARALLAX v3.148</p>
         </div>
       </div>
     </div>
@@ -11701,7 +11731,7 @@ window.SKY_DATA = (function () {
    · 「백조자리」 검색이 고니자리(Cyg)를, 「카시오페아」가 카시오페이아(Cas)를 찾게 합니다.
    · 별자리 검색(도감 상단 결과 · 별자리 88 도감 · 전체 도감)이 모두 이 표를 씁니다.
    ========================================================================= */
-window.CON_ALIAS = {"Lyr":{"ko":"거문고자리","en":"Lyre","a":["거문고","리라","라이러"]},"Cnc":{"ko":"게자리","en":"Crab","a":["게","캔서"]},"Cyg":{"ko":"고니자리","en":"Swan","a":["백조","시그너스","북십자"]},"Cet":{"ko":"고래자리","en":"Whale","a":["고래","케투스"]},"Pup":{"ko":"고물자리","en":"Poop Deck","a":["고물","푸피스"]},"Ant":{"ko":"공기펌프자리","en":"Air Pump","a":["공기펌프"]},"Pav":{"ko":"공작자리","en":"Peacock","a":["공작","파보"]},"Sgr":{"ko":"궁수자리","en":"Archer","a":["궁수","사수","사지타리우스"]},"Ret":{"ko":"그물자리","en":"Net","a":["그물","레티쿨럼"]},"Aps":{"ko":"극락조자리","en":"Bird of Paradise","a":["극락조"]},"Cam":{"ko":"기린자리","en":"Giraffe","a":["기린"]},"Crv":{"ko":"까마귀자리","en":"Crow","a":["까마귀"]},"Pyx":{"ko":"나침반자리","en":"Compass","a":["나침반","픽시스"]},"Vol":{"ko":"날치자리","en":"Flying Fish","a":["날치","볼란스"]},"Cru":{"ko":"남십자자리","en":"Cross","a":["남십자","남십자성"]},"PsA":{"ko":"남쪽물고기자리","en":"Southern Fish","a":["남쪽물고기"]},"TrA":{"ko":"남쪽삼각형자리","en":"Southern Triangle","a":["남쪽삼각형"]},"CrA":{"ko":"남쪽왕관자리","en":"Southern Crown","a":["남쪽왕관"]},"Lac":{"ko":"도마뱀자리","en":"Lizard","a":["도마뱀","라케르타"]},"Aql":{"ko":"독수리자리","en":"Eagle","a":["독수리","아퀼라"]},"Del":{"ko":"돌고래자리","en":"Dolphin","a":["돌고래"]},"Vel":{"ko":"돛자리","en":"Sails","a":["돛","벨라"]},"Gru":{"ko":"두루미자리","en":"Crane","a":["두루미","그루스"]},"Aur":{"ko":"마차부자리","en":"Charioteer","a":["마차부","아우리가"]},"Tel":{"ko":"망원경자리","en":"Telescope","a":["망원경","텔레스코픔"]},"Boo":{"ko":"목동자리","en":"Herdsman","a":["목동","부테스"]},"Psc":{"ko":"물고기자리","en":"Fishes","a":["물고기","피시스"]},"Hyi":{"ko":"물뱀자리","en":"Hydrus","a":["남쪽물뱀","작은물뱀"]},"Aqr":{"ko":"물병자리","en":"Aquarius","a":["물병","아쿠아리우스"]},"Hya":{"ko":"바다뱀자리","en":"Sea Serpent","a":["바다뱀","히드라"]},"Sct":{"ko":"방패자리","en":"Shield","a":["방패","스쿠툼"]},"Ser":{"ko":"뱀자리","en":"Serpent","a":["뱀","세르펜스"]},"Oph":{"ko":"뱀주인자리","en":"Ophiuchus","a":["뱀주인","오피우쿠스"]},"Phe":{"ko":"봉황자리","en":"Phoenix","a":["불사조","피닉스"]},"CrB":{"ko":"북쪽왕관자리","en":"Northern Crown","a":["북쪽왕관","왕관"]},"Col":{"ko":"비둘기자리","en":"Dove","a":["비둘기"]},"CVn":{"ko":"사냥개자리","en":"Hunting Dogs","a":["사냥개","사냥개자리"]},"Leo":{"ko":"사자자리","en":"Lion","a":["사자","레오"]},"Lyn":{"ko":"살쾡이자리","en":"Lynx","a":["스라소니","링크스"]},"Tri":{"ko":"삼각형자리","en":"Triangle","a":["삼각형","트라이앵글"]},"Cep":{"ko":"세페우스자리","en":"Cepheus","a":["케페우스","세페우스"]},"Cen":{"ko":"센타우루스자리","en":"Centaur","a":["센타우루스","켄타우루스"]},"Hor":{"ko":"시계자리","en":"Clock","a":["시계","호롤로지움"]},"Gem":{"ko":"쌍둥이자리","en":"Twins","a":["쌍둥이","제미니"]},"And":{"ko":"안드로메다자리","en":"Andromeda","a":["안드로메다"]},"Ari":{"ko":"양자리","en":"Ram","a":["양","아리에스"]},"Eri":{"ko":"에리다누스자리","en":"Eridanus","a":["에리다누스","강"]},"Cap":{"ko":"염소자리","en":"Capricorn","a":["염소","카프리코르누스"]},"Ori":{"ko":"오리온자리","en":"Orion","a":["오리온","사냥꾼"]},"Mon":{"ko":"외뿔소자리","en":"Unicorn","a":["외뿔소","모노케로스"]},"Car":{"ko":"용골자리","en":"Keel","a":["용골","카리나"]},"Dra":{"ko":"용자리","en":"Dragon","a":["용","드라코"]},"Sex":{"ko":"육분의자리","en":"Sextant","a":["육분의","섹스탄스"]},"Lup":{"ko":"이리자리","en":"Wolf","a":["늑대"]},"Ind":{"ko":"인디언자리","en":"Indian","a":["인디언","인더스"]},"CMi":{"ko":"작은개자리","en":"Little Dog","a":["작은개","프로키온자리"]},"UMi":{"ko":"작은곰자리","en":"Little Dipper","a":["작은곰","북극성자리","우르사마이너","리틀디퍼"]},"LMi":{"ko":"작은사자자리","en":"Little Lion","a":["작은사자"]},"Vul":{"ko":"작은여우자리","en":"Little Fox","a":["여우","불페큘라"]},"Sco":{"ko":"전갈자리","en":"Scorpion","a":["전갈","스콜피오","스콜피우스"]},"Ara":{"ko":"제단자리","en":"Altar","a":["제단","아라"]},"Scl":{"ko":"조각가자리","en":"Sculptor","a":["조각가","스쿨프토르"]},"Cae":{"ko":"조각칼자리","en":"Graving tool","a":["조각칼"]},"Equ":{"ko":"조랑말자리","en":"Colt","a":["조랑말","작은말"]},"Nor":{"ko":"직각자자리","en":"Level","a":["직각자","노르마"]},"Vir":{"ko":"처녀자리","en":"Virgin","a":["처녀","버고"]},"Lib":{"ko":"천칭자리","en":"Balance","a":["천칭","저울","리브라"]},"Cha":{"ko":"카멜레온자리","en":"Chamaeleon","a":["카멜레온"]},"Cas":{"ko":"카시오페이아자리","en":"Cassiopeia","a":["카시오페아","카시오페이아","카시"]},"Cir":{"ko":"컴퍼스자리","en":"Compass","a":["컴퍼스","컴파스"]},"Crt":{"ko":"컵자리","en":"Cup","a":["컵","크라테르"]},"Com":{"ko":"머리털자리","en":"Coma Berenices","a":["머리털","베레니케"]},"CMa":{"ko":"큰개자리","en":"Great Dog","a":["큰개","시리우스자리"]},"UMa":{"ko":"큰곰자리","en":"Big Dipper","a":["큰곰","북두칠성","우르사메이저","빅디퍼"]},"Tuc":{"ko":"큰부리새자리","en":"Toucan","a":["큰부리새","투카나"]},"Men":{"ko":"테이블산자리","en":"Mensa","a":["테이블산","산악"]},"Lep":{"ko":"토끼자리","en":"Hare","a":["토끼"]},"Mus":{"ko":"파리자리","en":"Fly","a":["파리"]},"Oct":{"ko":"팔분의자리","en":"Octant","a":["팔분의","옥탄스"]},"Peg":{"ko":"페가수스자리","en":"Pegasus","a":["페가수스","페이가소스"]},"Per":{"ko":"페르세우스자리","en":"Perseus","a":["페르세우스","페이르세우스"]},"Her":{"ko":"허큘리스자리","en":"Hercules","a":["헤르쿨레스","헤라클레스"]},"Mic":{"ko":"현미경자리","en":"Microscope","a":["현미경"]},"Pic":{"ko":"화가자리","en":"Painter","a":["화가","피크토르"]},"For":{"ko":"화로자리","en":"Furnace","a":["화학로","화로"]},"Sge":{"ko":"화살자리","en":"Arrow","a":["화살","사지타"]},"Dor":{"ko":"황새치자리","en":"Goldfish","a":["황새치"]},"Tau":{"ko":"황소자리","en":"Bull","a":["황소","타우루스"]}};
+window.CON_ALIAS = {"Lyr":{"ko":"거문고자리","en":"Lyre","a":["거문고","리라","라이러"]},"Cnc":{"ko":"게자리","en":"Crab","a":["게","캔서"]},"Cyg":{"ko":"고니자리","en":"Swan","a":["백조","시그너스","북십자"]},"Cet":{"ko":"고래자리","en":"Whale","a":["고래","케투스"]},"Pup":{"ko":"고물자리","en":"Poop Deck","a":["고물","푸피스"]},"Ant":{"ko":"공기펌프자리","en":"Air Pump","a":["공기펌프"]},"Pav":{"ko":"공작자리","en":"Peacock","a":["공작","파보"]},"Sgr":{"ko":"궁수자리","en":"Archer","a":["궁수","사수","사지타리우스"]},"Ret":{"ko":"그물자리","en":"Net","a":["그물","레티쿨럼"]},"Aps":{"ko":"극락조자리","en":"Bird of Paradise","a":["극락조"]},"Cam":{"ko":"기린자리","en":"Giraffe","a":["기린"]},"Crv":{"ko":"까마귀자리","en":"Crow","a":["까마귀"]},"Pyx":{"ko":"나침반자리","en":"Compass","a":["나침반","픽시스"]},"Vol":{"ko":"날치자리","en":"Flying Fish","a":["날치","볼란스"]},"Cru":{"ko":"남십자자리","en":"Cross","a":["남십자","남십자성"]},"PsA":{"ko":"남쪽물고기자리","en":"Southern Fish","a":["남쪽물고기"]},"TrA":{"ko":"남쪽삼각형자리","en":"Southern Triangle","a":["남쪽삼각형"]},"CrA":{"ko":"남쪽왕관자리","en":"Southern Crown","a":["남쪽왕관"]},"Lac":{"ko":"도마뱀자리","en":"Lizard","a":["도마뱀","라케르타"]},"Aql":{"ko":"독수리자리","en":"Eagle","a":["독수리","아퀼라"]},"Del":{"ko":"돌고래자리","en":"Dolphin","a":["돌고래"]},"Vel":{"ko":"돛자리","en":"Sails","a":["돛","벨라"]},"Gru":{"ko":"두루미자리","en":"Crane","a":["두루미","그루스"]},"Aur":{"ko":"마차부자리","en":"Charioteer","a":["마차부","아우리가"]},"Tel":{"ko":"망원경자리","en":"Telescope","a":["망원경","텔레스코피움"]},"Boo":{"ko":"목동자리","en":"Herdsman","a":["목동","부테스"]},"Psc":{"ko":"물고기자리","en":"Fishes","a":["물고기","피시스"]},"Hyi":{"ko":"물뱀자리","en":"Hydrus","a":["남쪽물뱀","작은물뱀"]},"Aqr":{"ko":"물병자리","en":"Aquarius","a":["물병","아쿠아리우스"]},"Hya":{"ko":"바다뱀자리","en":"Sea Serpent","a":["바다뱀","히드라"]},"Sct":{"ko":"방패자리","en":"Shield","a":["방패","스쿠툼"]},"Ser":{"ko":"뱀자리","en":"Serpent","a":["뱀","세르펜스"]},"Oph":{"ko":"뱀주인자리","en":"Ophiuchus","a":["뱀주인","오피우쿠스"]},"Phe":{"ko":"봉황자리","en":"Phoenix","a":["불사조","피닉스"]},"CrB":{"ko":"북쪽왕관자리","en":"Northern Crown","a":["북쪽왕관","왕관"]},"Col":{"ko":"비둘기자리","en":"Dove","a":["비둘기"]},"CVn":{"ko":"사냥개자리","en":"Hunting Dogs","a":["사냥개","사냥개자리"]},"Leo":{"ko":"사자자리","en":"Lion","a":["사자","레오"]},"Lyn":{"ko":"살쾡이자리","en":"Lynx","a":["스라소니","링크스"]},"Tri":{"ko":"삼각형자리","en":"Triangle","a":["삼각형","트라이앵글"]},"Cep":{"ko":"세페우스자리","en":"Cepheus","a":["케페우스","세페우스"]},"Cen":{"ko":"센타우루스자리","en":"Centaur","a":["센타우루스","켄타우루스"]},"Hor":{"ko":"시계자리","en":"Clock","a":["시계","호롤로지움"]},"Gem":{"ko":"쌍둥이자리","en":"Twins","a":["쌍둥이","제미니"]},"And":{"ko":"안드로메다자리","en":"Andromeda","a":["안드로메다"]},"Ari":{"ko":"양자리","en":"Ram","a":["양","아리에스"]},"Eri":{"ko":"에리다누스자리","en":"Eridanus","a":["에리다누스","강"]},"Cap":{"ko":"염소자리","en":"Capricorn","a":["염소","카프리코르누스"]},"Ori":{"ko":"오리온자리","en":"Orion","a":["오리온","사냥꾼"]},"Mon":{"ko":"외뿔소자리","en":"Unicorn","a":["외뿔소","모노케로스"]},"Car":{"ko":"용골자리","en":"Keel","a":["용골","카리나"]},"Dra":{"ko":"용자리","en":"Dragon","a":["용","드라코"]},"Sex":{"ko":"육분의자리","en":"Sextant","a":["육분의","섹스탄스"]},"Lup":{"ko":"이리자리","en":"Wolf","a":["늑대"]},"Ind":{"ko":"인디언자리","en":"Indian","a":["인디언","인더스"]},"CMi":{"ko":"작은개자리","en":"Little Dog","a":["작은개","프로키온자리"]},"UMi":{"ko":"작은곰자리","en":"Little Dipper","a":["작은곰","북극성자리","우르사마이너","리틀디퍼"]},"LMi":{"ko":"작은사자자리","en":"Little Lion","a":["작은사자"]},"Vul":{"ko":"작은여우자리","en":"Little Fox","a":["여우","불페큘라"]},"Sco":{"ko":"전갈자리","en":"Scorpion","a":["전갈","스콜피오","스콜피우스"]},"Ara":{"ko":"제단자리","en":"Altar","a":["제단","아라"]},"Scl":{"ko":"조각가자리","en":"Sculptor","a":["조각가","스쿨프토르"]},"Cae":{"ko":"조각칼자리","en":"Graving tool","a":["조각칼"]},"Equ":{"ko":"조랑말자리","en":"Colt","a":["조랑말","작은말"]},"Nor":{"ko":"직각자자리","en":"Level","a":["직각자","노르마"]},"Vir":{"ko":"처녀자리","en":"Virgin","a":["처녀","버고"]},"Lib":{"ko":"천칭자리","en":"Balance","a":["천칭","저울","리브라"]},"Cha":{"ko":"카멜레온자리","en":"Chamaeleon","a":["카멜레온"]},"Cas":{"ko":"카시오페이아자리","en":"Cassiopeia","a":["카시오페아","카시오페이아","카시"]},"Cir":{"ko":"컴퍼스자리","en":"Compass","a":["컴퍼스","컴파스"]},"Crt":{"ko":"컵자리","en":"Cup","a":["컵","크라테르"]},"Com":{"ko":"머리털자리","en":"Coma Berenices","a":["머리털","베레니케"]},"CMa":{"ko":"큰개자리","en":"Great Dog","a":["큰개","시리우스자리"]},"UMa":{"ko":"큰곰자리","en":"Big Dipper","a":["큰곰","북두칠성","우르사메이저","빅디퍼"]},"Tuc":{"ko":"큰부리새자리","en":"Toucan","a":["큰부리새","투카나"]},"Men":{"ko":"테이블산자리","en":"Mensa","a":["테이블산","산악"]},"Lep":{"ko":"토끼자리","en":"Hare","a":["토끼"]},"Mus":{"ko":"파리자리","en":"Fly","a":["파리"]},"Oct":{"ko":"팔분의자리","en":"Octant","a":["팔분의","옥탄스"]},"Peg":{"ko":"페가수스자리","en":"Pegasus","a":["페가수스","페이가소스"]},"Per":{"ko":"페르세우스자리","en":"Perseus","a":["페르세우스","페이르세우스"]},"Her":{"ko":"허큘리스자리","en":"Hercules","a":["헤르쿨레스","헤라클레스"]},"Mic":{"ko":"현미경자리","en":"Microscope","a":["현미경"]},"Pic":{"ko":"화가자리","en":"Painter","a":["화가","피크토르"]},"For":{"ko":"화로자리","en":"Furnace","a":["화덕","화로"]},"Sge":{"ko":"화살자리","en":"Arrow","a":["화살","사지타"]},"Dor":{"ko":"황새치자리","en":"Goldfish","a":["황새치"]},"Tau":{"ko":"황소자리","en":"Bull","a":["황소","타우루스"]}};
 
 </script>
 <script>
@@ -13042,22 +13072,38 @@ window.PHOTO_SETS = {
   /* v3.121 — 🌈 컬러 우선.
      예전에는 DSS2 Blue/Red(단색)만 썼습니다. 이제 ① CDS hips2fits 의 DSS2 **컬러** 합성
      (전천, 실제 색) → ② NASA SkyView DSS2 단색 순으로 시도합니다. 컬러 서비스가
-     잠시 안 되면 예전처럼 단색으로 내려가므로 사진이 비지 않습니다. */
+     잠시 안 되면 예전처럼 단색으로 내려가므로 사진이 비지 않습니다.
+     v3.148 — 컬러를 여러 파장으로 늘립니다(DSS2/color · PanSTARRS1 · 2MASS/color · unWISE/color).
+     컬러가 먼저고, 모두 실패하면 단색 DSS2 로 내려갑니다. */
+  var COLOR_SURVEYS = [
+    ['DSS2/color', 'DSS2 컬러 (Digitized Sky Survey 2 · Space Telescope Science Institute)', null, ''],
+    ['PanSTARRS/DR1/color-z-zg-g', 'Pan-STARRS1 컬러 (IfA · GPC1)', -30, ''],
+    /* v3.148 — 2MASS·unWISE 는 기본 스케일에서 거의 까맣게 나와 asinh 로 살립니다. */
+    ['2MASS/color', '2MASS 근적외선 컬러 (UMass/IPAC)', null, '&stretch=asinh'],
+    ['unWISE/color', 'unWISE 중적외선 컬러 (NASA/JPL)', null, '&stretch=asinh']
+  ];
+
+  function hipsFits(hips, ra, dec, fov, px, extra) {
+    return 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits' +
+      '?hips=' + encodeURIComponent(hips) +
+      '&width=' + (px || 480) + '&height=' + (px || 480) + '&fov=' + fov.toFixed(3) +
+      '&ra=' + ra.toFixed(4) + '&dec=' + dec.toFixed(4) +
+      '&projection=TAN&coordsys=icrs&format=jpg' + (extra || '');
+  }
+
   function surveySources(d) {
     if (d.ra == null || d.dec == null || !isFinite(d.ra) || !isFinite(d.dec)) return [];
     var ra = ((d.ra % 360) + 360) % 360;
     var fov = fovFor(d);
     var out = [];
-    out.push({
-      url: 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits' +
-        '?hips=' + encodeURIComponent('CDS/P/DSS2/color') +
-        '&width=480&height=480&fov=' + fov.toFixed(3) +
-        '&ra=' + ra.toFixed(4) + '&dec=' + d.dec.toFixed(4) +
-        '&projection=TAN&coordsys=icrs&format=jpg',
-      color: true,
-      credit: 'DSS2 컬러 (Digitized Sky Survey 2 · Space Telescope Science Institute) · CDS hips2fits',
-      link: 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits?hips=' + encodeURIComponent('CDS/P/DSS2/color') +
-        '&width=1024&height=1024&fov=' + fov.toFixed(3) + '&ra=' + ra.toFixed(4) + '&dec=' + d.dec.toFixed(4) + '&projection=TAN&coordsys=icrs&format=jpg'
+    COLOR_SURVEYS.forEach(function (c) {
+      if (c[2] != null && d.dec < c[2]) return;        /* PanSTARRS 는 적위 -30° 이상 */
+      out.push({
+        url: hipsFits(c[0], ra, d.dec, fov, 480, c[3]),
+        color: true,
+        credit: c[1] + ' · CDS hips2fits',
+        link: hipsFits(c[0], ra, d.dec, fov, 1024, c[3])
+      });
     });
     var survey = isBlueType(d.type) ? 'DSS2%20Blue' : 'DSS2%20Red';
     out.push({
@@ -13508,14 +13554,14 @@ window.PHOTO_SETS = {
   /* ---------------------------------- 광시야 실제 하늘 (CDS HiPS) — 별자리용 */
   // DSS2 컬러·Mellinger 광시야·DSS2 적색 판을 좌표로 잘라 옵니다.
   // NASA SkyView 가 "Too Many Processes" 로 막혀도 별자리 사진이 나오도록 하는 두 번째 경로입니다.
-  function hipsUrl(d, hips, size, w, h) {
+  function hipsUrl(d, hips, size, w, h, extra) {
     if (d.ra == null || d.dec == null || !isFinite(d.ra) || !isFinite(d.dec)) return null;
     var ra = ((d.ra % 360) + 360) % 360;
     return 'https://alasky.cds.unistra.fr/hips-image-services/hips2fits' +
       '?hips=' + encodeURIComponent(hips) +
       '&width=' + (w || 480) + '&height=' + (h || 480) +
       '&fov=' + Number(size).toFixed(2) + '&projection=TAN&coordsys=icrs' +
-      '&ra=' + ra.toFixed(4) + '&dec=' + Number(d.dec).toFixed(4) + '&format=jpg';
+      '&ra=' + ra.toFixed(4) + '&dec=' + Number(d.dec).toFixed(4) + '&format=jpg' + (extra || '');
   }
 
   var HIPS = [
@@ -13547,19 +13593,40 @@ window.PHOTO_SETS = {
   }
 
   /* v3.121 — 🌈 컬러 우선 후보. 별·은하·성운 모두 DSS2 **컬러** 합성을 SkyView 단색보다
-     먼저 시도합니다. 실패하면 기존 단색 후보들이 이어서 채웁니다. */
+     먼저 시도합니다. 실패하면 기존 단색 후보들이 이어서 채웁니다.
+     v3.148 — 🔭 「아직 컬러사진이 너무 부족해 · 모든 천체가」: 컬러를 **한 장(DSS2/color)에서
+     다저지 파장으로 늘립니다**. 2026-12-12 alasky hips2fits 로 실제로 받아 본 소스만 넣었습니다
+     (M42 기준 표준편차/밝은 화소 비율 — DSS2 80.5/0.985 · PanSTARRS 73.4/0.772 ·
+      2MASS/color 57.1/0.767 · unWISE/color 54.1/0.994 · Mellinger 88.1/0.997).
+     SDSS9(리겔 sd 0)·DECaLS·allWISE(리겔 0.032)·GALEX는 하늘 구역이 좁거나 거의 비어 뺐습니다. */
+  var COLOR_HIPS = [
+    /* [HiPS ID, 이름, 출처, 넣을 적위 하한, 필요한 최소 시야(°), 스케일 ] */
+    ['DSS2/color', '가시광 컬러 · DSS2', 'Digitized Sky Survey 2 컬러 합성 (STScI)', null, null, ''],
+    ['PanSTARRS/DR1/color-z-zg-g', '가시광 컬러 · Pan-STARRS1', 'Pan-STARRS1 DR1 (IfA, GPC1)', -30, null, ''],
+    /* 2MASS·unWISE 는 기본 스케일에서 거의 까맣게(리겔 밝은 화소 34%) 나와서 asinh 로 살립니다(91%). */
+    ['2MASS/color', '근적외선 컬러 · 2MASS', '2MASS (UMass/IPAC)', null, null, '&stretch=asinh'],
+    ['unWISE/color', '중적외선 컬러 · unWISE', 'unWISE (NASA/JPL)', null, null, '&stretch=asinh'],
+    ['Mellinger/color', '광시야 컬러 · Mellinger', 'Mellinger All-Sky Panorama', null, 1.5, '']
+  ];
+
   function colorCandidates(d) {
     if (isSolarSystem(d) || d.ra == null || d.dec == null) return [];
     var size = fovFor(d);
-    var u = hipsUrl(d, 'DSS2/color', size, 480, 480);
-    if (!u) return [];
-    return [{
-      src: u, thumb: u,
-      title: d.label + ' · 실제 하늘 (가시광 컬러 · DSS2)',
-      credit: 'CDS HiPS · Digitized Sky Survey 2 컬러 합성 (STScI) · 좌표 기반 실제 촬영',
-      link: hipsUrl(d, 'DSS2/color', size, 1024, 1024),
-      rank: 150, hips: true, to: 16000
-    }];
+    var out = [];
+    COLOR_HIPS.forEach(function (h) {
+      if (h[4] != null && size < h[4]) return;        /* Mellinger 는 해상도가 거칠어 넓은 시야에서만 */
+      if (h[3] != null && d.dec < h[3]) return;       /* PanSTARRS 는 적위 -30° 이상만 찍습니다 */
+      var u = hipsUrl(d, h[0], size, 480, 480, h[5]);
+      if (!u) return;
+      out.push({
+        src: u, thumb: u,
+        title: d.label + ' · 실제 하늘 (' + h[1] + ')',
+        credit: 'CDS HiPS · ' + h[2] + ' · 좌표 기반 실제 촬영',
+        link: hipsUrl(d, h[0], size, 1024, 1024, h[5]),
+        rank: 150 + out.length, hips: true, color: true, to: 16000
+      });
+    });
+    return out;
   }
 
   function surveyCandidates(d) {
@@ -14079,10 +14146,9 @@ window.PHOTO_SETS = {
         return null;
       }).then(function () {
         if (stop()) return null;
-        /* v3.121 — 컬러 사진을 단색 SkyView보다 먼저 (카드·상세 창의 첫 사진이 컬러가 되게) */
+        /* v3.148 — 컬러 후보는 저마다 rank(150~154)를 가지고 그 순서대로 들어갑니다. */
         var cc = colorCandidates(d);
-        cc.forEach(function (c) { c.rank = 150; });
-        return runQueue(cc, 2, stop, addItem);
+        return runQueue(cc, 3, stop, addItem);
       }).then(function () {
         if (stop()) return null;
         // 별자리는 이미 5장 이상이면 SkyView(느리고 가끔 막힘)를 건너뜁니다.
@@ -14136,7 +14202,9 @@ window.PHOTO_SETS = {
     prefetch: prefetch,
     describe: describe,
     nasaQueries: nasaQueries,
-    surveyCandidates: surveyCandidates
+    surveyCandidates: surveyCandidates,
+    /* v3.148 — 컬러 후보 목록(검증용) — 실제로 받아 본 CDS HiPS 컬러 소스만 돌려줍니다. */
+    colorCandidates: colorCandidates
   };
 })();
 
@@ -20992,10 +21060,14 @@ window.SkyHist = (function () {
     const wide = info.wideId ? { i: info.wideId } : wideMatch(info.raH, info.decD, info.name);
     const hor = A.equatorialToHorizontal(info.raH, info.decD, state.site.lat, state.site.lon, c.jd);
     const ni = A.objectNight(info.raH, info.decD, state.site.lat, state.site.lon, state.dateStr);
-    const img = skyviewUrl(info.raH, info.decD, 'DSS2 Red', 0.6, 600);
+    /* v3.148 — 🌙 오늘 밤 고도 곡선 — 달은 그 시각 실제 위치로, 행성은 이름으로 키를 찾아 셉니다. */
+    const curve = info.name === '태양' ? null
+      : nightAltCurve(info.raH, info.decD, state.dateStr, info.dynamic || planetKeyOf(info.name));
     $('#modalBody').innerHTML =
       '<div class="md-head"><h2 id="modalTitle">' + esc(info.name) + '</h2>' +
       '<div class="md-sub">' + esc(info.sub || '하늘의 별') + '</div></div>' +
+      /* v3.148 — 단색 DSS2 1장 → 컬러 갤러리(5~8장). 라이브 하늘에서 누른 별·천체도 컬러 사진이 나옵니다. */
+      '<div class="md-gallery-slot" id="skyCardGallery"></div>' +
       '<div class="md-stats">' +
       stat('지금', dirName(hor.az) + ' ' + nf(hor.alt, 0) + '°', '선택한 관측지·시각 기준입니다.') +
       stat('오늘 밤 최고', ni.neverUp ? '한국에서 안 보임' : nf(ni.maxAlt, 0) + '° (' + A.fmtClock(ni.maxJd) + ')') +
@@ -21005,10 +21077,7 @@ window.SkyHist = (function () {
       (typeof info.mag === 'number' ? stat('겉보기 등급', (info.mag > 0 ? '+' : '') + nf(info.mag, 2) + '등') : '') +
       (info.facts || []).map(function (f) { return stat(f[0], f[1]); }).join('') +
       '</div>' +
-      '<div class="md-section"><h3>이 자리의 실제 하늘 사진</h3>' +
-      '<img src="' + esc(img) + '" alt="' + esc(info.name) + ' 주변 하늘" loading="lazy" decoding="async"' +
-      ' style="width:100%;border-radius:12px;display:block;background:#0a1020">' +
-      '<p class="small muted">NASA SkyView(DSS2)가 이 좌표의 실제 하늘을 찍은 사진입니다. 3~20초 걸릴 수 있습니다.</p></div>' +
+      (curve ? altCurveHtml('card') : '') +
       (info.note ? '<div class="md-section"><h3>참고</h3><p>' + esc(info.note) + '</p></div>' : '') +
       '<div class="con-actions">' +
       '<button class="btn btn-primary btn-sm" type="button" data-card-aim="' + info.raH + ',' + info.decD + '" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button>' +
@@ -21020,6 +21089,15 @@ window.SkyHist = (function () {
       (wide ? '<button class="mini-btn" type="button" data-card-wide="' + esc(wide.i) + '">전체 도감에서 보기</button>' : '') +
       '<button class="mini-btn" type="button" data-close="1">닫기</button></div>';
     openModalEl();          /* v3.88 — 뒤로 가기로 닫히도록 기록에 쌓습니다 */
+    if (curve) mountAltCurve($('#modalBody [data-alt-curve]'), curve);
+    (function () {
+      const slot = $('#skyCardGallery');
+      if (!slot || !window.SkyGallery) return;
+      slot.appendChild(SkyGallery.create({
+        kind: info.kind || 'star', name: info.name, sub: info.sub || '', objId: info.objId,
+        raH: info.raH, decD: info.decD, mag: info.mag, size: info.size
+      }, { variant: 'modal' }));
+    })();
     $('#modalClose').focus();
     const aimBtn = $('#modalBody [data-card-aim]');
     if (aimBtn) aimBtn.addEventListener('click', function () {
@@ -22535,10 +22613,10 @@ window.SkyHist = (function () {
       const con = D.constellations.find(function (x) { return x.abbr === key; });
       if (!con) return null;
       raH = con.raH; decD = con.decD; name = con.name;
-      sub = '별자리 · ' + con.en + ' (' + con.abbr + ') · IAU 88별자리 · 면적 ' + con.areaRank + '위';
+      sub = '별자리 · ' + con.en + ' (' + con.abbr + ') · 면적 ' + con.areaRank + '위';
       note = con.desc + (con.bestMonth ? ' 가장 잘 보이는 때는 ' + con.bestMonth + '월(' + con.season + ')입니다.' : '');
       cells = [
-        ['가장 밝은 별', con.bright ? con.bright + ' (' + (con.brightMag > 0 ? '+' : '') + nf(con.brightMag, 2) + '등)' : '—'],
+        ['가장 밝은 별', con.bright ? con.bright + ' ' + (con.brightMag > 0 ? '+' : '') + nf(con.brightMag, 2) + '등' : '—'],
         ['면적', con.area.toLocaleString('en-US') + ' deg² · ' + con.areaRank + '위'],
         ['잘 보이는 때', con.bestMonth + '월 · ' + con.season],
         ['연결선 별', con.lines.length + '구간']
@@ -22594,6 +22672,251 @@ window.SkyHist = (function () {
     return starConMap[name] || null;
   }
 
+  /* ======================================================================
+     v3.148 — 🌙 「오늘 밤 고도 곡선」 — 천체 상세 창(전천 지도 · 라이브 하늘 카드)
+     ----------------------------------------------------------------------
+     그 밤(일몰 → 일출) 그 천체가 얼마나 높이 떠 있는지를 한 장으로 그립니다.
+       · 5분 간격 표본(한 밤 145점). 별·성운·별자리는 적경/적위 고정,
+         달·행성은 그 시각의 실제 위치(Astro.altitudeOf)로 셉니다.
+       · 고도 20° 선 — 도감 상세의 「오늘 밤 보이는 시간」 막대와 **같은 기준**입니다.
+       · 완전한 어둠(천문 박명 끝 → 시작) 띠 · 가장 높은 때(금색 점) · 지금(세로 점선).
+     숫자는 화면과 같은 출처입니다 — 일몰·일출은 astro.scanDay(「오늘 밤」이 이미 구한 값이
+     있으면 그대로), 고도는 Astro.equatorialToHorizontal / altitudeOf.
+     ====================================================================== */
+  const AC_GOOD = 20;          /* 「보기 좋은 고도」 — 도감 상세 막대와 같은 20° */
+  let lastAltCurve = null;
+
+  /** 한글 행성 이름 → Astro 키 (달은 'moon') — 곡선을 그 시각 실제 위치로 셀 때 씀니다. */
+  function planetKeyOf(name) {
+    if (name === '달') return 'moon';
+    const keys = Object.keys(A.PLANET_KR || {});
+    for (let i = 0; i < keys.length; i++) if (A.PLANET_KR[keys[i]] === name) return keys[i];
+    return null;
+  }
+
+  function nightAltCurve(raH, decD, dateStr, body) {
+    const lat = state.site.lat, lon = state.site.lon;
+    const ds = dateStr || state.dateStr;
+    /* 「오늘 밤」이 이미 스캔해 둔 밤(일몰·일출·박명)이 있으면 그대로 씁니다 — 틱마다 다시 훑지 않게. */
+    const cached = (ds === state.dateStr && state.last && state.last.night) ? state.last.night : null;
+    const night = cached || A.scanDay(lat, lon, ds);
+    if (night.sunset == null || night.sunrise == null || !(night.sunrise > night.sunset)) return null;
+    const a = night.sunset, b = night.sunrise;
+    const n = 144;                       /* 5분 간격 ≈ 한 밤 144칸 */
+    const samples = [];
+    let maxAlt = -99, maxJd = a;
+    for (let k = 0; k <= n; k++) {
+      const jd = a + (b - a) * k / n;
+      const alt = body ? A.altitudeOf(body, jd, lat, lon)
+        : A.equatorialToHorizontal(raH, decD, lat, lon, jd).alt;
+      samples.push({ jd: jd, alt: alt });
+      if (alt > maxAlt) { maxAlt = alt; maxJd = jd; }
+    }
+    /* 고도 20° 이상이 가장 오래 이어진 구간(도감 상세 막대와 같은 셈) */
+    let runA = null, runB = null, bestA = null, bestB = null;
+    for (let k = 0; k <= n; k++) {
+      const s = samples[k];
+      if (s.alt >= AC_GOOD) {
+        if (runA == null) runA = s.jd;
+        runB = s.jd;
+        if (bestA == null || (runB - runA) > (bestB - bestA)) { bestA = runA; bestB = runB; }
+      } else { runA = null; runB = null; }
+    }
+    const nowJd = A.jdFromDate(new Date());
+    const isTonight = ds === todayKST();
+    return {
+      startJd: a, endJd: b, samples: samples,
+      maxAlt: maxAlt, maxJd: maxJd,
+      goodFrom: bestA, goodTo: bestB,
+      neverUp: maxAlt <= 0,
+      darkFrom: night.astro ? night.astro.dusk : null,
+      darkTo: night.astro ? night.astro.dawn : null,
+      nowJd: (isTonight && nowJd > a && nowJd < b) ? nowJd : null
+    };
+  }
+
+  /** 곡선 위 한 점의 고도(표본 사이는 선형 보간) */
+  function altAt(cv, jd) {
+    const n = cv.samples.length - 1;
+    if (!n) return cv.samples[0].alt;
+    const f = (jd - cv.startJd) / (cv.endJd - cv.startJd) * n;
+    const i = clamp(Math.floor(f), 0, n - 1);
+    const t = clamp(f - i, 0, 1);
+    return cv.samples[i].alt + (cv.samples[i + 1].alt - cv.samples[i].alt) * t;
+  }
+
+  function altCurveSummary(cv) {
+    if (!cv) return { peak: '', line: '' };
+    const peakTxt = '최고 ' + Math.round(Math.max(0, cv.maxAlt)) + '° (' + A.fmtClock(cv.maxJd) + ')';
+    const legend = '짙은 띠 = 완전한 어둠';
+    if (cv.neverUp) {
+      return { peak: '이 밤엔 지평선 아래',
+        line: '가장 높아도 ' + Math.round(cv.maxAlt) + '° (' + A.fmtClock(cv.maxJd) + ') · ' + legend };
+    }
+    if (cv.goodFrom != null) {
+      const mins = Math.round((cv.goodTo - cv.goodFrom) * 1440);
+      const win = A.fmtClock(cv.goodFrom) + '–' + A.fmtClock(cv.goodTo);
+      /* 30분도 안 되는 짧은 구간은 「–」로 적으면 오해하기 쉬워 「잠깐」으로 — 달이 곧 지는 밤 등 */
+      if (mins < 30) return { peak: peakTxt, line: '고도 ' + AC_GOOD + '°를 넘는 때는 ' + win + ' 잠깐뿐 · ' + legend };
+      return { peak: peakTxt, line: '고도 ' + AC_GOOD + '° 이상 ' + win + ' · ' + legend };
+    }
+    return { peak: peakTxt, line: '고도 ' + AC_GOOD + '°에는 못 미칩니다 · ' + legend };
+  }
+
+  function altCurveHtml(place) {
+    return '<div class="alt-curve" data-alt-curve="' + esc(place) + '">' +
+      '<p class="ac-head"><span class="ac-title">🌙 오늘 밤 고도 곡선</span>' +
+      '<span class="ac-peak" data-ac-peak="1"></span></p>' +
+      '<canvas class="ac-cv" data-ac-cv="1" role="img"></canvas>' +
+      '<p class="ac-line" data-ac-line="1"></p></div>';
+  }
+
+  /** 상세 창에 곡선을 붙이고 그립니다 — 글(요약)과 그림이 같은 값에서 나옵니다. */
+  function mountAltCurve(root, cv) {
+    if (!root || !cv) return null;
+    const sum = altCurveSummary(cv);
+    const peakEl = root.querySelector('[data-ac-peak]');
+    const lineEl = root.querySelector('[data-ac-line]');
+    if (peakEl) peakEl.textContent = sum.peak;
+    if (lineEl) lineEl.textContent = sum.line;
+    const canvasEl = root.querySelector('[data-ac-cv]');
+    if (canvasEl) {
+      const label = '오늘 밤 고도 곡선 — ' + (sum.line ? sum.line.replace(' · 짙은 띠 = 완전한 어둠', '') + ' · ' : '') + sum.peak;
+      canvasEl.setAttribute('aria-label', label);
+      canvasEl.setAttribute('role', 'img');
+      paintAltCurve(canvasEl, cv);
+    }
+    lastAltCurve = cv;
+    return cv;
+  }
+
+  /* 곡선 그리기 — 캔버스 2D 만 씁니다(외부 이미지·폰트 요청 0).
+     data-* 에 그린 자리(픽셀)와 값을 남겨, 검증이 「값이 그 자리에 칠해졌는지」를 픽셀로 볼 수 있게 합니다. */
+  function paintAltCurve(canvasEl, cv) {
+    if (!canvasEl || !cv) return;
+    const red = !!(document.body && document.body.classList.contains('red'));
+    const W = Math.max(200, Math.round(canvasEl.clientWidth || 300));
+    const H = Math.max(80, Math.round(canvasEl.clientHeight) || 104);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvasEl.width = Math.round(W * dpr);
+    canvasEl.height = Math.round(H * dpr);
+    const ctx = canvasEl.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const L = 30, R = 10, T = 22, B = 18;
+    const x0 = L, x1 = W - R, yTop = T, yBot = H - B;
+    const yMax = Math.min(90, Math.max(30, Math.ceil((Math.max(0, cv.maxAlt) + 8) / 15) * 15));
+    const span = cv.endJd - cv.startJd;
+    const a = cv.startJd, b = cv.endJd;
+    const X = function (jd) { return x0 + (jd - cv.startJd) / span * (x1 - x0); };
+    const Y = function (alt) {
+      const v = Math.max(-3, Math.min(yMax, alt));
+      return yBot - (v / yMax) * (yBot - yTop);
+    };
+    const C = red
+      ? { grid: 'rgba(255,150,110,.16)', axis: 'rgba(255,205,180,.62)', dark: 'rgba(150,50,25,.28)',
+          area0: 'rgba(255,140,90,.34)', area1: 'rgba(255,140,90,0)', curve: '#ff9d6e',
+          under: 'rgba(255,170,140,.35)', peak: '#ffc197', now: 'rgba(255,220,200,.9)',
+          txt: 'rgba(255,205,185,.9)', thresh: 'rgba(255,150,110,.36)' }
+      : { grid: 'rgba(150,175,220,.14)', axis: 'rgba(176,196,230,.66)', dark: 'rgba(64,92,168,.22)',
+          area0: 'rgba(255,203,120,.34)', area1: 'rgba(255,203,120,0)', curve: '#ffd07a',
+          under: 'rgba(140,155,190,.40)', peak: '#ffe2ad', now: 'rgba(226,240,255,.92)',
+          txt: 'rgba(184,200,230,.9)', thresh: 'rgba(255,203,120,.36)' };
+
+    /* ① 완전한 어둠 띠 — 그 밤 가장 어두운 시간 */
+    if (cv.darkFrom != null && cv.darkTo != null && cv.darkTo > cv.darkFrom) {
+      const dx0 = Math.max(x0, X(cv.darkFrom)), dx1 = Math.min(x1, X(cv.darkTo));
+      if (dx1 > dx0) { ctx.fillStyle = C.dark; ctx.fillRect(dx0, yTop, dx1 - dx0, yBot - yTop); }
+    }
+    /* ② 눈금 — 지평선 0°(실선) · 고도 20°(점선) */
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = C.grid;
+    ctx.beginPath(); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.stroke();
+    ctx.save();
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = C.thresh;
+    ctx.beginPath(); ctx.moveTo(x0, Y(AC_GOOD)); ctx.lineTo(x1, Y(AC_GOOD)); ctx.stroke();
+    ctx.restore();
+    ctx.font = '9px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = C.axis;
+    ctx.fillText('0°', x0 - 4, Y(0));
+    if (Y(AC_GOOD) > yTop + 6) ctx.fillText(AC_GOOD + '°', x0 - 4, Y(AC_GOOD));
+    /* ③ 지평선 위 넓이 */
+    ctx.beginPath();
+    ctx.moveTo(x0, Y(0));
+    for (let k = 0; k < cv.samples.length; k++) ctx.lineTo(X(cv.samples[k].jd), Y(Math.max(0, cv.samples[k].alt)));
+    ctx.lineTo(x1, Y(0));
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, yTop, 0, Y(0));
+    grad.addColorStop(0, C.area0); grad.addColorStop(1, C.area1);
+    ctx.fillStyle = grad; ctx.fill();
+    /* ④ 곡선 — 지평선 위는 금색, 아래는 옅은 회색 */
+    ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    for (let k = 1; k < cv.samples.length; k++) {
+      const p0 = cv.samples[k - 1], p1 = cv.samples[k];
+      ctx.strokeStyle = (p0.alt >= 0 && p1.alt >= 0) ? C.curve : C.under;
+      ctx.beginPath();
+      ctx.moveTo(X(p0.jd), Y(p0.alt));
+      ctx.lineTo(X(p1.jd), Y(p1.alt));
+      ctx.stroke();
+    }
+    /* ⑤ 가장 높은 때 — 금색 점 + 시각·고도 */
+    const px = X(cv.maxJd), py = Y(cv.maxAlt);
+    ctx.fillStyle = C.peak;
+    ctx.beginPath(); ctx.arc(px, py, 3, 0, 6.2832); ctx.fill();
+    ctx.font = '600 10px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = C.txt;
+    const peakLabel = A.fmtClock(cv.maxJd) + ' · ' + Math.round(cv.maxAlt) + '°';
+    const lx = clamp(px, x0 + 30, x1 - 30);
+    ctx.fillText(peakLabel, lx, Math.max(11, py - 8));
+    /* ⑥ 지금 — 세로 점선 + 곡선 위 점 */
+    if (cv.nowJd != null) {
+      const nx = X(cv.nowJd), na = altAt(cv, cv.nowJd);
+      ctx.save(); ctx.setLineDash([2, 2]); ctx.strokeStyle = C.now; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(nx, yTop); ctx.lineTo(nx, yBot); ctx.stroke(); ctx.restore();
+      ctx.fillStyle = C.now;
+      ctx.beginPath(); ctx.arc(nx, Y(na), 2.4, 0, 6.2832); ctx.fill();
+      ctx.font = '9px system-ui, -apple-system, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText('지금', nx, yBot + 12);
+    }
+    /* ⑦ 두 시간마다 시각 (겹치면 건너뜀) */
+    const hm = A.fmtClock(a).split(':');
+    const aH = Number(hm[0]) + Number(hm[1]) / 60;
+    let lastX = -99;
+    ctx.fillStyle = C.axis; ctx.textAlign = 'center';
+    for (let t = Math.ceil(aH / 2) * 2; ; t += 2) {
+      let d = t - aH; if (d < 0) d += 24;
+      const jd = a + d / 24;
+      if (jd >= b - 1e-6) break;
+      const x = X(jd);
+      if (x - lastX < 22) continue;
+      if (cv.nowJd != null && Math.abs(x - X(cv.nowJd)) < 14) continue;
+      ctx.fillText((t % 24 < 10 ? '0' : '') + (t % 24), x, yBot + 12);
+      lastX = x;
+    }
+
+    canvasEl.setAttribute('data-peak-alt', String(Math.round(cv.maxAlt)));
+    canvasEl.setAttribute('data-peak-time', A.fmtClock(cv.maxJd));
+    canvasEl.setAttribute('data-peak-x', String(Math.round(px)));
+    canvasEl.setAttribute('data-peak-y', String(Math.round(py)));
+    canvasEl.setAttribute('data-horizon-y', String(Math.round(Y(0))));
+    canvasEl.setAttribute('data-thresh-y', String(Math.round(Y(AC_GOOD))));
+    canvasEl.setAttribute('data-good-from', cv.goodFrom == null ? '' : A.fmtClock(cv.goodFrom));
+    canvasEl.setAttribute('data-good-to', cv.goodTo == null ? '' : A.fmtClock(cv.goodTo));
+    canvasEl.setAttribute('data-never-up', cv.neverUp ? '1' : '0');
+    canvasEl.setAttribute('data-dark-from', cv.darkFrom == null ? '' : A.fmtClock(cv.darkFrom));
+    canvasEl.setAttribute('data-dark-to', cv.darkTo == null ? '' : A.fmtClock(cv.darkTo));
+    canvasEl.setAttribute('data-now-x', cv.nowJd == null ? '' : String(Math.round(X(cv.nowJd))));
+    canvasEl.setAttribute('data-now-alt', cv.nowJd == null ? '' : String(Math.round(altAt(cv, cv.nowJd))));
+    canvasEl.setAttribute('data-start', A.fmtClock(cv.startJd));
+    canvasEl.setAttribute('data-end', A.fmtClock(cv.endJd));
+    canvasEl.setAttribute('data-w', String(W));
+  }
+
   let inspectorRef = null, inspectorTs = 0;
 
   function showInspector(kind, key) {
@@ -22604,21 +22927,34 @@ window.SkyHist = (function () {
     if (!info) return;
     inspectorRef = { kind: kind, key: key };
     inspectorTs = Date.now();
-    const altTxt = info.alt > 0 ? nf(info.alt, 0) + '°' : '지평선 아래 (' + nf(info.alt, 0) + '°)';
+    const altTxt = info.alt > 0 ? nf(info.alt, 0) + '°' : '지평선 아래 ' + Math.abs(Math.round(info.alt)) + '°';
     const cells = (info.cells || [
       ['지금 고도', altTxt],
       ['지금 방위', nf(info.az, 0) + '° ' + dirName(info.az)],
       ['겉보기 등급', info.mag == null ? '—' : (info.mag > 0 ? '+' : '') + nf(info.mag, 1)],
-      ['출 / 남중 / 몰', A.fmtClock(info.ni.riseJd) + ' / ' + A.fmtClock(info.ni.maxJd) + ' / ' + A.fmtClock(info.ni.setJd)],
-      ['오늘 밤 최고', info.ni.neverUp ? '지평선 위로 안 오름' : nf(info.ni.maxAlt, 0) + '° (' + A.fmtClock(info.ni.maxJd) + ')']
-    ]).concat(kind === 'con' ? [['지금 하늘', altTxt + ' · ' + dirName(info.az) + ' ' + nf(info.az, 0) + '°']] : []);
+      /* v3.148 — 「출 / 남중 / 몰」 한 칸에 세 시각을 넣으면 좀은 폰에서 잘립니다.
+         세 칸으로 나누고, 처음 오는 사람이 읽을 수 있게 「떠오름 · 남중 · 지는 때」로 적습니다. */
+      ['떠오름', A.fmtClock(info.ni.riseJd)],
+      ['남중', A.fmtClock(info.ni.maxJd)],
+      ['지는 때', A.fmtClock(info.ni.setJd)],
+      ['오늘 밤 최고', info.ni.neverUp ? '지평선 위로 안 오름' : nf(info.ni.maxAlt, 0) + '°']
+    ]).concat(kind === 'con' ? [
+      ['지금 고도', altTxt],
+      ['지금 방위', nf(info.az, 0) + '° ' + dirName(info.az)]
+    ] : []);
+    /* v3.148 — 🌙 오늘 밤 고도 곡선(그 밤 그 천체의 고도) — 달·행성은 그 시각 실제 위치로
+       (태양은 밤에 늘 지평선 아래라 그리지 않습니다). */
+    const curve = kind === 'sun' ? null
+      : nightAltCurve(info.raH, info.decD, state.dateStr,
+        kind === 'moon' ? 'moon' : (kind === 'planet' ? key : null));
     box.innerHTML =
       '<div class="si-head"><div><div class="si-name">' + esc(info.name) + '</div>' +
       '<div class="si-sub">' + esc(info.sub) + '</div></div>' +
       '<button class="si-close" type="button" data-si-close="1" aria-label="닫기">×</button></div>' +
       '<div class="si-grid">' + cells.map(function (x) {
-        return '<div class="si-cell"><span>' + esc(x[0]) + '</span><strong>' + esc(x[1]) + '</strong></div>';
+        return '<div class="si-cell"><span>' + esc(x[0]) + '</span><strong title="' + esc(x[1]) + '">' + esc(x[1]) + '</strong></div>';
       }).join('') + '</div>' +
+      (curve ? altCurveHtml('inspector') : '') +
       (info.note ? '<p class="si-note">' + esc(info.note) + '</p>' : '') +
       '<div class="si-actions">' +
       '<button class="aim-btn" type="button" data-si-aim="1" title="이 천체가 있는 방향으로 라이브 하늘을 돌려 화살표로 안내합니다">🎯 라이브뷰에서 찾기</button>' +
@@ -22633,6 +22969,7 @@ window.SkyHist = (function () {
       (info.wideId ? '<button class="mini-btn" type="button" data-si-wide="' + esc(info.wideId) + '">도감 상세 보기</button>' : '') +
       (info.conAbbr ? '<button class="mini-btn" type="button" data-si-con="' + esc(info.conAbbr) + '">📷 사진 · 상세</button>' : '') +
       '<button class="mini-btn" type="button" data-si-close="1">닫기</button></div>';
+    if (curve) mountAltCurve(box.querySelector('[data-alt-curve]'), curve);
     if (window.SkyHist) SkyHist.open('skyInspector', closeInspector);
   }
 
@@ -27087,7 +27424,12 @@ window.SkyHist = (function () {
      어둠·달·시간별 지수를 한 줄로)와 **달 위상 그림** ② 카드 부제에 고른 관측지의 성격
      (관측 명소·도시 기준·내 관측지)과 밤의 띠를 적고, 값 줄은 세 줄로 정돈
      ③ 그림이 말하지 않아도 읽히도록 띠 안에 눈금·범례·「가장 좋은 때」 금색 줄·고른 시각 표시. */
-  const APP_PATCH = '57';
+  /* v3.148 — 22시 야간 대규모 업데이트: ① 🌙 천체 상세 창(전천 지도 인스펙터·라이브 하늘 카드)에
+     **「오늘 밤 고도 곡선」** — 그 밤(일몰 → 일출) 그 천체의 고도를 5분 간격 145점으로 한 장에
+     (완전한 어둠 띠 · 고도 20° 선 · 가장 높은 때 · 지금). 달·행성은 그 시각 실제 위치로 셉니다.
+     ② 인스펙터 값 칸을 한 줄로(넘침·줄바꿈 뒤틀림 정리) · 「지금 하늘」 셀을 고도·방위 두 칸으로 ·
+     별자리 값의 괄호·중복 표기(IAU 88별자리·방위 도수)를 덜어 냄. */
+  const APP_PATCH = '58';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -33373,6 +33715,10 @@ window.SkyHist = (function () {
     },
     /* 검증용 — 수동 시선 값을 바꾼 뒤 화면·HUD 를 한 번 다시 그립니다. */
     redrawLive: function () { liveDirty = true; kickLive(); },
+    altCurve: function (raH, decD, dateStr, body) {
+      return nightAltCurve(raH, decD, dateStr, body);
+    },
+    altCurveLast: function () { return lastAltCurve; },
     version: D.meta.version,
     release: APP_RELEASE,
     /* v3.122 — 통합 도감 상태(검증용). 목록을 한 번 만들고 그 수를 돌려줍니다. */
@@ -52884,10 +53230,24 @@ window.LabSims = (function () {
 <script>
 /* ===== data-notices.js ===== */
 /* data-notices.js — README.md 에서 자동 생성(tools/make_notices.py).
-   「공지사항 · 업데이트 기록」 화면이 읽습니다. 생성 2026-12-12 · 119개 */
+   「공지사항 · 업데이트 기록」 화면이 읽습니다. 생성 2026-12-12 · 120개 */
 window.PARALLAX_NOTICES = {
  "generated": "2026-12-12",
  "items": [
+  {
+   "date": "2026-12-12",
+   "v": "3.148",
+   "n": "43.8",
+   "title": "🌙 천체 상세 창 「오늘 밤 고도 곡선」 · 🌈 컬러 사진을 한 장에서 다섯 장으로 · 망원경자리 「텔레스코피움」",
+   "points": [
+    "🌙 「오늘 밤 고도 곡선」 · 천체마다 그 밤의 고도를 한 장으로",
+    "🌈 컬러 사진 · 한 장에서 다섯 장으로",
+    "✍️ 망원경자리 「텔레스코픔」 → 「텔레스코피움」",
+    "✍️ 값 칸·문구 다듬기"
+   ],
+   "head": "2026-12-12 22시 야간 대규모 업데이트 (43.8) — 🌙 천체 상세 창 「오늘 밤 고도 곡선」 · 🌈 컬러 사진을 한 장에서 다섯 장으로 · 망원경자리 「텔레스코피움」 · 「v3.148」",
+   "i": 0
+  },
   {
    "date": "2026-12-12",
    "v": "3.147",
@@ -52899,7 +53259,7 @@ window.PARALLAX_NOTICES = {
     "✍️ 카드 다듬기"
    ],
    "head": "2026-12-12 21시 야간 대규모 업데이트 (43.7) — 🖼 오늘 밤 카드에 밤의 띠·달 위상 그림 · 관측지 성격을 카드에 · 「v3.147」",
-   "i": 0
+   "i": 1
   },
   {
    "date": "2026-12-12",
@@ -52912,7 +53272,7 @@ window.PARALLAX_NOTICES = {
     "판·검증·배포"
    ],
    "head": "2026-12-12 19시 긴급 수정 (43.6) — ✨ 별자리 그림을 한 장 통째로 (조각남·이음매·미끄러짐) · 「v3.146」",
-   "i": 1
+   "i": 2
   },
   {
    "date": "2026-12-12",
@@ -52925,7 +53285,7 @@ window.PARALLAX_NOTICES = {
     "✍️ 요약 카드 발치 정돈"
    ],
    "head": "2026-12-12 18시 야간 대규모 업데이트 (43.5) — 🖼 오늘 밤 카드(그림 저장·공유) · ✨ 별자리 그림 대각선 이음매 제거·고정 격자·부드러운 페이드 · 「v3.145」",
-   "i": 2
+   "i": 3
   },
   {
    "date": "2026-12-12",
@@ -52938,7 +53298,7 @@ window.PARALLAX_NOTICES = {
     "✍️ 지도 카드·머리말 다듬기 · 숫자 정렬·문구 줄이기"
    ],
    "head": "2026-12-12 17시 야간 대규모 업데이트 (43.4) — 🍪 떠다니는 쿠키 겹침 해소 · 🗺️ 「오늘 밤/내일 밤」·가장 맑은 곳 · 문구·디자인 다듬기 · 「v3.144」",
-   "i": 3
+   "i": 4
   },
   {
    "date": "2026-12-12",
@@ -52952,7 +53312,7 @@ window.PARALLAX_NOTICES = {
     "☰ 더보기 · 🌏 별자리 문화 스위치"
    ],
    "head": "2026-12-12 13시 관리자 요청 내 건 (43.3) — 🗺️ 전국 지역별 관측 지수 지도 · 라이브 상단 이름표 겹침 · ✨ 별자리 그림 비율과 페이드 · 「v3.143」",
-   "i": 4
+   "i": 5
   },
   {
    "date": "2026-12-12",
@@ -52966,7 +53326,7 @@ window.PARALLAX_NOTICES = {
     "🌏 라이브 뷰(#live)·전천 지도(#skymap)에서도 동양 별자리"
    ],
    "head": "2026-12-12 13시 관리자 요청 세 건 (43.2) — 📜 별자리 유래 100% · 🌌 실사처럼 넓고 부드러운 은하수 · 🌏 라이브 뷰·전천 지도도 동양 별자리 · 「v3.142」",
-   "i": 5
+   "i": 6
   },
   {
    "date": "2026-12-12",
@@ -52978,7 +53338,7 @@ window.PARALLAX_NOTICES = {
     "✉️ 이메일은 늘 다음 줄에 굵게"
    ],
    "head": "2026-12-12 12시 낮 점검 (43.1) — 🔐 비밀번호 재설정 화면: 같은 비밀번호는 그렇게 안내하고, 이메일은 다음 줄에 · 「v3.141」",
-   "i": 6
+   "i": 7
   },
   {
    "date": "2026-12-12",
@@ -52992,7 +53352,7 @@ window.PARALLAX_NOTICES = {
     "🔢 절대등급·크기 빈칸 수정"
    ],
    "head": "2026-12-12 05시 야간 대규모 업데이트 (43.0) — 🌏 도감 「별자리」 탭에 서양(IAU) ↔ 동양(천상열차) 토글 · 상세 창 「별자리의 유래」도 함께 전환 · 절대등급·크기 빈칸 수정 · 「v3.140」",
-   "i": 7
+   "i": 8
   },
   {
    "date": "2026-12-12",
@@ -53005,7 +53365,7 @@ window.PARALLAX_NOTICES = {
     "📋 복사하는 플랜에 「가장 좋은 시간」"
    ],
    "head": "2026-12-12 02시 야간 대규모 업데이트 (42.9) — 🎯 「시각별 관측 지수」를 누르면 그 시각으로 · 새벽 시각은 그 밤의 다음 날 새벽 · 복사 플랜에 「가장 좋은 시간」 · 「v3.139」",
-   "i": 8
+   "i": 9
   },
   {
    "date": "2026-12-12",
@@ -53018,7 +53378,7 @@ window.PARALLAX_NOTICES = {
     "🎯 추천 한 줄도 지수로 · 「가장 좋은 관측 시간」"
    ],
    "head": "2026-12-12 00시 야간 대규모 업데이트 (42.8) — ⏰ 「오늘 밤 몇 시에 나갈까」에 차트가 답한다 · 시간별 구름 아래 시각별 관측 지수 · 달까지 시각 단위로 · 「v3.138」",
-   "i": 9
+   "i": 10
   },
   {
    "date": "2026-12-11",
@@ -53031,7 +53391,7 @@ window.PARALLAX_NOTICES = {
     "🧾 제보 수정 · 「오늘 밤」의 구름·강수·지수 수치를 한 값으로"
    ],
    "head": "2026-12-11 21시 야간 대규모 업데이트 (42.7) — 🌙 「관측 지수」를 앱 전체에 잇는다 · D-Day 카드와 관측 명소 34곳이 그 밤 점수를 말하고 · 「v3.137」",
-   "i": 10
+   "i": 11
   },
   {
    "date": "2026-12-11",
@@ -53043,7 +53403,7 @@ window.PARALLAX_NOTICES = {
     "📷 관측 로그에 사진"
    ],
    "head": "2026-12-11 19시 관리자 요청 세 건 (42.6) — 🎚️ 시상·투명도에 1~5 눈금을 세우고 · 📷 관측 로그에 사진을 붙이고 · 「v3.136」",
-   "i": 11
+   "i": 12
   },
   {
    "date": "2026-12-11",
@@ -53055,7 +53415,7 @@ window.PARALLAX_NOTICES = {
     "🌡️ 오늘 밤 카드에도 달력과 같은 네 단계 칩"
    ],
    "head": "2026-12-11 17시 야간 대규모 업데이트 (42.5) — 🌘 관측 지수가 「달이 밤 중 떠 있던 시간」을 세도록 · 달빛 반만, 어두운 만큼만 · 오늘 밤 카드에도 달력과 같은 네 단계 칩 · 「v3.135」",
-   "i": 12
+   "i": 13
   },
   {
    "date": "2026-12-11",
@@ -53067,7 +53427,7 @@ window.PARALLAX_NOTICES = {
     "🌇 라이브뷰·전천 지도 · 낮에도 밤하늘 팔레트 그대로"
    ],
    "head": "2026-12-11 저녁 관리자 요청 두 건 (42.4) — 🌈 v3.134 밤하늘 달력은 「어두운 밤」 대신 그 밤의 관측 지수를 네 단계 색으로 · 라이브뷰·전천 지도는 낮도 밤하늘 그대로 · 「v3.134」",
-   "i": 13
+   "i": 14
   },
   {
    "date": "2026-12-11",
@@ -53080,7 +53440,7 @@ window.PARALLAX_NOTICES = {
     "전천 지도 낮 원판 · 희뿌연 하늘색 → 짙은 청색"
    ],
    "head": "2026-12-11 16시 현장 제보 (42.3) — 🌇 v3.133 낮 라이브뷰 하늘·지평선 아래를 한 단계 어둡고 투명하게 · 전천 지도 낮 원판을 짙은 청색으로 · 「v3.133」",
-   "i": 14
+   "i": 15
   },
   {
    "date": "2026-12-11",
@@ -53092,7 +53452,7 @@ window.PARALLAX_NOTICES = {
     "어두운 밤의 기준을 \"달빛이 없는 밤\"으로"
    ],
    "head": "2026-12-11 낮 12시 점검 (42.2) — 🌗 v3.132 밤하늘 달력은 「달이 진 밤」을 달이 뜬 밤으로 보여 주고 있었습니다 · 12/14 유성우 밤도 어두운 밤으로 · 「v3.132」",
-   "i": 15
+   "i": 16
   },
   {
    "date": "2026-12-11",
@@ -53104,7 +53464,7 @@ window.PARALLAX_NOTICES = {
     "폰에서 ☰ 더보기 기능 찾기 · 키보드가 결과를 가리지 않게"
    ],
    "head": "2026-12-11 03시 야간 대규모 업데이트 (42.1) — 🌙 v3.131 밤하늘 달력(한 달 달 밝기·일정·날짜를 눌러 그 밤으로) · 폰 기능 찾기의 키보드 대응 · 퀴즈·달력 문구 · 「v3.131」",
-   "i": 16
+   "i": 17
   },
   {
    "date": "2026-12-11",
@@ -53118,7 +53478,7 @@ window.PARALLAX_NOTICES = {
     "디자인 다듬기 · 공지사항 카드 · 버튼"
    ],
    "head": "2026-12-11 02시 야간 대규모 업데이트 (42.0) — 🔎 v3.130 기능 찾기(☰ 더보기 맨 위) · 공지사항 요점의 내부 제보 번호 정리 · 조작 사전 문구 2건 · 「v3.130」",
-   "i": 17
+   "i": 18
   },
   {
    "date": "2026-12-11",
@@ -53131,7 +53491,7 @@ window.PARALLAX_NOTICES = {
     "넓은 화면의 라이브 하늘 · 빈 검은 판"
    ],
    "head": "2026-12-11 00시 야간 대규모 업데이트 (41.9) — 📢 v3.129 공지사항 · 업데이트 기록 창(100회 전부 버전별) · 라이브 하늘 「지금 볼 수 있는 것」 원터치 · 넓은 화면의 빈 검은 도크 판 · 「v3.129」",
-   "i": 18
+   "i": 19
   },
   {
    "date": "2026-12-10",
@@ -53145,7 +53505,7 @@ window.PARALLAX_NOTICES = {
     "「일몰부터」 = 실제 일몰"
    ],
    "head": "2026-12-10 22시 야간 대규모 업데이트 (41.8) — 🔭 v3.128 관측 명소 「오늘 밤 구름」·「오늘 밤 맑은 순」 · 전천 지도 시간 다이얼 24시간(한 바퀴 넘겨 계속·날짜 표시) · 재생이 일출·다음 날까지 · Bortle 표 접기 · 「v3.128」",
-   "i": 19
+   "i": 20
   },
   {
    "date": "2026-12-10",
@@ -53158,7 +53518,7 @@ window.PARALLAX_NOTICES = {
     "우주 뉴스 상세 · 바로 번역/원문 + 「같은 곳의 다른 소식」"
    ],
    "head": "2026-12-10 20시 야간 대규모 업데이트 (41.7) — 🌙 v3.127 떠다니는 쿠키가 화면 제목을 가리던 것 · 실험실 「별 점상 노출」 노출 미리보기(별이 늘어나는 그림) · 뉴스 상세 번역·같은 곳의 다른 소식 · 「v3.127」",
-   "i": 20
+   "i": 21
   },
   {
    "date": "2026-12-10",
@@ -53172,7 +53532,7 @@ window.PARALLAX_NOTICES = {
     "라이브 상단 HUD 칩 뒤로 별자리·별 이름표가 깔리던 것"
    ],
    "head": "2026-12-10 19시 야간 대규모 업데이트 (41.6) — 🚀 v3.126 지도 재생 중 시간 칩이 속도 다이얼과 겹치던 것 · 도감 「관측 쉬운 순」 장비 배지 · 데스크톱 레일 「준비 · 기록」 · HUD 칩 뒤 이름표 · 「v3.126」",
-   "i": 21
+   "i": 22
   },
   {
    "date": "2026-12-10",
@@ -53186,7 +53546,7 @@ window.PARALLAX_NOTICES = {
     "사진이 없을 때 사진 갤러리 좌상단에 「0/0」 배지가 남던 것"
    ],
    "head": "2026-12-10 오후 5시 전체 점검 (41.5) — 🔧 v3.125 서비스 전체를 뜯어 고침: 「시야 중앙」 카드 아래로 이름표가 깔리던 것 · 로그인 창 제목 · 조사 오류 · 「0/0」 배지 · 꼬리표 중복 · 더보기 「준비·기록」 · 「v3.125」",
-   "i": 22
+   "i": 23
   },
   {
    "date": "2026-12-10",
@@ -53200,7 +53560,7 @@ window.PARALLAX_NOTICES = {
     "도감 서브탭이 3+1 로 놓이던 것 → 2×2 격자"
    ],
    "head": "2026-12-10 저녁 (41.4) — 🌇 v3.124 낮 라이브뷰: 지평선 아래가 밤하늘처럼 새까맣던 것 · 이름표 뒤 검은 네모 판 · 도감 서브탭 2×2 · 「v3.124」",
-   "i": 23
+   "i": 24
   },
   {
    "date": "2026-12-10",
@@ -53214,7 +53574,7 @@ window.PARALLAX_NOTICES = {
     "폰을 가로로 돌리면 한 쪽 장수가 24 ↔ 60 으로 바뀌는데 목록이 그대로이던 것"
    ],
    "head": "2026-12-10 낮 12시 점검 (41.3) — 🌗 v3.123 계절 칩이 하늘의 3분의 1을 빠뜨리던 것 · 확장 도감 2만 6백 종의 적경 · 쪽 넘김 다듬기 · 「v3.123」",
-   "i": 24
+   "i": 25
   },
   {
    "date": "2026-12-10",
@@ -53227,7 +53587,7 @@ window.PARALLAX_NOTICES = {
     "확장 색인에 적경(ra) 한 칸 추가 · 「지금 높은 순」·계절·지평선 위"
    ],
    "head": "2026-12-10 업데이트 (41.2) — 🌌 v3.122 「일반도감 · 전체도감」 통합: 검색창 하나로 13만 5천여 종 · 「v3.122」",
-   "i": 25
+   "i": 26
   },
   {
    "date": "2026-12-10",
@@ -53241,7 +53601,7 @@ window.PARALLAX_NOTICES = {
     "별자리 자체 검색 + 88종 별칭"
    ],
    "head": "2026-12-10 업데이트 (41.1) — ✨ v3.121 종합 업그레이드: 별자리 그림 85종 · HYG 11만 6천 도감 · 100문항 Q&A · 실험실 3종 수정 · 탭 스와이프 · 「v3.121」",
-   "i": 26
+   "i": 27
   },
   {
    "date": "2026-12-09",
@@ -53255,7 +53615,7 @@ window.PARALLAX_NOTICES = {
     "추천 배지 · 구름이 많으면 「고도 좋음 · 흐림」"
    ],
    "head": "2026-12-09 업데이트 (41.0) — 📱 v3.120 홈 화면 앱 상단 여백·상태바 정리 · 「중앙까지 N°」 · 구름·비를 반영한 추천 배지 · 「v3.120」",
-   "i": 27
+   "i": 28
   },
   {
    "date": "2026-12-09",
@@ -53269,7 +53629,7 @@ window.PARALLAX_NOTICES = {
     "관측 명소 34곳 URL 전수 점검 (tools/check_sites_urls_1201.py)"
    ],
    "head": "2026-12-09 업데이트 (40.9) — 🌙 v3.119 「밤 사이 보이는 시간」 띠 · 추천 배지 줄바꿈 · 화면 전환 슬라이드 · 「v3.119」",
-   "i": 28
+   "i": 29
   },
   {
    "date": "2026-12-09",
@@ -53283,7 +53643,7 @@ window.PARALLAX_NOTICES = {
     "검사 표본(probe-*)이 통계를 흐리지 않게 · 기록·표시·정리 3단"
    ],
    "head": "2026-12-09 업데이트 (40.8) — 🧹 v3.118 대청소 + 업그레이드: DR4 우선 조회 한 길로 · 캐시 이름 PARALLAX · 검사 표본 걸러 보기 · 설명서·툴팁·이름표 다듬기 · 「v3.118」",
-   "i": 29
+   "i": 30
   },
   {
    "date": "2026-12-09",
@@ -53295,7 +53655,7 @@ window.PARALLAX_NOTICES = {
     "비밀번호 찾기 → 재설정 메일 → 새 비밀번호 설정"
    ],
    "head": "2026-12-09 업데이트 (40.7) — 🔑 로그인·회원가입·개발자 로그인 창의 비밀번호 「보기/숨기기」 눈 버튼 · 「비밀번호 찾기」 재설정 메일 → 새 비밀번호 설정 · 「v3.117」",
-   "i": 30
+   "i": 31
   },
   {
    "date": "2026-12-09",
@@ -53308,7 +53668,7 @@ window.PARALLAX_NOTICES = {
     "검사 도구 정합성 (사이트 결함 아님)"
    ],
    "head": "2026-12-09 업데이트 (40.6) — 📈 개발자 창 「일별 접속」 그래프의 날짜가 하루 밀리던 것 · 요일별 집계도 하루 전 요일에 잡히던 것 · 「v3.116」",
-   "i": 31
+   "i": 32
   },
   {
    "date": "2026-12-09",
@@ -53322,7 +53682,7 @@ window.PARALLAX_NOTICES = {
     "로그인·가입 회원 명단"
    ],
    "head": "2026-12-09 업데이트 (40.5) — 🛡️ 개발자 전용 창(승인 · 접속 통계 · 회원 명단 · 상태·디버그) · 「v3.115」",
-   "i": 32
+   "i": 33
   },
   {
    "date": "2026-12-09",
@@ -53336,7 +53696,7 @@ window.PARALLAX_NOTICES = {
     "검사 도구 정합성 (사이트 결함 아님 · 3건)"
    ],
    "head": "2026-12-09 업데이트 (40.4) — 🏷 이름표가 맞닿아 한 낱말로 읽히던 라이브 하늘 · 「곧 뜸」→「뜨기 전」 · 더보기 메뉴 아이콘 중복 · 「v3.114」",
-   "i": 33
+   "i": 34
   },
   {
    "date": "2026-12-09",
@@ -53348,7 +53708,7 @@ window.PARALLAX_NOTICES = {
     "같은 오늘 밤 화면에서 금성 등급이 −4.6과 −4.2로 달랐습니다"
    ],
    "head": "2026-12-09 업데이트 (40.3) — 🎯 지평선 아래 대상 찾기 안내 · 같은 화면에서 금성 등급이 -4.6과 -4.2로 갈리던 것 · 「v3.113」",
-   "i": 34
+   "i": 35
   },
   {
    "date": "2026-12-09",
@@ -53361,7 +53721,7 @@ window.PARALLAX_NOTICES = {
     "360~375px 폰에서 시각 입력칸의 「AM」 이 잘렸습니다"
    ],
    "head": "2026-12-09 업데이트 (40.2) — 🖥️ 폰에서 「데스크톱판」을 눌러도 아무 일이 없던 것 · 도감 상세 창 「🎯 라이브뷰에서 찾기」 · 시각칸 「AM」 잘림 · 「v3.112」",
-   "i": 35
+   "i": 36
   },
   {
    "date": "2026-12-08",
@@ -53372,7 +53732,7 @@ window.PARALLAX_NOTICES = {
     "왜 그랬나 · 아이패드는 폰판(mobile.html)으로 갑니다"
    ],
    "head": "2026-12-08 업데이트 (40.1) — 📱 태블릿에서 반쪽만 쓰이던 화면 — 560px 한 열을 900px 두 단으로 · 「정렬」이 세로로 쪼개지던 것 · 「v3.111」",
-   "i": 36
+   "i": 37
   },
   {
    "date": "2026-12-08",
@@ -53386,7 +53746,7 @@ window.PARALLAX_NOTICES = {
     "검색 · 대표 52종과 전체 도감을 한 목록으로"
    ],
    "head": "2026-12-08 업데이트 (40.0) — 🔭 도감 메시에 110종·유명 천체 전수 보강 · 검색 하나로 · 라이브뷰 천체 찾기 · 「v3.110」",
-   "i": 37
+   "i": 38
   },
   {
    "date": "2026-12-08",
@@ -53398,7 +53758,7 @@ window.PARALLAX_NOTICES = {
     "도구 고침"
    ],
    "head": "2026-12-08 업데이트 (39.20) — 🌙 신월 무렵 「오늘 밤」 카드의 「달 출/몰」이 다음 날 낮 시각이었습니다 · 「v3.109」",
-   "i": 38
+   "i": 39
   },
   {
    "date": "2026-12-07",
@@ -53410,7 +53770,7 @@ window.PARALLAX_NOTICES = {
     "도구 고침"
    ],
    "head": "2026-12-07 업데이트 (39.19) — 🔗 주소를 「https://parallax-kr.vercel.app」 로 — 공유 카드·QR·og:url",
-   "i": 39
+   "i": 40
   },
   {
    "date": "2026-12-07",
@@ -53423,7 +53783,7 @@ window.PARALLAX_NOTICES = {
     "바꾼 파일 (표시 문구)"
    ],
    "head": "2026-12-07 업데이트 (39.18) — 🔭 「별너울」 → 「패럴랙스 / PARALLAX」 이름과 주소 · 「v3.108」",
-   "i": 40
+   "i": 41
   },
   {
    "date": "2026-12-07",
@@ -53435,7 +53795,7 @@ window.PARALLAX_NOTICES = {
     "같은 판에 고친 문구 · 라이브 타임랩스 눈금 양 끝"
    ],
    "head": "2026-12-07 업데이트 (39.17) — 🌌 「Gaia ID」 조회가 14등보다 밝은 별을 모두 \"없다\"고 답하던 것 · 「v3.107」",
-   "i": 41
+   "i": 42
   },
   {
    "date": "2026-12-06",
@@ -53446,7 +53806,7 @@ window.PARALLAX_NOTICES = {
     "원인·고침"
    ],
    "head": "2026-12-06 업데이트 (39.16) — ☁️ AI 문맥에 「구름·비」 줄 추가 · 「v3.106」",
-   "i": 42
+   "i": 43
   },
   {
    "date": "2026-12-06",
@@ -53457,7 +53817,7 @@ window.PARALLAX_NOTICES = {
     "증상과 원인"
    ],
    "head": "2026-12-06 업데이트 (39.15) — 🧭 AI 서랍 「지금 상태」 관측지수가 멈춰 있던 것 · 「v3.105」",
-   "i": 43
+   "i": 44
   },
   {
    "date": "2026-12-06",
@@ -53469,7 +53829,7 @@ window.PARALLAX_NOTICES = {
     "AI 도우미가 문맥의 수치를 다른 숫자로 옮겨 적던 것"
    ],
    "head": "2026-12-06 업데이트 (39.14) — 🗄️ DR3 폴백 응답이 하루 굳던 것 · 🤖 AI 수치 인용 규칙 · 「v3.104」",
-   "i": 44
+   "i": 45
   },
   {
    "date": "2026-12-05",
@@ -53482,7 +53842,7 @@ window.PARALLAX_NOTICES = {
     "검사 도구 · 흐름 감사(도감 검색)가 정상 동작을 실패로 찍던 것"
    ],
    "head": "2026-12-05 업데이트 (39.13) — 📘 설명서 「📍 내 위치」 · 🤖 AI 도우미가 지평선 아래 행성도 알게 · 「v3.103」",
-   "i": 45
+   "i": 46
   },
   {
    "date": "2026-12-04",
@@ -53496,7 +53856,7 @@ window.PARALLAX_NOTICES = {
     "함께 확인한 것 · 클라이언트 직접 TAP 경로는 지금도 죽어 있습니다 (고치지 않음)"
    ],
    "head": "2026-12-04 업데이트 (39.11) — 🔤 딥스카이 패널 문구를 실제 동작(DR4)에 맞춤 · 수정판 표기 자동 동기화 · 「v3.101」",
-   "i": 46
+   "i": 47
   },
   {
    "date": "2026-12-03",
@@ -53510,7 +53870,7 @@ window.PARALLAX_NOTICES = {
     "실서버 검증 (2026-12-03 23:5x KST · 커밋 6577627)"
    ],
    "head": "2026-12-03 업데이트 (39.10) — 📍 위치 한 번 허용하면 계속 · 「내 위치 · 자동」 · 「v3.100」",
-   "i": 47
+   "i": 48
   },
   {
    "date": "2026-12-03",
@@ -53524,7 +53884,7 @@ window.PARALLAX_NOTICES = {
     "화면·버전"
    ],
    "head": "2026-12-03 업데이트 (39.9) — 🌌 12~15등 전천 타일을 Gaia DR4 로 다시 추출 · 「v3.99」",
-   "i": 48
+   "i": 49
   },
   {
    "date": "2026-12-03",
@@ -53538,7 +53898,7 @@ window.PARALLAX_NOTICES = {
     "⚠️ 남은 것 / 확인이 필요한 것"
    ],
    "head": "2026-12-03 업데이트 (39.8) — 🌌 Gaia DR4 실시간 조회 · DR3 자동 폴백 · 「v3.98」",
-   "i": 49
+   "i": 50
   },
   {
    "date": "2026-12-03",
@@ -53552,7 +53912,7 @@ window.PARALLAX_NOTICES = {
     "요청서와 다르게 적은 값 · 코드에 맞춤"
    ],
    "head": "2026-12-03 업데이트 (39.7) — 🎮 버튼 & 제스처 조작 사전 · 라이브 12 · 지도 6 · 공통 6 · 「v3.97」",
-   "i": 50
+   "i": 51
   },
   {
    "date": "2026-12-02",
@@ -53566,7 +53926,7 @@ window.PARALLAX_NOTICES = {
     "회귀 · 두 검사 도구의 시각 의존을 걷어냄"
    ],
    "head": "2026-12-02 업데이트 (39.6) — 📘 별너울 사용 설명서 「30초면 시작」 · ☰ 더보기 맨 위 첫 항목 · 「v3.96」",
-   "i": 51
+   "i": 52
   },
   {
    "date": "2026-12-02",
@@ -53580,7 +53940,7 @@ window.PARALLAX_NOTICES = {
     "바뀐 파일"
    ],
    "head": "2026-12-02 업데이트 (39.5) — ✨ 라이브 하늘에 주요 별·성운·성단 이름 · 시야 최대 180° · 「v3.95」",
-   "i": 52
+   "i": 53
   },
   {
    "date": "2026-12-02",
@@ -53593,7 +53953,7 @@ window.PARALLAX_NOTICES = {
     "바뀐 파일"
    ],
    "head": "2026-12-02 업데이트 (39.4) — 🔍 320px 검색 돋보기 아이콘이 사라지던 문제 · 검사 도구 정리 · 「v3.94」",
-   "i": 53
+   "i": 54
   },
   {
    "date": "2026-12-02",
@@ -53607,7 +53967,7 @@ window.PARALLAX_NOTICES = {
     "바뀐 파일"
    ],
    "head": "2026-12-02 업데이트 (39.3) — 🌌 별자리 선을 스텔라리움 기본 서양식으로 · 라이브 하늘 별자리 이름 표시 · 「v3.93」",
-   "i": 54
+   "i": 55
   },
   {
    "date": "2026-12-02",
@@ -53620,7 +53980,7 @@ window.PARALLAX_NOTICES = {
     "바뀐 파일"
    ],
    "head": "2026-12-02 업데이트 (39.2) — 🌐 지역별 자북 편각 자동 보정 · 🧭 나침반 정확도 낮음 자동 안내(8자) · 「v3.92」",
-   "i": 55
+   "i": 56
   },
   {
    "date": "2026-12-02",
@@ -53634,7 +53994,7 @@ window.PARALLAX_NOTICES = {
     "바뀐 파일"
    ],
    "head": "2026-12-02 업데이트 (39.1) — 🧭 스텔라리움식 자이로 추적 · 추적 중 좌우 드래그로 방위 맞추기 · 센서 원시값 · 「v3.91」",
-   "i": 56
+   "i": 57
   },
   {
    "date": "2026-12-02",
@@ -53648,7 +54008,7 @@ window.PARALLAX_NOTICES = {
     "바뀐 파일"
    ],
    "head": "2026-12-02 업데이트 (39.0) — 🧭 나침반 180° 반전 긴급 복구(v3.89 보정 되돌림) · iOS 미보정 나침반 값 차단 · 「v3.90」",
-   "i": 57
+   "i": 58
   },
   {
    "date": "2026-12-01",
@@ -53662,7 +54022,7 @@ window.PARALLAX_NOTICES = {
     "바뀐 파일"
    ],
    "head": "2026-12-01 업데이트 (38.9) — ⏪ 시간 역재생(라이브·전천 지도) · 🧭 iOS 나침반 180° 반전 보정 · 🍪 떠다니는 쿠키 클릭 통과·떨림 제거 · 「v3.89」",
-   "i": 58
+   "i": 59
   },
   {
    "date": "2026-12-01",
@@ -53676,7 +54036,7 @@ window.PARALLAX_NOTICES = {
     "🤖 함께 다듬은 것"
    ],
    "head": "2026-12-01 업데이트 (38.8) — ⭐ 라이브 하늘 즐겨찾기 목록·원터치 조준 · ⬅️ 브라우저 「이전(뒤로 가기)」이 사이트 전체에서 창을 먼저 닫음 · 「v3.88」",
-   "i": 59
+   "i": 60
   },
   {
    "date": "2026-12-01",
@@ -53690,7 +54050,7 @@ window.PARALLAX_NOTICES = {
     "⭐ 천체 즐겨찾기 (favorites.js 신설)"
    ],
    "head": "2026-12-01 업데이트 (38.7) — 🛡️ 개발자 입구를 ☰ 더보기 버전 글자로 · 👤 마이페이지 & 내 계정 · ⭐ 천체 즐겨찾기 · 🍪 떠다니는 쿠키 새 단장 · 확장 성도 밝기 위계 · 「v3.87」",
-   "i": 60
+   "i": 61
   },
   {
    "date": "2026-12-01",
@@ -53704,7 +54064,7 @@ window.PARALLAX_NOTICES = {
     "바뀐 파일"
    ],
    "head": "2026-12-01 업데이트 (38.6) — 🛡️ 개발자 입구 「2초 안에 15번」이 빠른 연타에서 안 열리던 문제 · 🍪 떠다니는 쿠키가 버튼을 가리던 문제 · 「v3.86」",
-   "i": 61
+   "i": 62
   },
   {
    "date": "2026-12-01",
@@ -53718,7 +54078,7 @@ window.PARALLAX_NOTICES = {
     "사전 검토(status) · 올리면 바로 공개되지 않습니다"
    ],
    "head": "2026-12-01 업데이트 (38.5) — 🔐 로그인(글쓰기만) · 본인 글·댓글·사진 수정/삭제 · 개발자(관리자) 모드 · 사전 검토 · 「v3.85」",
-   "i": 62
+   "i": 63
   },
   {
    "date": "2026-12-01",
@@ -53730,7 +54090,7 @@ window.PARALLAX_NOTICES = {
     "(space-ui.js)"
    ],
    "head": "2026-12-01 업데이트 (38.4) — 🍪 우주 쿠키 서랍을 다시 열면 새 쿠키 · 「v3.84」",
-   "i": 63
+   "i": 64
   },
   {
    "date": "2026-12-01",
@@ -53744,7 +54104,7 @@ window.PARALLAX_NOTICES = {
     "💬 이용자 공유 게시판 신설 (board.js, #board, views.js)"
    ],
    "head": "2026-12-01 업데이트 (38.3) — 🛰️ 자료관 1만 장 · 🏆 기록관 28종 · 💬 공유 게시판 · 📸 사진 공유 · 🔭 난이도 기준표 · 「v3.83」",
-   "i": 64
+   "i": 65
   },
   {
    "date": "2026-12-01",
@@ -53758,7 +54118,7 @@ window.PARALLAX_NOTICES = {
     "🕒 「지금」 버튼 정렬 · 🌌 전천 지도 은하수"
    ],
    "head": "2026-12-01 업데이트 (38.2) — 🌐 수동 드래그 천정·천저 통과 · 화면 전환 스크롤 · 기본 지역 서울 · 「v3.82」",
-   "i": 65
+   "i": 66
   },
   {
    "date": "2026-11-30",
@@ -53772,7 +54132,7 @@ window.PARALLAX_NOTICES = {
     "🌊 스크롤·관성"
    ],
    "head": "2026-11-30 업데이트 (38.1) — 📱 iOS 화면 고정 · 손끝 터치·조작감 전면 다듬기 · 「v3.81」",
-   "i": 66
+   "i": 67
   },
   {
    "date": "2026-11-30",
@@ -53786,7 +54146,7 @@ window.PARALLAX_NOTICES = {
     "🧪 학습관 인터랙티브 시뮬레이션 실험실 (lab-sims.js)"
    ],
    "head": "2026-11-30 업데이트 (38) — 🛰️ 실시간 인공위성 · 🔭 장비 화각 · 🌗 D-Day 타임머신 · 🧪 인터랙티브 실험실 · 📸 「내가 찍은 하늘」 · 「v3.8」",
-   "i": 67
+   "i": 68
   },
   {
    "date": "2026-11-30",
@@ -53798,7 +54158,7 @@ window.PARALLAX_NOTICES = {
     "🔧 고침"
    ],
    "head": "2026-11-30 업데이트 (37.4) — 🏕️ 관측 명소 34곳 공식 사이트 전수 점검 · 합천 황매산 링크 복구 · 수정판 「v3.74」",
-   "i": 68
+   "i": 69
   },
   {
    "date": "2026-11-30",
@@ -53812,7 +54172,7 @@ window.PARALLAX_NOTICES = {
     "🧭 센서 권한 · 크롬 계열 'prompt' 대응 (enableSensor)"
    ],
    "head": "2026-11-30 업데이트 (37.3) — 🧹 전 사이트 전수 점검 · 구조 조정 · 수정판 「v3.73」",
-   "i": 69
+   "i": 70
   },
   {
    "date": "2026-11-29",
@@ -53826,7 +54186,7 @@ window.PARALLAX_NOTICES = {
     "하늘 시각 카드 · 지금 을 고르면 일몰 도 같이 켜지던 것"
    ],
    "head": "2026-11-29 업데이트 (37.2) — 🤖 AI 천문 도우미 실제 무료 AI 연결 · 라이브 자전이 며칠이고 이어짐 · 자료관·시각·학습관 다듬기 · 수정판 「v3.72」",
-   "i": 70
+   "i": 71
   },
   {
    "date": "2026-11-29",
@@ -53839,7 +54199,7 @@ window.PARALLAX_NOTICES = {
     "🔖 버전·파일"
    ],
    "head": "2026-11-29 업데이트 (37.1) — 🧭 스텔라리움식 3D 쿼터니언 직접 투영 · 천정·천저에서 빙빙 돌던 화면 해결 · 수정판 「v3.71」",
-   "i": 71
+   "i": 72
   },
   {
    "date": "2026-11-29",
@@ -53852,7 +54212,7 @@ window.PARALLAX_NOTICES = {
     "🔖 버전·파일"
    ],
    "head": "2026-11-29 업데이트 (37) — 🌐 관측 명소 34곳 공식 사이트 연결 · 카드마다 🌐 공식 사이트 / 📅 예약·안내 · 🗺️ 지도 버튼 · 수정판 「v3.7」",
-   "i": 72
+   "i": 73
   },
   {
    "date": "2026-11-29",
@@ -53866,7 +54226,7 @@ window.PARALLAX_NOTICES = {
     "프레임이 끊기던 원인 제거 (프로파일 실측)"
    ],
    "head": "2026-11-29 업데이트 (36.3) — 🌐 라이브 뷰 고도 ±90° 완전 해제 · 걸림 없는 전환 · 프레임 균일성 · 시간 연속 흐름 · 수정판 「v3.63」",
-   "i": 73
+   "i": 74
   },
   {
    "date": "2026-11-29",
@@ -53879,7 +54239,7 @@ window.PARALLAX_NOTICES = {
     "🔖 버전·파일"
    ],
    "head": "2026-11-29 업데이트 (36.2) — 🎯 시야 중앙 별자리 별 인식 · 수정판 「v3.62」",
-   "i": 74
+   "i": 75
   },
   {
    "date": "2026-11-29",
@@ -53893,7 +54253,7 @@ window.PARALLAX_NOTICES = {
     "🔖 버전·파일"
    ],
    "head": "2026-11-29 업데이트 (36.1) — ✨ 확장 성도 6.6등급 부드러운 페이드인 · 수정판 「v3.61」",
-   "i": 75
+   "i": 76
   },
   {
    "date": "2026-11-29",
@@ -53906,7 +54266,7 @@ window.PARALLAX_NOTICES = {
     "🔖 버전·파일"
    ],
    "head": "2026-11-29 업데이트 (36) — 🤔 학습관 「왜 그럴까? 천문 Q&A」 30문항 · 올베르스의 역설 · 수정판 「v3.6」",
-   "i": 76
+   "i": 77
   },
   {
    "date": "2026-11-29",
@@ -53919,7 +54279,7 @@ window.PARALLAX_NOTICES = {
     "🔒 확장 OFF · 요청 0건"
    ],
    "head": "2026-11-29 업데이트 (35) — 🌌 14~15등 Gaia DR3 타일 2,006만 별(Hugging Face) 연결 · 12~14등→14~15등→15등 이상 3단 사다리 · 수정판 「v3.5」",
-   "i": 77
+   "i": 78
   },
   {
    "date": "2026-11-29",
@@ -53933,7 +54293,7 @@ window.PARALLAX_NOTICES = {
     "🧩 서비스 워커 · /api/* 는 가로채지 않음 (sw.js)"
    ],
    "head": "2026-11-29 새벽 업데이트 (34) — ⚡ Gaia 초고배율 체감 0초 · /api/gaia Edge 캐시 · 시선 중앙 선로딩 · 영구 캐시 · 수정판 「v3.4」",
-   "i": 78
+   "i": 79
   },
   {
    "date": "2026-11-29",
@@ -53947,7 +54307,7 @@ window.PARALLAX_NOTICES = {
     "✅ 실서버 검증 · 배포"
    ],
    "head": "2026-11-29 새벽 업데이트 (33) — 🎓 학습관 심화 11단원 · 직접 그린 도해 18종 · 수정판 「v3.3」",
-   "i": 79
+   "i": 80
   },
   {
    "date": "2026-11-29",
@@ -53961,7 +54321,7 @@ window.PARALLAX_NOTICES = {
     "🧭 가로↔세로 전환·트래킹 중 롤 (app.js screenAngleDeg · syncScreenAngle · trackApply)"
    ],
    "head": "2026-11-29 새벽 업데이트 (32) — 🌌 12~14등 Gaia 전천 타일(150만) · 2°~12° 대기 0초 · 가로모드 각도 · 중앙 천체 인식 · 수정판 「v3.2」",
-   "i": 80
+   "i": 81
   },
   {
    "date": "2026-11-29",
@@ -53975,7 +54335,7 @@ window.PARALLAX_NOTICES = {
     "🔢 수정판 표기"
    ],
    "head": "2026-11-29 새벽 업데이트 (31) — 🏆 퀴즈 온라인 랭킹(Supabase) · 폰을 기울여도 지평선 고정 · 전천 지도 은하수 텍스처 · 수정판 「v3.1」",
-   "i": 81
+   "i": 82
   },
   {
    "date": "2026-11-29",
@@ -53989,7 +54349,7 @@ window.PARALLAX_NOTICES = {
     "🏷️ 지금 보고 있는 수정판 표기 · 별너울"
    ],
    "head": "2026-11-29 새벽 업데이트 (30) — 🌌 Gaia 축소 빈 공간·가운데 섬 · 조회 속도(포괄 캐시·미러 경쟁·예열) · 별빛 순차 표시 · 수정판 표기 「v3.0」",
-   "i": 82
+   "i": 83
   },
   {
    "date": "2026-11-29",
@@ -54003,7 +54363,7 @@ window.PARALLAX_NOTICES = {
     "🎯 '시야 중앙' 판정 반경이 중앙 초록 원보다 훨씬 넓던 문제 (app.js)"
    ],
    "head": "2026-11-29 새벽 업데이트 (29) — 🗺️ 전천 지도 초록 딥스카이 제거 · Gaia 별 크기 위계 · 추적 OFF 2건 · 시야 중앙 반경",
-   "i": 83
+   "i": 84
   },
   {
    "date": "2026-11-29",
@@ -54017,7 +54377,7 @@ window.PARALLAX_NOTICES = {
     "🌦 00:00~09:00 KST 마다 뜨던 날씨 HTTP 400 (sky-weather.js)"
    ],
    "head": "2026-11-29 새벽 업데이트 (28) — 🌌 은하수 파노라마 텍스처(줄무늬 제거) · 별 실제 색·원근감 · 달/행성 비율 · QR 공유 · 날씨 400",
-   "i": 84
+   "i": 85
   },
   {
    "date": "2026-11-28",
@@ -54031,7 +54391,7 @@ window.PARALLAX_NOTICES = {
     "⏱ Gaia 조회 제한 9초 → 15초 (deep.js)"
    ],
    "head": "2026-11-28 밤 업데이트 (27) — 🔭 Gaia DR3 원뿔 조회 반경 단위 버그(-c.rs→-c.rd) · 확장 타일 판 번호 · 실기기 제보 3건 수정",
-   "i": 85
+   "i": 86
   },
   {
    "date": "2026-11-28",
@@ -54045,7 +54405,7 @@ window.PARALLAX_NOTICES = {
     "✨ 팽대부·별구름·미세 알갱이 (app.js)"
    ],
    "head": "2026-11-28 밤 업데이트 (26) — 🌌 은하수 실사화 · 미세 별 구름 4,600개 · 먼지 띠(암흑대) · 전천 지도 은하수",
-   "i": 86
+   "i": 87
   },
   {
    "date": "2026-11-28",
@@ -54059,7 +54419,7 @@ window.PARALLAX_NOTICES = {
     "🔭 확장 성도의 별 이름 · 확장 성도 별 대신 실제 카탈로그 번호 (tools/gen_deep.py, deep.js, assets/data/deep/)"
    ],
    "head": "2026-11-28 밤 업데이트 (25) — 📐 라이브 상단 안전영역 · 시야 중앙 천체 버튼 · 1′ 확대 · 확장 성도의 실제 카탈로그 번호 · 전천 지도 확장 제거",
-   "i": 87
+   "i": 88
   },
   {
    "date": "2026-11-28",
@@ -54073,7 +54433,7 @@ window.PARALLAX_NOTICES = {
     "2단계 · Gaia DR3(약 18억 개) 실시간 조회 (deep.js)"
    ],
    "head": "2026-11-28 밤 업데이트 (24) — 🌌 딥스카이 확장 ON/OFF · 하이브리드 카탈로그(로컬 11.6만 + Gaia DR3) · 시야에 따라 단계적으로 깊어지는 성도",
-   "i": 88
+   "i": 89
   },
   {
    "date": "2026-11-28",
@@ -54085,7 +54445,7 @@ window.PARALLAX_NOTICES = {
     "🔭 라이브 하늘 · 전천 지도 · 별·별자리·딥스카이 (app.js)"
    ],
    "head": "2026-11-28 밤 업데이트 (23) — 🌟 퀴즈 문제 수 · 라이브 확장(별자리·마커·클리핑·확대 딥스카이)",
-   "i": 89
+   "i": 90
   },
   {
    "date": "2026-11-28",
@@ -54097,7 +54457,7 @@ window.PARALLAX_NOTICES = {
     "🎯 「하늘 탐험」 → 「퀴즈」 (index.html, quiz.js, styles.css)"
    ],
    "head": "2026-11-28 밤 업데이트 (22) — 🎯 도감 검색 순위(달 → 달) · 태양·달·북극성 도감 추가 · 퀴즈 탭 이름",
-   "i": 90
+   "i": 91
   },
   {
    "date": "2026-11-28",
@@ -54110,7 +54470,7 @@ window.PARALLAX_NOTICES = {
     "🌀 라이브 뷰 관성 · 손을 떼는 순간의 1프레임 걸림 제거 (app.js)"
    ],
    "head": "2026-11-28 밤 업데이트 (21) — 📅 이번 주말 금·토·일 자동 선택 · 🌟 별 보기 좋은 날 · 관성 손 떼는 순간 0프레임",
-   "i": 91
+   "i": 92
   },
   {
    "date": "2026-11-28",
@@ -54121,7 +54481,7 @@ window.PARALLAX_NOTICES = {
     "관성 감쇠를 크게 늘렸습니다 (app.js · INERT)"
    ],
    "head": "2026-11-28 저녁 업데이트 (20) — 🌀 라이브 뷰 관성 — 「더 굴러가게」 길고 부드럽게",
-   "i": 92
+   "i": 93
   },
   {
    "date": "2026-11-28",
@@ -54133,7 +54493,7 @@ window.PARALLAX_NOTICES = {
     "라이브 뷰에서 「🌙 밤 22시」 빠른 버튼을 뺐습니다 (index.html, app.js, styles.css, layout-mobile.css)"
    ],
    "head": "2026-11-28 오후 업데이트 (19) — 🌀 라이브 뷰 관성 드래그 회전 · 「🌙 밤 22시」 빠른 버튼 정리",
-   "i": 93
+   "i": 94
   },
   {
    "date": "2026-11-28",
@@ -54147,7 +54507,7 @@ window.PARALLAX_NOTICES = {
     "⚙ 조작 밖 · 「🧭 추적」 버튼으로 실시간 트래킹 바로 켜기/끄기 (index.html, app.js, styles.css, layout-mobile.css)"
    ],
    "head": "2026-11-28 오후 업데이트 (18) — 🎯 라이브 뷰 조준 유도: 방향 화살표·유도등 · 조준 링 · 도착 강조",
-   "i": 94
+   "i": 95
   },
   {
    "date": "2026-11-28",
@@ -54160,7 +54520,7 @@ window.PARALLAX_NOTICES = {
     "남은 것"
    ],
    "head": "2026-11-28 오후 업데이트 (17) — 🧭 라이브 하늘: 창 복귀 시 각도 재정렬 · 천정(+88°) 각도 급변 수정",
-   "i": 95
+   "i": 96
   },
   {
    "date": "2026-11-28",
@@ -54174,7 +54534,7 @@ window.PARALLAX_NOTICES = {
     "정확성 안전장치 (기존 것 유지 + 보강)"
    ],
    "head": "2026-11-28 오후 업데이트 (16) — 🎯 퀴즈 「문제 범위 × 문제 난이도」 분리 · 색다른 유형 8종",
-   "i": 96
+   "i": 97
   },
   {
    "date": "2026-11-28",
@@ -54188,7 +54548,7 @@ window.PARALLAX_NOTICES = {
     "🔢 수치의 출처와 '논쟁 중' 표기"
    ],
    "head": "2026-11-28 오후 업데이트 (15) — 🏆 우주 최고 기록관 신설 (어린이용 카드 15장 · 직접 그린 축척 도해 4종)",
-   "i": 97
+   "i": 98
   },
   {
    "date": "2026-11-28",
@@ -54200,7 +54560,7 @@ window.PARALLAX_NOTICES = {
     "🧭 첫 방문 환영 안내의 '하늘 보러 가기'가 아무 일도 하지 않던 문제 (splash.js)"
    ],
    "head": "2026-11-28 낮 업데이트 (14) — 도전 난이도 '전체 도감' 문제도 카드·조준 연결 · 첫 방문 안내 CTA 수리",
-   "i": 98
+   "i": 99
   },
   {
    "date": "2026-11-28",
@@ -54214,7 +54574,7 @@ window.PARALLAX_NOTICES = {
     "👥 가상 사용자 5인(A~E) 점검에서 나온 것과 반영"
    ],
    "head": "2026-11-28 오전 업데이트 (13) — 도감 퀴즈 '하늘 탐험' 신설 · 모바일 레드라이트 진입 · 5인 가상 사용자 전수 점검",
-   "i": 99
+   "i": 100
   },
   {
    "date": "2026-11-28",
@@ -54228,7 +54588,7 @@ window.PARALLAX_NOTICES = {
     "🌤 낮에도 지평선 아래가 뚜렷하게 · 땅을 두 겹으로"
    ],
    "head": "2026-11-28 아침 업데이트 (12) — 학습관 3단원 마저 · 라이브 태양 · 지평선 아래 −85° · 낮 땅 투명도",
-   "i": 100
+   "i": 101
   },
   {
    "date": "2026-11-28",
@@ -54239,7 +54599,7 @@ window.PARALLAX_NOTICES = {
     "🧭 폰을 돌리는 동안 화면이 되돌아가고 출렁이던 문제"
    ],
    "head": "2026-11-28 새벽 업데이트 (11) — 움직이는 중 재조정 방지 · 나침반 정렬 방향 수정",
-   "i": 101
+   "i": 102
   },
   {
    "date": "2026-11-28",
@@ -54253,7 +54613,7 @@ window.PARALLAX_NOTICES = {
     "📚 새 단원 4개 + 모든 단원에 한 줄 정의·관측 연결·난이도"
    ],
    "head": "2026-11-28 새벽 업데이트 (10) — 학습관 실험실 전수 점검 · 개념 도해 · 우주배경복사",
-   "i": 102
+   "i": 103
   },
   {
    "date": "2026-11-28",
@@ -54267,7 +54627,7 @@ window.PARALLAX_NOTICES = {
     "🧭 북쪽 지평선 끊김"
    ],
    "head": "2026-11-28 새벽 업데이트 (9) — 라이브 센서 고도·상단 파란 선·낮 반투명 땅",
-   "i": 103
+   "i": 104
   },
   {
    "date": "2026-11-27",
@@ -54281,7 +54641,7 @@ window.PARALLAX_NOTICES = {
     "🌐 격자 보이기/숨기기 + 진하기 슬라이더"
    ],
    "head": "2026-11-27 밤 업데이트 (8) — 라이브 투명도·원근·핀치확대·뉴스번역·격자",
-   "i": 104
+   "i": 105
   },
   {
    "date": "2026-11-27",
@@ -54292,7 +54652,7 @@ window.PARALLAX_NOTICES = {
     "🕒 「지금」을 눌러도 시각 칸이 비어 보이던 문제"
    ],
    "head": "2026-11-27 밤 업데이트 (7) — 오늘 밤 화면 「지금」 시각이 칸에 보이게",
-   "i": 105
+   "i": 106
   },
   {
    "date": "2026-11-27",
@@ -54303,7 +54663,7 @@ window.PARALLAX_NOTICES = {
     "🌌 전천 지도 · 지도에 그려진 모든 별을 눌러 정보 보기"
    ],
    "head": "2026-11-27 밤 업데이트 (6) — 전천 지도 모든 별 터치 정보",
-   "i": 106
+   "i": 107
   },
   {
    "date": "2026-11-27",
@@ -54315,7 +54675,7 @@ window.PARALLAX_NOTICES = {
     "🔗 더보기 메뉴 · 별너울 공유하기"
    ],
    "head": "2026-11-27 밤 업데이트 (5) — 라이브 하늘 모든 별 터치 정보 · 더보기 앱 공유",
-   "i": 107
+   "i": 108
   },
   {
    "date": "2026-11-27",
@@ -54329,7 +54689,7 @@ window.PARALLAX_NOTICES = {
     "🔧 점검 중 찾아 고친 오류"
    ],
    "head": "2026-11-27 밤 업데이트 (4) — 2시간 보안 점검 · 15대 발전 (전 버튼 실클릭 · 교과 심화 · 자료관 자동 로드)",
-   "i": 108
+   "i": 109
   },
   {
    "date": "2026-11-27",
@@ -54340,7 +54700,7 @@ window.PARALLAX_NOTICES = {
     "🔭 라이브 하늘 · 상단 여백 없이 화면 맨 위(y=0)부터"
    ],
    "head": "2026-11-27 밤 업데이트 (3) — 라이브 하늘 상단 여백 제거 (화면 맨 위부터 꽉 차게)",
-   "i": 109
+   "i": 110
   },
   {
    "date": "2026-11-27",
@@ -54352,7 +54712,7 @@ window.PARALLAX_NOTICES = {
     "📱 라이브 하늘 · 하단 조작 버튼이 탭 바 위로 나오게"
    ],
    "head": "2026-11-27 밤 업데이트 (2) — 도입화면 별똥별 꼬리 방향 · 라이브 하늘 하단 조작 버튼",
-   "i": 110
+   "i": 111
   },
   {
    "date": "2026-11-27",
@@ -54366,7 +54726,7 @@ window.PARALLAX_NOTICES = {
     "🎓 고등 공통과학(통합과학) 천문 4단원"
    ],
    "head": "2026-11-27 밤 업데이트 — 도입화면 · 순환 다이얼 · 자료관 확장 · 고등 공통과학 · 화면 문구 정리",
-   "i": 111
+   "i": 112
   },
   {
    "date": "2026-11-27",
@@ -54380,7 +54740,7 @@ window.PARALLAX_NOTICES = {
     "도감 → 별자리 88 · 카드를 누르면 실제 사진 5~8장"
    ],
    "head": "2026-11-27 오후 업데이트 — 라이브 하늘 시간 조정 카드 · 명소 광공해 필터 · 별자리 사진 · 이전 버튼 · 아이폰 상단 여백",
-   "i": 112
+   "i": 113
   },
   {
    "date": "2026-11-27",
@@ -54394,7 +54754,7 @@ window.PARALLAX_NOTICES = {
     "🍪 오늘의 우주 쿠키 2,000개 (지연 로딩)"
    ],
    "head": "2026-11-27 저녁 업데이트 — 🎓 학습관 · 📰 뉴스 · 🌌 도감 2.3만 종 · 🍪 쿠키 2,000개 · 💬 피드백",
-   "i": 113
+   "i": 114
   },
   {
    "date": "2026-11-27",
@@ -54406,7 +54766,7 @@ window.PARALLAX_NOTICES = {
     "사실과 맞지 않던 문구"
    ],
    "head": "2026-11-27 업데이트 — 낮에 열었을 때의 혼동 정리 · 문구·접근성 다듬기",
-   "i": 114
+   "i": 115
   },
   {
    "date": "2026-11-27",
@@ -54419,7 +54779,7 @@ window.PARALLAX_NOTICES = {
     "설치 안내 · ☰ 더보기 › 📲 앱"
    ],
    "head": "2026-11-27 업데이트 — 홈 화면 설치(PWA) · 오프라인",
-   "i": 115
+   "i": 116
   },
   {
    "date": "2026-11-27",
@@ -54433,7 +54793,7 @@ window.PARALLAX_NOTICES = {
     "강수량 · 시간별 구름양 차트와 관측 지수"
    ],
    "head": "2026-11-27 업데이트 — 2단계 지역 선택 · 사진 5~8장 갤러리 · 모바일 상단 바 제거 · 강수량",
-   "i": 116
+   "i": 117
   },
   {
    "date": "2026-11-26",
@@ -54447,7 +54807,7 @@ window.PARALLAX_NOTICES = {
     "밤하늘 타임랩스 (하늘 뷰 밀착형)"
    ],
    "head": "2026-11-26 업데이트 — 검증본 반영 · 라이브 하늘 뷰 · 단일 파일",
-   "i": 117
+   "i": 118
   },
   {
    "date": "2026-11-26",
@@ -54461,7 +54821,7 @@ window.PARALLAX_NOTICES = {
     "🤖 AI 천문 도우미"
    ],
    "head": "2026-11-26 추가 — 🍪 우주 쿠키 · 🛰️ 관측 자료관 · 🌌 전체 도감 · 🤖 AI 도우미",
-   "i": 118
+   "i": 119
   }
  ]
 };

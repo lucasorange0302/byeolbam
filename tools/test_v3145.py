@@ -112,7 +112,7 @@ def section_source():
        and 'window.NightCard = {' in pages['패럴랙스지도'], {})
     ok('A5 서비스 워커 CORE 에 night-card.js (오프라인에서도 카드가 그려짐)',
        "'./night-card.js'" in _sw, {})
-    ok('A6 README 에 v3.145 절', '「v3.145」' in _readme and _readme[:4000].count('v3.145') >= 1, {})
+    ok('A6 README 에 v3.145 절', '「v3.145」' in _readme, {'n': _readme.count('v3.145')})
     ok('A7 공지사항(data-notices.js)에 v3.145 항목', 'v3.145' in _noti, {'n': _noti.count('v3.145')})
     ok('A8 기능 찾기 — 「오늘 밤 카드」 항목과 실행(nightcard)',
        '오늘 밤 카드' in _find and "f.a === 'nightcard'" in _find and 'NightCard.open()' in _find, {})
