@@ -6820,7 +6820,13 @@ body.red .kr-top { background: rgba(255, 255, 255, .03); }
 .krl-key.kr-t2 { color: #ffd98d; }
 .krl-key.kr-t1 { color: #a7b1c2; }
 .krl-key.kr-t0 { color: #5b6474; }
-.krmap-frame { max-width: 470px; margin: 0 auto; }
+.krmap-main { display: grid; gap: 12px; align-items: start; }
+.krmap-frame { max-width: 470px; margin: 0 auto; width: 100%; }
+/* v3.144 — 넓은 화면: 지도 왼쪽 · 값 카드 오른쪽(지도 옆 빈 곳에 그 지역 관측 지수가 바로) */
+@media (min-width: 900px) {
+  .krmap-main { grid-template-columns: minmax(0, 470px) minmax(0, 1fr); gap: 20px; }
+  .krmap-main .krmap-card { margin-top: 0; }
+}
 .krmap-frame svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: manipulation; }
 .krmap-sea { fill: rgba(96, 140, 210, .07); }
 .kr-prov {
@@ -8517,11 +8523,14 @@ body.red .krmap-jump { color: #ffb08a; border-color: rgba(255, 120, 80, .42); ba
       </div>
       <!-- v3.144 — 「가장 맑은 곳」 세 곳을 지도 위에 먼저 (지도를 읽지 않아도 한눈에) -->
       <div class="krmap-top" id="krMapTop" hidden></div>
-      <!-- data-cf-avoid — 떠다니는 🍪 쿠키가 지도·카드 위를 지날 때 흐려져 값을 가리지 않습니다(v3.144) -->
-      <div class="krmap-frame" data-cf-avoid>
-        <svg id="krMap" role="group" aria-label="대한민국 시·도별 오늘 밤 관측 지수 지도 — 지역을 누르면 아래에 자세히 나옵니다"></svg>
+      <!-- data-cf-avoid — 떠다니는 🍪 쿠키가 지도·카드 위를 지날 때 흐려져 값을 가리지 않습니다(v3.144)
+           v3.144 — 넓은 화면에서는 지도와 카드를 나란히(지도 옆에 그 지역 값이 바로 보이게) -->
+      <div class="krmap-main">
+        <div class="krmap-frame" data-cf-avoid>
+          <svg id="krMap" role="group" aria-label="대한민국 시·도별 오늘 밤 관측 지수 지도 — 지역을 누르면 아래에 자세히 나옵니다"></svg>
+        </div>
+        <div class="krmap-card is-hint" id="krMapCard" data-cf-avoid aria-live="polite"></div>
       </div>
-      <div class="krmap-card is-hint" id="krMapCard" data-cf-avoid aria-live="polite"></div>
       <div class="krmap-list" id="krMapList"></div>
       <p class="krmap-foot">관측 지수는 달 밝기 · Bortle · 어두운 시간 · 구름 · 강수로 내는 <b>0~100 점</b>입니다 — 「오늘 밤」·달력·명소 카드와 같은 식. 구름 예보를 못 받으면 <b>맑은 하늘로 셈</b>하고 카드에 그렇게 적습니다. 지도는 좌표로 직접 그립니다(인터넷 없이도 열림).</p>
     </div>

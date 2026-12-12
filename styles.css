@@ -6749,7 +6749,13 @@ body.red .kr-top { background: rgba(255, 255, 255, .03); }
 .krl-key.kr-t2 { color: #ffd98d; }
 .krl-key.kr-t1 { color: #a7b1c2; }
 .krl-key.kr-t0 { color: #5b6474; }
-.krmap-frame { max-width: 470px; margin: 0 auto; }
+.krmap-main { display: grid; gap: 12px; align-items: start; }
+.krmap-frame { max-width: 470px; margin: 0 auto; width: 100%; }
+/* v3.144 — 넓은 화면: 지도 왼쪽 · 값 카드 오른쪽(지도 옆 빈 곳에 그 지역 관측 지수가 바로) */
+@media (min-width: 900px) {
+  .krmap-main { grid-template-columns: minmax(0, 470px) minmax(0, 1fr); gap: 20px; }
+  .krmap-main .krmap-card { margin-top: 0; }
+}
 .krmap-frame svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: manipulation; }
 .krmap-sea { fill: rgba(96, 140, 210, .07); }
 .kr-prov {

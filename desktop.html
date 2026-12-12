@@ -1377,11 +1377,14 @@
       </div>
       <!-- v3.144 — 「가장 맑은 곳」 세 곳을 지도 위에 먼저 (지도를 읽지 않아도 한눈에) -->
       <div class="krmap-top" id="krMapTop" hidden></div>
-      <!-- data-cf-avoid — 떠다니는 🍪 쿠키가 지도·카드 위를 지날 때 흐려져 값을 가리지 않습니다(v3.144) -->
-      <div class="krmap-frame" data-cf-avoid>
-        <svg id="krMap" role="group" aria-label="대한민국 시·도별 오늘 밤 관측 지수 지도 — 지역을 누르면 아래에 자세히 나옵니다"></svg>
+      <!-- data-cf-avoid — 떠다니는 🍪 쿠키가 지도·카드 위를 지날 때 흐려져 값을 가리지 않습니다(v3.144)
+           v3.144 — 넓은 화면에서는 지도와 카드를 나란히(지도 옆에 그 지역 값이 바로 보이게) -->
+      <div class="krmap-main">
+        <div class="krmap-frame" data-cf-avoid>
+          <svg id="krMap" role="group" aria-label="대한민국 시·도별 오늘 밤 관측 지수 지도 — 지역을 누르면 아래에 자세히 나옵니다"></svg>
+        </div>
+        <div class="krmap-card is-hint" id="krMapCard" data-cf-avoid aria-live="polite"></div>
       </div>
-      <div class="krmap-card is-hint" id="krMapCard" data-cf-avoid aria-live="polite"></div>
       <div class="krmap-list" id="krMapList"></div>
       <p class="krmap-foot">관측 지수는 달 밝기 · Bortle · 어두운 시간 · 구름 · 강수로 내는 <b>0~100 점</b>입니다 — 「오늘 밤」·달력·명소 카드와 같은 식. 구름 예보를 못 받으면 <b>맑은 하늘로 셈</b>하고 카드에 그렇게 적습니다. 지도는 좌표로 직접 그립니다(인터넷 없이도 열림).</p>
     </div>
