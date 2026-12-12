@@ -131,9 +131,9 @@ def section_source():
         'artCanvas': 'artCanvas(' in ART_SRC})
     ok('A5 클립(clip)을 쓰지 않음 — 클립 버그 원천 제거',
        'clip(' not in ART_SRC, {'clip': 'clip(' in ART_SRC})
-    ok('A6 한 장 그리기 — drawImage 한 번 + setTransform 한 번',
-       ART_SRC.count('drawImage(') == 1 and ART_SRC.count('setTransform(') == 1,
-       {'drawImage': ART_SRC.count('drawImage('), 'setTransform': ART_SRC.count('setTransform(')})
+    ok('A6 한 장 그리기 — ctx.drawImage 한 번 + ctx.setTransform 한 번',
+       ART_SRC.count('ctx.drawImage(') == 1 and ART_SRC.count('ctx.setTransform(') == 1,
+       {'drawImage': ART_SRC.count('ctx.drawImage('), 'setTransform': ART_SRC.count('ctx.setTransform(')})
     ok('A7 경계 클리핑 없는 투영 projectVecRaw — den >= 0.12 만 확인',
        'function projectVecRaw(' in _app and 'den < 0.12' in _app and
        'live.projectVecRaw = projectVecRaw' in _app and 'screenOfRaw' in _app, {})
@@ -167,6 +167,7 @@ ISO = """([abbr, az, alt, fov]) => {
 
   /* ② 기대 마스크 — 보고된 아핀으로 그림 한 장을 알파 1 로 그린 사본 */
   const it = ConArt.item(abbr), img = ConArt.image(abbr);
+  const aff2 = ConArt.affine(it);
   const w = it.w || img.naturalWidth, h = it.h || img.naturalHeight;
   const exp = document.createElement('canvas');
   exp.width = W; exp.height = H;
@@ -191,6 +192,36 @@ ISO = """([abbr, az, alt, fov]) => {
       ratios.push(delta / ea);
     }
   }
+  /* ③ 독립 확인 — 그림에서 가장 진한 픽셀 몇 개가 '정확 투영' 위치에 실제로 칠해졌는지.
+     (기대 렌더가 아니라 ConArt.pixelSky → LiveSky.screenOfRaw 로 따로 계산합니다.) */
+  let hits = 0, tries = 0, misses = [];
+  const src = document.createElement('canvas');
+  src.width = w; src.height = h;
+  const sg = src.getContext('2d');
+  sg.drawImage(img, 0, 0, w, h);
+  for (let gy = 1; gy < 13; gy++) {
+    for (let gx = 1; gx < 13; gx++) {
+      const px = Math.round(w * gx / 13), py = Math.round(h * gy / 13);
+      const a0 = sg.getImageData(px, py, 1, 1).data[3];      // 그 자리 그림 알파
+      if (a0 < 120) continue;
+      const sk = ConArt.pixelSky(it, aff2, px, py);
+      const sp2 = LiveSky.screenOfRaw(sk.ra / 15, sk.dec);
+      if (!sp2) continue;
+      const dx = Math.round(sp2.x * sc), dy = Math.round(sp2.y * sc);
+      if (dx < 0 || dy < 0 || dx >= W || dy >= H) continue;
+      tries++;
+      let ok = false;
+      for (let oy = -3; oy <= 3 && !ok; oy++) {
+        for (let ox = -3; ox <= 3 && !ok; ox++) {
+          const X = Math.min(W - 1, Math.max(0, dx + ox)), Y = Math.min(H - 1, Math.max(0, dy + oy));
+          const i2 = (Y * W + X) * 4;
+          const dl = Math.abs(acopy[i2] - B[i2]) + Math.abs(acopy[i2 + 1] - B[i2 + 1]) + Math.abs(acopy[i2 + 2] - B[i2 + 2]);
+          if (dl > 4) ok = true;
+        }
+      }
+      if (ok) hits++; else misses.push([px, py, dx, dy]);
+    }
+  }
   ratios.sort((x, y) => x - y);
   const med = ratios.length ? ratios[Math.floor(ratios.length / 2)] : 0;
   const hi = ratios.length ? ratios[Math.floor(ratios.length * 0.999)] : 0;
@@ -202,7 +233,8 @@ ISO = """([abbr, az, alt, fov]) => {
     cover: expN ? Math.round((inter / expN) * 10000) / 10000 : 0,
     ratioMed: Math.round(med * 1000) / 1000,
     ratioP999: Math.round(hi * 1000) / 1000,
-    ratioMax: Math.round((hi / (med || 1)) * 100) / 100
+    ratioMax: Math.round((hi / (med || 1)) * 100) / 100,
+    probes: tries, probeHits: hits, misses: misses.slice(0, 4)
   };
 }"""
 
@@ -261,6 +293,11 @@ def section_shape(br, base):
     ok('B8 이중 알파 이음매 없음 — 실제/기대 밝기 비의 99.9%가 중앙값의 1.3배 이하',
        all(r['ratioMax'] <= 1.3 for r in drawn),
        [(r['abbr'], r['ratioMed'], r['ratioP999'], r['ratioMax']) for r in drawn])
+    # 독립 확인 — 그림의 진한 픽셀이 '정확 투영' 자리에 실제로 칠해졌는지(캔버스 행렬 순서 사고 재발 방지)
+    probed = [r for r in drawn if r['probes'] >= 3]
+    ok('B10 그림 픽셀이 정확 투영 위치에 칠해짐(표본 90% 이상)',
+       len(probed) >= 2 and all(r['probeHits'] >= r['probes'] * 0.9 for r in probed),
+       [(r['abbr'], r['probeHits'], r['probes'], r.get('misses')) for r in drawn])
     pg.evaluate("() => ConArt.set(true)")
     pg.wait_for_timeout(700)
     ok('B9 별자리 그림 중 오류 0', not errs, {'errs': errs[:3]})

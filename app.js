@@ -8023,9 +8023,16 @@
            (카메라 지평선에 걸친 그림은 아핀이 수만 px 로 벌어집니다). */
         if (Math.max(bx1 - bx0, by1 - by0) > Math.max(W, H) * 60) return;
         /* ── ④ 그림 한 장을 통째로 — 클립 없이 drawImage 한 번 ───────────── */
+        /* ⚠ 캔버스 행렬 인자 순서 — setTransform(a, b, c, d, e, f) 는
+           x' = a·x + c·y + e,  y' = b·x + d·y + f 입니다. 우리 식은 x' = b·px + c·py + tx 이므로
+           a=b, b=e(우리의 e), c=c, d=f 로 **자리를 바꿔** 넣어야 합니다.
+           v3.145 까지는 (b, c, e, f, …) 순서로 넣어 회전이 뒤집혔고(90° 회전한 그림은 통째로
+           화면 밖으로 나가 아예 안 보였습니다 — 페르세우스자리 실측), 그래서 artInfo 에도
+           캔버스 순서 [a,b,c,d,e,f] 로 적어 둡니다. */
         const img = ConArt.tinted(con.abbr, image, color);
+        const M = [b, e, c, f, tx, ty];
         ctx.save();
-        ctx.setTransform(dpr * b, dpr * c, dpr * e, dpr * f, dpr * tx, dpr * ty);
+        ctx.setTransform(dpr * M[0], dpr * M[1], dpr * M[2], dpr * M[3], dpr * M[4], dpr * M[5]);
         ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = 0.26 * artFade * fade;
         ctx.drawImage(img, 0, 0, w, h);
@@ -8039,7 +8046,7 @@
           fade: Math.round(fade * 1000) / 1000, target: Math.round(target * 1000) / 1000,
           alpha: Math.round(0.26 * artFade * fade * 1000) / 1000,
           parts: 1,                                   // v3.146 — 그림은 언제나 한 장
-          affine: [b, c, e, f, tx, ty].map(function (v) { return Math.round(v * 1000) / 1000; }),
+          affine: M.map(function (v) { return Math.round(v * 1000) / 1000; }),   // 캔버스 순서 a,b,c,d,e,f
           box: [bx, by, bxe - bx, bye - by],
           center: [Math.round(cxA * 10) / 10, Math.round(cyA * 10) / 10],
           fitMax: Math.round(fitMax * 100) / 100,
