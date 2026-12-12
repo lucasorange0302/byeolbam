@@ -273,6 +273,67 @@
     return best;
   }
 
+  /* ------------------------------------------ 「밤의 띠」(v3.147) — 17시 → 다음 날 07시
+     「오늘 밤 카드」가 어둠·달·시간별 지수를 한 줄 띠로 그릴 재료입니다. 10분 간격으로
+       · 밝기 단계 0 낮 · 1 시민박명 · 2 항해박명 · 3 천문박명 · 4 완전한 어둠
+       · 달이 지평선 위에 있었는지
+     를 적고, 한 시간 칸마다 그 시간의 관측 지수(시간별 차트와 같은 함수·같은 값)를 붙입니다.
+     화면의 밤 타임라인·시간별 차트와 같은 밤이므로 카드와 화면이 서로 다른 밤을 말하지 않습니다. */
+  const BAND = { from: 17, to: 31, stepMin: 10 };
+
+  /** 그 밤의 절대 시 — 12시 이전은 +24 (18~30시 표기와 같은 규칙). */
+  function absHourOfJd(jd) {
+    if (jd == null) return null;
+    const t = A.fmtClock(jd);
+    const h = Number(t.slice(0, 2)), m = Number(t.slice(3, 5));
+    return (h < 12 ? h + 24 : h) + m / 60;
+  }
+
+  function bandLevelAt(jd, night) {
+    const sset = night.sunset, srise = night.sunrise;
+    if (!sset || !srise) return 4;                 // 극지·계산 실패 — 어두운 밤으로 둡니다
+    if (jd <= sset || jd >= srise) return 0;       // 해가 지평선 위
+    const c6 = night.civil, c12 = night.nautical, c18 = night.astro;
+    if (c6 && c6.dusk && c6.dawn && jd > c6.dusk && jd < c6.dawn) {
+      if (c12 && c12.dusk && c12.dawn && jd > c12.dusk && jd < c12.dawn) {
+        if (c18 && c18.dusk && c18.dawn && jd > c18.dusk && jd < c18.dawn) return 4;
+        return 3;
+      }
+      return 2;
+    }
+    return 1;
+  }
+
+  function nightBand(dstr, lat, lon, bortle, night) {
+    const jd0 = A.jdFromDate(A.localToDate(dstr, '17:00'));
+    const step = BAND.stepMin / 1440;
+    const n = Math.round((BAND.to - BAND.from) * 60 / BAND.stepMin);
+    const levels = [], moon = [];
+    for (let k = 0; k <= n; k++) {
+      const jd = jd0 + k * step;
+      levels.push(bandLevelAt(jd, night));
+      moon.push(A.altitudeOf('moon', jd, lat, lon) > 0 ? 1 : 0);
+    }
+    const mi = skcMoonInfo(dstr, lat, lon);
+    const hours = [];
+    for (let a = BAND.from; a < BAND.to; a++) {
+      const hc = nightHourCore(mi, a, lat, lon, bortle, dstr);
+      hours.push({ abs: a, h: ((a % 24) + 24) % 24, score: hc.score, tier: hc.tier || '',
+        wet: !!hc.wet, cloud: hc.cloud == null ? null : Math.round(hc.cloud) });
+    }
+    const darkFrac = levels.filter(function (v) { return v === 4; }).length / levels.length;
+    const moonFrac = moon.filter(Boolean).length / moon.length;
+    return {
+      from: BAND.from, to: BAND.to, stepMin: BAND.stepMin, samples: levels.length,
+      levels: levels, moon: moon, hours: hours,
+      darkFrac: Math.round(darkFrac * 1000) / 1000,
+      moonFrac: Math.round(moonFrac * 1000) / 1000,
+      darkStartAbs: absHourOfJd(night.astro && night.astro.dusk ? night.astro.dusk : null),
+      darkEndAbs: absHourOfJd(night.astro && night.astro.dawn ? night.astro.dawn : null),
+      sunsetAbs: absHourOfJd(night.sunset), sunriseAbs: absHourOfJd(night.sunrise)
+    };
+  }
+
   function computeNight() {
     const lat = state.site.lat, lon = state.site.lon;
     const night = A.scanDay(lat, lon, state.dateStr);
@@ -9204,7 +9265,11 @@
   /* v3.146 — 19시 긴급 수정(남현님 실기기 「너는 별자리를 조각내고 있어」·「그러지 마」):
      ✨ 별자리 그림을 4×4 격자·삼각형 클립으로 쪼개던 것을 걷어 내고, 그림 3점에서 푼 아핀 변환
      하나로 **한 장 통째로** 그립니다(조각남 0%·대각선 이음매 0%). 경계 클리핑 없는 projectVecRaw. */
-  const APP_PATCH = '56';
+  /* v3.147 — 21시 야간 대규모 업데이트: ① 🖼 「오늘 밤 카드」에 **밤의 띠**(17시 → 07시의
+     어둠·달·시간별 지수를 한 줄로)와 **달 위상 그림** ② 카드 부제에 고른 관측지의 성격
+     (관측 명소·도시 기준·내 관측지)과 밤의 띠를 적고, 값 줄은 세 줄로 정돈
+     ③ 그림이 말하지 않아도 읽히도록 띠 안에 눈금·범례·「가장 좋은 때」 금색 줄·고른 시각 표시. */
+  const APP_PATCH = '57';
   function appVersionLabel() {
     const n = parseInt(APP_RELEASE, 10) || 0;
     const p = parseInt(APP_PATCH, 10) || 0;
@@ -15406,7 +15471,9 @@
         if (bw && bw.mean != null) {
           best = {
             flat: !!bw.flat, mean: Math.round(bw.mean),
-            from: hourLabel(bw.fromAbs), to: hourLabel(bw.toAbs), hours: bw.len
+            from: hourLabel(bw.fromAbs), to: hourLabel(bw.toAbs), hours: bw.len,
+            /* v3.147 — 밤의 띠가 그 구간을 금색 줄로 그을 수 있게 절대 시각(17~31시)도 */
+            fromAbs: bw.fromAbs, toAbs: bw.toAbs
           };
           /* 한 시간만 좋은 때는 「00시~00시」처럼 같은 시각을 두 번 적지 않습니다. */
           best.single = (bw.len === 1 || bw.fromAbs === bw.toAbs);
@@ -15419,8 +15486,19 @@
         if (mm < 0.05 && !(prob != null && prob >= 20)) return '';
         return (prob != null ? prob + '%' : '') + (mm >= 0.05 ? (prob != null ? ' · ' : '') + nf(mm, 1) + 'mm' : '');
       })(c.rain);
+      /* 고른 관측지가 관측 명소 34곳인지, 도시 프리셋인지, 직접 넣은 좌표인지 —
+         카드 부제에 그대로 적어 「어느 하늘로 셈했는지」가 그림에서도 드러나게 합니다. */
+      const placeKind = (function () {
+        const D = window.SKY_DATA || {};
+        const nm = String(site.name || '');
+        if ((D.sites || []).some(function (s) { return s.name === nm; })) return '관측 명소';
+        if ((D.locations || []).some(function (s) { return s.name === nm; })) return '도시 기준';
+        return '내 관측지';
+      })();
+      const markJd = selectedJD();
       return {
         region: site.name || '관측지',
+        placeKind: placeKind,
         bortle: site.bortle || null,
         dateStr: shownDate,
         dateLabel: Number(shownDate.slice(5, 7)) + '월 ' + Number(shownDate.slice(8, 10)) + '일 (' + weekdayKR(shownDate) + ')',
@@ -15439,6 +15517,11 @@
         cloud: c.cloud == null ? null : Math.round(c.cloud),
         cloudBasis: bHour == null ? '밤 평균' : hh(bHour) + '시',
         rain: rain,
+        /* v3.147 — 밤의 띠: 17시 → 07시의 밝기 단계·달·시간별 지수(그 밤·그 관측지) */
+        band: nightBand(shownDate, site.lat, site.lon, site.bortle,
+          (shownDate === state.dateStr && c.night) ? c.night : A.scanDay(site.lat, site.lon, shownDate)),
+        mark: { abs: absHourOfJd(markJd), label: state.simJd != null ? '타임랩스'
+          : (state.timeStr ? '고른 시각' : (state.dateStr === todayKST() ? '지금' : '22:00 기준')) },
         top3: recommend(c, 1, 3).map(function (r) { return { name: r.obj.name, why: r.why }; })
       };
     },

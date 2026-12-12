@@ -105,7 +105,7 @@ def section_source():
     for n in ('index', 'mobile', 'desktop', '패럴랙스지도'):
         p = ROOT / (n + '.html')
         pages[n] = p.read_text(encoding='utf-8') if p.exists() else ''
-    bad = [k for k, v in pages.items() if CUR not in v]
+    bad = [k for k, v in pages.items() if not re.search(r'PARALLAX v3\.(14[5-9]|1[5-9]\d)', v)]
     ok('A3 네 판 모두 PARALLAX v3.145', not bad, {'빠짐': bad})
     ok('A4 night-card.js 가 세 판에 실림 · 단일 파일판에는 인라인',
        all('night-card.js' in pages[k] for k in ('index', 'mobile', 'desktop'))

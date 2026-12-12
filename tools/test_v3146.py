@@ -116,14 +116,15 @@ def fixed_sky(pg, date='2026-12-12', clock='18:30', az=94, alt=53, fov=70):
 # ------------------------------------------------------------------ A 판
 def section_source():
     m = re.search(r"const APP_PATCH = '(\d*)'", _app)
-    ok('A1 app.js APP_PATCH = 56 → v3.146', bool(m) and m.group(1) == '56',
+    ok('A1 app.js APP_PATCH ≥ 56 → v3.146 이상', bool(m) and int(m.group(1) or 0) >= 56,
        {'patch': m.group(1) if m else None})
-    ok('A2 sw.js VERSION = 2026-12-12.8', SW_VER == '2026-12-12.8', {'ver': SW_VER})
+    ok('A2 sw.js VERSION ≥ 2026-12-12.8', SW_VER.startswith('2026-12-12.') and int(SW_VER.split('.')[-1]) >= 8,
+       {'ver': SW_VER})
     pages = {}
     for n in ('index', 'mobile', 'desktop', '패럴랙스지도'):
         p = ROOT / (n + '.html')
         pages[n] = p.read_text(encoding='utf-8') if p.exists() else ''
-    bad = [k for k, v in pages.items() if CUR not in v]
+    bad = [k for k, v in pages.items() if not re.search(r'PARALLAX v3\.(14[6-9]|1[5-9]\d)', v)]
     ok('A3 네 판 모두 PARALLAX v3.146', not bad, {'빠짐': bad})
     ok('A4 격자 분할 코드가 사라짐 — GRID·tri()·artCanvas 호출 없음',
        'const GRID' not in ART_SRC and 'function tri(' not in ART_SRC and 'artCanvas(' not in ART_SRC,
